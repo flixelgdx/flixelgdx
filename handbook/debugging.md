@@ -225,9 +225,7 @@ adb reverse tcp:6510 tcp:6510
 Run it again after reconnecting the cable or restarting `adb`. For an emulator or a phone on the same network, name
 your computer with the `flixel.debugHost` intent extra instead.
 
-A phone has no keyboard for the hotkeys, so use the app: the **Viewport** panel lets you tap to select, drag to move,
-and pinch to fly the camera, and the app can press keys, tap, scroll, type text, and take screenshots in the game. A
-locked or dozing phone pauses the game, so keep the screen on while debugging.
+A phone has no keyboard for the hotkeys, so use the app's **Viewport** panel to do this remotely. A locked or dozing phone pauses the game, so keep the screen on while debugging.
 
 For logcat, attaching Android Studio's debugger, trace profiling, and native crash stacks, see `ANDROID_DEBUGGING.md` in
 the repository root.
