@@ -1,36 +1,13 @@
 # Contributing to FlixelGDX
 
-We welcome contributions! Whether you're fixing bugs, adding new features, or improving documentation, your help is appreciated. To ensure a smooth process for everyone, please follow these guidelines.
+We welcome contributions! Whether you're fixing bugs, adding new features, or improving documentation, 
+your help is appreciated. To ensure a smooth process for everyone, please follow these guidelines.
 
 > [!TIP]
 > You can learn more about the project structure and how to test it locally in the [Project Structure](ARCHITECTURE.md) and [Compiling](COMPILING.md) documents.
 
 > [!IMPORTANT]
-> ## Our Stance on AI
-> We welcome AI assistance with open arms. We believe that AI -- if used correctly -- is an incredibly powerful tool, which can be an enhansive
-> aid for development; however, we put emphasis on "assistance". While AI can be incredibly useful, it's not a replacement.
-> You can't outsource to AI with a brain if you don't have one in the first place.
->
-> To ensure we have a stable codebase, we ask everyone to follow these simple rules when using AI in their workflow:
->
-> 1. ***You must know what the code does before you request to merge it***. There are no excuses for this. If your code is broken,
-> not documented, unoptimized, or overall just unreadable, we will request you to make changes; and if you can't, then we will
-> close your pull request.
->
-> 2. We don't require you to mention whether you used AI to help you by default. We believe that the core of software engineering
-> isn't just about writing code, but rather it's about solving problems for the benefit of others; however, if a maintainer at any
-> point asks you about whether you used AI to help you, we request you to be honest and transparent about it.
->
-> 3. If your code is broken or rejected, ***it is not the AI's fault, it is yours***. AI is useful, but it can't do the thinking for you.
-> 
-> 4. We do not mind if you create pull request *descriptions* with AI. As long as the information provided is accurate and there's clear evidence 
-> that the pull request fulfills the task it's for, it's okay by us; *however*, you're **not allowed to use AI to comment in the PR conversation or 
-> any area where it requires human communication.** That must be done by you. It's extremely rude and unethical to use a chatbot to talk to other 
-> human collaborators for you. (**NOTE**: The only exception to this rule is if you're a non-native English speaker, and you use AI to smooth out
-> your messages, which is 100% okay by us. Just please let us know beforehand so we don't mistake your communication to be disrespectful!)
-> 
-> 5. AI-generated bug reports are **not allowed**. If  there's an issue with your game or the framework itself, *you* are the one who should address 
-> it. AI is allowed to find the bug itself, but you need to the one presenting it. This also includes feature requests for the same obvious reasons.
+> Read our guidelines on AI usage [here](AI_GUIDELINES.md).
 
 ## Java runtime (JDK 25, Eclipse Temurin)
 
