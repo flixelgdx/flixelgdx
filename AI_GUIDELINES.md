@@ -44,7 +44,7 @@ To ensure we have a stable codebase, we ask everyone to follow these simple rule
 ## How to use it to contribute to the framework
 
 When using AI to contribute, we highly recommend using **Claude Code**. The framework has a [plugin](https://github.com/flixelgdx/claude-configs)
-that's used through the organization's repositories, including the base engine. Take a quick peek at the skills,
+that's used throughout the organization's repositories, including the base engine. Take a quick peek at the skills,
 hooks and agents to get a good idea of the tools we use! The repositories `README` contains more thorough detail
 on what it contains.
 
