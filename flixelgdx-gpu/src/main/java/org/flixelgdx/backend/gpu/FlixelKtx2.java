@@ -392,6 +392,11 @@ public final class FlixelKtx2 {
     return height;
   }
 
+  /**
+   * Returns the number of mip levels stored in the file.
+   *
+   * @return the level count
+   */
   public int getLevels() {
     return levelOffsets.length;
   }

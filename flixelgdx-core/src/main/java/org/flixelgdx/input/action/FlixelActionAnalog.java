@@ -283,18 +283,38 @@ public class FlixelActionAnalog extends FlixelAction {
     prevFlickState = false;
   }
 
+  /**
+   * Returns the current horizontal value.
+   *
+   * @return the value, or {@code 0} while the action is inactive
+   */
   public float getX() {
     return active ? x : 0f;
   }
 
+  /**
+   * Returns the current vertical value.
+   *
+   * @return the value, or {@code 0} while the action is inactive
+   */
   public float getY() {
     return active ? y : 0f;
   }
 
+  /**
+   * Returns the horizontal value of the previous frame.
+   *
+   * @return the value, or {@code 0} while the action is inactive
+   */
   public float getPrevX() {
     return active ? prevX : 0f;
   }
 
+  /**
+   * Returns the vertical value of the previous frame.
+   *
+   * @return the value, or {@code 0} while the action is inactive
+   */
   public float getPrevY() {
     return active ? prevY : 0f;
   }
@@ -303,6 +323,11 @@ public class FlixelActionAnalog extends FlixelAction {
     return flickThreshold;
   }
 
+  /**
+   * Sets how far the stick must move to count as a flick.
+   *
+   * @param flickThreshold the threshold, clamped between {@code 0} and {@code 1}
+   */
   public void setFlickThreshold(float flickThreshold) {
     this.flickThreshold = Math.max(0f, Math.min(1f, flickThreshold));
   }

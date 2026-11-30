@@ -46,7 +46,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * @param <T> Member type.
  * @see FlixelGroup
- * @see org.flixelgdx.FlixelState
+ * @see FlixelState
  */
 public abstract class FlixelBasicGroup<T extends IFlixelBasic> extends FlixelBasic implements FlixelBasicGroupable<T> {
 

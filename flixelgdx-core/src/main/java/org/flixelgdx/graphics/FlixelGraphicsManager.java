@@ -65,7 +65,7 @@ import java.nio.ByteBuffer;
  * int fps = Flixel.graphics.getFps();
  * }</pre>
  *
- * @see org.flixelgdx.Flixel#graphics
+ * @see Flixel#graphics
  * @see FlixelGraphicsApi
  */
 public interface FlixelGraphicsManager {

@@ -173,7 +173,7 @@ public class FlixelSoundManager implements FlixelManagers.Manager {
 
   /**
    * Returns the SFX group. Use for playing sounds or custom sounds
-   * that should be categorised as SFX.
+   * that should be categorized as SFX.
    *
    * @return The SFX group.
    */

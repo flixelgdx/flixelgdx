@@ -24,13 +24,14 @@
 package org.flixelgdx.debug.panels;
 
 import org.flixelgdx.debug.FlixelDebugManager;
+import org.flixelgdx.debug.ui.FlixelDebugPanel;
 import org.flixelgdx.debug.ui.FlixelDebugPanels;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * Registers the panels FlixelGDX ships with, and names their ids.
  *
- * <p>The built-in panels are ordinary {@linkplain org.flixelgdx.debug.ui.FlixelDebugPanel panels} with no special
+ * <p>The built-in panels are ordinary {@linkplain FlixelDebugPanel panels} with no special
  * powers: the debugger app has never heard of them. {@link FlixelDebugManager} calls {@link #addTo(FlixelDebugManager)}
  * once when it is created, which simply registers each of them in {@code Flixel.debug.panels}. After that a game can
  * treat them like its own panels: replace one with a redesign under the same id, remove the ones it does not need, or

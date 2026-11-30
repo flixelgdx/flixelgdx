@@ -36,8 +36,8 @@ import org.flixelgdx.group.FlixelBasicGroup;
  * instances to a {@link FlixelState} or
  * {@link FlixelBasicGroup}.
  *
- * @see org.flixelgdx.FlixelBasic
- * @see org.flixelgdx.group.FlixelBasicGroup
+ * @see FlixelBasic
+ * @see FlixelBasicGroup
  * @see FlixelExistable
  */
 public interface IFlixelBasic extends

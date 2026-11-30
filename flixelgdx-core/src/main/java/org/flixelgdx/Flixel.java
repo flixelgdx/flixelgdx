@@ -351,7 +351,7 @@ public final class Flixel {
    * }</pre>
    */
   @NotNull
-  @SuppressWarnings("checkstyle:ConstantName")
+  @SuppressWarnings("jlint:naming")
   public static final FlixelArray<FlixelCamera> cameras = new FlixelArray<>(FlixelCamera[]::new);
 
   /**
@@ -376,7 +376,7 @@ public final class Flixel {
    * }</pre>
    */
   @NotNull
-  @SuppressWarnings("checkstyle:ConstantName")
+  @SuppressWarnings("jlint:naming")
   public static final FlixelManagers managers = createManagers();
 
   /**
@@ -401,7 +401,7 @@ public final class Flixel {
    * }</pre>
    */
   @NotNull
-  @SuppressWarnings("checkstyle:ConstantName")
+  @SuppressWarnings("jlint:naming")
   public static final FlixelRandom random = new FlixelRandom();
 
   /**
@@ -492,7 +492,7 @@ public final class Flixel {
    * }
    * }</pre>
    *
-   * @see org.flixelgdx.input.keyboard.FlixelKey
+   * @see FlixelKey
    */
   @NotNull
   public static FlixelKeyInputManager keys;
@@ -943,7 +943,7 @@ public final class Flixel {
    * }
    * }</pre>
    *
-   * @see org.flixelgdx.file.FlixelFiles
+   * @see FlixelFiles
    */
   @NotNull
   public static FlixelFiles files = FlixelNoopFiles.INSTANCE;
@@ -997,7 +997,7 @@ public final class Flixel {
    * Objects that lie completely outside these bounds are skipped by collision checks.
    * Format: {@code [x, y, width, height]}. Defaults to a very large area.
    */
-  @SuppressWarnings("checkstyle:ConstantName")
+  @SuppressWarnings("jlint:naming")
   private static final float[] worldBounds = { -10000f, -10000f, 20000f, 20000f };
 
   /** Profiler section name for {@link #switchState}. */
@@ -1883,31 +1883,31 @@ public final class Flixel {
    */
   public static final class Signals {
 
-    @SuppressWarnings("checkstyle:ConstantName")
+    @SuppressWarnings("jlint:naming")
     public static final FlixelSignal<UpdateSignalData> preUpdate = new FlixelLifecycleSignal<>();
-    @SuppressWarnings("checkstyle:ConstantName")
+    @SuppressWarnings("jlint:naming")
     public static final FlixelSignal<UpdateSignalData> postUpdate = new FlixelLifecycleSignal<>();
-    @SuppressWarnings("checkstyle:ConstantName")
+    @SuppressWarnings("jlint:naming")
     public static final FlixelSignal<Void> preDraw = new FlixelLifecycleSignal<>();
-    @SuppressWarnings("checkstyle:ConstantName")
+    @SuppressWarnings("jlint:naming")
     public static final FlixelSignal<Void> postDraw = new FlixelLifecycleSignal<>();
-    @SuppressWarnings("checkstyle:ConstantName")
+    @SuppressWarnings("jlint:naming")
     public static final FlixelSignal<StateSwitchSignalData> preStateSwitch = new FlixelLifecycleSignal<>();
-    @SuppressWarnings("checkstyle:ConstantName")
+    @SuppressWarnings("jlint:naming")
     public static final FlixelSignal<StateSwitchSignalData> postStateSwitch = new FlixelLifecycleSignal<>();
-    @SuppressWarnings("checkstyle:ConstantName")
+    @SuppressWarnings("jlint:naming")
     public static final FlixelSignal<Void> preGameClose = new FlixelLifecycleSignal<>();
-    @SuppressWarnings("checkstyle:ConstantName")
+    @SuppressWarnings("jlint:naming")
     public static final FlixelSignal<Void> postGameClose = new FlixelLifecycleSignal<>();
-    @SuppressWarnings("checkstyle:ConstantName")
+    @SuppressWarnings("jlint:naming")
     public static final FlixelSignal<Void> gameSuspended = new FlixelLifecycleSignal<>();
-    @SuppressWarnings("checkstyle:ConstantName")
+    @SuppressWarnings("jlint:naming")
     public static final FlixelSignal<GamePausedSignalData> gamePaused = new FlixelLifecycleSignal<>();
-    @SuppressWarnings("checkstyle:ConstantName")
+    @SuppressWarnings("jlint:naming")
     public static final FlixelSignal<Void> windowFocused = new FlixelLifecycleSignal<>();
-    @SuppressWarnings("checkstyle:ConstantName")
+    @SuppressWarnings("jlint:naming")
     public static final FlixelSignal<Void> windowUnfocused = new FlixelLifecycleSignal<>();
-    @SuppressWarnings("checkstyle:ConstantName")
+    @SuppressWarnings("jlint:naming")
     public static final FlixelSignal<Void> windowMinimized = new FlixelLifecycleSignal<>();
 
     private Signals() {}

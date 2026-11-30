@@ -94,11 +94,11 @@ import org.jetbrains.annotations.Nullable;
 public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, FlixelColorable, FlixelShaderable {
 
   /** Shared scratch rectangle for clip rect bounds; reused across all sprite draw calls. */
-  @SuppressWarnings("checkstyle:ConstantName")
+  @SuppressWarnings("jlint:naming")
   private static final FlixelRect tempClipBounds = new FlixelRect();
 
   /** Shared scratch rectangle for culling bounds; reused across all sprite draw calls. */
-  @SuppressWarnings("checkstyle:ConstantName")
+  @SuppressWarnings("jlint:naming")
   private static final FlixelRect tempDrawBounds = new FlixelRect();
 
   /** Graphic backing this sprite (shared/cached wrapper around a texture). */
@@ -1269,10 +1269,20 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
     return currentFrame;
   }
 
+  /**
+   * Returns the width of the current frame.
+   *
+   * @return the width in pixels, or {@code 0} when there is no frame
+   */
   public int getRegionWidth() {
     return currentFrame != null ? currentFrame.getRegionWidth() : 0;
   }
 
+  /**
+   * Returns the height of the current frame.
+   *
+   * @return the height in pixels, or {@code 0} when there is no frame
+   */
   public int getRegionHeight() {
     return currentFrame != null ? currentFrame.getRegionHeight() : 0;
   }
@@ -1370,6 +1380,11 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
     return clipRectWidth;
   }
 
+  /**
+   * Sets the width of the clip rectangle.
+   *
+   * @param clipRectWidth the new width in world units, clamped between {@code 0} and the sprite width
+   */
   public void setClipRectWidth(float clipRectWidth) {
     this.clipRectWidth = FlixelMath.clamp(clipRectWidth, 0, getWidth());
   }
@@ -1387,6 +1402,11 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
     return clipRectHeight;
   }
 
+  /**
+   * Sets the height of the clip rectangle.
+   *
+   * @param clipRectHeight the new height in world units, clamped between {@code 0} and the sprite height
+   */
   public void setClipRectHeight(float clipRectHeight) {
     this.clipRectHeight = FlixelMath.clamp(clipRectHeight, 0, getHeight());
   }

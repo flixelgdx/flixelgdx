@@ -138,6 +138,11 @@ public final class FlixelGpuCompressedImage {
     return height;
   }
 
+  /**
+   * Returns the number of mip levels stored in the image.
+   *
+   * @return the level count
+   */
   public int getLevels() {
     return offsets.length;
   }

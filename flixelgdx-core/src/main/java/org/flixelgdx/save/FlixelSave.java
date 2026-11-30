@@ -524,6 +524,11 @@ public class FlixelSave implements FlixelDestroyable {
     return status;
   }
 
+  /**
+   * Returns whether the save holds no data.
+   *
+   * @return {@code true} if the save is empty
+   */
   public boolean isEmpty() {
     return data.isEmpty();
   }

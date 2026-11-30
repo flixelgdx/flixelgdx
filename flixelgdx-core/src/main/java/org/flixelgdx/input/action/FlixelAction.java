@@ -103,6 +103,11 @@ public abstract class FlixelAction {
     return holdDelay;
   }
 
+  /**
+   * Sets how long the action must stay pressed before it starts repeating.
+   *
+   * @param holdDelay the delay in seconds; negative values become {@code 0}
+   */
   public void setHoldDelay(float holdDelay) {
     this.holdDelay = Math.max(0f, holdDelay);
   }
@@ -111,6 +116,11 @@ public abstract class FlixelAction {
     return holdInterval;
   }
 
+  /**
+   * Sets the time between repeats once the action is repeating.
+   *
+   * @param holdInterval the interval in seconds; negative values become {@code 0}
+   */
   public void setHoldInterval(float holdInterval) {
     this.holdInterval = Math.max(0f, holdInterval);
   }

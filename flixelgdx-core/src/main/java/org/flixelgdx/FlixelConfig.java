@@ -227,7 +227,7 @@ public final class FlixelConfig {
    *
    * @return {@code true} when an alpha-capable framebuffer was requested.
    * @see Builder#transparentFramebuffer(boolean)
-   * @see org.flixelgdx.backend.FlixelWindow#setTransparencyActive(boolean)
+   * @see FlixelWindow#setTransparencyActive(boolean)
    */
   public boolean isTransparentFramebuffer() {
     return transparentFramebuffer;

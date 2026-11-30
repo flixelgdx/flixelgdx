@@ -23,13 +23,14 @@
  */
 package org.flixelgdx.functional;
 
+import org.flixelgdx.FlixelSprite;
 import org.flixelgdx.util.FlixelColor;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * Something with a tint you can read or write as a {@link FlixelColor}.
  *
- * @see org.flixelgdx.FlixelSprite
+ * @see FlixelSprite
  */
 public interface FlixelColorable {
 
