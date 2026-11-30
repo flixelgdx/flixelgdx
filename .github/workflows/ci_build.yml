@@ -34,7 +34,7 @@ jobs:
         shell: bash
 
   quality:
-    name: Code quality (Checkstyle)
+    name: Code quality (jlint)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -53,7 +53,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Check code quality
-        run: ./gradlew checkstyleMain --no-daemon --warning-mode all
+        run: ./gradlew jlintCheck --no-daemon --warning-mode all
         shell: bash
 
   test:
