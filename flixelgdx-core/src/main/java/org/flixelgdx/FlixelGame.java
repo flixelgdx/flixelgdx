@@ -63,16 +63,16 @@ import java.util.function.Supplier;
  * <h2>Lifecycle</h2>
  *
  * <ol>
- *   <li>{@link #create()} - called once when the rendering surface is ready. Creates every manager,
+ *   <li>{@link #create()}: called once when the rendering surface is ready. Creates every manager,
  *       then switches to the initial state.</li>
- *   <li>{@link #beginFrame()} - called every frame before updating. Runs the managers' beginning
+ *   <li>{@link #beginFrame()}: called every frame before updating. Runs the managers' beginning
  *       of frame.</li>
- *   <li>{@link #update(float)} - called every frame. Runs the managers' update hooks around the
+ *   <li>{@link #update(float)}: called every frame. Runs the managers' update hooks around the
  *       state update.</li>
- *   <li>{@link #draw(FlixelBatch)} - called every frame. Runs the managers' draw hooks; the render
+ *   <li>{@link #draw(FlixelBatch)}: called every frame. Runs the managers' draw hooks; the render
  *       manager draws the state on every camera through {@link #drawState(FlixelBatch)}.</li>
- *   <li>{@link #endFrame()} - called every frame after drawing. Runs the managers' end of frame.</li>
- *   <li>{@link #destroy()} - called when the game closes. Destroys the state, then every manager.
+ *   <li>{@link #endFrame()}: called every frame after drawing. Runs the managers' end of frame.</li>
+ *   <li>{@link #destroy()}: called when the game closes. Destroys the state, then every manager.
  *       Call {@link Flixel#quit()} to close the window; calling {@code destroy()} alone only releases
  *       resources without terminating the process.</li>
  * </ol>

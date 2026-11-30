@@ -39,7 +39,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>Install it via {@link #create()}, which loads the bundled native library and initializes the
  * engine. If the native cannot be loaded, {@code create()} returns the silent
  * {@link FlixelNoopSoundFactory} instead, so a missing or incompatible native never crashes the
- * game - it just plays no sound.
+ * game; it just plays no sound.
  *
  * <p>Sounds are created from in-memory {@link FlixelSoundBuffer}s (the encoded file bytes read
  * through the file seam), which miniaudio decodes internally. This keeps audio working the same

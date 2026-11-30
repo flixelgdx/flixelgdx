@@ -12,13 +12,13 @@
  * <h2>Key types</h2>
  *
  * <ul>
- *   <li>{@link org.flixelgdx.file.FlixelFiles FlixelFiles} - the file system entry point, accessed
+ *   <li>{@link org.flixelgdx.file.FlixelFiles FlixelFiles}: the file system entry point, accessed
  *       through {@link org.flixelgdx.Flixel#files Flixel.files}. Call one of its factory methods to
  *       get a handle rooted at the right location for your use case.</li>
  *   <li>{@link org.flixelgdx.file.FlixelFile FlixelFile} - a lightweight pointer to a single file or
  *       directory. It does nothing until you query or read it; handles are cheap to create.</li>
  *   <li>{@link org.flixelgdx.file.FlixelNoopFiles FlixelNoopFiles} and
- *       {@link org.flixelgdx.file.FlixelNoopFile FlixelNoopFile} - safe no-op defaults installed
+ *       {@link org.flixelgdx.file.FlixelNoopFile FlixelNoopFile}: safe no-op defaults installed
  *       before a backend is ready. All reads return empty content and {@code exists()} returns
  *       {@code false}, so headless tests and early startup code never crash.</li>
  * </ul>
@@ -29,15 +29,15 @@
  * preference-aware root. Pick the one that matches where the data lives:
  *
  * <ul>
- *   <li>{@link org.flixelgdx.file.FlixelFiles#internal(String) internal} - assets bundled with
+ *   <li>{@link org.flixelgdx.file.FlixelFiles#internal(String) internal}: assets bundled with
  *       the game (the {@code assets/} folder). This is the right root for images, sounds, fonts,
  *       and data files that ship with the build.</li>
- *   <li>{@link org.flixelgdx.file.FlixelFiles#classpath(String) classpath} - resources embedded on
+ *   <li>{@link org.flixelgdx.file.FlixelFiles#classpath(String) classpath}: resources embedded on
  *       the Java classpath. Used as a fallback on desktop when assets are packaged inside a JAR.</li>
- *   <li>{@link org.flixelgdx.file.FlixelFiles#external(String) external} - files under the user's
+ *   <li>{@link org.flixelgdx.file.FlixelFiles#external(String) external}: files under the user's
  *       home directory, for files that must survive game reinstalls. Game save data has its own
  *       storage seam instead; see {@link org.flixelgdx.save.FlixelSaveHandler FlixelSaveHandler}.</li>
- *   <li>{@link org.flixelgdx.file.FlixelFiles#local(String) local} - files relative to the working
+ *   <li>{@link org.flixelgdx.file.FlixelFiles#local(String) local}: files relative to the working
  *       directory where the application was started. Handy for developer tooling and debug output.</li>
  *   <li>{@link org.flixelgdx.file.FlixelFiles#absolute(String) absolute} - a file named by its
  *       full OS path. Use sparingly; prefer the other roots when the location is predictable.</li>

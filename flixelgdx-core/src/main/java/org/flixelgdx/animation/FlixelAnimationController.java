@@ -47,7 +47,7 @@ import java.util.Comparator;
  * {@code .play(...)}, etc. Decouples animation timing from rendering and physics.
  *
  * <p>Optionally link a {@link FlixelAnimationStateMachine} via {@link #setStateMachine} so the
- * machine is ticked automatically inside {@link #update(float)} - no separate machine update call
+ * machine is ticked automatically inside {@link #update(float)}: no separate machine update call
  * would be needed in your game loop.
  *
  * <h2>Mixing in a Sparrow atlas</h2>

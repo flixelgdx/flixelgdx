@@ -474,9 +474,9 @@ public final class Flixel {
    * <p>Key constants are defined in {@link FlixelKey}. Pass any of
    * those constants to the methods below:
    * <ul>
-   *   <li>{@link FlixelKeyInputManager#pressed(int)} - {@code true} while the key is held down.</li>
-   *   <li>{@link FlixelKeyInputManager#justPressed(int)} - {@code true} on the first frame the key is pressed.</li>
-   *   <li>{@link FlixelKeyInputManager#justReleased(int)} - {@code true} on the first frame the key is released.</li>
+   *   <li>{@link FlixelKeyInputManager#pressed(int)}: {@code true} while the key is held down.</li>
+   *   <li>{@link FlixelKeyInputManager#justPressed(int)}: {@code true} on the first frame the key is pressed.</li>
+   *   <li>{@link FlixelKeyInputManager#justReleased(int)}: {@code true} on the first frame the key is released.</li>
    * </ul>
    *
    * <p>Example:

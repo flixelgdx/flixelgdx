@@ -44,7 +44,7 @@ import org.jetbrains.annotations.Nullable;
  * that fire when the tween starts, updates each frame, or finishes ({@link #setOnStart},
  * {@link #setOnUpdate}, {@link #setOnComplete}).
  *
- * <p>All setters return {@code this}, so you can chain them in a single expression. Example - moving
+ * <p>All setters return {@code this}, so you can chain them in a single expression. Example of moving
  * a sprite's x position from its current location to 400 over half a second with a smooth ease and
  * a completion log:
  *

@@ -6,13 +6,13 @@
  * how much engine integration you need, there are five types to choose from:
  *
  * <ul>
- *   <li>{@link org.flixelgdx.group.FlixelGroupable FlixelGroupable} - the base interface; any
+ *   <li>{@link org.flixelgdx.group.FlixelGroupable FlixelGroupable}: the base interface; any
  *       container with add, remove, clear, and snapshot iteration. Not tied to the FlixelGDX
  *       lifecycle.</li>
  *   <li>{@link org.flixelgdx.group.FlixelGroup FlixelGroup} - a concrete, framework-agnostic
  *       member list backed by a {@link org.flixelgdx.collections.FlixelArray FlixelArray}.
  *       Works with any type; update and draw are the caller's responsibility.</li>
- *   <li>{@link org.flixelgdx.group.FlixelBasicGroupable FlixelBasicGroupable} - extends
+ *   <li>{@link org.flixelgdx.group.FlixelBasicGroupable FlixelBasicGroupable}: extends
  *       {@link org.flixelgdx.group.FlixelGroupable FlixelGroupable} for
  *       {@link org.flixelgdx.functional.IFlixelBasic IFlixelBasic} members; adds dead-member
  *       queries and optional destroy-on-remove.</li>
@@ -126,10 +126,10 @@
  *   <li>{@link org.flixelgdx.group.FlixelSpriteGroup.RotationMode#INDIVIDUAL INDIVIDUAL}
  *       (default) - applies the rotation delta to each sprite's own rotation; no positional
  *       changes occur.</li>
- *   <li>{@link org.flixelgdx.group.FlixelSpriteGroup.RotationMode#WHEEL WHEEL} - repositions
+ *   <li>{@link org.flixelgdx.group.FlixelSpriteGroup.RotationMode#WHEEL WHEEL}: repositions
  *       sprites evenly around the group center each frame at the configured radius; useful for
  *       orbiting bullet patterns.</li>
- *   <li>{@link org.flixelgdx.group.FlixelSpriteGroup.RotationMode#ORBIT ORBIT} - rotates each
+ *   <li>{@link org.flixelgdx.group.FlixelSpriteGroup.RotationMode#ORBIT ORBIT}: rotates each
  *       sprite's position around the group origin like a rigid body, also adjusting each
  *       sprite's own angle.</li>
  * </ul>

@@ -8,7 +8,7 @@
  * behaves identically on desktop, Android, web, and native images. It is not a validating parser
  * and does not handle namespaces, which game data formats do not need.
  *
- * <h2>Example - reading a Sparrow atlas</h2>
+ * <h2>Example of reading a Sparrow atlas</h2>
  * <pre>{@code
  * String xml = Flixel.files.internal("images/hero.xml").readString();
  * FlixelXmlElement root = FlixelXml.parse(xml);

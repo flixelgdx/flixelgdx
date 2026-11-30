@@ -5,16 +5,16 @@
  * <h2>Key types</h2>
  *
  * <ul>
- *   <li>{@link org.flixelgdx.input.mouse.FlixelMouseInputManager FlixelMouseInputManager} - the
+ *   <li>{@link org.flixelgdx.input.mouse.FlixelMouseInputManager FlixelMouseInputManager}: the
  *       main manager, on {@link org.flixelgdx.Flixel#mouse Flixel.mouse}.</li>
- *   <li>{@link org.flixelgdx.input.mouse.FlixelMouseButton FlixelMouseButton} - integer constants
+ *   <li>{@link org.flixelgdx.input.mouse.FlixelMouseButton FlixelMouseButton}: integer constants
  *       for the five standard mouse buttons.</li>
- *   <li>{@link org.flixelgdx.input.mouse.FlixelMouseIconManager FlixelMouseIconManager} - interface
+ *   <li>{@link org.flixelgdx.input.mouse.FlixelMouseIconManager FlixelMouseIconManager}: interface
  *       for changing the OS cursor at runtime, reachable via
  *       {@link org.flixelgdx.input.mouse.FlixelMouseInputManager#icons Flixel.mouse.icons}.</li>
- *   <li>{@link org.flixelgdx.input.mouse.FlixelMouseCursor FlixelMouseCursor} - enumeration of
+ *   <li>{@link org.flixelgdx.input.mouse.FlixelMouseCursor FlixelMouseCursor}: enumeration of
  *       preset system cursor shapes.</li>
- *   <li>{@link org.flixelgdx.input.mouse.FlixelNoopMouseIconManager FlixelNoopMouseIconManager} -
+ *   <li>{@link org.flixelgdx.input.mouse.FlixelNoopMouseIconManager FlixelNoopMouseIconManager}:
  *       the safe default installed before a backend provides its own implementation.</li>
  * </ul>
  *

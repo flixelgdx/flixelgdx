@@ -3,7 +3,7 @@
  *
  * <p>The central display object is {@link org.flixelgdx.text.FlixelText FlixelText}, which
  * extends {@link org.flixelgdx.FlixelSprite FlixelSprite} so that text can be placed in states
- * and groups like any other sprite - with full tinting, rotation, scaling, and
+ * and groups like any other sprite, with full tinting, rotation, scaling, and
  * {@link org.flixelgdx.tween.FlixelTween FlixelTween} support.
  *
  * <h2>Quick start</h2>

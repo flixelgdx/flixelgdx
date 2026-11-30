@@ -9,12 +9,12 @@
  *
  * <h2>Common tween types</h2>
  * <ul>
- *   <li>Arbitrary object properties - {@link org.flixelgdx.tween.FlixelTween FlixelTween.tween(...)}</li>
- *   <li>Raw numeric values - {@link org.flixelgdx.tween.FlixelTween FlixelTween.num(...)}</li>
- *   <li>Color transitions - {@link org.flixelgdx.tween.FlixelTween FlixelTween.color(...)}</li>
- *   <li>Angle rotation - {@link org.flixelgdx.tween.FlixelTween FlixelTween.angle(...)}</li>
- *   <li>Screen shake - {@link org.flixelgdx.tween.FlixelTween FlixelTween.shake(...)}</li>
- *   <li>Visibility flicker - {@link org.flixelgdx.tween.FlixelTween FlixelTween.flicker(...)}</li>
+ *   <li>Arbitrary object properties: {@link org.flixelgdx.tween.FlixelTween FlixelTween.tween(...)}</li>
+ *   <li>Raw numeric values: {@link org.flixelgdx.tween.FlixelTween FlixelTween.num(...)}</li>
+ *   <li>Color transitions: {@link org.flixelgdx.tween.FlixelTween FlixelTween.color(...)}</li>
+ *   <li>Angle rotation: {@link org.flixelgdx.tween.FlixelTween FlixelTween.angle(...)}</li>
+ *   <li>Screen shake: {@link org.flixelgdx.tween.FlixelTween FlixelTween.shake(...)}</li>
+ *   <li>Visibility flicker: {@link org.flixelgdx.tween.FlixelTween FlixelTween.flicker(...)}</li>
  *   <li>Linear, quad, cubic, circular, and multipoint motion paths</li>
  * </ul>
  *

@@ -88,7 +88,7 @@ public class FlixelAndroidInputDevice extends FlixelBaseInputDevice {
    */
   private static final int MAX_POINTERS = 10;
 
-  // Parallel primitive arrays for the ring buffer - no allocation per event.
+  // Parallel primitive arrays for the ring buffer; no allocation per event.
   private final int[] types = new int[CAPACITY];
   private final int[] pointers = new int[CAPACITY];
   private final int[] xs = new int[CAPACITY];

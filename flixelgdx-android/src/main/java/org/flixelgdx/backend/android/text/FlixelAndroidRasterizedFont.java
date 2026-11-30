@@ -74,7 +74,7 @@ class FlixelAndroidRasterizedFont implements FlixelRasterizedFont {
   FlixelAndroidRasterizedFont(Typeface typeface, float pixelHeight) {
     // Build and calibrate the paint.
     // Android's ascent is negative (above baseline) and descent is positive (below baseline).
-    // We want ascent - (-ascent) = descent - ascent = pixelHeight after calibration.
+    // We want pixelHeight to equal descent minus ascent after calibration.
     paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     paint.setSubpixelText(true);
     paint.setHinting(Paint.HINTING_OFF);
@@ -83,7 +83,7 @@ class FlixelAndroidRasterizedFont implements FlixelRasterizedFont {
     paint.setTextSize(pixelHeight);
 
     Paint.FontMetrics fm = paint.getFontMetrics();
-    // rawSpan = descent - ascent (ascent < 0, so span > 0).
+    // rawSpan = descent minus ascent (ascent < 0, so span > 0).
     float rawSpan = fm.descent - fm.ascent;
     if (rawSpan > 0f) {
       paint.setTextSize(pixelHeight * pixelHeight / rawSpan);

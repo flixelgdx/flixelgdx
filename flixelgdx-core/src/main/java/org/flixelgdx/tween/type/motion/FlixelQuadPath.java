@@ -31,7 +31,7 @@ import org.flixelgdx.tween.settings.FlixelTweenSettings;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Chain of quadratic Bézier segments: control points are {@code start, control, end, control, end, ...}
+ * Chain of quadratic Bezier segments: control points are {@code start, control, end, control, end, ...}
  * (odd total count, at least three points).
  */
 public class FlixelQuadPath extends FlixelMotion {

@@ -15,19 +15,19 @@
  * <h2>Key types</h2>
  *
  * <ul>
- *   <li>{@link org.flixelgdx.input.action.FlixelAction} - base class. Holds the action name, hold-repeat timing, an optional
+ *   <li>{@link org.flixelgdx.input.action.FlixelAction}: base class. Holds the action name, hold-repeat timing, an optional
  *       callback, and an {@code active} flag.</li>
- *   <li>{@link org.flixelgdx.input.action.FlixelActionDigital} - boolean action. True when any bound
+ *   <li>{@link org.flixelgdx.input.action.FlixelActionDigital}: boolean action. True when any bound
  *       {@link org.flixelgdx.input.action.FlixelDigitalBinding} fires.</li>
  *   <li>{@link org.flixelgdx.input.action.FlixelActionAnalog} - 2D vector action. Sums bound {@link org.flixelgdx.input.action.FlixelAnalogBinding}
  *       contributors, then clamps the result to a unit vector.</li>
- *   <li>{@link org.flixelgdx.input.action.FlixelDigitalBinding} - connects a key, mouse button, or gamepad button to a
+ *   <li>{@link org.flixelgdx.input.action.FlixelDigitalBinding}: connects a key, mouse button, or gamepad button to a
  *       {@link org.flixelgdx.input.action.FlixelActionDigital}.</li>
- *   <li>{@link org.flixelgdx.input.action.FlixelAnalogBinding} - connects a key half or gamepad axis to one component of a
+ *   <li>{@link org.flixelgdx.input.action.FlixelAnalogBinding}: connects a key half or gamepad axis to one component of a
  *       {@link org.flixelgdx.input.action.FlixelActionAnalog}.</li>
- *   <li>{@link org.flixelgdx.input.action.FlixelActionSet} - groups actions together, drives their update/endFrame cycle,
+ *   <li>{@link org.flixelgdx.input.action.FlixelActionSet}: groups actions together, drives their update/endFrame cycle,
  *       and owns their lifecycle.</li>
- *   <li>{@link org.flixelgdx.input.action.FlixelActionSets} - global registry; {@link org.flixelgdx.FlixelGame FlixelGame}
+ *   <li>{@link org.flixelgdx.input.action.FlixelActionSets}: global registry; {@link org.flixelgdx.FlixelGame FlixelGame}
  *       calls {@link org.flixelgdx.input.action.FlixelActionSets#update(float) update()} and
  *       {@link org.flixelgdx.input.action.FlixelActionSets#endFrameAll() endFrameAll()} automatically each frame.</li>
  * </ul>

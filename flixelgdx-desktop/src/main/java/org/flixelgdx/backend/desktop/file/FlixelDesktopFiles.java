@@ -35,13 +35,13 @@ import java.io.File;
  *
  * <p>Each root maps to a real directory on disk (or the classpath):
  * <ul>
- *   <li>{@link #internal(String)} - the {@code assets/} folder next to the working directory,
+ *   <li>{@link #internal(String)}: the {@code assets/} folder next to the working directory,
  *     the standard place bundled game assets live during development. Falls back to the classpath
  *     when the on-disk file is missing, so a packaged JAR still finds its assets.</li>
- *   <li>{@link #classpath(String)} - resources on the Java classpath.</li>
- *   <li>{@link #external(String)} - the user's home directory.</li>
- *   <li>{@link #local(String)} - the working directory.</li>
- *   <li>{@link #absolute(String)} - an absolute filesystem path.</li>
+ *   <li>{@link #classpath(String)}: resources on the Java classpath.</li>
+ *   <li>{@link #external(String)}: the user's home directory.</li>
+ *   <li>{@link #local(String)}: the working directory.</li>
+ *   <li>{@link #absolute(String)}: an absolute filesystem path.</li>
  * </ul>
  *
  * <p>Every root except {@link #internal(String)} comes from {@link FlixelJvmFiles}, which Android

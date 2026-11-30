@@ -110,7 +110,7 @@ public class FlixelAnimateSprite extends FlixelSprite {
 
   /**
    * The default file name for every spritemap {@code .png} / {@code .json}
-   * loaded with {@link #addSpritemapAndAnimation(FlixelFile)}. Do not include an extension - the
+   * loaded with {@link #addSpritemapAndAnimation(FlixelFile)}. Do not include an extension; the
    * loader appends the right one. Default value is {@code "spritemap1"}.
    */
   @NotNull
@@ -118,7 +118,7 @@ public class FlixelAnimateSprite extends FlixelSprite {
 
   /**
    * The default file name for every animation {@code .json} data
-   * loaded with {@link #addSpritemapAndAnimation(FlixelFile)}. Do not include {@code .json} - the
+   * loaded with {@link #addSpritemapAndAnimation(FlixelFile)}. Do not include {@code .json}: the
    * loader appends it. Default value is {@code "Animation"}.
    */
   @NotNull

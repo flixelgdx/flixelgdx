@@ -28,7 +28,7 @@ import org.flixelgdx.math.FlixelMath;
 import org.flixelgdx.tween.settings.FlixelTweenSettings;
 import org.jetbrains.annotations.Nullable;
 
-/** Cubic Bézier motion (two control points). */
+/** Cubic Bezier motion (two control points). */
 public class FlixelCubicMotion extends FlixelMotion {
 
   private float p0x;

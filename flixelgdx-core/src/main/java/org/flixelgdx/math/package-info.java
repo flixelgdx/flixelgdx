@@ -10,7 +10,7 @@
  * {@link org.flixelgdx.math.FlixelAffine FlixelAffine}. Together they cover the arithmetic,
  * geometry, and randomness game code needs without reaching outside the framework.
  *
- * <h2>Static helpers - FlixelMath</h2>
+ * <h2>Static helpers: FlixelMath</h2>
  * <p>All methods are allocation-free and safe to call inside update and render loops. Common
  * patterns:
  *
@@ -29,7 +29,7 @@
  * float dy = FlixelMath.sin(angle) * speed;
  * }</pre>
  *
- * <h2>Randomness - FlixelRandom</h2>
+ * <h2>Randomness: FlixelRandom</h2>
  * <p>{@link org.flixelgdx.math.FlixelRandom FlixelRandom} is a seedable generator. The global
  * instance is {@link org.flixelgdx.Flixel#random Flixel.random}; create a local one with a
  * fixed seed for reproducible procedural generation:
@@ -66,7 +66,7 @@
  *       {@link org.flixelgdx.math.FlixelPointRange FlixelPointRange} - a start and an end that
  *       something blends between as it ages.</li>
  *   <li>{@link org.flixelgdx.math.FlixelRangeBounds FlixelRangeBounds} and
- *       {@link org.flixelgdx.math.FlixelPointRangeBounds FlixelPointRangeBounds} - the recipe for
+ *       {@link org.flixelgdx.math.FlixelPointRangeBounds FlixelPointRangeBounds}: the recipe for
  *       a range: bounds for the start, bounds for the end, and an optional easing curve.</li>
  * </ul>
  *

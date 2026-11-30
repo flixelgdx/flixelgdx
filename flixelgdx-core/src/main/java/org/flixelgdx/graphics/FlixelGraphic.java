@@ -47,10 +47,10 @@ import java.util.Objects;
  *
  * <h2>Owned vs path-keyed graphics</h2>
  * <ul>
- *   <li><b>Path-keyed</b> - Created from a file path (e.g. {@code "images/player.png"}).
+ *   <li><b>Path-keyed</b>: Created from a file path (e.g. {@code "images/player.png"}).
  *     The texture lives in the asset manager cache until {@link FlixelAssetManager#unload(String)}
  *     is called explicitly.</li>
- *   <li><b>Owned</b> - Created with a dedicated {@link FlixelTexture} (e.g. from
+ *   <li><b>Owned</b>: Created with a dedicated {@link FlixelTexture} (e.g. from
  *     {@link FlixelSprite#makeGraphic}). The texture is destroyed directly when the graphic is
  *     evicted. {@link #isOwned()} is {@code true}.</li>
  * </ul>

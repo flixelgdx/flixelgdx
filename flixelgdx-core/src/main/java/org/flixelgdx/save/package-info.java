@@ -12,17 +12,17 @@
  * <p>Every save session follows the same three steps: bind, read/write, then flush.
  *
  * <ol>
- *   <li><b>Bind</b> - call {@link org.flixelgdx.save.FlixelSave#bind(String, String) FlixelSave.bind(...)}
+ *   <li><b>Bind</b>: call {@link org.flixelgdx.save.FlixelSave#bind(String, String) FlixelSave.bind(...)}
  *     to open a named save file. Binding also loads any previously saved data automatically, so you can
  *     start reading immediately after binding.</li>
- *   <li><b>Read and write</b> - access entries through the public
+ *   <li><b>Read and write</b>: access entries through the public
  *     {@link org.flixelgdx.save.FlixelSave#data FlixelSave.data} map, or use the typed convenience
  *     methods ({@link org.flixelgdx.save.FlixelSave#getInt(String, int) getInt(...)},
  *     {@link org.flixelgdx.save.FlixelSave#getFloat(String, float) getFloat(...)},
  *     {@link org.flixelgdx.save.FlixelSave#getBool(String, boolean) getBool(...)},
  *     {@link org.flixelgdx.save.FlixelSave#getString(String, String) getString(...)})
  *     when reading values back.</li>
- *   <li><b>Flush</b> - call {@link org.flixelgdx.save.FlixelSave#flush() FlixelSave.flush()} to
+ *   <li><b>Flush</b>: call {@link org.flixelgdx.save.FlixelSave#flush() FlixelSave.flush()} to
  *     write the current state of {@code data} to storage. Nothing is saved until you flush.</li>
  * </ol>
  *
@@ -103,11 +103,11 @@
  * what happened:
  *
  * <ul>
- *   <li>{@link org.flixelgdx.save.FlixelSaveStatus#EMPTY FlixelSaveStatus.EMPTY} - no file
+ *   <li>{@link org.flixelgdx.save.FlixelSaveStatus#EMPTY FlixelSaveStatus.EMPTY}: no file
  *     existed yet (for example on a first launch), or the file was empty.</li>
- *   <li>{@link org.flixelgdx.save.FlixelSaveStatus#OK FlixelSaveStatus.OK} - data was
+ *   <li>{@link org.flixelgdx.save.FlixelSaveStatus#OK FlixelSaveStatus.OK}: data was
  *     loaded or last flushed successfully.</li>
- *   <li>{@link org.flixelgdx.save.FlixelSaveStatus#ERROR FlixelSaveStatus.ERROR} - the file
+ *   <li>{@link org.flixelgdx.save.FlixelSaveStatus#ERROR FlixelSaveStatus.ERROR}: the file
  *     existed but could not be parsed, or the last flush failed.</li>
  * </ul>
  *

@@ -462,7 +462,7 @@ public abstract class FlixelTween implements FlixelPoolable {
   }
 
   /**
-   * Quadratic Bézier motion (one control point). Same timing rules as {@link #linearMotion}. If {@code useDuration} is
+   * Quadratic Bezier motion (one control point). Same timing rules as {@link #linearMotion}. If {@code useDuration} is
    * true, {@code durationOrSpeed} is seconds; otherwise pixels per second along the approximated curve length.
    *
    * @param target The target to move.
@@ -497,7 +497,7 @@ public abstract class FlixelTween implements FlixelPoolable {
   }
 
   /**
-   * Cubic Bézier motion. {@code (p0x, p0y)} through {@code (p3x, p3y)} with control points {@code (p1x, p1y)} and
+   * Cubic Bezier motion. {@code (p0x, p0y)} through {@code (p3x, p3y)} with control points {@code (p1x, p1y)} and
    * {@code (p2x,p2y)}.
    *
    * @param target The target to move.
@@ -568,7 +568,7 @@ public abstract class FlixelTween implements FlixelPoolable {
   }
 
   /**
-   * Chain of quadratic Bézier segments. Points are {@code start, control, end, control, end, ...} (odd vertex count, at least
+   * Chain of quadratic Bezier segments. Points are {@code start, control, end, control, end, ...} (odd vertex count, at least
    * three points and six floats minimum).
    *
    * @param target The target to move.
@@ -830,7 +830,7 @@ public abstract class FlixelTween implements FlixelPoolable {
    * or {@link FlixelTweenType#PINGPONG PINGPONG} tweens, since those
    * repeat indefinitely and never reach a true final completion.
    *
-   * <p>Example - three tweens that run one after another:
+   * <p>Example of three tweens that run one after another:
    *
    * <pre>{@code
    * FlixelTween.tween(sprite, new FlixelTweenSettings()

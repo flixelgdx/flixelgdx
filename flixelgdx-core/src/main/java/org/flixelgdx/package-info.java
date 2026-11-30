@@ -365,13 +365,13 @@
  * layer on top of the previous one, like Russian nesting dolls:
  *
  * <ul>
- *   <li>{@link org.flixelgdx.FlixelBasic FlixelBasic} - the smallest doll. It can be updated and
+ *   <li>{@link org.flixelgdx.FlixelBasic FlixelBasic}: the smallest doll. It can be updated and
  *       drawn, and it carries four on/off flags (below). It has no position. Use it directly for
  *       invisible "manager" objects that need to tick every frame.</li>
- *   <li>{@link org.flixelgdx.FlixelObject FlixelObject} - adds a position, a size (its hitbox),
+ *   <li>{@link org.flixelgdx.FlixelObject FlixelObject}: adds a position, a size (its hitbox),
  *       an angle, and built-in physics: velocity, acceleration, drag, and collisions. It still has
  *       no picture. Use it for invisible trigger zones and walls.</li>
- *   <li>{@link org.flixelgdx.FlixelSprite FlixelSprite} - adds a picture: an image, animations,
+ *   <li>{@link org.flixelgdx.FlixelSprite FlixelSprite}: adds a picture: an image, animations,
  *       scale, color tint, transparency, flipping, and blend modes. This is the class you will use
  *       the most by far.</li>
  * </ul>
@@ -426,28 +426,28 @@
  * <ul>
  *   <li>{@link org.flixelgdx.Flixel#switchState(java.util.function.Supplier) Flixel.switchState(...)}
  *       - move to another state (screen).</li>
- *   <li>{@link org.flixelgdx.Flixel#keys Flixel.keys} - the keyboard.</li>
- *   <li>{@link org.flixelgdx.Flixel#mouse Flixel.mouse} - the mouse.</li>
- *   <li>{@link org.flixelgdx.Flixel#touches Flixel.touches} - touch screens.</li>
- *   <li>{@link org.flixelgdx.Flixel#gamepads Flixel.gamepads} - controllers.</li>
- *   <li>{@link org.flixelgdx.Flixel#sound Flixel.sound} - sound effects and music.</li>
- *   <li>{@link org.flixelgdx.Flixel#files Flixel.files} - open files from the assets folder and
+ *   <li>{@link org.flixelgdx.Flixel#keys Flixel.keys}: the keyboard.</li>
+ *   <li>{@link org.flixelgdx.Flixel#mouse Flixel.mouse}: the mouse.</li>
+ *   <li>{@link org.flixelgdx.Flixel#touches Flixel.touches}: touch screens.</li>
+ *   <li>{@link org.flixelgdx.Flixel#gamepads Flixel.gamepads}: controllers.</li>
+ *   <li>{@link org.flixelgdx.Flixel#sound Flixel.sound}: sound effects and music.</li>
+ *   <li>{@link org.flixelgdx.Flixel#files Flixel.files}: open files from the assets folder and
  *       other locations.</li>
- *   <li>{@link org.flixelgdx.Flixel#assets Flixel.assets} - preload and cache images, sounds, and
+ *   <li>{@link org.flixelgdx.Flixel#assets Flixel.assets}: preload and cache images, sounds, and
  *       data.</li>
- *   <li>{@link org.flixelgdx.Flixel#cameras Flixel.cameras} - the list of active cameras.</li>
+ *   <li>{@link org.flixelgdx.Flixel#cameras Flixel.cameras}: the list of active cameras.</li>
  *   <li>{@link org.flixelgdx.Flixel#save Flixel.save} - a ready-to-use save file.</li>
- *   <li>{@link org.flixelgdx.Flixel#locale Flixel.locale} - translated text for the player's language.</li>
- *   <li>{@link org.flixelgdx.Flixel#random Flixel.random} - random numbers, booleans, and
+ *   <li>{@link org.flixelgdx.Flixel#locale Flixel.locale}: translated text for the player's language.</li>
+ *   <li>{@link org.flixelgdx.Flixel#random Flixel.random}: random numbers, booleans, and
  *       picks.</li>
  *   <li>{@link org.flixelgdx.Flixel#log Flixel.log}, plus the shortcuts
  *       {@code Flixel.info(...)}, {@code Flixel.warn(...)}, {@code Flixel.error(...)}, and
- *       {@code Flixel.debug(...)} - logging.</li>
- *   <li>{@link org.flixelgdx.Flixel#debug Flixel.debug} - watches and console commands for the
+ *       {@code Flixel.debug(...)}: logging.</li>
+ *   <li>{@link org.flixelgdx.Flixel#debug Flixel.debug}: watches and console commands for the
  *       remote debugger.</li>
- *   <li>{@link org.flixelgdx.Flixel#window Flixel.window} - the game window (title, fullscreen,
+ *   <li>{@link org.flixelgdx.Flixel#window Flixel.window}: the game window (title, fullscreen,
  *       and so on).</li>
- *   <li>{@link org.flixelgdx.Flixel.Signals Flixel.Signals} - global events such as "a state is
+ *   <li>{@link org.flixelgdx.Flixel.Signals Flixel.Signals}: global events such as "a state is
  *       about to switch" or "the game is being suspended."</li>
  *   <li>{@link org.flixelgdx.Flixel#collide(org.flixelgdx.FlixelBasic, org.flixelgdx.FlixelBasic)
  *       Flixel.collide(...)} and
@@ -675,10 +675,10 @@
  * let the framework do the math. Every {@code FlixelObject} has:
  *
  * <ul>
- *   <li><b>Velocity</b> - speed in pixels per second. The object moves by itself.</li>
- *   <li><b>Acceleration</b> - change in velocity per second. Gravity is just a constant downward
+ *   <li><b>Velocity</b>: speed in pixels per second. The object moves by itself.</li>
+ *   <li><b>Acceleration</b>: change in velocity per second. Gravity is just a constant downward
  *       acceleration.</li>
- *   <li><b>Drag</b> - slows the object down when it is not accelerating, like friction.</li>
+ *   <li><b>Drag</b>: slows the object down when it is not accelerating, like friction.</li>
  *   <li><b>Max velocity</b> - a speed limit.</li>
  * </ul>
  *
@@ -766,7 +766,7 @@
  * <p>There are three group types, from simplest to fanciest:
  *
  * <ul>
- *   <li>{@link org.flixelgdx.group.FlixelGroup FlixelGroup} - just an organized list. You drive it
+ *   <li>{@link org.flixelgdx.group.FlixelGroup FlixelGroup}: just an organized list. You drive it
  *       yourself.</li>
  *   <li>{@link org.flixelgdx.group.FlixelBasicGroup FlixelBasicGroup} - a list of game objects that
  *       updates and draws its members. This is the everyday choice.</li>
@@ -1016,7 +1016,7 @@
  *   <li>{@code Flixel.files.internal("images/player.png")} - inside your {@code assets/} folder.
  *       This is what you want 95% of the time.</li>
  *   <li>{@code Flixel.files.external(...)} - in the user's home directory.</li>
- *   <li>{@code Flixel.files.local(...)}, {@code absolute(...)}, and {@code classpath(...)} - for
+ *   <li>{@code Flixel.files.local(...)}, {@code absolute(...)}, and {@code classpath(...)}: for
  *       less common cases.</li>
  * </ul>
  *
@@ -1401,29 +1401,29 @@
  * has its own guide:
  *
  * <ul>
- *   <li>{@link org.flixelgdx.animation animation} - spritesheets, Sparrow atlases, Adobe Animate
+ *   <li>{@link org.flixelgdx.animation animation}: spritesheets, Sparrow atlases, Adobe Animate
  *       rigs, and animation state machines.</li>
- *   <li>{@link org.flixelgdx.group group} - group types, iteration, sorting, and recycling.</li>
- *   <li>{@link org.flixelgdx.input input} - every input device and the action system.</li>
- *   <li>{@link org.flixelgdx.audio audio} - sounds, music, groups, and effects.</li>
- *   <li>{@link org.flixelgdx.asset asset} and {@link org.flixelgdx.file file} - loading, caching,
+ *   <li>{@link org.flixelgdx.group group}: group types, iteration, sorting, and recycling.</li>
+ *   <li>{@link org.flixelgdx.input input}: every input device and the action system.</li>
+ *   <li>{@link org.flixelgdx.audio audio}: sounds, music, groups, and effects.</li>
+ *   <li>{@link org.flixelgdx.asset asset} and {@link org.flixelgdx.file file}: loading, caching,
  *       and file locations.</li>
- *   <li>{@link org.flixelgdx.tween tween} and {@link org.flixelgdx.timer timer} - every tween type
+ *   <li>{@link org.flixelgdx.tween tween} and {@link org.flixelgdx.timer timer}: every tween type
  *       and ease.</li>
- *   <li>{@link org.flixelgdx.text text} - fonts and text layout.</li>
- *   <li>{@link org.flixelgdx.particle particle} - emitters and particles.</li>
- *   <li>{@link org.flixelgdx.physics physics} - the broad phase behind overlap and collide
+ *   <li>{@link org.flixelgdx.text text}: fonts and text layout.</li>
+ *   <li>{@link org.flixelgdx.particle particle}: emitters and particles.</li>
+ *   <li>{@link org.flixelgdx.physics physics}: the broad phase behind overlap and collide
  *       checks.</li>
- *   <li>{@link org.flixelgdx.graphics graphics} - shaders, blend modes, and rendering.</li>
- *   <li>{@link org.flixelgdx.math math} and {@link org.flixelgdx.util util} - vectors, rectangles,
+ *   <li>{@link org.flixelgdx.graphics graphics}: shaders, blend modes, and rendering.</li>
+ *   <li>{@link org.flixelgdx.math math} and {@link org.flixelgdx.util util}: vectors, rectangles,
  *       random numbers, colors, and helpers.</li>
- *   <li>{@link org.flixelgdx.collections collections} - the garbage-free collections.</li>
- *   <li>{@link org.flixelgdx.save save} and {@link org.flixelgdx.json json} - saving and
+ *   <li>{@link org.flixelgdx.collections collections}: the garbage-free collections.</li>
+ *   <li>{@link org.flixelgdx.save save} and {@link org.flixelgdx.json json}: saving and
  *       serialization.</li>
- *   <li>{@link org.flixelgdx.signal signal} - events.</li>
- *   <li>{@link org.flixelgdx.debug debug} and {@link org.flixelgdx.logging logging} - the remote
+ *   <li>{@link org.flixelgdx.signal signal}: events.</li>
+ *   <li>{@link org.flixelgdx.debug debug} and {@link org.flixelgdx.logging logging}: the remote
  *       debugger and logging.</li>
- *   <li>{@link org.flixelgdx.backend backend} - for power users who want to replace a platform
+ *   <li>{@link org.flixelgdx.backend backend}: for power users who want to replace a platform
  *       service or add a platform.</li>
  * </ul>
  *

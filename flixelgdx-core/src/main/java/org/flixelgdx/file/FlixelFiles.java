@@ -37,13 +37,13 @@ import org.jetbrains.annotations.NotNull;
  * The roots mirror the standard places a game keeps data:
  *
  * <ul>
- *   <li>{@link #internal(String)} - assets bundled with the game (the {@code assets/} folder). This
+ *   <li>{@link #internal(String)}: assets bundled with the game (the {@code assets/} folder). This
  *       is what most game code wants for images, sounds, fonts, and data files.</li>
- *   <li>{@link #classpath(String)} - resources packaged on the Java classpath. Used as a fallback on
+ *   <li>{@link #classpath(String)}: resources packaged on the Java classpath. Used as a fallback on
  *       desktop, where running from a JAR embeds assets as classpath resources.</li>
- *   <li>{@link #external(String)} - files under the user's home directory, for content that
+ *   <li>{@link #external(String)}: files under the user's home directory, for content that
  *       outlives a single run. Save data has its own seam; see {@code FlixelSave.defaultHandler}.</li>
- *   <li>{@link #local(String)} - files relative to where the application was started.</li>
+ *   <li>{@link #local(String)}: files relative to where the application was started.</li>
  *   <li>{@link #absolute(String)} - a file named by its full path on the underlying file system.</li>
  * </ul>
  *

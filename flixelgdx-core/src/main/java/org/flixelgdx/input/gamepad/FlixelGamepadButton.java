@@ -38,8 +38,8 @@ import java.util.Objects;
  *
  * <p>Two special sentinels are provided:
  * <ul>
- *   <li>{@link #ANY} - matches any button in queries that support wildcard checks.
- *   <li>{@link #NONE} - matches no button; returned by queries that find no result.
+ *   <li>{@link #ANY}: matches any button in queries that support wildcard checks.
+ *   <li>{@link #NONE}: matches no button; returned by queries that find no result.
  * </ul>
  *
  * <p>Example:

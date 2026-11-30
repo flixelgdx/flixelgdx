@@ -9,10 +9,10 @@
  * <p>The package has two main classes:
  *
  * <ul>
- *   <li>{@link org.flixelgdx.particle.FlixelEmitter FlixelEmitter} - the fountain. It owns a fixed
+ *   <li>{@link org.flixelgdx.particle.FlixelEmitter FlixelEmitter}: the fountain. It owns a fixed
  *       number of particles, launches them in bursts or over time, rolls a random look and motion
  *       for each one, and updates and draws them all.</li>
- *   <li>{@link org.flixelgdx.particle.FlixelParticle FlixelParticle} - one drop. It is a regular
+ *   <li>{@link org.flixelgdx.particle.FlixelParticle FlixelParticle}: one drop. It is a regular
  *       {@link org.flixelgdx.FlixelSprite FlixelSprite} with a lifespan, so everything a sprite can
  *       do, a particle can do too. Subclass it when you need custom behavior.</li>
  * </ul>
@@ -116,11 +116,11 @@
  * zero spawns everything from a single point.
  *
  * <ul>
- *   <li>{@link org.flixelgdx.particle.FlixelEmitterShape#RECTANGLE RECTANGLE} - anywhere inside
+ *   <li>{@link org.flixelgdx.particle.FlixelEmitterShape#RECTANGLE RECTANGLE}: anywhere inside
  *       the box. Stretch it across the top of the screen for rain.</li>
- *   <li>{@link org.flixelgdx.particle.FlixelEmitterShape#CIRCLE CIRCLE} - anywhere inside the
+ *   <li>{@link org.flixelgdx.particle.FlixelEmitterShape#CIRCLE CIRCLE}: anywhere inside the
  *       circle that fits the box, spread evenly over its area.</li>
- *   <li>{@link org.flixelgdx.particle.FlixelEmitterShape#RING RING} - in a band just inside the
+ *   <li>{@link org.flixelgdx.particle.FlixelEmitterShape#RING RING}: in a band just inside the
  *       circle's edge, as wide as {@code ringThickness}.</li>
  * </ul>
  *

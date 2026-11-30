@@ -249,7 +249,7 @@ public final class FlixelAndroidLauncher {
    * Lifecycle callbacks that route Android activity events to the runner.
    *
    * <p>Only events for the specific activity that launched the game are handled; all others are
-   * ignored. Window focus changes cannot be intercepted here - they are handled by overriding
+   * ignored. Window focus changes cannot be intercepted here; they are handled by overriding
    * {@code onWindowFocusChanged} in the activity itself. Game code that needs focus notifications
    * should override the activity method or use {@link Flixel#autoPause}.
    *

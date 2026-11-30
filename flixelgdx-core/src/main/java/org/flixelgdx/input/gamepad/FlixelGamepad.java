@@ -52,7 +52,7 @@ public interface FlixelGamepad {
    * Returns a human-readable device name (for example {@code "Xbox Wireless Controller"}); never {@code null}.
    *
    * <p>Useful as a fallback in resolvers when VID/PID are unavailable, but avoid matching on names
-   * alone - they vary across drivers and OS versions.
+   * alone; they vary across drivers and OS versions.
    *
    * @return The gamepad's display name, never {@code null}.
    */
