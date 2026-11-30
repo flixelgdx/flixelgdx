@@ -5,6 +5,10 @@ plugins {
   id("io.github.stringdotjar.jlint")
 }
 
+jlint {
+  typed = true
+}
+
 java {
   toolchain {
     languageVersion = JavaLanguageVersion.of(25)
