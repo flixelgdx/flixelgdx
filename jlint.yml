@@ -113,6 +113,8 @@ rules:
     require-type-params: true
     require-return: true
     require-throws: false
+    scope: public
+    skip-overrides: true
 
   # Link to types with their short name and an import. Package descriptions cannot import the types they link to.
   short-links:
@@ -123,12 +125,6 @@ rules:
   spelling-locale:
     level: error
     language: en-US
-
-# Findings that already existed when jlint replaced Checkstyle. They are all doc-tags findings on private and
-# package-private methods and on methods that override another one: the rule has no visibility option yet, and
-# Checkstyle only checked public methods and skipped overrides. Fix an entry and run `./gradlew jlintBaseline`
-# to shrink the file.
-baseline: jlint-baseline.yml
 
 # Generated at build time and replaced on every build, and the test sources, which Checkstyle never covered.
 exclude:
