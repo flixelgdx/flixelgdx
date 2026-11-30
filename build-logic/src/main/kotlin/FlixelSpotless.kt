@@ -11,7 +11,7 @@ import java.io.File
  * @param rootDir The root project directory, used to locate the Eclipse formatter config.
  */
 fun JavaExtension.flixelRules(rootDir: File) {
-  eclipse("4.33").configFile(File(rootDir, "gradle/spotless/eclipse-formatter.xml"))
+  eclipse("4.33").configFile(File(rootDir, "gradle/spotless/eclipse-formatter.prefs"))
   importOrder("com", "org", "io", "java", "javax", "jdk", "", "\\#")
   removeUnusedImports()
   endWithNewline()
