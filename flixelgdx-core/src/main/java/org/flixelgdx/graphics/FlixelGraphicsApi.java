@@ -58,7 +58,6 @@ public final class FlixelGraphicsApi {
   private static final FlixelMap<String, FlixelGraphicsApi> REGISTRY = new FlixelMap<>();
 
   /** The desktop OpenGL renderer. */
-  @SuppressWarnings("jlint:field-layout")
   public static final FlixelGraphicsApi OPENGL = of("OpenGL");
 
   /** The embedded or mobile OpenGL ES renderer. */

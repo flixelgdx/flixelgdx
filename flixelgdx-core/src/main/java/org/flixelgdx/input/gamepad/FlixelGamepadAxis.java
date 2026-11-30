@@ -56,7 +56,6 @@ public final class FlixelGamepadAxis {
   private static final FlixelMap<String, FlixelGamepadAxis> REGISTRY = new FlixelMap<>();
 
   /** Horizontal axis of the left analog stick. Negative = left, positive = right. */
-  @SuppressWarnings("jlint:field-layout")
   public static final FlixelGamepadAxis LEFT_X = of("LeftX");
 
   /** Vertical axis of the left analog stick. Negative = up, positive = down. */

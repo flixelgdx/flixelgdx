@@ -86,13 +86,11 @@ rules:
     allow-in: ["flixelgdx-json-processor/**"]
     message: "Do not use the standard Java collection {type}; use a FlixelGDX collection (FlixelArray, FlixelMap, and so on) instead."
 
-  # Every public type and method needs a documentation comment. Simple getters and setters are exempt.
-  # Constructors are left out because typed analysis also reports the constructors that the compiler generates
-  # for classes and records that do not declare one.
+  # Every public type, method and constructor needs a documentation comment. Simple getters and setters are exempt.
   missing-javadoc:
     level: error
     scope: public
-    kinds: [types, methods]
+    kinds: [types, methods, constructors]
     skip-overrides: true
     skip-simple-accessors: true
 
@@ -233,23 +231,8 @@ overrides:
       banned-apis:
         level: error
         message: "The API '{api}' does not exist on Android; use another approach."
-        # Entries name types and members, because a whole package cannot be listed. The foreign function and
-        # classfile packages are covered by their entry types, which any use of them has to name.
         apis:
-          - java.lang.foreign.Arena
-          - java.lang.foreign.MemorySegment
-          - java.lang.foreign.Linker
-          - java.lang.foreign.SymbolLookup
-          - java.lang.foreign.FunctionDescriptor
-          - java.lang.foreign.ValueLayout
-          - java.lang.foreign.MemoryLayout
-          - java.lang.foreign.SegmentAllocator
-          - java.lang.foreign.AddressLayout
-          - java.lang.foreign.GroupLayout
-          - java.lang.foreign.StructLayout
-          - java.lang.foreign.UnionLayout
-          - java.lang.foreign.SequenceLayout
-          - java.lang.foreign.PaddingLayout
+          - java.lang.foreign.**
           - java.lang.ScopedValue
           - java.util.concurrent.StructuredTaskScope
           - java.lang.Thread#ofVirtual
@@ -257,21 +240,7 @@ overrides:
           - java.lang.Thread#isVirtual
           - java.util.concurrent.Executors#newVirtualThreadPerTaskExecutor
           - java.lang.Thread#threadId
-          - java.lang.classfile.ClassFile
-          - java.lang.classfile.ClassModel
-          - java.lang.classfile.ClassBuilder
-          - java.lang.classfile.CodeBuilder
-          - java.lang.classfile.CodeModel
-          - java.lang.classfile.MethodModel
-          - java.lang.classfile.MethodBuilder
-          - java.lang.classfile.FieldModel
-          - java.lang.classfile.FieldBuilder
-          - java.lang.classfile.ClassTransform
-          - java.lang.classfile.CodeTransform
-          - java.lang.classfile.MethodTransform
-          - java.lang.classfile.FieldTransform
-          - java.lang.classfile.Opcode
-          - java.lang.classfile.Label
+          - java.lang.classfile.**
           - java.util.SequencedCollection#getFirst
           - java.util.SequencedCollection#getLast
           - java.util.SequencedCollection#reversed
@@ -284,9 +253,9 @@ overrides:
           - java.util.HexFormat
           - java.util.Locale#of
 
-# Findings that already existed when each rule was adopted. A recorded finding no longer fails or warns, but a new
-# one does. The file holds:
-#   - doc-tags: methods that are not public or that override another method, which Checkstyle never checked
+# Findings that already existed when each rule was adopted. A recorded finding no longer warns, but a new one does.
+# The file holds:
+#   - field-layout: the registries that must be declared before the constants that register in them
 #   - member-order and overload-order: members that are not in the order AGENTS.md describes
 #   - hot-path-allocation and iterator-in-hot-path: allocations and iterators inside loops of setup and loading code
 # Fix an entry and run `./gradlew jlintBaseline` to shrink the file.

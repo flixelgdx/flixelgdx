@@ -61,7 +61,6 @@ public final class FlixelPlatform {
   private static final FlixelMap<String, FlixelPlatform> REGISTRY = new FlixelMap<>();
 
   /** A desktop computer (Windows, macOS, Linux and similar). */
-  @SuppressWarnings("jlint:field-layout")
   public static final FlixelPlatform DESKTOP = of("Desktop");
 
   /** A web browser. */
