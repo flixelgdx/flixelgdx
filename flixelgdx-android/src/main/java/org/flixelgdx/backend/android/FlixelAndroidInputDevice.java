@@ -141,13 +141,10 @@ public class FlixelAndroidInputDevice extends FlixelBaseInputDevice {
   /** Current Y of the mouse cursor emulated from pointer 0. */
   private int mouseY;
 
-  /** Whether the left mouse button is currently pressed (pointer 0 is down). */
-  private boolean mouseDown;
-
-  // References set by the launcher so the text-input methods can reach the platform.
-
   @Nullable
   private volatile FlixelAndroidSurfaceView surfaceView;
+
+  // References set by the launcher so the text-input methods can reach the platform.
 
   @Nullable
   private volatile Activity activity;
@@ -158,6 +155,9 @@ public class FlixelAndroidInputDevice extends FlixelBaseInputDevice {
    */
   @Nullable
   private volatile FlixelAndroidGamepadProvider gamepadProvider;
+
+  /** Whether the left mouse button is currently pressed (pointer 0 is down). */
+  private boolean mouseDown;
 
   /**
    * Updates the coordinate scale based on the current view and back-buffer dimensions. Call this

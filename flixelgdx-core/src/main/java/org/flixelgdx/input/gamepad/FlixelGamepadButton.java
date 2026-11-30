@@ -58,9 +58,11 @@ import java.util.Objects;
  */
 public final class FlixelGamepadButton {
 
+  // Declared first on purpose: the constants below register themselves in it while the class initializes.
   private static final FlixelMap<String, FlixelGamepadButton> REGISTRY = new FlixelMap<>();
 
   /** Matches no button; returned by queries that find no result. */
+  @SuppressWarnings("jlint:field-layout")
   public static final FlixelGamepadButton NONE = of("__none__");
 
   /** Matches any button in queries that support wildcard checks. */

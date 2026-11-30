@@ -53,6 +53,10 @@ import org.jetbrains.annotations.Nullable;
  */
 public abstract class FlixelSound extends FlixelBasic implements FlixelAsset<FlixelSound> {
 
+  /** Signal dispatched when the sound reaches its end (non-looping). */
+  @NotNull
+  public final FlixelSignal<Void> onComplete = new FlixelSignal<>();
+
   @NotNull
   private final String path;
 
@@ -77,10 +81,6 @@ public abstract class FlixelSound extends FlixelBasic implements FlixelAsset<Fli
   /** Current fade tween, so it can be canceled when starting a new fade. */
   @Nullable
   private FlixelTween fadeTween;
-
-  /** Signal dispatched when the sound reaches its end (non-looping). */
-  @NotNull
-  public final FlixelSignal<Void> onComplete = new FlixelSignal<>();
 
   /** When true, {@link #destroy()} is called when the sound finishes (non-looping). */
   private boolean autoDestroy;

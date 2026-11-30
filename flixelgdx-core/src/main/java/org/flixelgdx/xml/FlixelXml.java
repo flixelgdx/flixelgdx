@@ -157,7 +157,7 @@ public final class FlixelXml {
           textStart = pos;
           continue;
         }
-        // parseElement stopped at a closing tag or the end.
+        // parseElement() stopped at a closing tag or the end.
         int lt = text.indexOf('<', pos);
         if (lt < 0) {
           break;

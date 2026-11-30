@@ -91,6 +91,9 @@ public class FlixelDebugPicker {
   private final FlixelRect drawBounds = new FlixelRect();
   private final Visitor hitTest = this::testHit;
 
+  @Nullable
+  private Object hit;
+
   /**
    * Sets whether objects are measured and hit by their hitbox instead of the area they are drawn in.
    *
@@ -100,9 +103,6 @@ public class FlixelDebugPicker {
    * turns this on so the debugger app shows and picks the same boxes the game collides with.
    */
   public boolean hitboxes;
-
-  @Nullable
-  private Object hit;
 
   /** Creates a picker. */
   public FlixelDebugPicker() {}

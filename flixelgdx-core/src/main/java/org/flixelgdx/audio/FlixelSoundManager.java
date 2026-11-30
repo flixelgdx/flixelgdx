@@ -72,17 +72,17 @@ public class FlixelSoundManager implements FlixelManagers.Manager {
 
   private static final String[] AUDIO_EXTENSIONS = { ".mp3", ".ogg", ".wav", ".flac" };
 
-  private final FlixelSoundFactory factory;
-  private final FlixelArray<FlixelSound> activeSounds = new FlixelArray<>(false, 8);
-  private FlixelSoundGroup sfxGroup;
-
-  private float masterVolume = 1f;
-
   /**
    * The current music that's playing, automatically set by {@link #playMusic}.
    */
   @Nullable
   public FlixelSound music;
+  private final FlixelSoundFactory factory;
+  private final FlixelArray<FlixelSound> activeSounds = new FlixelArray<>(false, 8);
+
+  private FlixelSoundGroup sfxGroup;
+
+  private float masterVolume = 1f;
 
   /**
    * Constructs a new audio manager using the given backend factory.

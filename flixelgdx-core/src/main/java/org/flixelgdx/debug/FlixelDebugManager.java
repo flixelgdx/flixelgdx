@@ -152,16 +152,6 @@ public class FlixelDebugManager implements FlixelManagers.Manager {
    */
   public static FlixelDebugEndpoint defaultEndpoint = FlixelDebugEndpoint.DEFAULT;
 
-  /**
-   * Extra {@link FlixelBatch} instances registered by game code via {@link #trackBatch(FlixelBatch)}.
-   * The framework's own batch is counted separately by the stats feed, so only user-supplied
-   * batches live here.
-   */
-  private final FlixelArray<FlixelBatch> trackedBatches = new FlixelArray<>(false, 4);
-
-  /** Every feed, in the order of the feed list sent to the app. */
-  private final FlixelArray<FlixelDebugFeed> feeds = new FlixelArray<>();
-
   /** The performance feed: frame rate, frame time, draw calls, memory, and the camera. */
   public final FlixelDebugStats stats;
 
@@ -275,6 +265,16 @@ public class FlixelDebugManager implements FlixelManagers.Manager {
    * }</pre>
    */
   public final FlixelDebugPanels panels;
+
+  /**
+   * Extra {@link FlixelBatch} instances registered by game code via {@link #trackBatch(FlixelBatch)}.
+   * The framework's own batch is counted separately by the stats feed, so only user-supplied
+   * batches live here.
+   */
+  private final FlixelArray<FlixelBatch> trackedBatches = new FlixelArray<>(false, 4);
+
+  /** Every feed, in the order of the feed list sent to the app. */
+  private final FlixelArray<FlixelDebugFeed> feeds = new FlixelArray<>();
 
   private FlixelDebugTransport transport = defaultTransport;
   private FlixelDebugEndpoint endpoint = defaultEndpoint;

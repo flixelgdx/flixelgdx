@@ -25,6 +25,7 @@ package org.flixelgdx.json.processor;
 
 import java.io.IOException;
 import java.io.Writer;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -320,7 +321,7 @@ public final class FlixelJsonSerializableProcessor extends AbstractProcessor {
 
   /** Returns the class's non-static, non-transient, non-final, non-private fields, validating types. */
   private List<VariableElement> mappableFields(TypeElement type) {
-    List<VariableElement> result = new java.util.ArrayList<>();
+    List<VariableElement> result = new ArrayList<>();
     for (Element member : type.getEnclosedElements()) {
       if (member.getKind() != ElementKind.FIELD) {
         continue;

@@ -101,6 +101,12 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
   @SuppressWarnings("jlint:naming")
   private static final FlixelRect tempDrawBounds = new FlixelRect();
 
+  /**
+   * Heavy controller object for handling animations. {@code null} until {@link #ensureAnimation()} or assigned directly.
+   */
+  @Nullable
+  public FlixelAnimationController animation;
+
   /** Graphic backing this sprite (shared/cached wrapper around a texture). */
   @Nullable
   protected FlixelGraphic graphic;
@@ -118,12 +124,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
    */
   @Nullable
   protected FlixelArray<FlixelGraphic> secondaryGraphics;
-
-  /**
-   * Heavy controller object for handling animations. {@code null} until {@link #ensureAnimation()} or assigned directly.
-   */
-  @Nullable
-  public FlixelAnimationController animation;
 
   /** The current frame that {@code this} sprite is currently using for drawing. */
   @Nullable
@@ -157,6 +157,9 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
   /** The color tint applied when drawing this sprite. */
   protected final FlixelColor color = new FlixelColor(FlixelColor.WHITE);
 
+  /** The direction this sprite is facing. Useful for automatic flipping. */
+  protected int facing = FlixelDirectionFlags.RIGHT;
+
   /**
    * Blending mode, functions similarly to Photoshop or Gimp, e.g. "multiply", "screen", etc.
    * Defaults to {@link FlixelBlendMode#NORMAL}, which draws with the usual {@code SRC_ALPHA / ONE_MINUS_SRC_ALPHA}
@@ -164,9 +167,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
    */
   @NotNull
   private FlixelBlendMode blendMode = FlixelBlendMode.NORMAL;
-
-  /** The direction this sprite is facing. Useful for automatic flipping. */
-  protected int facing = FlixelDirectionFlags.RIGHT;
 
   /**
    * X offset of the clip rectangle's left edge, in screen pixels from the sprite's drawn left edge.

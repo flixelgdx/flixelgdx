@@ -568,7 +568,7 @@ public class FlixelAnimateSprite extends FlixelSprite {
     boolean clipPushed = false;
     if (hasClip) {
       // Flush pending geometry before switching scissor state so non-clipped sprites that were
-      // batched before this draw call are not retroactively clipped. The clip rect is measured from
+      // batched before this draw() call are not retroactively clipped. The clip rect is measured from
       // the scaled rig's top-left corner.
       batch.flush();
       float clipScreenX = (wx - getOffsetX()) + ox * (1f - Math.abs(sx)) + getClipRectX() * Math.abs(sx);

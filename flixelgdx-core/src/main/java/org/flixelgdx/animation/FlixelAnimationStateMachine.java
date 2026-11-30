@@ -107,6 +107,13 @@ import org.jetbrains.annotations.Nullable;
  */
 public class FlixelAnimationStateMachine implements FlixelDestroyable, FlixelUpdatable {
 
+  /**
+   * Fired with the new state name whenever the machine moves to a different state. Not fired for a
+   * no-op {@link #setState} call that targets the current state.
+   */
+  @NotNull
+  public final FlixelSignal<String> onStateChanged = new FlixelSignal<>();
+
   /** The controller whose clips this machine plays. */
   @NotNull
   private final FlixelAnimationController controller;
@@ -129,13 +136,6 @@ public class FlixelAnimationStateMachine implements FlixelDestroyable, FlixelUpd
 
   /** Seconds remaining before {@link #pendingState} is entered. */
   private float pendingTimer;
-
-  /**
-   * Fired with the new state name whenever the machine moves to a different state. Not fired for a
-   * no-op {@link #setState} call that targets the current state.
-   */
-  @NotNull
-  public final FlixelSignal<String> onStateChanged = new FlixelSignal<>();
 
   /**
    * Creates a machine that drives the given sprite's {@link FlixelAnimationController}.

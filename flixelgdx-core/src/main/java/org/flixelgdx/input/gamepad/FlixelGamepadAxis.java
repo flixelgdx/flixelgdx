@@ -52,9 +52,11 @@ import java.util.Objects;
  */
 public final class FlixelGamepadAxis {
 
+  // Declared first on purpose: the constants below register themselves in it while the class initializes.
   private static final FlixelMap<String, FlixelGamepadAxis> REGISTRY = new FlixelMap<>();
 
   /** Horizontal axis of the left analog stick. Negative = left, positive = right. */
+  @SuppressWarnings("jlint:field-layout")
   public static final FlixelGamepadAxis LEFT_X = of("LeftX");
 
   /** Vertical axis of the left analog stick. Negative = up, positive = down. */

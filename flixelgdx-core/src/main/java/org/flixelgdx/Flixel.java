@@ -287,15 +287,6 @@ public final class Flixel {
   public static FlixelLogger log = new FlixelDefaultLogger(FlixelLogMode.SIMPLE);
 
   /**
-   * Automatically applies the globally set {@link #setAntialiasing(boolean) antialiasing} value for any
-   * member added to the current {@link FlixelState}.
-   *
-   * <p>Note that when this value is set to {@code true}, any {@link FlixelSprite}'s / {@link FlixelAntialiasable}'s
-   * antialiasing property will be ignored.
-   */
-  public static boolean applyAntialiasingOnStateAdd = false;
-
-  /**
    * The active {@link FlixelGame} instance driving the game lifecycle.
    *
    * <p>This reference is set during {@link #start(FlixelGame, FlixelGameRunner)} before any other system is
@@ -971,6 +962,25 @@ public final class Flixel {
   public static FlixelRuntimeDevice runtime = FlixelNoopRuntimeDevice.INSTANCE;
 
   /**
+   * Global timescale applied to the game's update loop each frame.
+   *
+   * <p>{@code 1f} is normal speed; values below {@code 1f} slow the game down, values above {@code 1f} speed it up.
+   * The raw platform delta is clamped to [{@link #MIN_ELAPSED}, {@link #MAX_ELAPSED}] first, then multiplied by
+   * this value before being stored in the active game and passed to {@code update()}. All systems that read
+   * {@link #getElapsed()} (such as physics, animations, tweens, timers, and camera follow) are affected uniformly.
+   */
+  public static float timeScale = 1f;
+
+  /**
+   * Automatically applies the globally set {@link #setAntialiasing(boolean) antialiasing} value for any
+   * member added to the current {@link FlixelState}.
+   *
+   * <p>Note that when this value is set to {@code true}, any {@link FlixelSprite}'s / {@link FlixelAntialiasable}'s
+   * antialiasing property will be ignored.
+   */
+  public static boolean applyAntialiasingOnStateAdd = false;
+
+  /**
    * Whether the game should pause audio and throttle the frame rate when the window loses focus.
    *
    * <p>When {@code true} (the default), audio is paused and the update loop suspends whenever the
@@ -981,16 +991,6 @@ public final class Flixel {
    * that on mobile if this is {@code false}, audio will keep playing when the app is not focused.
    */
   public static boolean autoPause = true;
-
-  /**
-   * Global timescale applied to the game's update loop each frame.
-   *
-   * <p>{@code 1f} is normal speed; values below {@code 1f} slow the game down, values above {@code 1f} speed it up.
-   * The raw platform delta is clamped to [{@link #MIN_ELAPSED}, {@link #MAX_ELAPSED}] first, then multiplied by
-   * this value before being stored in the active game and passed to {@code update()}. All systems that read
-   * {@link #getElapsed()} (such as physics, animations, tweens, timers, and camera follow) are affected uniformly.
-   */
-  public static float timeScale = 1f;
 
   /**
    * World bounds used by {@link #overlap} and {@link #collide} for broad-phase culling.

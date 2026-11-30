@@ -54,9 +54,11 @@ import java.util.Objects;
  */
 public final class FlixelGraphicsApi {
 
+  // Declared first on purpose: the constants below register themselves in it while the class initializes.
   private static final FlixelMap<String, FlixelGraphicsApi> REGISTRY = new FlixelMap<>();
 
   /** The desktop OpenGL renderer. */
+  @SuppressWarnings("jlint:field-layout")
   public static final FlixelGraphicsApi OPENGL = of("OpenGL");
 
   /** The embedded or mobile OpenGL ES renderer. */

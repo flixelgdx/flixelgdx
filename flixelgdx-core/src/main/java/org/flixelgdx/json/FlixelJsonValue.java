@@ -27,6 +27,8 @@ import org.flixelgdx.collections.FlixelArray;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Iterator;
+
 /**
  * One node of a parsed JSON document: an object, array, string, number, boolean, or null.
  *
@@ -330,7 +332,7 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
    */
   @NotNull
   @Override
-  public java.util.Iterator<FlixelJsonValue> iterator() {
+  public Iterator<FlixelJsonValue> iterator() {
     if (children == null) {
       children = new FlixelArray<>(0);
     }

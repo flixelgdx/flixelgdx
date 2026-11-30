@@ -57,9 +57,11 @@ import java.util.Objects;
  */
 public final class FlixelPlatform {
 
+  // Declared first on purpose: the constants below register themselves in it while the class initializes.
   private static final FlixelMap<String, FlixelPlatform> REGISTRY = new FlixelMap<>();
 
   /** A desktop computer (Windows, macOS, Linux and similar). */
+  @SuppressWarnings("jlint:field-layout")
   public static final FlixelPlatform DESKTOP = of("Desktop");
 
   /** A web browser. */

@@ -53,26 +53,11 @@ public class FlixelObject extends FlixelBasic implements FlixelDebugDrawable, Fl
    */
   public static final float SEPARATE_BIAS = 4f;
 
-  /** X position of the upper left corner of this object in world space. */
-  private float x;
-
-  /** Y position of the upper left corner of this object in world space. */
-  private float y;
-
-  /** The width of this object's hitbox. */
-  private float width;
-
-  /** The height of this object's hitbox. */
-  private float height;
-
   /** X position at the start of the current frame, before motion. */
   protected float lastX;
 
   /** Y position at the start of the current frame, before motion. */
   protected float lastY;
-
-  /** The angle (in degrees) of this object. Does not affect collision. */
-  private float angle = 0f;
 
   /** Horizontal velocity in pixels per second. */
   protected float velocityX = 0f;
@@ -172,6 +157,21 @@ public class FlixelObject extends FlixelBasic implements FlixelDebugDrawable, Fl
    * of collision state.
    */
   protected float[] debugColorOverride = null;
+
+  /** X position of the upper left corner of this object in world space. */
+  private float x;
+
+  /** Y position of the upper left corner of this object in world space. */
+  private float y;
+
+  /** The width of this object's hitbox. */
+  private float width;
+
+  /** The height of this object's hitbox. */
+  private float height;
+
+  /** The angle (in degrees) of this object. Does not affect collision. */
+  private float angle = 0f;
 
   /** When {@code true}, {@link #updateMotion(float)} runs each frame. */
   protected boolean moves = true;

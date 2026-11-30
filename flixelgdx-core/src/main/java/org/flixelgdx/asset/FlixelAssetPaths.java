@@ -31,7 +31,7 @@ import java.util.Objects;
  * Canonical path helpers for internal asset keys used with {@link FlixelAssetManager} and the
  * file system.
  *
- * <p>Accidentally duplicated slashes (for example {@code "ui//mainmenu/bg.png"}) or backslashe
+ * <p>Accidentally duplicated slashes (for example {@code "ui//mainmenu/bg.png"}) or backslashes
  * can confuse loaders, especially on HTML backends where manifest paths often match internal keys
  * literally.
  *

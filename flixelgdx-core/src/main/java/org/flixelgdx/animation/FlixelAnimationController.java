@@ -57,6 +57,14 @@ import java.util.Comparator;
  */
 public class FlixelAnimationController implements FlixelUpdatable {
 
+  /** Dispatched when the visible keyframe index changes. */
+  @NotNull
+  public final FlixelSignal<FlixelAnimationFrameSignalData> onFrameChanged = new FlixelSignal<>();
+
+  /** Dispatched once when a non-looping clip reaches its end, or when looping is turned off at end. */
+  @NotNull
+  public final FlixelSignal<FlixelAnimationFrameSignalData> onAnimationFinished = new FlixelSignal<>();
+
   /** The sprite that owns {@code this} animation controller. */
   @NotNull
   private final FlixelSprite owner;
@@ -93,14 +101,6 @@ public class FlixelAnimationController implements FlixelUpdatable {
 
   /** The last dispatched frame index. */
   private int lastDispatchedFrameIndex = -1;
-
-  /** Dispatched when the visible keyframe index changes. */
-  @NotNull
-  public final FlixelSignal<FlixelAnimationFrameSignalData> onFrameChanged = new FlixelSignal<>();
-
-  /** Dispatched once when a non-looping clip reaches its end, or when looping is turned off at end. */
-  @NotNull
-  public final FlixelSignal<FlixelAnimationFrameSignalData> onAnimationFinished = new FlixelSignal<>();
 
   /** The current frame signal data to prevent allocation of a new object every time. */
   private final FlixelAnimationFrameSignalData currentFrameSignalData =

@@ -163,11 +163,11 @@ public abstract class FlixelTween implements FlixelPoolable {
   /** Whether this tween is currently paused. */
   public boolean paused = false;
 
-  /** Whether this tween is currently active. */
-  protected boolean active = false;
-
   /** Whether this tween has finished tweening. */
   public boolean finished = false;
+
+  /** Whether this tween is currently active. */
+  protected boolean active = false;
 
   /** Whether this tween is tweening backwards. */
   protected boolean backward = false;
@@ -621,7 +621,7 @@ public abstract class FlixelTween implements FlixelPoolable {
    * Updates {@code this} tween by the given delta time.
    *
    * <p>If you wish to change how a tween's values are updated, then consider looking at
-   * {@link FlixelTween#updateTweenValues}
+   * {@link FlixelTween#updateTweenValues}.
    *
    * @param elapsed The amount of time that has passed since the last update.
    */
