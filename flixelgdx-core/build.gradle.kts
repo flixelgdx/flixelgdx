@@ -44,6 +44,3 @@ spotless {
   }
 }
 
-tasks.named<Checkstyle>("checkstyleMain") {
-  exclude("**/FlixelVersion.java")
-}

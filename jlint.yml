@@ -1,0 +1,137 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/stringdotjar/jlint/master/docs/jlint.schema.json
+#
+# jlint configuration for FlixelGDX.
+#
+# Formatting belongs to Spotless and the HTML validity of Javadoc belongs to doclint. This file owns the
+# structural and documentation rules that neither of them covers. Every rule is listed explicitly and runs at
+# error level, so a clean `./gradlew jlintCheck` means the whole rule set passed.
+
+# Start from nothing so that no preset rule turns on without a decision written down here.
+extends: []
+
+java: 25
+
+docs:
+  language: en-US
+
+rules:
+  # Modifier keywords must follow the order public, protected, private, abstract, static, final, and so on.
+  modifier-order: error
+
+  # Remove modifiers that the context already implies, such as public on interface methods.
+  redundant-modifier: error
+
+  # Every if, else, for, while and do body must be a block.
+  need-braces: error
+
+  # Long literals must end in an uppercase L, because a lowercase l reads like the digit 1.
+  upper-ell: error
+
+  # Declare one variable per statement to keep diffs readable. A for loop header may still declare several.
+  one-var-per-declaration: error
+
+  # Standard Java naming conventions. A static final field that holds a mutable object (a singleton such as
+  # Flixel.random, a signal or a private cache) is not a constant, so it keeps lowerCamelCase and opts out
+  # with @SuppressWarnings("jlint:naming") on that field.
+  naming:
+    level: error
+    patterns:
+      package: "^[a-z]+(\\.[a-zA-Z_][a-zA-Z0-9_]*)*$"
+      class: "^[A-Z][a-zA-Z0-9]*$"
+      interface: "^[A-Z][a-zA-Z0-9]*$"
+      enum: "^[A-Z][a-zA-Z0-9]*$"
+      record: "^[A-Z][a-zA-Z0-9]*$"
+      annotation: "^[A-Z][a-zA-Z0-9]*$"
+      method: "^[a-z][a-zA-Z0-9]*$"
+      field: "^[a-z][a-zA-Z0-9]*$"
+      static-field: "^[a-z][a-zA-Z0-9]*$"
+      constant: "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$"
+      parameter: "^[a-z][a-zA-Z0-9]*$"
+      lambda-parameter: "^[a-z][a-zA-Z0-9]*$"
+      catch-parameter: "^(e|t|ex|[a-z][a-z][a-zA-Z]+)$"
+      local: "^([a-z][a-zA-Z0-9]*|_)$"
+      local-final: "^([a-z][a-zA-Z0-9]*|_)$"
+      pattern-variable: "^([a-z][a-zA-Z0-9]*|_)$"
+      record-component: "^[a-z][a-zA-Z0-9]*$"
+      type-parameter: "^[A-Z]$"
+
+  # Switches use arrow labels (case X -> ...), which cannot fall through by accident and work for both switch
+  # statements and switch expressions.
+  banned-syntax:
+    level: error
+    constructs: [colon-case]
+
+  # Standard Java collection implementations allocate garbage and use more memory than the lean FlixelGDX
+  # collections. The java.util interfaces (List, Map, Collection) and the utility classes (Arrays, Collections,
+  # Objects) are not banned.
+  banned-types:
+    level: error
+    types:
+      - java.util.ArrayList
+      - java.util.HashMap
+      - java.util.HashSet
+      - java.util.LinkedList
+      - java.util.TreeMap
+      - java.util.TreeSet
+      - java.util.LinkedHashMap
+      - java.util.LinkedHashSet
+      - java.util.ArrayDeque
+      - java.util.Vector
+      - java.util.Stack
+      - java.util.Hashtable
+      - java.util.EnumMap
+      - java.util.EnumSet
+      - java.util.WeakHashMap
+      - java.util.IdentityHashMap
+    allow-in: ["flixelgdx-json-processor/**"]
+    message: "Do not use the standard Java collection {type}; use a FlixelGDX collection (FlixelArray, FlixelMap, and so on) instead."
+
+  # Every public type, method and constructor needs a documentation comment. Simple getters and setters are exempt.
+  missing-javadoc:
+    level: error
+    scope: public
+    kinds: [types, methods, constructors]
+    skip-overrides: true
+    skip-simple-accessors: true
+
+  # Reject empty @param, @return, @throws and @deprecated descriptions.
+  non-empty-tags: error
+
+  # Keep the block tags in the order @param, @return, @throws, @exception, @deprecated.
+  tag-order:
+    level: error
+    order: [param, return, throws, exception, deprecated]
+
+  # The first sentence of every documentation comment is a summary that ends with a period.
+  summary-sentence:
+    level: error
+    single-sentence: false
+
+  # Documented methods list every parameter and the return value.
+  doc-tags:
+    level: error
+    require-type-params: true
+    require-return: true
+    require-throws: false
+
+  # Link to types with their short name and an import. Package descriptions cannot import the types they link to.
+  short-links:
+    level: error
+    allow-in: ["**/package-info.java"]
+
+  # Use American English spelling in comments and documentation.
+  spelling-locale:
+    level: error
+    language: en-US
+
+# Findings that already existed when jlint replaced Checkstyle. They are all doc-tags findings on private and
+# package-private methods and on methods that override another one: the rule has no visibility option yet, and
+# Checkstyle only checked public methods and skipped overrides. Fix an entry and run `./gradlew jlintBaseline`
+# to shrink the file.
+baseline: jlint-baseline.yml
+
+# Generated at build time and replaced on every build, and the test sources, which Checkstyle never covered.
+exclude:
+  - "**/build/**"
+  - "**/FlixelVersion.java"
+  - "**/src/test/**"
