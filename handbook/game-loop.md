@@ -151,7 +151,7 @@ they stop with the state.
       4. The camera draws its effects on top (flash and fade).
       5. If the camera has a shader, its picture is run through the shader.
    3. Global shaders, if any, run over the combined picture.
-   4. Every manager runs `drawOverlay(...)` on top of everything. The global overlay draws here.
+   4. The global overlay (`Flixel.overlay`) draws on top of everything, while it is on.
    5. The picture is stretched to fill the window.
 
    Managers with a later order than the renderer draw straight on top of the finished picture.
@@ -259,11 +259,11 @@ public void onFocusLost() {
 
 When a whole system has to follow the game from start to finish (a library, an achievement tracker, a networking
 layer), make it a **manager**. A manager is like a passenger on a train: once it boards, it rides through every stop
-of the loop without the game having to know about it. Implement `FlixelManagers.Manager`, override only the hooks you
+of the loop without the game having to know about it. Implement `FlixelManager`, override only the hooks you
 need (every hook has an empty default), and register it in `Flixel.managers`:
 
 ```java
-public class AchievementManager implements FlixelManagers.Manager {
+public class AchievementManager implements FlixelManager {
 
   @Override
   public void update(float elapsed) {
@@ -280,7 +280,7 @@ Flixel.boot.afterStart(() -> Flixel.managers.add(new AchievementManager()));
 ```
 
 Managers run from the lowest `getOrder()` to the highest, and `destroy()` runs in the reverse order. The framework's own
-systems are managers too, at the orders named by the `ORDER_*` constants of `FlixelManagers.Manager`: assets, fonts,
+systems are managers too, at the orders named by the `ORDER_*` constants of `FlixelManager`: assets, fonts,
 the renderer, the cameras, the overlay, keys, mouse, touches, gamepads, input actions, the debugger, tweens, timers,
 and sound, in that order. They are spaced
 apart so yours can slip in between, for example `ORDER_ACTIONS + 50` to read this frame's input before the debugger

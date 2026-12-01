@@ -149,7 +149,7 @@ call into a fixed series of steps.
 Think of a theater. The **state** is the play on stage, and it is the only thing `FlixelGame` runs itself: it updates
 the state chain, draws it when asked, switches it with `Flixel.switchState(...)`, and pauses it. Everything else is
 the **crew**: input, sound, the cameras, the renderer, the debugger. Each crew member is a **manager**, an object that
-implements `FlixelManagers.Manager` and sits in the registry `Flixel.managers`. At every step of the lifecycle, the game
+implements `FlixelManager` and sits in the registry `Flixel.managers`. At every step of the lifecycle, the game
 calls the matching hook on every manager, next to the matching [signal](signals.md):
 
 ```
@@ -166,7 +166,7 @@ FlixelGame.draw(batch)
   managers.preDraw(...)
   managers.draw(...)          the renderer draws every camera; inside it:
                                 drawCamera(...) once per camera, after the state drew on it
-                                drawOverlay(...) on top of everything
+                                the global overlay (Flixel.overlay) on top of everything
   managers.postDraw(...)      debugger hitboxes, straight onto the window
 
 FlixelGame.endFrame()
