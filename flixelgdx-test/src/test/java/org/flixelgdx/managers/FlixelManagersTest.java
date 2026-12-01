@@ -21,8 +21,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx;
+package org.flixelgdx.managers;
 
+import org.flixelgdx.Flixel;
+import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.backend.FlixelProfiler;
 import org.flixelgdx.graphics.FlixelBatch;
 import org.flixelgdx.signal.FlixelSignalData.StateSwitchSignalData;
@@ -39,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class FlixelManagersTest {
+public class FlixelManagersTest {
 
   private FlixelManagers managers;
   private StringBuilder log;
@@ -211,7 +213,6 @@ class FlixelManagersTest {
     managers.preDraw(batch);
     managers.draw(batch);
     managers.drawCamera(camera, batch);
-    managers.drawOverlay(batch);
     managers.postDraw(batch);
     managers.endFrame();
     managers.resize(640, 360);
@@ -226,7 +227,7 @@ class FlixelManagersTest {
     managers.destroy();
 
     assertEquals(
-        "m.create m.beginFrame m.preUpdate m.update m.postUpdate m.preDraw m.draw m.drawCamera m.drawOverlay "
+        "m.create m.beginFrame m.preUpdate m.update m.postUpdate m.preDraw m.draw m.drawCamera "
             + "m.postDraw m.endFrame m.resize(640x360) m.onFocusLost m.onFocusGained m.onMinimized m.onSuspended "
             + "m.onPaused(false) m.preStateSwitch m.onStateSwitch m.postStateSwitch m.destroy ",
         log.toString());
@@ -319,12 +320,12 @@ class FlixelManagersTest {
 
   @Test
   void nullArgumentsAreRejected() {
-    assertThrows(NullPointerException.class, () -> managers.add((FlixelManagers.Manager) null));
+    assertThrows(NullPointerException.class, () -> managers.add((FlixelManager) null));
     assertThrows(NullPointerException.class, () -> managers.add(null, 0));
-    assertThrows(NullPointerException.class, () -> managers.remove((FlixelManagers.Manager) null));
-    assertThrows(NullPointerException.class, () -> managers.remove((Supplier<FlixelManagers.Manager>) null));
-    assertFalse(managers.contains((FlixelManagers.Manager) null));
-    assertFalse(managers.contains((Supplier<FlixelManagers.Manager>) null));
+    assertThrows(NullPointerException.class, () -> managers.remove((FlixelManager) null));
+    assertThrows(NullPointerException.class, () -> managers.remove((Supplier<FlixelManager>) null));
+    assertFalse(managers.contains((FlixelManager) null));
+    assertFalse(managers.contains((Supplier<FlixelManager>) null));
   }
 
   @Test
@@ -380,31 +381,31 @@ class FlixelManagersTest {
 
   @Test
   void theDefaultsOfTheManagerInterfaceDoNothing() {
-    FlixelManagers.Manager manager = new FlixelManagers.Manager() {
+    FlixelManager manager = new FlixelManager() {
     };
-    assertEquals(FlixelManagers.Manager.ORDER_DEFAULT, manager.getOrder());
+    assertEquals(FlixelManager.ORDER_DEFAULT, manager.getOrder());
     assertTrue(manager.isPausable());
     assertEquals("flixel.manager", manager.getName());
     managers.add(manager);
     managers.create();
     managers.update(0f);
-    managers.drawOverlay(new RecordingBatch());
+    managers.draw(new RecordingBatch());
     managers.destroy();
     assertEquals(1, managers.getSize());
   }
 
-  static class Recorder implements FlixelManagers.Manager {
+  public static class Recorder implements FlixelManager {
 
-    final String name;
-    final StringBuilder log;
-    int order;
-    float lastElapsed;
-    FlixelBatch lastBatch;
-    FlixelCamera lastCamera;
-    StateSwitchSignalData lastData;
-    boolean pausable = true;
+    public final String name;
+    public final StringBuilder log;
+    public int order;
+    public float lastElapsed;
+    public FlixelBatch lastBatch;
+    public FlixelCamera lastCamera;
+    public StateSwitchSignalData lastData;
+    public boolean pausable = true;
 
-    Recorder(String name, int order, StringBuilder log) {
+    public Recorder(String name, int order, StringBuilder log) {
       this.name = name;
       this.order = order;
       this.log = log;
@@ -464,12 +465,6 @@ class FlixelManagersTest {
       lastCamera = camera;
       lastBatch = batch;
       record("drawCamera");
-    }
-
-    @Override
-    public void drawOverlay(@NotNull FlixelBatch batch) {
-      lastBatch = batch;
-      record("drawOverlay");
     }
 
     @Override

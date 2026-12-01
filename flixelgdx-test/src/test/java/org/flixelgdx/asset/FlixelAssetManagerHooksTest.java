@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.asset;
 
-import org.flixelgdx.FlixelManagers;
+import org.flixelgdx.managers.FlixelManager;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -41,7 +41,7 @@ class FlixelAssetManagerHooksTest {
 
   @Test
   void theAssetsAreCreatedFirstAndDestroyedLast() {
-    assertEquals(FlixelManagers.Manager.ORDER_ASSETS, new FlixelBaseAssetManager().getOrder());
-    assertTrue(FlixelManagers.Manager.ORDER_ASSETS < FlixelManagers.Manager.ORDER_FONTS);
+    assertEquals(FlixelManager.ORDER_ASSETS, new FlixelBaseAssetManager().getOrder());
+    assertTrue(FlixelManager.ORDER_ASSETS < FlixelManager.ORDER_FONTS);
   }
 }

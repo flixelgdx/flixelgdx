@@ -25,7 +25,6 @@ package org.flixelgdx.debug;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.FlixelManagers;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.debug.feeds.FlixelDebugCapture;
@@ -49,6 +48,7 @@ import org.flixelgdx.debug.remote.FlixelDebugTransport;
 import org.flixelgdx.debug.remote.FlixelNoopDebugTransport;
 import org.flixelgdx.debug.ui.FlixelDebugPanels;
 import org.flixelgdx.graphics.FlixelBatch;
+import org.flixelgdx.managers.FlixelManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -136,7 +136,7 @@ import org.jetbrains.annotations.Nullable;
  * another thread, you can use {@link FlixelRuntimeDevice#queueMainThread Flixel.runtime.queueMainThread(...)}
  * and run the debug method there instead.
  */
-public class FlixelDebugManager implements FlixelManagers.Manager {
+public class FlixelDebugManager implements FlixelManager {
 
   /**
    * The transport new managers use to reach the debugger app. A platform launcher sets it before
@@ -362,7 +362,7 @@ public class FlixelDebugManager implements FlixelManagers.Manager {
   /**
    * Takes the input the debugger owns through {@link #updateInput(float)}, every frame in debug mode.
    *
-   * <p>This runs right after the input devices are read (see {@link FlixelManagers.Manager#ORDER_DEBUG}) and before
+   * <p>This runs right after the input devices are read (see {@link FlixelManager#ORDER_DEBUG}) and before
    * the game logic, even while the game is paused.
    *
    * @param elapsed The scaled seconds since the last frame. The debugger uses the real time instead.

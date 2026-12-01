@@ -24,12 +24,12 @@
 package org.flixelgdx.text;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.FlixelManagers;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelMap;
 import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.graphics.FlixelImage;
 import org.flixelgdx.logging.FlixelLogger;
+import org.flixelgdx.managers.FlixelManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -66,7 +66,7 @@ public final class FlixelFontRegistry {
    * {@code Flixel.managers}.
    */
   @SuppressWarnings("jlint:naming")
-  public static final FlixelManagers.Manager MANAGER = new FlixelManagers.Manager() {
+  public static final FlixelManager MANAGER = new FlixelManager() {
 
     @Override
     public int getOrder() {

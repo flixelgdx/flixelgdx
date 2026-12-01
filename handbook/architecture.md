@@ -146,10 +146,12 @@ Seams decide *what* a platform provides. Managers decide *when* each part of the
 runner calls the same few methods on your game (`beginFrame()`, `update(...)`, `draw(...)`, `endFrame()`), and the game turns each
 call into a fixed series of steps.
 
-Think of a theater. The **state** is the play on stage, and it is the only thing `FlixelGame` runs itself: it updates
+This split between one state and many managers is the backbone of the whole framework (see
+[Managers](managers.md) for the user-facing guide). Think of a theater. The **state** is the play on stage, and it is
+the only thing `FlixelGame` runs itself: it updates
 the state chain, draws it when asked, switches it with `Flixel.switchState(...)`, and pauses it. Everything else is
 the **crew**: input, sound, the cameras, the renderer, the debugger. Each crew member is a **manager**, an object that
-implements `FlixelManagers.Manager` and sits in the registry `Flixel.managers`. At every step of the lifecycle, the game
+implements `FlixelManager` and sits in the registry `Flixel.managers`. At every step of the lifecycle, the game
 calls the matching hook on every manager, next to the matching [signal](signals.md):
 
 ```
@@ -166,7 +168,7 @@ FlixelGame.draw(batch)
   managers.preDraw(...)
   managers.draw(...)          the renderer draws every camera; inside it:
                                 drawCamera(...) once per camera, after the state drew on it
-                                drawOverlay(...) on top of everything
+                                the global overlay (Flixel.overlay) on top of everything
   managers.postDraw(...)      debugger hitboxes, straight onto the window
 
 FlixelGame.endFrame()
@@ -196,8 +198,8 @@ reverse, so a manager is always destroyed before the managers it depends on.
 | `ORDER_SOUND`    | -200  | `Flixel.sound`                            | Advances sounds; pauses them with the game and the window. |
 | `ORDER_DEFAULT`  | 0     | Your managers, unless they choose an order | Run after every built-in manager.                       |
 
-The orders are spaced apart so a manager can slip in between two built-in ones (see
-[Extending the Framework](extending-the-framework.md#writing-your-own-manager)).
+The orders are spaced apart so a manager can slip in between two built-in ones. See [Managers](managers.md) for how
+to write and order your own.
 
 ### Pausing
 
