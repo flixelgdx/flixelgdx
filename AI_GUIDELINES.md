@@ -22,7 +22,7 @@ To ensure we have a stable codebase, we ask everyone to follow these simple rule
   okay by us — just let us know beforehand!
 - **Drafting and creating pull requests**. We're going to be very specific about this one. We do **NOT** mean
   "let the AI do everything for you and vibe it out until it works". If you're going to use AI heavily in your
-  workflow, you still need to be able to define a problem, and break a complex situation into smaller pieces.
+  workflow, you still need to be able to define a problem, and breaking that problem into smaller pieces.
   Additionally, we also don't mean you can stuff a bunch of bloat into a single PR. No human being on this
   planet wants to wake up and see a one billion diff on a pull request.  
 
@@ -48,5 +48,5 @@ that's used throughout the organization's repositories, including the base engin
 hooks and agents to get a good idea of the tools we use! The repositories `README` contains more thorough detail
 on what it contains.
 
-Most of our codebases also contain a `.claude` configuration folder that loads the plugin and — for some specific
+Most of our codebases also contain a `.claude/` configuration folder that loads the plugin and — for some specific
 repos — contains special skills or agents that are tailored to that specific codebase.
