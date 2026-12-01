@@ -138,6 +138,13 @@ size. [Graphics and Shaders](graphics-and-shaders.md#three-sizes-design-render-r
 
 ## M
 
+**Manager.** A system that runs for the whole game instead of one screen, such as input, sound, or the cameras. It
+implements `FlixelManager`, sits in `Flixel.managers`, and is called at every step of every frame. Compare *state*.
+[Managers](managers.md)
+
+**Manager order.** The number a manager returns from `getOrder()`. Lower orders run first, and `destroy()` runs in
+reverse. [Managers](managers.md#choosing-an-order)
+
 **MCP.** Model Context Protocol, how AI agents connect to the debugger app's tools.
 [Debugging](debugging.md#letting-an-ai-agent-debug-your-game)
 
@@ -203,7 +210,8 @@ WGSL. [Graphics and Shaders](graphics-and-shaders.md)
 
 **Sprite.** An object with a picture. The class you use most. [Basics, Objects, and Sprites](sprites-and-objects.md)
 
-**State.** One screen of your game, such as a menu or a level. [States and Substates](states-and-substates.md)
+**State.** One screen of your game, such as a menu or a level. Compare *manager*.
+[States and Substates](states-and-substates.md)
 
 **Substate.** A smaller state opened on top of another, such as a pause menu.
 
