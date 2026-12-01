@@ -23,7 +23,6 @@
  */
 package org.flixelgdx;
 
-import org.flixelgdx.FlixelManagers.Manager;
 import org.flixelgdx.asset.FlixelBaseAssetManager;
 import org.flixelgdx.asset.FlixelNoopAssetManager;
 import org.flixelgdx.audio.FlixelSoundManager;
@@ -35,6 +34,8 @@ import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseInputManager;
 import org.flixelgdx.input.touch.FlixelTouchManager;
 import org.flixelgdx.logging.FlixelDefaultLogger;
+import org.flixelgdx.managers.FlixelManager;
+import org.flixelgdx.managers.FlixelManagersTest;
 import org.flixelgdx.signal.FlixelSignal;
 import org.flixelgdx.signal.FlixelSignalData.StateSwitchSignalData;
 import org.flixelgdx.text.FlixelFontRegistry;
@@ -63,9 +64,11 @@ class FlixelBuiltInManagersTest {
   @Test
   void theBuiltInOrdersAreSpacedFromInputToSound() {
     int[] orders = {
-        Manager.ORDER_ASSETS, Manager.ORDER_FONTS, Manager.ORDER_KEYS, Manager.ORDER_MOUSE, Manager.ORDER_TOUCHES,
-        Manager.ORDER_GAMEPADS, Manager.ORDER_ACTIONS, Manager.ORDER_DEBUG, Manager.ORDER_TWEENS, Manager.ORDER_TIMERS,
-        Manager.ORDER_SOUND, Manager.ORDER_DEFAULT
+        FlixelManager.ORDER_ASSETS, FlixelManager.ORDER_FONTS, FlixelManager.ORDER_KEYS, FlixelManager.ORDER_MOUSE,
+        FlixelManager.ORDER_TOUCHES,
+        FlixelManager.ORDER_GAMEPADS, FlixelManager.ORDER_ACTIONS, FlixelManager.ORDER_DEBUG,
+        FlixelManager.ORDER_TWEENS, FlixelManager.ORDER_TIMERS,
+        FlixelManager.ORDER_SOUND, FlixelManager.ORDER_DEFAULT
     };
     for (int i = 1; i < orders.length; i++) {
       assertTrue(orders[i] - orders[i - 1] > 1, "there must be room for a manager between two built-in orders");
@@ -74,15 +77,15 @@ class FlixelBuiltInManagersTest {
 
   @Test
   void everyBuiltInManagerReportsItsOwnOrder() {
-    assertEquals(Manager.ORDER_KEYS, new FlixelKeyInputManager().getOrder());
-    assertEquals(Manager.ORDER_MOUSE, new FlixelMouseInputManager().getOrder());
-    assertEquals(Manager.ORDER_TOUCHES, new FlixelTouchManager().getOrder());
-    assertEquals(Manager.ORDER_GAMEPADS, new FlixelGamepadInputManager().getOrder());
-    assertEquals(Manager.ORDER_ACTIONS, FlixelActionSets.MANAGER.getOrder());
-    assertEquals(Manager.ORDER_FONTS, FlixelFontRegistry.MANAGER.getOrder());
-    assertEquals(Manager.ORDER_TWEENS, FlixelTween.getGlobalManager().getOrder());
-    assertEquals(Manager.ORDER_TIMERS, FlixelTimer.getGlobalManager().getOrder());
-    assertEquals(Manager.ORDER_SOUND, new FlixelSoundManager(FlixelSoundManager.defaultFactory).getOrder());
+    assertEquals(FlixelManager.ORDER_KEYS, new FlixelKeyInputManager().getOrder());
+    assertEquals(FlixelManager.ORDER_MOUSE, new FlixelMouseInputManager().getOrder());
+    assertEquals(FlixelManager.ORDER_TOUCHES, new FlixelTouchManager().getOrder());
+    assertEquals(FlixelManager.ORDER_GAMEPADS, new FlixelGamepadInputManager().getOrder());
+    assertEquals(FlixelManager.ORDER_ACTIONS, FlixelActionSets.MANAGER.getOrder());
+    assertEquals(FlixelManager.ORDER_FONTS, FlixelFontRegistry.MANAGER.getOrder());
+    assertEquals(FlixelManager.ORDER_TWEENS, FlixelTween.getGlobalManager().getOrder());
+    assertEquals(FlixelManager.ORDER_TIMERS, FlixelTimer.getGlobalManager().getOrder());
+    assertEquals(FlixelManager.ORDER_SOUND, new FlixelSoundManager(FlixelSoundManager.defaultFactory).getOrder());
   }
 
   @Test
@@ -139,7 +142,7 @@ class FlixelBuiltInManagersTest {
         log.append("keys ");
       }
     };
-    recorder = new FlixelManagersTest.Recorder("between", Manager.ORDER_ACTIONS + 50, log);
+    recorder = new FlixelManagersTest.Recorder("between", FlixelManager.ORDER_ACTIONS + 50, log);
     Flixel.managers.add(recorder);
     Flixel.managers.update(0f, false);
     assertTrue(log.toString().startsWith("keys between.update"), log.toString());

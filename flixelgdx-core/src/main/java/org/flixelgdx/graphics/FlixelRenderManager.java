@@ -27,7 +27,7 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.FlixelConfig;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.FlixelManagers;
+import org.flixelgdx.managers.FlixelManager;
 import org.flixelgdx.math.FlixelMatrix;
 import org.flixelgdx.util.FlixelColor;
 import org.flixelgdx.util.FlixelSpriteUtil;
@@ -44,10 +44,9 @@ import org.jetbrains.annotations.Nullable;
  * itself), sends the combined picture through any global shaders, draws the overlay on top, and
  * finally stretches the whole scene to fit the window.
  *
- * <p>It is registered in {@link Flixel#managers} at {@link FlixelManagers.Manager#ORDER_RENDER} and
- * reached through {@link Flixel#render}. Other managers join its passes through
- * {@link FlixelManagers.Manager#drawCamera(FlixelCamera, FlixelBatch)} and
- * {@link FlixelManagers.Manager#drawOverlay(FlixelBatch)}.
+ * <p>It is registered in {@link Flixel#managers} at {@link FlixelManager#ORDER_RENDER} and
+ * reached through {@link Flixel#render}. Other managers join its camera passes through
+ * {@link FlixelManager#drawCamera(FlixelCamera, FlixelBatch)}.
  *
  * <p>It also owns the render settings: it applies the render scale and resolution from
  * {@link Flixel#config} when the game starts, keeps the global shaders sized to the window, and lowers
@@ -58,7 +57,7 @@ import org.jetbrains.annotations.Nullable;
  * Flixel.render.bgColor.set(FlixelColor.BLUE); // The color behind every camera.
  * }</pre>
  */
-public class FlixelRenderManager implements FlixelManagers.Manager {
+public class FlixelRenderManager implements FlixelManager {
 
   /** The frame rate the render loop is capped to while the window is out of focus and {@link Flixel#autoPause} is on. */
   public static final int BACKGROUND_FPS = 10;
@@ -139,8 +138,10 @@ public class FlixelRenderManager implements FlixelManagers.Manager {
 
     FlixelCamera.Manager cameraManager = Flixel.cameraManager;
     FlixelCamera overlayCamera = cameraManager != null ? cameraManager.getOverlayCamera() : null;
-    if (overlayCamera != null) {
-      drawOverlay(overlayCamera, paused, batch);
+    FlixelOverlayManager overlay = Flixel.overlay;
+    // The overlay pass is skipped entirely while the overlay is off, since nothing else draws in it.
+    if (overlayCamera != null && overlay != null && overlay.isEnabled()) {
+      drawOverlay(overlay, overlayCamera, paused, batch);
     }
 
     // Stretch the scene surface (cameras plus overlay) to fill the window in one pass.
@@ -267,7 +268,8 @@ public class FlixelRenderManager implements FlixelManagers.Manager {
     batch.setShader(null);
   }
 
-  private void drawOverlay(FlixelCamera overlayCamera, boolean paused, FlixelBatch batch) {
+  private void drawOverlay(FlixelOverlayManager overlay, FlixelCamera overlayCamera, boolean paused,
+      FlixelBatch batch) {
     Flixel.graphics.beginCameraPass();
     Flixel.setDrawCamera(overlayCamera);
     try {
@@ -277,7 +279,7 @@ public class FlixelRenderManager implements FlixelManagers.Manager {
       overlayCamera.applyViewport();
       batch.setProjection(overlayCamera.getCombinedMatrix());
       batch.begin();
-      Flixel.managers.drawOverlay(batch);
+      overlay.drawGroup(batch);
       batch.end();
       batch.setShader(null);
     } finally {

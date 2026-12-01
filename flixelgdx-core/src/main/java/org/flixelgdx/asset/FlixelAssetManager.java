@@ -24,12 +24,12 @@
 package org.flixelgdx.asset;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.FlixelManagers;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.file.FlixelFiles;
 import org.flixelgdx.graphics.FlixelGraphic;
 import org.flixelgdx.graphics.FlixelImage;
+import org.flixelgdx.managers.FlixelManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -92,7 +92,7 @@ import org.jetbrains.annotations.Nullable;
  * });
  * }</pre>
  */
-public interface FlixelAssetManager extends FlixelManagers.Manager {
+public interface FlixelAssetManager extends FlixelManager {
 
   /**
    * Queues an asset for loading using the file extension to select a loader from the registry.

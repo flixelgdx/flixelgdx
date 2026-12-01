@@ -23,17 +23,17 @@
  */
 package org.flixelgdx.input;
 
-import org.flixelgdx.FlixelManagers;
+import org.flixelgdx.managers.FlixelManager;
 
 /**
  * Shared per-frame contract for polled input managers (keyboard, mouse, touches, gamepads).
  *
- * <p>Every input manager is a {@link FlixelManagers.Manager} that keeps updating while the game is
+ * <p>Every input manager is a {@link FlixelManager} that keeps updating while the game is
  * paused. Its {@link #update(float)} hook reads the hardware through {@link #update()} near the
  * start of the frame, and its {@link #endFrame()} hook runs after game logic and rendering, so
  * edge-triggered helpers (for example {@code justPressed}) stay valid for the full frame.
  */
-public interface FlixelInputManager extends FlixelManagers.Manager {
+public interface FlixelInputManager extends FlixelManager {
 
   /** Reads hardware state and refreshes internal snapshots for this frame. */
   void update();
