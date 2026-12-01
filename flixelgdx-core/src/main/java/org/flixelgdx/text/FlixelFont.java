@@ -53,7 +53,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>Think of the atlas as a sticker sheet. Baking prints the most common stickers up front
  * (ASCII and Latin-1, codepoints 32 to 255). The first time text asks for any other character,
- * such as {@code 'ę'} or {@code '日'}, the font prints that one sticker onto a spare sheet and
+ * such as {@code U+0119} or {@code U+65E5}, the font prints that one sticker onto a spare sheet and
  * keeps it for every later use. So a Japanese string costs a little work the first frame each
  * new character appears, and nothing after that.
  *

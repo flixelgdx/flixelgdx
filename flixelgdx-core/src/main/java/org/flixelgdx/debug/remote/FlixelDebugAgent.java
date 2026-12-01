@@ -109,29 +109,29 @@ public final class FlixelDebugAgent {
   /** Seconds over which the send and receive rates are averaged. */
   public static final float RATE_WINDOW = 1f;
 
+  private static final long NEVER = -1L;
   private static final int IDLE = 0;
   private static final int WAIT_ACK = 1;
   private static final int LIVE = 2;
-  private static final int CLOSED = 3;
 
+  private static final int CLOSED = 3;
   private static final int MAX_MESSAGES_PER_FRAME = 256;
   private static final int MAX_PENDING_PER_FRAME = 4;
   private static final int MAX_REQUESTS_PER_FRAME = 8;
   private static final float MAX_TIMER = 10f;
-  private static final long NEVER = -1L;
 
   private static final FlixelLogger LOG = Flixel.log.tagged("Debugger/Agent");
-
-  private final FlixelDebugMessageWriter writer = new FlixelDebugMessageWriter();
-  private final FlixelDebugMessageReader reader = new FlixelDebugMessageReader();
-  private final ByteBuffer receive = ByteBuffer.allocate(RECEIVE_BYTES);
-  private final FlixelDebugManager manager;
-  private final FlixelDebugTransport transport;
 
   private long sentBytes;
   private long recvBytes;
   private long panelListRevision = NEVER;
   private long dropped;
+  private final FlixelDebugMessageWriter writer = new FlixelDebugMessageWriter();
+
+  private final FlixelDebugMessageReader reader = new FlixelDebugMessageReader();
+  private final ByteBuffer receive = ByteBuffer.allocate(RECEIVE_BYTES);
+  private final FlixelDebugManager manager;
+  private final FlixelDebugTransport transport;
 
   private long[] sentRevisions = new long[16];
   private float[] feedTimers = new float[16];

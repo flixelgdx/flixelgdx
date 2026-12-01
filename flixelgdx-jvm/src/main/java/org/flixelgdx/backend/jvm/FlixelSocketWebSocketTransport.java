@@ -131,13 +131,13 @@ public class FlixelSocketWebSocketTransport implements FlixelDebugTransport {
 
   private static final FlixelLogger LOG = Flixel.log.tagged("Debugger/Transport");
 
-  private final Object lock = new Object();
-  private final FlixelDebugMessageQueue outbound = new FlixelDebugMessageQueue(OUTBOUND_CAPACITY, 4096);
-  private final FlixelDebugMessageQueue inbound = new FlixelDebugMessageQueue(INBOUND_CAPACITY, 1024);
-  private final SecureRandom secure = new SecureRandom();
-
   private long droppedIn;
   private long droppedOut;
+  private final Object lock = new Object();
+  private final FlixelDebugMessageQueue outbound = new FlixelDebugMessageQueue(OUTBOUND_CAPACITY, 4096);
+
+  private final FlixelDebugMessageQueue inbound = new FlixelDebugMessageQueue(INBOUND_CAPACITY, 1024);
+  private final SecureRandom secure = new SecureRandom();
 
   private volatile Connection current;
   private Thread thread;
@@ -641,16 +641,16 @@ public class FlixelSocketWebSocketTransport implements FlixelDebugTransport {
   /** One live socket with its streams and per-connection state. */
   private static final class Connection {
 
+    long closeSentNanos;
     final Object writeLock = new Object();
     final byte[] header = new byte[14];
     final byte[] maskKey = new byte[4];
     final Random random = new Random();
     final Socket socket;
     final InputStream in;
-    final OutputStream out;
 
+    final OutputStream out;
     volatile boolean dead;
-    long closeSentNanos;
 
     Connection(Socket socket) throws IOException {
       this.socket = socket;

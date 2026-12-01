@@ -50,9 +50,9 @@ public class FlixelGroup<T> implements FlixelGroupable<T> {
 
   protected FlixelArray<T> members;
 
-  private final FlixelArraySupplier<T[]> memberArrayFactory;
-
   protected int maxSize;
+
+  private final FlixelArraySupplier<T[]> memberArrayFactory;
 
   /**
    * Creates a new group with the given array factory and unlimited size by default.

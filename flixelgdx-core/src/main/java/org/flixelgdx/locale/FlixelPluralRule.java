@@ -409,7 +409,7 @@ public interface FlixelPluralRule {
    * Uses {@link FlixelPluralCategory#ONE} for counts that do not end in 4, 6, or 9, and
    * {@link FlixelPluralCategory#OTHER} for counts that do.
    *
-   * <p>Fits Filipino (fil) and Tagalog (tl).
+   * <p>Fits Filipino ({@code fil}) and Tagalog ({@code tl}).
    */
   FlixelPluralRule FILIPINO = n -> {
     long ones = abs(n) % 10;

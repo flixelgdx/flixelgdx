@@ -65,11 +65,11 @@ import io.github.stringdotjar.jwebgpu.teavm.TeaVmSurfaceSourceCanvas;
  */
 public final class FlixelHtml5Gpu {
 
-  /** How often, in milliseconds, the startup checks whether the adapter and device have arrived. */
-  private static final int POLL_MILLIS = 5;
-
   /** How long, in milliseconds, the browser may take to answer before startup is given up. */
   private static final double TIMEOUT_MILLIS = 20_000.0;
+
+  /** How often, in milliseconds, the startup checks whether the adapter and device have arrived. */
+  private static final int POLL_MILLIS = 5;
 
   private static final FlixelLogger LOG = Flixel.log.tagged("Graphics");
 

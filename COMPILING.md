@@ -318,7 +318,10 @@ root folder:
 ./gradlew jlintCheck
 ```
 
-`./gradlew jlintFix` applies the safe automatic fixes. CI runs `jlintCheck` on every pull request.
+`jlintCheck` compiles each module first, because some rules (banned APIs, deprecated APIs, and Javadoc links) look at
+the compiled types. `./gradlew jlintFix` applies the safe automatic fixes. Findings that existed before a rule was
+adopted are recorded in `jlint-baseline.yml`; they stay quiet, and any new finding fails or warns. CI runs `jlintCheck`
+on every pull request.
 
 ## How to run unit tests
 

@@ -32,7 +32,7 @@ import org.flixelgdx.tween.settings.FlixelTweenSettings;
  * single lambda or method reference can be reused across hooks or shared between tweens without any
  * type-specific boilerplate.
  *
- * <p>Example - logging a message when a tween finishes:
+ * <p>Example of logging a message when a tween finishes:
  *
  * <pre>{@code
  * FlixelTweenCallback onDone = tween -> Flixel.info("Tween finished!");

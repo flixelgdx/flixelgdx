@@ -62,10 +62,10 @@ public class FlixelIntMap<V> {
   private int mask;
   private int threshold;
   private int shift;
-  private boolean hasZeroKey;
-
   private Entries<V> entries;
+
   private Values<V> values;
+  private boolean hasZeroKey;
 
   /**
    * Creates an empty map with the default initial capacity.

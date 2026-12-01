@@ -46,6 +46,8 @@ import android.net.Uri;
  */
 public class FlixelAndroidUriFile implements FlixelFile {
 
+  private final long size;
+
   @NotNull
   private final Uri uri;
 
@@ -54,8 +56,6 @@ public class FlixelAndroidUriFile implements FlixelFile {
 
   @NotNull
   private final String name;
-
-  private final long size;
 
   /**
    * Creates a file handle for a picked URI.

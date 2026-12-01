@@ -4,9 +4,9 @@
  * <h2>Key types</h2>
  *
  * <ul>
- *   <li>{@link org.flixelgdx.input.keyboard.FlixelKeyInputManager FlixelKeyInputManager} - the
+ *   <li>{@link org.flixelgdx.input.keyboard.FlixelKeyInputManager FlixelKeyInputManager}: the
  *       manager, accessible via {@link org.flixelgdx.Flixel#keys Flixel.keys}.</li>
- *   <li>{@link org.flixelgdx.input.keyboard.FlixelKey FlixelKey} - integer constants for every
+ *   <li>{@link org.flixelgdx.input.keyboard.FlixelKey FlixelKey}: integer constants for every
  *       key, plus utility methods.</li>
  * </ul>
  *

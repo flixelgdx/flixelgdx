@@ -5,25 +5,25 @@
  * <h2>Key types</h2>
  *
  * <ul>
- *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadInputManager FlixelGamepadInputManager} -
+ *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadInputManager FlixelGamepadInputManager}:
  *       the main manager, on {@link org.flixelgdx.Flixel#gamepads Flixel.gamepads}.</li>
- *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadButton FlixelGamepadButton} - logical
+ *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadButton FlixelGamepadButton}: logical
  *       button tokens (A, B, X, Y, L1, L2, etc.).</li>
- *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadAxis FlixelGamepadAxis} - logical axis
+ *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadAxis FlixelGamepadAxis}: logical axis
  *       tokens (LEFT_X, LEFT_Y, RIGHT_X, RIGHT_Y, L2, R2).</li>
- *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadModel FlixelGamepadModel} - controller
+ *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadModel FlixelGamepadModel}: controller
  *       family identification (PS4, Xbox, Switch Pro, etc.).</li>
- *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadDevice FlixelGamepadDevice} - optional
+ *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadDevice FlixelGamepadDevice}: optional
  *       per-slot facade, created with
  *       {@link org.flixelgdx.input.gamepad.FlixelGamepadInputManager#ensureDevice(int)
  *       ensureDevice(int)}.</li>
- *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepad FlixelGamepad} - single controller
+ *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepad FlixelGamepad}: single controller
  *       backend interface, implemented by each platform.</li>
- *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadMapping FlixelGamepadMapping} - stores
+ *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadMapping FlixelGamepadMapping}: stores
  *       native button and axis indices for one controller slot.</li>
- *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadMappingResolver FlixelGamepadMappingResolver} -
+ *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadMappingResolver FlixelGamepadMappingResolver}:
  *       interface for resolving a mapping when a controller connects.</li>
- *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadDetector FlixelGamepadDetector} - detects
+ *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadDetector FlixelGamepadDetector}: detects
  *       the {@link org.flixelgdx.input.gamepad.FlixelGamepadModel FlixelGamepadModel} from VID/PID
  *       or name.</li>
  * </ul>

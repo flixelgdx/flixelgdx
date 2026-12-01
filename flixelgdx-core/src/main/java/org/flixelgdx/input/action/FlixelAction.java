@@ -49,6 +49,13 @@ import org.jetbrains.annotations.Nullable;
  */
 public abstract class FlixelAction {
 
+  /** Optional edge callback; assign once to avoid per-frame allocations. */
+  @Nullable
+  public Runnable callback;
+
+  @Nullable
+  FlixelActionSet owner;
+
   /**
    * Seconds to wait after the initial press or flick before the first hold-repeat fires.
    * Used by {@link FlixelActionDigital#held()} and {@link FlixelActionAnalog#flickedRepeating()}.
@@ -62,13 +69,6 @@ public abstract class FlixelAction {
    * Defaults to {@code 0.1f}.
    */
   private float holdInterval = 0.1f;
-
-  /** Optional edge callback; assign once to avoid per-frame allocations. */
-  @Nullable
-  public Runnable callback;
-
-  @Nullable
-  FlixelActionSet owner;
 
   @NotNull
   private final String name;

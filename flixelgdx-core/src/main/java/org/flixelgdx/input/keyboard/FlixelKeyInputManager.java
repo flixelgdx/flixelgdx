@@ -124,7 +124,7 @@ public class FlixelKeyInputManager implements FlixelInputManager, FlixelKeyboard
 
   @Override
   public void update() {
-    // Intentionally empty: state is maintained by keyDown/keyUp callbacks.
+    // Intentionally empty: state is maintained by keyDown() and keyUp() callbacks.
   }
 
   /**

@@ -73,16 +73,21 @@ import java.util.Objects;
  */
 public class FlixelBar extends FlixelSprite {
 
+  public static final float DEFAULT_MIN = 0f;
+
+  public static final float DEFAULT_MAX = 100f;
   private static final Comparator<ThresholdStop> THRESHOLD_BY_PERCENT =
       (a, b) -> Float.compare(a.percent, b.percent);
 
-  public static final float DEFAULT_MIN = 0f;
-  public static final float DEFAULT_MAX = 100f;
-
+  /**
+   * The text object used to display the overlay text.
+   */
+  public FlixelText text;
   private float min = DEFAULT_MIN;
-  private float max = DEFAULT_MAX;
 
+  private float max = DEFAULT_MAX;
   private float value = DEFAULT_MIN;
+
   private float displayedValue = DEFAULT_MIN;
 
   @Nullable
@@ -92,20 +97,19 @@ public class FlixelBar extends FlixelSprite {
   private FloatSupplier maxSupplier;
 
   private BarFillDirection fillDirection = BarFillDirection.LEFT_TO_RIGHT;
-
   // Value smoothing: 1 = snap, lower = smoother.
   private float lerp = 1f;
-  private float lastElapsed = 1f / 60f;
 
+  private float lastElapsed = 1f / 60f;
   // Empty/fill rendering configuration.
   private final FlixelColor emptyColor = new FlixelColor(0f, 0f, 0f, 0.5f);
-  private final FlixelColor filledColor = new FlixelColor(0f, 1f, 0f, 1f);
 
+  private final FlixelColor filledColor = new FlixelColor(0f, 1f, 0f, 1f);
   @Nullable
   private FlixelFrame emptyRegion;
+
   @Nullable
   private FlixelFrame filledRegion;
-
   // Optional gradient (drawn instead of filledColor/filledRegion when enabled).
   @Nullable
   private FlixelColor gradientStart;
@@ -118,18 +122,19 @@ public class FlixelBar extends FlixelSprite {
   private int gradientTexW = 0;
   private int gradientTexH = 0;
   private float lastGradientBasisW = -1f;
-  private float lastGradientBasisH = -1f;
 
+  private float lastGradientBasisH = -1f;
   // Border.
   @Nullable
   private FlixelColor borderColor;
-  private float borderThickness = 0f;
 
+  private float borderThickness = 0f;
   private final FlixelArray<ThresholdStop> thresholdStops = new FlixelArray<>(true, 8);
   private float thresholdColorLerp = 1f;
   private float lastPercentForThreshold = 1f;
   private final FlixelColor thresholdCurrentColor = new FlixelColor(FlixelColor.WHITE);
   private final FlixelColor thresholdDesiredColor = new FlixelColor(FlixelColor.WHITE);
+
   private final FlixelColor thresholdScratch = new FlixelColor(FlixelColor.WHITE);
 
   /** Current overlay label source, or {@code null} for none. May be a live {@link FlixelString} you mutate. */
@@ -141,11 +146,6 @@ public class FlixelBar extends FlixelSprite {
    * overlay text has not changed. Never the same instance as {@link #overlayText}.
    */
   private final FlixelString overlayTextLast = new FlixelString(48);
-
-  /**
-   * The text object used to display the overlay text.
-   */
-  public FlixelText text;
   private float textOffsetX = 0f;
   private float textOffsetY = 0f;
 

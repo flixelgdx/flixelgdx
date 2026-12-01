@@ -44,13 +44,13 @@
  * <p>A call to {@link org.flixelgdx.backend.html5.FlixelHtml5Launcher#launch(org.flixelgdx.FlixelGame)
  * FlixelHtml5Launcher.launch(...)} wires up the following:
  * <ul>
- *   <li><b>Window</b> -
+ *   <li><b>Window</b>:
  *       {@link org.flixelgdx.backend.html5.FlixelHtml5Window FlixelHtml5Window} maps the
  *       {@link org.flixelgdx.backend.FlixelWindow FlixelWindow} contract onto a single HTML
  *       {@code <canvas>} element. Tab title, canvas dimensions, fullscreen (via the Fullscreen
  *       API), and focus state are supported. Operations with no browser equivalent (window
  *       position, opacity, decorations) are no-ops.</li>
- *   <li><b>Graphics</b> - the shared WebGPU renderer
+ *   <li><b>Graphics</b>: the shared WebGPU renderer
  *       {@link org.flixelgdx.backend.gpu.FlixelGpuGraphics FlixelGpuGraphics} (the same one the
  *       desktop uses) draws to the canvas through jwebgpu's browser backend.
  *       {@link org.flixelgdx.backend.html5.graphics.FlixelHtml5Gpu FlixelHtml5Gpu} in the
@@ -60,12 +60,12 @@
  *       the browser has no WebGPU, the player sees
  *       {@link org.flixelgdx.backend.html5.FlixelHtml5WebGpuNotice a message} that names the browsers
  *       that support it.</li>
- *   <li><b>Audio</b> -
+ *   <li><b>Audio</b>:
  *       {@link org.flixelgdx.backend.html5.audio.FlixelWebAudioFactory FlixelWebAudioFactory} in
  *       the {@code audio} sub-package provides multi-channel playback, per-sound volume and pan
  *       controls, and sound groups through the Web Audio API. Audio effects (reverb, echo,
  *       low-pass) are not supported on the web and degrade to the framework's shared no-ops.</li>
- *   <li><b>Input</b> -
+ *   <li><b>Input</b>:
  *       {@link org.flixelgdx.backend.html5.input.FlixelHtml5InputDevice FlixelHtml5InputDevice}
  *       translates DOM keyboard, mouse, and wheel events into the core input API, using physical
  *       {@code KeyboardEvent.code} mapping so layout-independent keys work correctly. Text input
@@ -79,16 +79,16 @@
  *       {@link org.flixelgdx.backend.html5.input.FlixelHtml5MouseIconManager FlixelHtml5MouseIconManager}
  *       changes the cursor over the game canvas through the CSS {@code cursor} property, including
  *       custom images for each cursor preset loaded from bundled assets.</li>
- *   <li><b>File system</b> -
+ *   <li><b>File system</b>:
  *       {@link org.flixelgdx.backend.html5.file.FlixelHtml5Files FlixelHtml5Files} in the
  *       {@code file} sub-package backs asset reads from a warm in-memory cache populated before
  *       the game starts, and backs save-data reads and writes with {@code localStorage}.</li>
- *   <li><b>Asset preloading</b> -
+ *   <li><b>Asset preloading</b>:
  *       {@link org.flixelgdx.backend.html5.asset.FlixelHtml5AssetPreloader FlixelHtml5AssetPreloader}
  *       downloads every bundled asset (listed in an {@code assets/assets.txt} manifest generated
  *       by the build plugin) before the game loop starts, so asset reads inside game code are
  *       always synchronous cache lookups rather than network round-trips.</li>
- *   <li><b>Host integration</b> -
+ *   <li><b>Host integration</b>:
  *       {@link org.flixelgdx.backend.html5.FlixelHtml5HostIntegration FlixelHtml5HostIntegration}
  *       bridges the Notifications API for toasts, the Clipboard API for copy and paste, the Screen
  *       Wake Lock API to keep the display awake, and {@code beforeunload} for an exit

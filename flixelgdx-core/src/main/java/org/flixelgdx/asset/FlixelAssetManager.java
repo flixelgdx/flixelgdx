@@ -43,7 +43,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>Assets are <b>lazy by design</b>: once loaded, an asset stays in memory until
  * {@link #unload(String)} is called explicitly. There is no automatic eviction on state
- * switches. This keeps the lifecycle simple and predictable - you decide when memory is freed.
+ * switches. This keeps the lifecycle simple and predictable; you decide when memory is freed.
  *
  * <p><b>Basic workflow:</b>
  *

@@ -11,33 +11,33 @@
  *
  * <h2>Core lifecycle interfaces</h2>
  * <ul>
- *   <li>{@link org.flixelgdx.functional.FlixelUpdatable FlixelUpdatable} - per-frame
+ *   <li>{@link org.flixelgdx.functional.FlixelUpdatable FlixelUpdatable}: per-frame
  *       {@code update(float elapsed)} tick.</li>
- *   <li>{@link org.flixelgdx.functional.FlixelDrawable FlixelDrawable} - per-frame
+ *   <li>{@link org.flixelgdx.functional.FlixelDrawable FlixelDrawable}: per-frame
  *       {@code draw(batch)} call.</li>
- *   <li>{@link org.flixelgdx.functional.FlixelDestroyable FlixelDestroyable} - one-time teardown
+ *   <li>{@link org.flixelgdx.functional.FlixelDestroyable FlixelDestroyable}: one-time teardown
  *       that releases resources.</li>
- *   <li>{@link org.flixelgdx.functional.FlixelKillable FlixelKillable} - soft removal with
+ *   <li>{@link org.flixelgdx.functional.FlixelKillable FlixelKillable}: soft removal with
  *       {@code kill()} and {@code revive()}, keeping the object in memory for reuse.</li>
- *   <li>{@link org.flixelgdx.functional.FlixelExistable FlixelExistable} - the {@code exists} flag
+ *   <li>{@link org.flixelgdx.functional.FlixelExistable FlixelExistable}: the {@code exists} flag
  *       that the group update/draw loops check before ticking a member.</li>
  * </ul>
  *
  * <h2>Property interfaces</h2>
  * <ul>
- *   <li>{@link org.flixelgdx.functional.FlixelPositional FlixelPositional} - {@code x} and
+ *   <li>{@link org.flixelgdx.functional.FlixelPositional FlixelPositional}: {@code x} and
  *       {@code y} world coordinates.</li>
- *   <li>{@link org.flixelgdx.functional.FlixelPhysical FlixelPhysical} - velocity and
+ *   <li>{@link org.flixelgdx.functional.FlixelPhysical FlixelPhysical}: velocity and
  *       acceleration vectors.</li>
- *   <li>{@link org.flixelgdx.functional.FlixelAngleable FlixelAngleable} - rotation angle in
+ *   <li>{@link org.flixelgdx.functional.FlixelAngleable FlixelAngleable}: rotation angle in
  *       degrees.</li>
- *   <li>{@link org.flixelgdx.functional.FlixelColorable FlixelColorable} - RGBA tint color.</li>
- *   <li>{@link org.flixelgdx.functional.FlixelVisible FlixelVisible} - visibility toggle.</li>
- *   <li>{@link org.flixelgdx.functional.FlixelShaderable FlixelShaderable} - custom shader
+ *   <li>{@link org.flixelgdx.functional.FlixelColorable FlixelColorable}: RGBA tint color.</li>
+ *   <li>{@link org.flixelgdx.functional.FlixelVisible FlixelVisible}: visibility toggle.</li>
+ *   <li>{@link org.flixelgdx.functional.FlixelShaderable FlixelShaderable}: custom shader
  *       assignment.</li>
- *   <li>{@link org.flixelgdx.functional.FlixelAntialiasable FlixelAntialiasable} - antialiasing
+ *   <li>{@link org.flixelgdx.functional.FlixelAntialiasable FlixelAntialiasable}: antialiasing
  *       toggle.</li>
- *   <li>{@link org.flixelgdx.functional.FlixelShakeable FlixelShakeable} - shake effect support
+ *   <li>{@link org.flixelgdx.functional.FlixelShakeable FlixelShakeable}: shake effect support
  *       (used by tweens).</li>
  * </ul>
  *

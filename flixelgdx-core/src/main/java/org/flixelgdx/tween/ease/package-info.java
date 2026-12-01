@@ -17,13 +17,13 @@
  *
  * <p>The available families are:
  * <ul>
- *   <li><b>linear</b> - constant rate of change, no easing</li>
- *   <li><b>quad / cube / quart / quint</b> - polynomial curves from gentle to very sharp</li>
- *   <li><b>smoothStep / smootherStep</b> - Hermite-based smooth transitions</li>
- *   <li><b>sine / circ / expo</b> - trigonometric and exponential curves</li>
- *   <li><b>bounce</b> - simulates a ball bouncing off a surface</li>
- *   <li><b>back</b> - slight overshoot before settling at the target</li>
- *   <li><b>elastic</b> - spring-like oscillation around the target</li>
+ *   <li><b>linear</b>: constant rate of change, no easing</li>
+ *   <li><b>quad / cube / quart / quint</b>: polynomial curves from gentle to very sharp</li>
+ *   <li><b>smoothStep / smootherStep</b>: Hermite-based smooth transitions</li>
+ *   <li><b>sine / circ / expo</b>: trigonometric and exponential curves</li>
+ *   <li><b>bounce</b>: simulates a ball bouncing off a surface</li>
+ *   <li><b>back</b>: slight overshoot before settling at the target</li>
+ *   <li><b>elastic</b>: spring-like oscillation around the target</li>
  * </ul>
  *
  * <h2>Usage</h2>

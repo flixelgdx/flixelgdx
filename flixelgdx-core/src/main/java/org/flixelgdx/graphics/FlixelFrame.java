@@ -49,19 +49,6 @@ import java.util.Objects;
  */
 public final class FlixelFrame {
 
-  @NotNull
-  private final FlixelTexture texture;
-
-  private final int regionX;
-  private final int regionY;
-  private final int regionWidth;
-  private final int regionHeight;
-
-  private final float u;
-  private final float v;
-  private final float u2;
-  private final float v2;
-
   /** Optional frame name (used by Sparrow prefix animations). */
   @Nullable
   public String name;
@@ -71,10 +58,8 @@ public final class FlixelFrame {
    * were never trimmed this equals {@link #getRegionWidth()}.
    */
   public int originalWidth;
-
   /** Height of the original, untrimmed frame in pixels (Sparrow's {@code frameHeight}). */
   public int originalHeight;
-
   /**
    * Horizontal offset (in pixels) from the source frame's left edge to the trimmed region's left
    * edge. This is the negation of Sparrow's {@code frameX} ({@code offsetX = -frameX}), so a frame
@@ -82,12 +67,27 @@ public final class FlixelFrame {
    * measured from the top-left of the source box, matching the image's natural orientation.
    */
   public int offsetX;
-
   /**
    * Vertical offset (in pixels) from the source frame's top edge to the trimmed region's top edge,
    * the negation of Sparrow's {@code frameY} ({@code offsetY = -frameY}).
    */
   public int offsetY;
+
+  @NotNull
+  private final FlixelTexture texture;
+  private final int regionX;
+  private final int regionY;
+  private final int regionWidth;
+
+  private final int regionHeight;
+
+  private final float u;
+
+  private final float v;
+
+  private final float u2;
+
+  private final float v2;
 
   /**
    * Whether this frame was packed into its atlas rotated 90 degrees clockwise.

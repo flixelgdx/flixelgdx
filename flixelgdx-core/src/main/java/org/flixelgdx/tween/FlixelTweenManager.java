@@ -53,12 +53,12 @@ import java.util.function.Supplier;
  */
 public class FlixelTweenManager implements FlixelManager {
 
+  /** Active tweens; unordered so {@link #removeTween} is O(1) without snapshot copies. */
+  protected final FlixelArray<FlixelTween> activeTweens = new FlixelArray<>(FlixelTween[]::new, false, 16);
+
   /** Registry: tween class to its pool registration. */
   private final FlixelIdentityMap<Class<? extends FlixelTween>, TweenTypeRegistration> registry =
       new FlixelIdentityMap<>();
-
-  /** Active tweens; unordered so {@link #removeTween} is O(1) without snapshot copies. */
-  protected final FlixelArray<FlixelTween> activeTweens = new FlixelArray<>(FlixelTween[]::new, false, 16);
 
   /**
    * Registers a tween type with a pool factory for creating new tween instances when the pool is empty.
@@ -230,8 +230,8 @@ public class FlixelTweenManager implements FlixelManager {
     if (object == null) {
       throw new IllegalArgumentException("Object to complete tweens of cannot be null");
     }
-    // Iterate in reverse to avoid issues with ONESHOT tweens calling removeTween from finish(), which shrinks the list.
-    // Forward iteration would skip the tween that shifted into the index we just advanced past (same pattern as cancelTweensOf).
+    // Iterate in reverse to avoid issues with ONESHOT tweens calling removeTween() from finish(), which shrinks the list.
+    // Forward iteration would skip the tween that shifted into the index we just advanced past (same pattern as cancelTweensOf()).
     for (int i = activeTweens.getSize() - 1; i >= 0; i--) {
       FlixelTween tween = activeTweens.getItems()[i];
       if (tween == null || !tween.isActive()) {

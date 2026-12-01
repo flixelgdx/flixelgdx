@@ -38,8 +38,8 @@ import java.util.Objects;
  *
  * <p>Two special sentinels are provided:
  * <ul>
- *   <li>{@link #ANY} - matches any button in queries that support wildcard checks.
- *   <li>{@link #NONE} - matches no button; returned by queries that find no result.
+ *   <li>{@link #ANY}: matches any button in queries that support wildcard checks.
+ *   <li>{@link #NONE}: matches no button; returned by queries that find no result.
  * </ul>
  *
  * <p>Example:
@@ -58,6 +58,7 @@ import java.util.Objects;
  */
 public final class FlixelGamepadButton {
 
+  // Declared first on purpose: the constants below register themselves in it while the class initializes.
   private static final FlixelMap<String, FlixelGamepadButton> REGISTRY = new FlixelMap<>();
 
   /** Matches no button; returned by queries that find no result. */

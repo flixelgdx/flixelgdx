@@ -58,9 +58,9 @@ public class FlixelLongSet {
   private int mask;
   private int threshold;
   private int shift;
-  private boolean hasZeroKey;
-
   private LongSetIterator iterator;
+
+  private boolean hasZeroKey;
 
   /**
    * Creates an empty set with the default initial capacity.
@@ -265,11 +265,11 @@ public class FlixelLongSet {
    */
   public static final class LongSetIterator {
 
+    private final FlixelLongSet set;
+
+    private int index;
     /** Whether another value is available from {@link #next()}. */
     public boolean hasNext;
-
-    private final FlixelLongSet set;
-    private int index;
     private boolean zeroPending;
 
     LongSetIterator(FlixelLongSet set) {

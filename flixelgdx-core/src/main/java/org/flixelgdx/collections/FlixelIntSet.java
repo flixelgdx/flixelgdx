@@ -55,9 +55,9 @@ public class FlixelIntSet {
   private int mask;
   private int threshold;
   private int shift;
-  private boolean hasZeroKey;
-
   private IntSetIterator iterator;
+
+  private boolean hasZeroKey;
 
   /**
    * Creates an empty set with the default initial capacity.
@@ -262,11 +262,11 @@ public class FlixelIntSet {
    */
   public static final class IntSetIterator {
 
+    private final FlixelIntSet set;
+
+    private int index;
     /** Whether another value is available from {@link #next()}. */
     public boolean hasNext;
-
-    private final FlixelIntSet set;
-    private int index;
     private boolean zeroPending;
 
     IntSetIterator(FlixelIntSet set) {

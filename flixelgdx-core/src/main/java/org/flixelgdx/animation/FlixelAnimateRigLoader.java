@@ -113,11 +113,11 @@ final class FlixelAnimateRigLoader {
    */
   private static final int MAX_NEST = 8;
 
-  /** Scratch affine used by {@link #matrixFromFlashMx} to avoid allocating during parsing. */
-  private final FlixelAffine scratchMx = new FlixelAffine();
-
   /** Shared identity template for resetting {@link FlixelAffine} instances cheaply. */
   private static final FlixelAffine IDENTITY = new FlixelAffine();
+
+  /** Scratch affine used by {@link #matrixFromFlashMx} to avoid allocating during parsing. */
+  private final FlixelAffine scratchMx = new FlixelAffine();
 
   /**
    * Cache of {@code SN -> total timeline length} for every visited symbol. Used to evaluate the loop
@@ -609,7 +609,7 @@ final class FlixelAnimateRigLoader {
       FlixelAffine rootMatrix = new FlixelAffine();
       matrixFromFlashMxOrM3d(rootSi.get("MX"), rootSi.get("M3D"), rootMatrix);
 
-      // Apply the root SI's FF (first frame) and LP (loop mode) the same way visitSymbol handles
+      // Apply the root SI's FF (first frame) and LP (loop mode) the same way visitSymbol() handles
       // nested child SIs. Without this, the FF offset on the root symbol instance is ignored and
       // every clip that references the same symbol with a non-zero FF (such as danceRight when
       // FF=15) always starts sampling from frame 0 instead of the intended starting frame.

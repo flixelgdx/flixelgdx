@@ -93,12 +93,12 @@ import android.view.SurfaceHolder;
  */
 public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Callback {
 
-  private static final FlixelLogger LOG = Flixel.log.tagged("Android");
-
   private static final long BOOT_TIMEOUT_NANOS = 20_000_000_000L;
+
   private static final long DETACH_TIMEOUT_MILLIS = 3000L;
   private static final long IDLE_FRAME_NANOS = 4_000_000L;
   private static final long SPIN_MARGIN_NANOS = 500_000L;
+  private static final FlixelLogger LOG = Flixel.log.tagged("Android");
 
   /** Maximum delta clamped to avoid physics/game logic explosions after very slow frames. */
   private static final float MAX_DELTA = 1f / 15f;

@@ -1,5 +1,5 @@
 /**
- * Motion and path tweens (linear, circular, quadratic/cubic Bézier, polyline and quadratic chains).
+ * Motion and path tweens (linear, circular, quadratic/cubic Bezier, polyline and quadratic chains).
  *
  * <p>All extend {@link org.flixelgdx.tween.type.motion.FlixelMotion FlixelMotion}, which optionally
  * drives a {@link org.flixelgdx.functional.FlixelPhysical FlixelPhysical} target. When a target is set,

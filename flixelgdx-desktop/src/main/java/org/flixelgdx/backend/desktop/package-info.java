@@ -31,11 +31,11 @@
  * <p>A call to {@link org.flixelgdx.backend.desktop.FlixelDesktopLauncher#launch(org.flixelgdx.FlixelGame) FlixelDesktopLauncher.launch(...)}
  * wires up the following:
  * <ul>
- *   <li><b>Window</b> -
+ *   <li><b>Window</b>:
  *       {@link org.flixelgdx.backend.desktop.FlixelSdlWindow FlixelSdlWindow} wraps an SDL3
  *       window and exposes title, size, position, fullscreen, decoration, focus, opacity, and
  *       close controls through {@link org.flixelgdx.Flixel#window Flixel.window}.</li>
- *   <li><b>Graphics</b> - the shared WebGPU renderer from {@code flixelgdx-gpu}
+ *   <li><b>Graphics</b>: the shared WebGPU renderer from {@code flixelgdx-gpu}
  *       ({@link org.flixelgdx.backend.gpu.FlixelGpuGraphics FlixelGpuGraphics}) draws into a WebGPU
  *       surface created from the SDL3 window's native handles, and implements the entire rendering
  *       API: textures, batched sprite drawing, render targets, and custom WGSL shaders. WebGPU
@@ -48,14 +48,14 @@
  *       The launcher installs the WebGPU backend (jwebgpu's FFM backend) itself, so games never do. The
  *       JVM must be started with {@code --enable-native-access=ALL-UNNAMED}, which Gradle run tasks
  *       and packaged games set for you.</li>
- *   <li><b>Audio</b> - {@code FlixelMiniAudio} in the {@code audio} sub-package provides
+ *   <li><b>Audio</b>: {@code FlixelMiniAudio} in the {@code audio} sub-package provides
  *       multi-channel playback, volume control, and DSP effects (reverb, echo, low-pass) through
  *       miniaudio. It is accessed via {@link org.flixelgdx.Flixel#sound Flixel.sound}.</li>
- *   <li><b>Input</b> - {@code FlixelDesktopInputDevice} translates SDL3 keyboard and mouse
+ *   <li><b>Input</b>: {@code FlixelDesktopInputDevice} translates SDL3 keyboard and mouse
  *       events into the core input API. {@code FlixelSdlGamepadProvider} adds gamepad support
  *       (SDL3's controller database covers hundreds of devices out of the box).
  *       {@code FlixelSdlMouseIconManager} lets game code change or hide the system cursor.</li>
- *   <li><b>Text rasterization</b> - {@code FlixelStbFontRasterizer} in the {@code text}
+ *   <li><b>Text rasterization</b>: {@code FlixelStbFontRasterizer} in the {@code text}
  *       sub-package turns {@code .ttf} and {@code .otf} files into glyph atlases via stb_truetype,
  *       enabling {@link org.flixelgdx.text.FlixelFontRegistry FlixelFontRegistry} to bake fonts at
  *       any pixel size.</li>
@@ -63,7 +63,7 @@
  *       installed as {@link org.flixelgdx.Flixel#files Flixel.files}.</li>
  *   <li><b>Asset manager</b> - A JVM-based asset manager is installed as
  *       {@link org.flixelgdx.Flixel#assets Flixel.assets}.</li>
- *   <li><b>Logging</b> - JVM stack traces and optional file logging are wired into the logger.
+ *   <li><b>Logging</b>: JVM stack traces and optional file logging are wired into the logger.
  *       Log files are written to the platform's writable directory.</li>
  * </ul>
  *

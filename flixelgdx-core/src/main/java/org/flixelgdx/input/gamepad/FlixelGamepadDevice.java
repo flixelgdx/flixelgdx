@@ -99,7 +99,7 @@ public final class FlixelGamepadDevice {
    * Returns the hardware model detected for this slot.
    *
    * <p>The model is detected once when the controller is (re)connected and is not re-evaluated
-   * while the same hardware stays in the slot. Use it to show the right button icons -- for
+   * while the same hardware stays in the slot. Use it to show the right button icons; for
    * example, "Press X" on Xbox hardware vs. "Press Square" on PlayStation hardware:
    *
    * <pre>{@code

@@ -20,13 +20,13 @@
  * {@code pressed}/{@code justPressed}/{@code justReleased} semantics:
  *
  * <ul>
- *   <li><b>Keyboard</b> - {@link org.flixelgdx.input.keyboard.FlixelKeyInputManager FlixelKeyInputManager}
+ *   <li><b>Keyboard</b>: {@link org.flixelgdx.input.keyboard.FlixelKeyInputManager FlixelKeyInputManager}
  *       on {@link org.flixelgdx.Flixel#keys Flixel.keys}.</li>
- *   <li><b>Mouse</b> - {@link org.flixelgdx.input.mouse.FlixelMouseInputManager FlixelMouseInputManager}
+ *   <li><b>Mouse</b>: {@link org.flixelgdx.input.mouse.FlixelMouseInputManager FlixelMouseInputManager}
  *       on {@link org.flixelgdx.Flixel#mouse Flixel.mouse}.</li>
- *   <li><b>Touch</b> - {@link org.flixelgdx.input.touch.FlixelTouchManager FlixelTouchManager}
+ *   <li><b>Touch</b>: {@link org.flixelgdx.input.touch.FlixelTouchManager FlixelTouchManager}
  *       on {@link org.flixelgdx.Flixel#touches Flixel.touches}.</li>
- *   <li><b>Gamepads</b> - {@link org.flixelgdx.input.gamepad.FlixelGamepadInputManager FlixelGamepadInputManager}
+ *   <li><b>Gamepads</b>: {@link org.flixelgdx.input.gamepad.FlixelGamepadInputManager FlixelGamepadInputManager}
  *       on {@link org.flixelgdx.Flixel#gamepads Flixel.gamepads}.</li>
  * </ul>
  *
@@ -96,11 +96,11 @@
  * <h2>Sub-packages</h2>
  *
  * <ul>
- *   <li>{@link org.flixelgdx.input.keyboard keyboard} - key codes and keyboard manager.</li>
- *   <li>{@link org.flixelgdx.input.mouse mouse} - button codes, mouse manager, and cursor styling.</li>
- *   <li>{@link org.flixelgdx.input.touch touch} - per-finger state and multitouch manager.</li>
- *   <li>{@link org.flixelgdx.input.gamepad gamepad} - gamepad manager, haptics, and mapping system.</li>
- *   <li>{@link org.flixelgdx.input.action action} - rebindable logical actions.</li>
+ *   <li>{@link org.flixelgdx.input.keyboard keyboard}: key codes and keyboard manager.</li>
+ *   <li>{@link org.flixelgdx.input.mouse mouse}: button codes, mouse manager, and cursor styling.</li>
+ *   <li>{@link org.flixelgdx.input.touch touch}: per-finger state and multitouch manager.</li>
+ *   <li>{@link org.flixelgdx.input.gamepad gamepad}: gamepad manager, haptics, and mapping system.</li>
+ *   <li>{@link org.flixelgdx.input.action action}: rebindable logical actions.</li>
  * </ul>
  */
 package org.flixelgdx.input;

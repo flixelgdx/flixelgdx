@@ -28,7 +28,7 @@ import org.flixelgdx.math.FlixelMath;
 import org.flixelgdx.tween.settings.FlixelTweenSettings;
 import org.jetbrains.annotations.Nullable;
 
-/** Quadratic Bézier motion (one control point). */
+/** Quadratic Bezier motion (one control point). */
 public class FlixelQuadMotion extends FlixelMotion {
 
   private float fromX;

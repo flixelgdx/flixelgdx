@@ -79,7 +79,7 @@ public class FlixelCamera extends FlixelBasic implements FlixelColorable, Flixel
    * is constructed without an explicit viewport.
    *
    * <p>The built-in default creates a letterboxing (FIT) viewport, which scales the game world
-   * to fit the window. Platform launchers may replace this before any camera is built - for
+   * to fit the window. Platform launchers may replace this before any camera is built; for
    * example, a mobile launcher can assign an EXTEND viewport so the game fills the device
    * screen without black bars.
    *
@@ -608,7 +608,7 @@ public class FlixelCamera extends FlixelBasic implements FlixelColorable, Flixel
 
     // Max is applied before min so that when the level is smaller than the view, the min
     // (left/top) edge wins and the camera stays pinned to the start of the level instead
-    // of oscillating between minScroll and maxScroll - vw.
+    // of oscillating between minScroll and maxScroll minus vw.
     if (!Float.isNaN(maxScrollX) && scrollX + mx + vw > maxScrollX) {
       scrollX = maxScrollX - vw - mx;
     }
@@ -1716,7 +1716,7 @@ public class FlixelCamera extends FlixelBasic implements FlixelColorable, Flixel
   /**
    * Returns a rectangle representing the view area within the camera buffer, using view-space
    * coordinates. The returned {@link FlixelRect} is an internal temporary instance shared by this
-   * camera - copy the result if you need to hold onto it past the current frame.
+   * camera; copy the result if you need to hold onto it past the current frame.
    *
    * @return A temporary {@link FlixelRect} describing the visible area within the camera buffer.
    */

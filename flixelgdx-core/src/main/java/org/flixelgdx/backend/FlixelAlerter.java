@@ -39,8 +39,8 @@ import org.flixelgdx.Flixel;
  *
  * <p>The three severity levels map to common alert conventions:
  * <ul>
- *   <li>{@link #info} - neutral information the user may find useful but does not need to act on
- *   <li>{@link #warn} - something unexpected happened, but the game can continue
+ *   <li>{@link #info}: neutral information the user may find useful but does not need to act on
+ *   <li>{@link #warn}: something unexpected happened, but the game can continue
  *   <li>{@link #error} - a serious problem that the user or developer should investigate
  * </ul>
  *

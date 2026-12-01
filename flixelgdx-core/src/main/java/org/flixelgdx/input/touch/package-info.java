@@ -5,7 +5,7 @@
  * <h2>Key types</h2>
  *
  * <ul>
- *   <li>{@link org.flixelgdx.input.touch.FlixelTouchManager FlixelTouchManager} - the manager,
+ *   <li>{@link org.flixelgdx.input.touch.FlixelTouchManager FlixelTouchManager}: the manager,
  *       accessible via {@link org.flixelgdx.Flixel#touches Flixel.touches}.</li>
  *   <li>{@link org.flixelgdx.input.touch.FlixelTouch FlixelTouch} - a snapshot of one finger's
  *       position and edge state for the current frame. Instances are pre-allocated by the manager;

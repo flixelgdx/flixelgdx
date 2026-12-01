@@ -125,7 +125,13 @@ import java.util.Objects;
  */
 public class FlixelGpuGraphics implements FlixelGraphicsManager {
 
+  private static final long VERTEX_RING_BYTES = 4L << 20;
+  private static final long UNIFORM_RING_BYTES = 1L << 20;
+
+  /** The largest staging buffer a texture readback may use, which is 128 MB. */
+  private static final long MAX_READBACK_BYTES = 128L << 20;
   private static final FlixelLogger LOG = Flixel.log.tagged("Graphics");
+
   // The built-in sprite shader. The preamble from FlixelWgsl is put in front of it like any other shader.
   private static final String SPRITE_SHADER = """
       // The built-in sprite shader: the texel times the vertex tint. Premultiplication is left to the blend mode.
@@ -135,12 +141,6 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
         return textureSample(flixelTexture, flixelSampler, in.uv) * in.color;
       }
       """;
-
-  private static final long VERTEX_RING_BYTES = 4L << 20;
-  private static final long UNIFORM_RING_BYTES = 1L << 20;
-
-  /** The largest staging buffer a texture readback may use, which is 128 MB. */
-  private static final long MAX_READBACK_BYTES = 128L << 20;
 
   /** WebGPU requires the rows of a texture-to-buffer copy to start at multiples of this many bytes. */
   private static final int READBACK_ROW_ALIGNMENT = 256;
@@ -1137,7 +1137,7 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
     synchronized (gpuLock) {
       textureDescriptor.reset();
       textureDescriptor.label = "flixel texture";
-      // COPY_SRC lets tools such as the debugger read the pixels back (see readPixels).
+      // COPY_SRC lets tools such as the debugger read the pixels back (see readPixels()).
       textureDescriptor.usage = GpuTextureUsage.TEXTURE_BINDING | GpuTextureUsage.COPY_DST
           | GpuTextureUsage.COPY_SRC | extraUsage;
       textureDescriptor.dimension = GpuTextureDimension.D2;

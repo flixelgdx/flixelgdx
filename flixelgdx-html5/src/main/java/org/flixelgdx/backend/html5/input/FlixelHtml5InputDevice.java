@@ -112,8 +112,8 @@ public class FlixelHtml5InputDevice extends FlixelBaseInputDevice {
       } else {
         dispatchTypedFromKeydown(key);
       }
-      // The browser repeats keydown while a key is held. Route repeats to onKeyRepeated instead
-      // of onKeyDown so justPressed stays true for a single frame only.
+      // The browser repeats keydown while a key is held. Route repeats to onKeyRepeated() instead
+      // of onKeyDown() so justPressed stays true for a single frame only.
       if (key.isRepeat()) {
         onKeyRepeated(FlixelHtml5KeyMap.toFlixelKey(key.getCode()));
       } else {

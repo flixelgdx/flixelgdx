@@ -38,13 +38,13 @@ import android.content.res.AssetManager;
  *
  * <p>Root mapping:
  * <ul>
- *   <li>{@link #internal(String)} - APK {@link AssetManager} first, then classpath for
+ *   <li>{@link #internal(String)}: APK {@link AssetManager} first, then classpath for
  *     framework-bundled resources (fonts, shaders). Returns a {@link FlixelAndroidAssetFile}.</li>
- *   <li>{@link #classpath(String)} - Java classpath resources.</li>
- *   <li>{@link #local(String)} - {@code Context.getFilesDir()} for private app storage.</li>
- *   <li>{@link #external(String)} - {@code Context.getExternalFilesDir(null)} when available,
+ *   <li>{@link #classpath(String)}: Java classpath resources.</li>
+ *   <li>{@link #local(String)}: {@code Context.getFilesDir()} for private app storage.</li>
+ *   <li>{@link #external(String)}: {@code Context.getExternalFilesDir(null)} when available,
  *     falls back to internal storage.</li>
- *   <li>{@link #absolute(String)} - an absolute path on the device file system.</li>
+ *   <li>{@link #absolute(String)}: an absolute path on the device file system.</li>
  * </ul>
  *
  * <p>Every root except {@link #internal(String)} comes from {@link FlixelJvmFiles}, which desktop

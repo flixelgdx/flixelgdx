@@ -46,7 +46,7 @@ import org.jetbrains.annotations.Nullable;
  * when the hardware reports it as an analog value. The manager checks both and synthesizes button state
  * from the axis when only the axis is present.
  *
- * <p>Example - building a mapping for an Xbox-style controller:
+ * <p>Example of building a mapping for an Xbox-style controller:
  *
  * <pre>{@code
  * FlixelGamepadMapping mapping = new FlixelGamepadMapping();

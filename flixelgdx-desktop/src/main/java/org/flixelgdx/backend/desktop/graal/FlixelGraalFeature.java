@@ -36,10 +36,10 @@ import org.graalvm.nativeimage.hosted.RuntimeResourceAccess;
  * static analyzer cannot see on its own:
  *
  * <ul>
- *   <li><b>JNI methods</b> - {@link FlixelMiniAudio} declares all its methods as {@code native},
+ *   <li><b>JNI methods</b>: {@link FlixelMiniAudio} declares all its methods as {@code native},
  *       meaning the JVM resolves them through JNI at run time. Without explicit registration,
  *       GraalVM removes those method descriptors and the native library cannot bind to them.</li>
- *   <li><b>Bundled platform natives</b> - the miniaudio shared libraries
+ *   <li><b>Bundled platform natives</b>: the miniaudio shared libraries
  *       ({@code libflixel_miniaudio.so}, {@code flixel_miniaudio.dll},
  *       {@code libflixel_miniaudio.dylib}) are embedded as classpath resources and extracted to a
  *       temp file at run time by {@code FlixelDesktopMiniAudioLoader}. GraalVM excludes

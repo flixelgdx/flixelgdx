@@ -62,7 +62,7 @@ import org.jetbrains.annotations.Nullable;
  * <h2>Rendering model</h2>
  * <p>Each frame the sprite converts its world position through the active camera to a screen
  * coordinate, then subtracts {@link #offsetX}/{@link #offsetY} to get the final draw point. Offset
- * shifts the visible artwork relative to the hitbox without moving the physics body - useful for
+ * shifts the visible artwork relative to the hitbox without moving the physics body; useful for
  * centering asymmetric artwork on a hitbox.
  *
  * <p>Positive values move the artwork left and up. {@link #originX}/{@link #originY} sets the pivot used
@@ -101,6 +101,12 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
   @SuppressWarnings("jlint:naming")
   private static final FlixelRect tempDrawBounds = new FlixelRect();
 
+  /**
+   * Heavy controller object for handling animations. {@code null} until {@link #ensureAnimation()} or assigned directly.
+   */
+  @Nullable
+  public FlixelAnimationController animation;
+
   /** Graphic backing this sprite (shared/cached wrapper around a texture). */
   @Nullable
   protected FlixelGraphic graphic;
@@ -118,12 +124,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
    */
   @Nullable
   protected FlixelArray<FlixelGraphic> secondaryGraphics;
-
-  /**
-   * Heavy controller object for handling animations. {@code null} until {@link #ensureAnimation()} or assigned directly.
-   */
-  @Nullable
-  public FlixelAnimationController animation;
 
   /** The current frame that {@code this} sprite is currently using for drawing. */
   @Nullable
@@ -157,6 +157,9 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
   /** The color tint applied when drawing this sprite. */
   protected final FlixelColor color = new FlixelColor(FlixelColor.WHITE);
 
+  /** The direction this sprite is facing. Useful for automatic flipping. */
+  protected int facing = FlixelDirectionFlags.RIGHT;
+
   /**
    * Blending mode, functions similarly to Photoshop or Gimp, e.g. "multiply", "screen", etc.
    * Defaults to {@link FlixelBlendMode#NORMAL}, which draws with the usual {@code SRC_ALPHA / ONE_MINUS_SRC_ALPHA}
@@ -164,9 +167,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
    */
   @NotNull
   private FlixelBlendMode blendMode = FlixelBlendMode.NORMAL;
-
-  /** The direction this sprite is facing. Useful for automatic flipping. */
-  protected int facing = FlixelDirectionFlags.RIGHT;
 
   /**
    * X offset of the clip rectangle's left edge, in screen pixels from the sprite's drawn left edge.
@@ -1115,7 +1115,7 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
    * so directional characters do not need a manual flip on every direction change. {@link #flipX}
    * and {@link #flipY} stack on top of this for additional control.
    *
-   * @param facing A {@link FlixelDirectionFlags} constant - typically {@link FlixelDirectionFlags#LEFT}
+   * @param facing A {@link FlixelDirectionFlags} constant; typically {@link FlixelDirectionFlags#LEFT}
    *     or {@link FlixelDirectionFlags#RIGHT}.
    */
   public void setFacing(int facing) {
@@ -1123,7 +1123,7 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
   }
 
   /**
-   * Returns the current blend mode. Never {@code null} - defaults to {@link FlixelBlendMode#NORMAL}.
+   * Returns the current blend mode. Never {@code null}: defaults to {@link FlixelBlendMode#NORMAL}.
    *
    * @return The active blend mode.
    */
@@ -1307,7 +1307,7 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
    * Sets the clip rectangle in screen-pixel space relative to the sprite's drawn position, and enables clipping.
    *
    * <p>Only the region inside the rectangle is drawn; pixels outside are discarded by the GPU
-   * scissor. Coordinates are in the same units as {@link #getWidth()}/{@link #getHeight()} - that
+   * scissor. Coordinates are in the same units as {@link #getWidth()}/{@link #getHeight()}: that
    * is, they already account for scale, so {@code x=0, y=0} anchors to the drawn top-left
    * corner and {@code width=getWidth()} covers the full drawn width regardless of scale.
    *

@@ -47,7 +47,7 @@ import java.util.Comparator;
  * {@code .play(...)}, etc. Decouples animation timing from rendering and physics.
  *
  * <p>Optionally link a {@link FlixelAnimationStateMachine} via {@link #setStateMachine} so the
- * machine is ticked automatically inside {@link #update(float)} - no separate machine update call
+ * machine is ticked automatically inside {@link #update(float)}: no separate machine update call
  * would be needed in your game loop.
  *
  * <h2>Mixing in a Sparrow atlas</h2>
@@ -56,6 +56,14 @@ import java.util.Comparator;
  * multiple Sparrow sheets with unique animations.
  */
 public class FlixelAnimationController implements FlixelUpdatable {
+
+  /** Dispatched when the visible keyframe index changes. */
+  @NotNull
+  public final FlixelSignal<FlixelAnimationFrameSignalData> onFrameChanged = new FlixelSignal<>();
+
+  /** Dispatched once when a non-looping clip reaches its end, or when looping is turned off at end. */
+  @NotNull
+  public final FlixelSignal<FlixelAnimationFrameSignalData> onAnimationFinished = new FlixelSignal<>();
 
   /** The sprite that owns {@code this} animation controller. */
   @NotNull
@@ -93,14 +101,6 @@ public class FlixelAnimationController implements FlixelUpdatable {
 
   /** The last dispatched frame index. */
   private int lastDispatchedFrameIndex = -1;
-
-  /** Dispatched when the visible keyframe index changes. */
-  @NotNull
-  public final FlixelSignal<FlixelAnimationFrameSignalData> onFrameChanged = new FlixelSignal<>();
-
-  /** Dispatched once when a non-looping clip reaches its end, or when looping is turned off at end. */
-  @NotNull
-  public final FlixelSignal<FlixelAnimationFrameSignalData> onAnimationFinished = new FlixelSignal<>();
 
   /** The current frame signal data to prevent allocation of a new object every time. */
   private final FlixelAnimationFrameSignalData currentFrameSignalData =

@@ -30,9 +30,9 @@ import org.flixelgdx.FlixelBasic;
  *
  * <p>The two flags have distinct effects:
  * <ul>
- *   <li>{@link #isExists()} - when {@code false}, groups and states skip this instance for both
+ *   <li>{@link #isExists()}: when {@code false}, groups and states skip this instance for both
  *       {@link FlixelUpdatable#update(float) update} and {@link FlixelDrawable#draw} entirely.</li>
- *   <li>{@link #isActive()} - when {@code false}, only {@link FlixelUpdatable#update(float) update}
+ *   <li>{@link #isActive()}: when {@code false}, only {@link FlixelUpdatable#update(float) update}
  *       is skipped; drawing still proceeds as long as {@link #isExists()} is {@code true}.</li>
  * </ul>
  *

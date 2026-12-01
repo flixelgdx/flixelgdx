@@ -35,10 +35,10 @@ import java.io.File;
  * <p>Four of the five roots work the same way on every JVM platform, so this class implements
  * them once with {@link FlixelJvmFile}:
  * <ul>
- *   <li>{@link #classpath(String)} - resources on the Java classpath.</li>
- *   <li>{@link #local(String)} - files under the local root given to the constructor.</li>
- *   <li>{@link #external(String)} - files under the external root given to the constructor.</li>
- *   <li>{@link #absolute(String)} - an absolute file system path.</li>
+ *   <li>{@link #classpath(String)}: resources on the Java classpath.</li>
+ *   <li>{@link #local(String)}: files under the local root given to the constructor.</li>
+ *   <li>{@link #external(String)}: files under the external root given to the constructor.</li>
+ *   <li>{@link #absolute(String)}: an absolute file system path.</li>
  * </ul>
  *
  * <p>Only {@link #internal(String)} differs, because each platform ships its bundled assets in

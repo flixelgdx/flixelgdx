@@ -66,9 +66,9 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
    */
   public static final int MAX_NOTIFY_ARG_LEN = 6000;
 
-  final FlixelArray<FlixelMonitor> monitors = new FlixelArray<>(FlixelMonitor[]::new);
-
   private static final String OS = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+
+  final FlixelArray<FlixelMonitor> monitors = new FlixelArray<>(FlixelMonitor[]::new);
 
   private final FlixelLogger log = Flixel.log.tagged("Host/Desktop");
   private final FlixelSignal<String> onTextPasted = new FlixelSignal<>();
