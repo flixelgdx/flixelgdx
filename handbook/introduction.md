@@ -260,9 +260,8 @@ When something in FlixelGDX looks unusual, one of these goals is usually the rea
 
 FlixelGDX is heavily inspired by [HaxeFlixel](https://haxeflixel.com/), the classic Haxe framework. If you have used
 HaxeFlixel, many names will feel familiar: states and substates, `FlxSprite` becoming `FlixelSprite`, `kill()` and
-`revive()`, `Flixel.collide(...)`, tweens with eases, and emitters with ranges. FlixelGDX is an independent project
-and is not affiliated with HaxeFlixel. Where the two differ, FlixelGDX usually traded a little familiarity for speed
-(no garbage) or portability (no reflection).
+`revive()`, `Flixel.collide(...)`, tweens with eases, and emitters with ranges. Where the two differ, FlixelGDX
+usually traded a little familiarity for speed (no garbage) or portability (no reflection).
 
 ## A map of this handbook
 
