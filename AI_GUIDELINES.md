@@ -29,7 +29,7 @@ To ensure we have a stable codebase, we ask everyone to follow these simple rule
 ## Where AI *ISN'T* allowed to be used
 
 - **Any conversational area that requires back-and-forth communication**. This includes, but isn't limited to,
-  GitHub issues, pull requests conversations, discussions, etc. It's very rude and unethical to use a chatbot
+  GitHub issues, pull request conversations, discussions, etc. It's very rude and unethical to use a chatbot
   to talk to other humans for you. This isn't a playground you can walk all over. Treat collaborators with
   dignity and respect. This is a **human** ran project, not an AI slop farm.
 - **Blaming your broken or rejected code on the AI**. Think of it like this: skill is a base number, AI
