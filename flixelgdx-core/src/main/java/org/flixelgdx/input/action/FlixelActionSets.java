@@ -23,10 +23,10 @@
  */
 package org.flixelgdx.input.action;
 
-import org.flixelgdx.FlixelManagers;
 import org.flixelgdx.FlixelState;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.input.FlixelInputManager;
+import org.flixelgdx.managers.FlixelManager;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -36,7 +36,7 @@ import org.jetbrains.annotations.NotNull;
  *
  * <h2>When {@code update} runs</h2>
  *
- * <p>{@link #MANAGER} has the order {@link FlixelManagers.Manager#ORDER_ACTIONS}, so it updates right after
+ * <p>{@link #MANAGER} has the order {@link FlixelManager#ORDER_ACTIONS}, so it updates right after
  * {@code Flixel.keys}, {@code Flixel.mouse}, {@code Flixel.touches}, and {@code Flixel.gamepads} read the hardware.
  * Gameplay code in {@link FlixelState} runs after that, so {@code jump.justPressed()} reflects this frame's input.
  *
@@ -58,7 +58,7 @@ public final class FlixelActionSets {
    * and finalizes them at the end of the frame. The framework registers it in {@code Flixel.managers}.
    */
   @SuppressWarnings("checkstyle:ConstantName")
-  public static final FlixelManagers.Manager MANAGER = new FlixelManagers.Manager() {
+  public static final FlixelManager MANAGER = new FlixelManager() {
 
     @Override
     public int getOrder() {

@@ -24,10 +24,10 @@
 package org.flixelgdx.graphics;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.FlixelManagers;
 import org.flixelgdx.functional.FlixelAntialiasable;
 import org.flixelgdx.functional.IFlixelBasic;
 import org.flixelgdx.group.FlixelBasicGroup;
+import org.flixelgdx.managers.FlixelManager;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -41,7 +41,7 @@ import org.jetbrains.annotations.NotNull;
  * always appears at those design-resolution coordinates. It draws after the global shaders, so
  * shaders never affect it.
  *
- * <p>It is registered in {@link Flixel#managers} at {@link FlixelManagers.Manager#ORDER_OVERLAY}
+ * <p>It is registered in {@link Flixel#managers} at {@link FlixelManager#ORDER_OVERLAY}
  * and reached through {@link Flixel#overlay}. The overlay is off until you turn it on, and while it
  * is off it is neither updated nor drawn.
  *
@@ -52,7 +52,7 @@ import org.jetbrains.annotations.NotNull;
  * Flixel.overlay.setEnabled(true);
  * }</pre>
  */
-public class FlixelOverlayManager implements FlixelManagers.Manager {
+public class FlixelOverlayManager implements FlixelManager {
 
   /** The members of the overlay. Replaced with an empty group when the game closes. */
   @NotNull
@@ -108,10 +108,12 @@ public class FlixelOverlayManager implements FlixelManagers.Manager {
   /**
    * Draws the overlay's members on top of every game camera, while the overlay is on.
    *
+   * <p>{@link Flixel#render} calls this in its overlay pass, after the global shaders. Game code
+   * normally never calls it itself.
+   *
    * @param batch The framework batch, already begun with the overlay camera.
    */
-  @Override
-  public void drawOverlay(@NotNull FlixelBatch batch) {
+  public void drawGroup(@NotNull FlixelBatch batch) {
     if (enabled) {
       group.draw(batch);
     }

@@ -24,7 +24,10 @@
 package org.flixelgdx;
 
 import org.flixelgdx.graphics.FlixelBatch;
+import org.flixelgdx.graphics.FlixelOverlayManager;
 import org.flixelgdx.graphics.FlixelRenderManager;
+import org.flixelgdx.managers.FlixelManager;
+import org.flixelgdx.managers.FlixelManagersTest;
 import org.flixelgdx.testing.RecordingBatch;
 import org.flixelgdx.testing.RecordingGraphics;
 import org.flixelgdx.util.FlixelColor;
@@ -65,9 +68,9 @@ class FlixelRenderManagerTest {
 
   @Test
   void theRendererDrawsFirstAndKeepsItsName() {
-    assertEquals(FlixelManagers.Manager.ORDER_RENDER, render.getOrder());
+    assertEquals(FlixelManager.ORDER_RENDER, render.getOrder());
     assertEquals("flixel.render", render.getName());
-    assertTrue(FlixelManagers.Manager.ORDER_RENDER < FlixelManagers.Manager.ORDER_CAMERAS);
+    assertTrue(FlixelManager.ORDER_RENDER < FlixelManager.ORDER_CAMERAS);
   }
 
   @Test
@@ -101,12 +104,34 @@ class FlixelRenderManagerTest {
   }
 
   @Test
-  void theOverlayPassRunsWithTheOverlayCamera() {
+  void theOverlayPassDrawsTheOverlayWithTheOverlayCamera() {
     Flixel.config = new FlixelConfig.Builder("Render").size(100, 100).build();
     Flixel.cameraManager.create();
     Flixel.cameras.clear();
-    render.draw(new RecordingBatch());
-    assertEquals("m.drawOverlay ", log.toString());
+    Flixel.overlay = new FlixelOverlayManager();
+    OverlayMember member = new OverlayMember(log);
+    Flixel.overlay.add(member);
+    Flixel.overlay.setEnabled(true);
+    RecordingBatch batch = new RecordingBatch();
+    render.draw(batch);
+    assertEquals("overlay.draw ", log.toString());
+    assertSame(Flixel.cameraManager.getOverlayCamera(), member.drawCamera);
+    assertEquals(1, batch.begins);
+    assertEquals(1, batch.ends);
+    assertNull(Flixel.getDrawCamera());
+  }
+
+  @Test
+  void theOverlayPassIsSkippedWhileTheOverlayIsOff() {
+    Flixel.config = new FlixelConfig.Builder("Render").size(100, 100).build();
+    Flixel.cameraManager.create();
+    Flixel.cameras.clear();
+    Flixel.overlay = new FlixelOverlayManager();
+    Flixel.overlay.add(new OverlayMember(log));
+    RecordingBatch batch = new RecordingBatch();
+    render.draw(batch);
+    assertEquals("", log.toString());
+    assertEquals(0, batch.begins);
   }
 
   @Test
@@ -165,6 +190,22 @@ class FlixelRenderManagerTest {
     assertEquals("disposeShaders ", graphics.log.toString());
     assertFalse(render.isThrottled());
     assertNull(render.getBgPixel());
+  }
+
+  private static final class OverlayMember extends FlixelBasic {
+
+    private final StringBuilder log;
+    private FlixelCamera drawCamera;
+
+    OverlayMember(StringBuilder log) {
+      this.log = log;
+    }
+
+    @Override
+    public void draw(FlixelBatch batch) {
+      drawCamera = Flixel.getDrawCamera();
+      log.append("overlay.draw ");
+    }
   }
 
   private static final class DrawingState extends FlixelState {

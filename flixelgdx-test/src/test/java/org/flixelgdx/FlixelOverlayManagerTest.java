@@ -25,6 +25,7 @@ package org.flixelgdx;
 
 import org.flixelgdx.graphics.FlixelBatch;
 import org.flixelgdx.graphics.FlixelOverlayManager;
+import org.flixelgdx.managers.FlixelManager;
 import org.flixelgdx.testing.RecordingBatch;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,7 +57,7 @@ class FlixelOverlayManagerTest {
   void theOverlayStaysIdleWhileItIsOff() {
     overlay.add(member);
     overlay.postUpdate(0.016f);
-    overlay.drawOverlay(new RecordingBatch());
+    overlay.drawGroup(new RecordingBatch());
     assertFalse(overlay.isEnabled());
     assertEquals(0, member.updates);
     assertEquals(0, member.draws);
@@ -67,7 +68,7 @@ class FlixelOverlayManagerTest {
     overlay.add(member);
     overlay.setEnabled(true);
     overlay.postUpdate(0.016f);
-    overlay.drawOverlay(new RecordingBatch());
+    overlay.drawGroup(new RecordingBatch());
     assertEquals(1, member.updates);
     assertEquals(1, member.draws);
   }
@@ -90,9 +91,9 @@ class FlixelOverlayManagerTest {
 
   @Test
   void theOverlayUpdatesAfterTheCameras() {
-    assertEquals(FlixelManagers.Manager.ORDER_OVERLAY, overlay.getOrder());
+    assertEquals(FlixelManager.ORDER_OVERLAY, overlay.getOrder());
     assertEquals("flixel.overlay", overlay.getName());
-    assertTrue(FlixelManagers.Manager.ORDER_CAMERAS < FlixelManagers.Manager.ORDER_OVERLAY);
+    assertTrue(FlixelManager.ORDER_CAMERAS < FlixelManager.ORDER_OVERLAY);
   }
 
   private static final class CountingBasic extends FlixelBasic {
