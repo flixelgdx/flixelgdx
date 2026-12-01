@@ -25,12 +25,12 @@ package org.flixelgdx.audio;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.FlixelManagers;
 import org.flixelgdx.asset.FlixelAsset;
 import org.flixelgdx.asset.FlixelAssetManager;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.file.FlixelFiles;
+import org.flixelgdx.managers.FlixelManager;
 import org.flixelgdx.signal.FlixelSignalData.StateSwitchSignalData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -54,7 +54,7 @@ import org.jetbrains.annotations.Nullable;
  * All file access goes through the {@link FlixelFiles Flixel.files} seam, so
  * audio works identically from a folder, a packaged JAR, or any custom file root.
  */
-public class FlixelSoundManager implements FlixelManagers.Manager {
+public class FlixelSoundManager implements FlixelManager {
 
   /**
    * The platform-specific sound factory used when constructing the global {@link FlixelSoundManager}.

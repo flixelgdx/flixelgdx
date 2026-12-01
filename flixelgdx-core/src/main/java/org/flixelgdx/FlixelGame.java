@@ -28,6 +28,8 @@ import org.flixelgdx.functional.FlixelDestroyable;
 import org.flixelgdx.functional.FlixelDrawable;
 import org.flixelgdx.functional.FlixelUpdatable;
 import org.flixelgdx.graphics.FlixelBatch;
+import org.flixelgdx.managers.FlixelManager;
+import org.flixelgdx.managers.FlixelManagers;
 import org.flixelgdx.math.FlixelMath;
 import org.flixelgdx.signal.FlixelSignalData.GamePausedSignalData;
 import org.flixelgdx.signal.FlixelSignalData.UpdateSignalData;
@@ -50,7 +52,7 @@ import java.util.function.Supplier;
  * <p>Think of the game like a theater. The state is the play on stage, and it is the only thing
  * this class runs itself: it updates the state chain, draws it when the render manager asks, and
  * switches it out through {@link Flixel#switchState(Supplier)}. Everything else is crew working
- * behind the scenes, and every crew member is a {@link FlixelManagers.Manager} in
+ * behind the scenes, and every crew member is a {@link FlixelManager} in
  * {@link Flixel#managers}: input, the debugger, tweens, timers, sound, the cameras
  * ({@link Flixel#cameraManager}), the global overlay ({@link Flixel#overlay}), and the renderer
  * ({@link Flixel#render}). This class calls the matching manager hook at every step of the
@@ -82,7 +84,7 @@ import java.util.function.Supplier;
  * <p>The game decides when the state runs. It stops updating the state while it is paused with
  * {@link #setGamePaused(boolean)} (the debugger does this) and, when {@link Flixel#autoPause} is
  * {@code true} (the default), while the window is out of focus. {@link #stepFrame()} lets a paused
- * game run exactly one more update. Managers whose {@link FlixelManagers.Manager#isPausable()}
+ * game run exactly one more update. Managers whose {@link FlixelManager#isPausable()}
  * returns {@code true} skip their update hooks at the same times, so tweens, timers, sound, and the
  * cameras stop with the state, while input and the debugger keep running.
  *
@@ -226,7 +228,7 @@ public abstract class FlixelGame implements FlixelCreatable, FlixelUpdatable, Fl
   /**
    * Called when the game is created: creates every manager, then switches to the initial state.
    *
-   * <p>The managers are created in order (see {@link FlixelManagers.Manager#getOrder()}): the assets
+   * <p>The managers are created in order (see {@link FlixelManager#getOrder()}): the assets
    * first, then the renderer, the cameras, input, the debugger, and the rest, so the initial state
    * starts with everything in place.
    *
@@ -271,7 +273,7 @@ public abstract class FlixelGame implements FlixelCreatable, FlixelUpdatable, Fl
     stepPending = false;
 
     // Input reads the hardware first, then the debugger takes the input it owns, then the global
-    // tweens, timers, and sound advance. See FlixelManagers.Manager for the full order.
+    // tweens, timers, and sound advance. See FlixelManager for the full order.
     Flixel.managers.preUpdate(elapsed, paused);
     Flixel.managers.update(elapsed, paused);
 
@@ -363,7 +365,7 @@ public abstract class FlixelGame implements FlixelCreatable, FlixelUpdatable, Fl
    * {@link #update(float)}, so {@link Flixel#getElapsed()} already holds this frame's time. It runs
    * even while the game is paused.
    *
-   * @see FlixelManagers.Manager#beginFrame()
+   * @see FlixelManager#beginFrame()
    * @see #endFrame()
    */
   public void beginFrame() {
@@ -387,7 +389,7 @@ public abstract class FlixelGame implements FlixelCreatable, FlixelUpdatable, Fl
    * Pauses the game's update loop. This is mostly used by the debugger, although
    * you might find it useful for other purposes.
    *
-   * <p>Each real change tells every manager through {@link FlixelManagers.Manager#onPaused(boolean)}
+   * <p>Each real change tells every manager through {@link FlixelManager#onPaused(boolean)}
    * (the sound pauses, and the cameras remember where they were), then dispatches
    * {@link Flixel.Signals#gamePaused}, so external systems can follow along. Setting the value the game
    * already has does nothing.

@@ -53,13 +53,13 @@ Register boot callbacks before the game starts, for example in your game class's
 When your extension has to follow the whole game (update every frame, draw on top of a camera, save when the app is
 suspended, clean up when the game closes), make it a **manager** instead of asking users to subclass `FlixelGame` or to
 wire up several signals. It is exactly how the framework's own systems (input, sound, cameras, the renderer) plug in,
-so yours gets the same hooks, in the same predictable order. See
-[Architecture](architecture.md#the-game-loop-one-state-and-many-managers) for the full picture.
+so yours gets the same hooks, in the same predictable order. This section is a quick reference for extension authors;
+the [Managers](managers.md) guide covers every hook, the built-in managers, pausing, and state switches in depth.
 
-Implement `FlixelManagers.Manager` and override only the hooks you need; every hook has an empty default:
+Implement `FlixelManager` and override only the hooks you need; every hook has an empty default:
 
 ```java
-public final class NetworkManager implements FlixelManagers.Manager {
+public final class NetworkManager implements FlixelManager {
 
   @Override
   public void create() {
@@ -113,12 +113,12 @@ built-in orders are spaced apart, so you can slip in between two of them:
 @Override
 public int getOrder() {
   // After the input actions update, but before the debugger takes the input it owns.
-  return FlixelManagers.Manager.ORDER_ACTIONS + 50;
+  return FlixelManager.ORDER_ACTIONS + 50;
 }
 ```
 
 The order is read once, when the manager is added. The full table of built-in orders is in
-[Architecture](architecture.md#the-built-in-managers).
+[Managers](managers.md#the-built-in-managers).
 
 ### Picking the right hook
 
@@ -128,7 +128,7 @@ The order is read once, when the manager is added. The full table of built-in or
 | Run logic every frame before the state                   | `update(...)`                          |
 | React to where things ended up after the state           | `postUpdate(...)`                      |
 | Draw in the world, inside each camera                    | `drawCamera(camera, batch)` (batch already begun) |
-| Draw a HUD at fixed screen coordinates                   | `drawOverlay(batch)` (batch already begun) |
+| Draw a HUD at fixed screen coordinates                   | Add it to `Flixel.overlay`             |
 | Draw on the finished window picture                      | `draw(batch)` or `postDraw(batch)`     |
 | Clear something that belonged to the old state           | `onStateSwitch(data)`                  |
 | Save before the platform may stop the game               | `onSuspended()`                        |

@@ -1,5 +1,5 @@
 /**
- * Tweening system for interpolating values, positions, colors, and motion paths over time.
+ * Tweening engine for interpolating values, positions, colors, and motion paths over time.
  *
  * <p>A tween animates a property from its current value to a target over a given duration,
  * optionally with an easing curve, a delay, repeats, and a completion callback. Tweens are

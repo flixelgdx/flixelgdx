@@ -24,10 +24,10 @@
 package org.flixelgdx.debug;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.FlixelManagers;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.flixelgdx.debug.ui.FlixelDebugPanel;
+import org.flixelgdx.managers.FlixelManager;
 import org.flixelgdx.testing.RecordingBatch;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,7 +51,7 @@ class FlixelDebugManagerHooksTest {
 
   @Test
   void theDebuggerRunsRightAfterInputAndKeepsRunningWhilePaused() {
-    assertEquals(FlixelManagers.Manager.ORDER_DEBUG, manager.getOrder());
+    assertEquals(FlixelManager.ORDER_DEBUG, manager.getOrder());
     assertFalse(manager.isPausable());
   }
 

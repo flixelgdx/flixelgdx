@@ -23,6 +23,7 @@
  */
 package org.flixelgdx;
 
+import org.flixelgdx.managers.FlixelManager;
 import org.flixelgdx.signal.FlixelSignalData.StateSwitchSignalData;
 import org.flixelgdx.testing.RecordingGraphics;
 import org.junit.jupiter.api.AfterEach;
@@ -124,7 +125,7 @@ class FlixelCameraManagerTest {
 
   @Test
   void theCamerasUpdateRightAfterTheRenderer() {
-    assertEquals(FlixelManagers.Manager.ORDER_CAMERAS, manager.getOrder());
+    assertEquals(FlixelManager.ORDER_CAMERAS, manager.getOrder());
     assertEquals("flixel.cameras", manager.getName());
   }
 }

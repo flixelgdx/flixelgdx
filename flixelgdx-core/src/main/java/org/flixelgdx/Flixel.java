@@ -23,7 +23,6 @@
  */
 package org.flixelgdx;
 
-import org.flixelgdx.FlixelManagers.Manager;
 import org.flixelgdx.asset.FlixelAssetManager;
 import org.flixelgdx.asset.FlixelNoopAssetManager;
 import org.flixelgdx.audio.FlixelSoundManager;
@@ -74,6 +73,8 @@ import org.flixelgdx.locale.FlixelLocalization;
 import org.flixelgdx.logging.FlixelDefaultLogger;
 import org.flixelgdx.logging.FlixelLogMode;
 import org.flixelgdx.logging.FlixelLogger;
+import org.flixelgdx.managers.FlixelManager;
+import org.flixelgdx.managers.FlixelManagers;
 import org.flixelgdx.math.FlixelRandom;
 import org.flixelgdx.physics.FlixelCollisionGrid;
 import org.flixelgdx.save.FlixelSave;
@@ -346,7 +347,7 @@ public final class Flixel {
   public static final FlixelArray<FlixelCamera> cameras = new FlixelArray<>(FlixelCamera[]::new);
 
   /**
-   * The registry of every {@link FlixelManagers.Manager} that follows the game's global lifecycle.
+   * The registry of every {@link FlixelManager} that follows the game's global lifecycle.
    *
    * <p>A manager is like a passenger on a train: once it boards, it rides through every stop of the
    * game loop (creation, every part of the update and draw passes, resizing, focus changes,
@@ -358,7 +359,7 @@ public final class Flixel {
    * the font registry, {@link #render}, {@link #cameraManager}, {@link #overlay}, {@link #keys}, {@link #mouse}, {@link #touches}, {@link #gamepads}, the input
    * action sets, {@link #debug}, the global tweens and timers, and {@link #sound}. Their slots always
    * reach whatever object the field holds, so replacing a field such as {@link #sound} is safe. See
-   * the {@code ORDER_*} constants of {@link FlixelManagers.Manager} for where your own manager can
+   * the {@code ORDER_*} constants of {@link FlixelManager} for where your own manager can
    * slip in.
    *
    * <p>Example:
@@ -1848,20 +1849,20 @@ public final class Flixel {
    */
   private static FlixelManagers createManagers() {
     FlixelManagers list = new FlixelManagers();
-    list.add(() -> assets, Manager.ORDER_ASSETS);
-    list.add(() -> FlixelFontRegistry.MANAGER, Manager.ORDER_FONTS);
-    list.add(() -> render, Manager.ORDER_RENDER);
-    list.add(() -> cameraManager, Manager.ORDER_CAMERAS);
-    list.add(() -> overlay, Manager.ORDER_OVERLAY);
-    list.add(() -> keys, Manager.ORDER_KEYS);
-    list.add(() -> mouse, Manager.ORDER_MOUSE);
-    list.add(() -> touches, Manager.ORDER_TOUCHES);
-    list.add(() -> gamepads, Manager.ORDER_GAMEPADS);
-    list.add(() -> FlixelActionSets.MANAGER, Manager.ORDER_ACTIONS);
-    list.add(() -> debug, Manager.ORDER_DEBUG);
-    list.add(() -> FlixelTween.getGlobalManager(), Manager.ORDER_TWEENS);
-    list.add(() -> FlixelTimer.getGlobalManager(), Manager.ORDER_TIMERS);
-    list.add(() -> sound, Manager.ORDER_SOUND);
+    list.add(() -> assets, FlixelManager.ORDER_ASSETS);
+    list.add(() -> FlixelFontRegistry.MANAGER, FlixelManager.ORDER_FONTS);
+    list.add(() -> render, FlixelManager.ORDER_RENDER);
+    list.add(() -> cameraManager, FlixelManager.ORDER_CAMERAS);
+    list.add(() -> overlay, FlixelManager.ORDER_OVERLAY);
+    list.add(() -> keys, FlixelManager.ORDER_KEYS);
+    list.add(() -> mouse, FlixelManager.ORDER_MOUSE);
+    list.add(() -> touches, FlixelManager.ORDER_TOUCHES);
+    list.add(() -> gamepads, FlixelManager.ORDER_GAMEPADS);
+    list.add(() -> FlixelActionSets.MANAGER, FlixelManager.ORDER_ACTIONS);
+    list.add(() -> debug, FlixelManager.ORDER_DEBUG);
+    list.add(() -> FlixelTween.getGlobalManager(), FlixelManager.ORDER_TWEENS);
+    list.add(() -> FlixelTimer.getGlobalManager(), FlixelManager.ORDER_TIMERS);
+    list.add(() -> sound, FlixelManager.ORDER_SOUND);
     return list;
   }
 

@@ -23,10 +23,10 @@
  */
 package org.flixelgdx.tween;
 
-import org.flixelgdx.FlixelManagers;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelIdentityMap;
 import org.flixelgdx.collections.FlixelPool;
+import org.flixelgdx.managers.FlixelManager;
 import org.flixelgdx.signal.FlixelSignalData.StateSwitchSignalData;
 import org.flixelgdx.tween.settings.FlixelTweenSettings;
 import org.flixelgdx.tween.settings.FlixelTweenType;
@@ -51,7 +51,7 @@ import java.util.function.Supplier;
  * snapshot copy-on-write), so the per-frame update path stays allocation-free even when tweens
  * finish and unregister.
  */
-public class FlixelTweenManager implements FlixelManagers.Manager {
+public class FlixelTweenManager implements FlixelManager {
 
   /** Active tweens; unordered so {@link #removeTween} is O(1) without snapshot copies. */
   protected final FlixelArray<FlixelTween> activeTweens = new FlixelArray<>(FlixelTween[]::new, false, 16);

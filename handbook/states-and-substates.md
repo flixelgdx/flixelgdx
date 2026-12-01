@@ -25,8 +25,9 @@ how to build, switch, restart, and layer them, and how to pass data between them
 ## Why split a game into states?
 
 Picture a theater again. Each play has its own set, its own actors, and its own script. When one play ends, the crew
-clears the stage completely before the next one starts. Nobody has to remember to take down every prop from the last
-play, because clearing the stage is part of the routine.
+clears the stage completely before the next one starts. States are the plays; the crew is the game's
+[managers](managers.md), which outlive every state and do the clearing. Nobody has to remember to take down every
+prop from the last play, because clearing the stage is part of the routine.
 
 States give your game the same routine. Everything you `add(...)` to a state belongs to it and is destroyed when you
 leave. Tweens and timers are canceled too. So a state is the natural unit of cleanup: put things that only matter on
@@ -114,6 +115,9 @@ When you call `Flixel.switchState(recipe)`, the framework does this, in order:
 
 Two consequences are easy to miss:
 
+- **The managers do the cleanup.** Steps 4 to 6 are not special code inside the switch: the sound, tween, timer, and
+  camera managers each react to the switch on their own. Your own managers can do the same. See
+  [Managers](managers.md#working-with-states-the-switch-hooks).
 - **Cameras are reset on every switch.** If a state needs a HUD camera or a zoom level, set it up in that state's
   `create()`. See [Cameras](cameras.md).
 - **The switch happens immediately.** Code after `Flixel.switchState(...)` in the same method still runs, but the old
@@ -356,4 +360,4 @@ public void resize(int width, int height) {
 build a fresh copy and the state is created at the right moment; nothing, use the no-argument constructor, or pass a
 fully transparent color.)
 
-**Next:** [Basics, Objects, and Sprites](sprites-and-objects.md)
+**Next:** [Managers](managers.md)

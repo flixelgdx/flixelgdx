@@ -21,8 +21,11 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx;
+package org.flixelgdx.managers;
 
+import org.flixelgdx.Flixel;
+import org.flixelgdx.FlixelCamera;
+import org.flixelgdx.FlixelGame;
 import org.flixelgdx.backend.FlixelBootManager;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.functional.FlixelCreatable;
@@ -44,13 +47,13 @@ import java.util.function.Supplier;
  * drives the power of the train itself, but people can board it and tag along with it to go
  * through the same paths to get to their desired location.
  *
- * <p>This class and its interface {@link Manager} work just like that. {@link FlixelManagers}
+ * <p>This class and the {@link FlixelManager} interface work just like that. {@link FlixelManagers}
  * hooks into every step of the global lifecycle (creation, every part of the update and draw
  * passes, resizing, focus changes, pausing, state switches, and destruction), and any class that
- * implements {@link Manager} can tag right along with it, without subclassing {@link FlixelGame}
+ * implements {@link FlixelManager} can tag right along with it, without subclassing {@link FlixelGame}
  * or weird hacks. Every hook has an empty default, so a manager only overrides the ones it needs.
  *
- * <p>Managers run in a fixed order. Each one has an {@linkplain Manager#getOrder() order}, and
+ * <p>Managers run in a fixed order. Each one has an {@linkplain FlixelManager#getOrder() order}, and
  * every hook visits the managers from the lowest order to the highest. Managers with the same
  * order run in the order they were added. {@link #destroy()} is the one exception: it runs from
  * the highest order to the lowest, so a manager is always destroyed before the managers it was
@@ -64,7 +67,7 @@ import java.util.function.Supplier;
  *
  * <p>Example:
  * <pre>{@code
- * public class MyManager implements FlixelManagers.Manager {
+ * public class MyManager implements FlixelManager {
  *
  *   @Override
  *   public void create() {
@@ -101,7 +104,6 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
   private static final int POST_UPDATE = 3;
   private static final int PRE_DRAW = 4;
   private static final int DRAW_CAMERA = 5;
-  private static final int DRAW_OVERLAY = 6;
   private static final int POST_DRAW = 7;
   private static final int END_FRAME = 8;
   private static final int RESIZE = 9;
@@ -132,7 +134,7 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
   private boolean dirty;
 
   /**
-   * Adds a manager, keeping the list sorted by {@link Manager#getOrder()}.
+   * Adds a manager, keeping the list sorted by {@link FlixelManager#getOrder()}.
    *
    * <p>The order is read once, right here, so changing what {@code getOrder()} returns later has
    * no effect. Adding a manager that is already registered does nothing. If the game is already
@@ -140,7 +142,7 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
    *
    * @param manager The manager to add.
    */
-  public void add(@NotNull Manager manager) {
+  public void add(@NotNull FlixelManager manager) {
     Objects.requireNonNull(manager, "The manager cannot be null.");
     if (contains(manager)) {
       return;
@@ -158,13 +160,13 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
    *
    * <p>Example:
    * <pre>{@code
-   * Flixel.managers.add(() -> MyLibrary.instance, FlixelManagers.Manager.ORDER_DEFAULT);
+   * Flixel.managers.add(() -> MyLibrary.instance, FlixelManager.ORDER_DEFAULT);
    * }</pre>
    *
    * @param source Supplies the manager for this slot. It may return {@code null}.
-   * @param order Where the slot runs, as described in {@link Manager#getOrder()}.
+   * @param order Where the slot runs, as described in {@link FlixelManager#getOrder()}.
    */
-  public void add(@NotNull Supplier<? extends Manager> source, int order) {
+  public void add(@NotNull Supplier<? extends FlixelManager> source, int order) {
     Objects.requireNonNull(source, "The manager source cannot be null.");
     if (contains(source)) {
       return;
@@ -173,12 +175,12 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
   }
 
   /**
-   * Removes a manager added with {@link #add(Manager)}. If the game is running, the manager is
+   * Removes a manager added with {@link #add(FlixelManager)}. If the game is running, the manager is
    * destroyed right away. Removing a manager that is not registered does nothing.
    *
    * @param manager The manager to remove.
    */
-  public void remove(@NotNull Manager manager) {
+  public void remove(@NotNull FlixelManager manager) {
     Objects.requireNonNull(manager, "The manager cannot be null.");
     unregister(find(manager, null));
   }
@@ -190,18 +192,18 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
    *
    * @param source The source to remove.
    */
-  public void remove(@NotNull Supplier<? extends Manager> source) {
+  public void remove(@NotNull Supplier<? extends FlixelManager> source) {
     Objects.requireNonNull(source, "The manager source cannot be null.");
     unregister(find(null, source));
   }
 
   /**
-   * Returns whether the given manager was added with {@link #add(Manager)} and not removed since.
+   * Returns whether the given manager was added with {@link #add(FlixelManager)} and not removed since.
    *
    * @param manager The manager to look for.
    * @return {@code true} if the manager is registered.
    */
-  public boolean contains(@Nullable Manager manager) {
+  public boolean contains(@Nullable FlixelManager manager) {
     return manager != null && find(manager, null) != null;
   }
 
@@ -211,7 +213,7 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
    * @param source The source to look for.
    * @return {@code true} if the source is registered.
    */
-  public boolean contains(@Nullable Supplier<? extends Manager> source) {
+  public boolean contains(@Nullable Supplier<? extends FlixelManager> source) {
     return source != null && find(null, source) != null;
   }
 
@@ -230,7 +232,7 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
   }
 
   /**
-   * Runs {@link Manager#beginFrame()} on every manager, at the start of the frame before anything is
+   * Runs {@link FlixelManager#beginFrame()} on every manager, at the start of the frame before anything is
    * updated or drawn.
    */
   public void beginFrame() {
@@ -238,10 +240,10 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
   }
 
   /**
-   * Runs {@link Manager#preUpdate(float)} on every manager, at the very start of the update pass.
+   * Runs {@link FlixelManager#preUpdate(float)} on every manager, at the very start of the update pass.
    *
    * @param elapsed The scaled seconds since the last frame.
-   * @param paused Whether the game is paused. Managers whose {@link Manager#isPausable()} returns
+   * @param paused Whether the game is paused. Managers whose {@link FlixelManager#isPausable()} returns
    *     {@code true} are skipped while it is.
    */
   public void preUpdate(float elapsed, boolean paused) {
@@ -249,7 +251,7 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
   }
 
   /**
-   * Runs {@link Manager#update(float)} on every manager, ignoring whether the game is paused.
+   * Runs {@link FlixelManager#update(float)} on every manager, ignoring whether the game is paused.
    *
    * @param elapsed The scaled seconds since the last frame.
    */
@@ -259,10 +261,10 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
   }
 
   /**
-   * Runs {@link Manager#update(float)} on every manager, right before the state updates.
+   * Runs {@link FlixelManager#update(float)} on every manager, right before the state updates.
    *
    * @param elapsed The scaled seconds since the last frame.
-   * @param paused Whether the game is paused. Managers whose {@link Manager#isPausable()} returns
+   * @param paused Whether the game is paused. Managers whose {@link FlixelManager#isPausable()} returns
    *     {@code true} are skipped while it is.
    */
   public void update(float elapsed, boolean paused) {
@@ -270,10 +272,10 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
   }
 
   /**
-   * Runs {@link Manager#postUpdate(float)} on every manager, after the state updated.
+   * Runs {@link FlixelManager#postUpdate(float)} on every manager, after the state updated.
    *
    * @param elapsed The scaled seconds since the last frame.
-   * @param paused Whether the game is paused. Managers whose {@link Manager#isPausable()} returns
+   * @param paused Whether the game is paused. Managers whose {@link FlixelManager#isPausable()} returns
    *     {@code true} are skipped while it is.
    */
   public void postUpdate(float elapsed, boolean paused) {
@@ -281,7 +283,7 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
   }
 
   /**
-   * Runs {@link Manager#preDraw(FlixelBatch)} on every manager, before anything is drawn this frame.
+   * Runs {@link FlixelManager#preDraw(FlixelBatch)} on every manager, before anything is drawn this frame.
    *
    * @param batch The framework batch. It has not been begun.
    */
@@ -290,8 +292,8 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
   }
 
   /**
-   * Runs {@link Manager#draw(FlixelBatch)} on every manager. This is the main draw pass, where
-   * {@link Flixel#render} draws every camera and the overlay.
+   * Runs {@link FlixelManager#draw(FlixelBatch)} on every manager. This is the main draw pass, where
+   * {@link Flixel#render} draws every camera, the global shaders, and the global overlay.
    *
    * @param batch The framework batch. It has not been begun.
    */
@@ -300,7 +302,7 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
   }
 
   /**
-   * Runs {@link Manager#drawCamera(FlixelCamera, FlixelBatch)} on every manager, inside one camera's pass.
+   * Runs {@link FlixelManager#drawCamera(FlixelCamera, FlixelBatch)} on every manager, inside one camera's pass.
    *
    * @param camera The camera being drawn.
    * @param batch The framework batch, already begun with the camera's projection.
@@ -310,16 +312,7 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
   }
 
   /**
-   * Runs {@link Manager#drawOverlay(FlixelBatch)} on every manager, on top of every camera.
-   *
-   * @param batch The framework batch, already begun with the overlay camera's projection.
-   */
-  public void drawOverlay(@NotNull FlixelBatch batch) {
-    dispatch(DRAW_OVERLAY, 0f, false, batch, null, 0, 0, null);
-  }
-
-  /**
-   * Runs {@link Manager#postDraw(FlixelBatch)} on every manager, after the frame was drawn.
+   * Runs {@link FlixelManager#postDraw(FlixelBatch)} on every manager, after the frame was drawn.
    *
    * @param batch The framework batch. It has not been begun.
    */
@@ -327,13 +320,13 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
     dispatch(POST_DRAW, 0f, false, batch, null, 0, 0, null);
   }
 
-  /** Runs {@link Manager#endFrame()} on every manager, after the frame was updated and drawn. */
+  /** Runs {@link FlixelManager#endFrame()} on every manager, after the frame was updated and drawn. */
   public void endFrame() {
     dispatch(END_FRAME, 0f, false, null, null, 0, 0, null);
   }
 
   /**
-   * Runs {@link Manager#resize(int, int)} on every manager.
+   * Runs {@link FlixelManager#resize(int, int)} on every manager.
    *
    * @param width The new surface width in pixels.
    * @param height The new surface height in pixels.
@@ -342,28 +335,28 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
     dispatch(RESIZE, 0f, false, null, null, width, height, null);
   }
 
-  /** Runs {@link Manager#onFocusLost()} on every manager. */
+  /** Runs {@link FlixelManager#onFocusLost()} on every manager. */
   public void onFocusLost() {
     dispatch(FOCUS_LOST, 0f, false, null, null, 0, 0, null);
   }
 
-  /** Runs {@link Manager#onFocusGained()} on every manager. */
+  /** Runs {@link FlixelManager#onFocusGained()} on every manager. */
   public void onFocusGained() {
     dispatch(FOCUS_GAINED, 0f, false, null, null, 0, 0, null);
   }
 
-  /** Runs {@link Manager#onMinimized()} on every manager. */
+  /** Runs {@link FlixelManager#onMinimized()} on every manager. */
   public void onMinimized() {
     dispatch(MINIMIZED, 0f, false, null, null, 0, 0, null);
   }
 
-  /** Runs {@link Manager#onSuspended()} on every manager. */
+  /** Runs {@link FlixelManager#onSuspended()} on every manager. */
   public void onSuspended() {
     dispatch(SUSPENDED, 0f, false, null, null, 0, 0, null);
   }
 
   /**
-   * Runs {@link Manager#onPaused(boolean)} on every manager.
+   * Runs {@link FlixelManager#onPaused(boolean)} on every manager.
    *
    * @param paused {@code true} when the game was just paused, {@code false} when it was resumed.
    */
@@ -372,7 +365,7 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
   }
 
   /**
-   * Runs {@link Manager#preStateSwitch(StateSwitchSignalData)} on every manager.
+   * Runs {@link FlixelManager#preStateSwitch(StateSwitchSignalData)} on every manager.
    *
    * @param data Holds the state that is about to be destroyed.
    */
@@ -381,7 +374,7 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
   }
 
   /**
-   * Runs {@link Manager#onStateSwitch(StateSwitchSignalData)} on every manager, between destroying
+   * Runs {@link FlixelManager#onStateSwitch(StateSwitchSignalData)} on every manager, between destroying
    * the old state and creating the new one.
    *
    * @param data Holds the state that was just destroyed.
@@ -391,7 +384,7 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
   }
 
   /**
-   * Runs {@link Manager#postStateSwitch(StateSwitchSignalData)} on every manager.
+   * Runs {@link FlixelManager#postStateSwitch(StateSwitchSignalData)} on every manager.
    *
    * @param data Holds the state that was just created.
    */
@@ -416,7 +409,7 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
     try {
       for (int i = slots.getSize() - 1; i >= 0; i--) {
         Slot slot = slots.get(i);
-        Manager manager = slot.resolve();
+        FlixelManager manager = slot.resolve();
         if (!slot.removed && manager != null) {
           Flixel.profiler.begin(manager.getName());
           try {
@@ -438,7 +431,7 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
       insert(slot);
     }
     if (created) {
-      Manager manager = slot.resolve();
+      FlixelManager manager = slot.resolve();
       if (manager != null) {
         manager.create();
       }
@@ -451,7 +444,7 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
     }
     slot.removed = true;
     if (created) {
-      Manager manager = slot.resolve();
+      FlixelManager manager = slot.resolve();
       if (manager != null) {
         manager.destroy();
       }
@@ -484,14 +477,14 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
   }
 
   @Nullable
-  private Slot find(@Nullable Manager manager, @Nullable Supplier<? extends Manager> source) {
+  private Slot find(@Nullable FlixelManager manager, @Nullable Supplier<? extends FlixelManager> source) {
     Slot slot = find(slots, manager, source);
     return slot != null ? slot : find(pending, manager, source);
   }
 
   @Nullable
-  private static Slot find(FlixelArray<Slot> list, @Nullable Manager manager,
-      @Nullable Supplier<? extends Manager> source) {
+  private static Slot find(FlixelArray<Slot> list, @Nullable FlixelManager manager,
+      @Nullable Supplier<? extends FlixelManager> source) {
     for (int i = 0, n = list.getSize(); i < n; i++) {
       Slot slot = list.get(i);
       if (slot.removed) {
@@ -515,7 +508,7 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
         if (slot.removed) {
           continue;
         }
-        Manager manager = slot.resolve();
+        FlixelManager manager = slot.resolve();
         if (manager == null || (updatePass && flag && manager.isPausable())) {
           continue;
         }
@@ -532,7 +525,7 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
     }
   }
 
-  private static void call(Manager manager, int hook, float elapsed, boolean flag, @Nullable FlixelBatch batch,
+  private static void call(FlixelManager manager, int hook, float elapsed, boolean flag, @Nullable FlixelBatch batch,
       @Nullable FlixelCamera camera, int width, int height, @Nullable StateSwitchSignalData data) {
     switch (hook) {
       case CREATE -> manager.create();
@@ -542,7 +535,6 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
       case PRE_DRAW -> manager.preDraw(batch);
       case DRAW -> manager.draw(batch);
       case DRAW_CAMERA -> manager.drawCamera(camera, batch);
-      case DRAW_OVERLAY -> manager.drawOverlay(batch);
       case POST_DRAW -> manager.postDraw(batch);
       case END_FRAME -> manager.endFrame();
       case RESIZE -> manager.resize(width, height);
@@ -609,314 +601,24 @@ public class FlixelManagers implements FlixelCreatable, FlixelUpdatable, FlixelD
   private static final class Slot {
 
     @Nullable
-    final Manager manager;
+    final FlixelManager manager;
 
     @Nullable
-    final Supplier<? extends Manager> source;
+    final Supplier<? extends FlixelManager> source;
 
     final int order;
 
     boolean removed;
 
-    Slot(@Nullable Manager manager, @Nullable Supplier<? extends Manager> source, int order) {
+    Slot(@Nullable FlixelManager manager, @Nullable Supplier<? extends FlixelManager> source, int order) {
       this.manager = manager;
       this.source = source;
       this.order = order;
     }
 
     @Nullable
-    Manager resolve() {
+    FlixelManager resolve() {
       return source != null ? source.get() : manager;
     }
-  }
-
-  /**
-   * An object that follows the game's global lifecycle, from creation to destruction.
-   *
-   * <p>Every hook has an empty default, so a manager only overrides the hooks it needs. Register
-   * a manager with {@link FlixelManagers#add(Manager)}, usually through {@link Flixel#managers}.
-   *
-   * <p>The framework's own systems are managers too, and each one has a fixed order (the
-   * {@code ORDER_*} constants below). They are spaced apart so your manager can slip in between
-   * two of them. For example, a manager with an order between {@link #ORDER_ACTIONS} and
-   * {@link #ORDER_DEBUG} sees this frame's input before the debugger takes the input it owns:
-   * <pre>{@code
-   * @Override
-   * public int getOrder() {
-   *   return FlixelManagers.Manager.ORDER_ACTIONS + 50;
-   * }
-   * }</pre>
-   *
-   * <p>One frame calls the hooks in this order:
-   * <ol>
-   *   <li>{@link #beginFrame()}, at the start of the frame.</li>
-   *   <li>{@link #preUpdate(float)}, at the start of the update pass.</li>
-   *   <li>{@link #update(float)}, right before the state updates.</li>
-   *   <li>The state updates.</li>
-   *   <li>{@link #postUpdate(float)}, after the state. The cameras and the global overlay update here.</li>
-   *   <li>{@link #preDraw(FlixelBatch)}, before anything is drawn.</li>
-   *   <li>{@link #draw(FlixelBatch)}, the main draw pass. {@link Flixel#render} draws the cameras
-   *       here, and during that it calls {@link #drawCamera(FlixelCamera, FlixelBatch)} once for each
-   *       camera (after the state drew on it) and {@link #drawOverlay(FlixelBatch)} on top of every
-   *       camera, the global shaders, and the global overlay.</li>
-   *   <li>{@link #postDraw(FlixelBatch)}, after the frame is drawn.</li>
-   *   <li>{@link #endFrame()}, after the frame is updated and drawn.</li>
-   * </ol>
-   *
-   * <p>The other hooks run when their event happens: {@link #create()}, {@link #resize(int, int)},
-   * the focus hooks, {@link #onSuspended()}, {@link #onPaused(boolean)}, the state switch hooks, and
-   * {@link #destroy()}.
-   *
-   * <p>While the game is paused (by the debugger, or by {@link Flixel#autoPause} when the window
-   * loses focus), the three update hooks are skipped for every manager whose {@link #isPausable()}
-   * returns {@code true}. The draw hooks and the event hooks always run.
-   */
-  public interface Manager extends FlixelCreatable, FlixelUpdatable, FlixelDestroyable {
-
-    /**
-     * The order of {@link Flixel#assets}. It is created before and destroyed after every other built-in
-     * manager, since the others load and release assets through it.
-     */
-    int ORDER_ASSETS = -2000;
-
-    /** The order of the font registry, which destroys its baked fonts before the assets go away. */
-    int ORDER_FONTS = -1900;
-
-    /**
-     * The order of {@link Flixel#render}. It draws every camera first in the draw pass, so a manager
-     * with a later order that uses {@link #draw(FlixelBatch)} draws on top of the finished picture.
-     */
-    int ORDER_RENDER = -1800;
-
-    /**
-     * The order of {@link Flixel#cameraManager}. The cameras update first in {@link #postUpdate(float)},
-     * right after the state, so every manager after them sees where the cameras ended up.
-     */
-    int ORDER_CAMERAS = -1700;
-
-    /** The order of {@link Flixel#overlay}, which updates right after the cameras. */
-    int ORDER_OVERLAY = -1600;
-
-    /** The order of {@link Flixel#keys}. Input reads the hardware before anything else updates. */
-    int ORDER_KEYS = -1000;
-
-    /** The order of {@link Flixel#mouse}. */
-    int ORDER_MOUSE = -900;
-
-    /** The order of {@link Flixel#touches}. */
-    int ORDER_TOUCHES = -800;
-
-    /** The order of {@link Flixel#gamepads}. */
-    int ORDER_GAMEPADS = -700;
-
-    /** The order of the input action sets, which read this frame's state from every input device. */
-    int ORDER_ACTIONS = -600;
-
-    /**
-     * The order of {@link Flixel#debug}. The debugger takes the input it owns right after the input
-     * devices are read and before the game logic sees it.
-     */
-    int ORDER_DEBUG = -500;
-
-    /** The order of the global tween manager. */
-    int ORDER_TWEENS = -400;
-
-    /** The order of the global timer manager. */
-    int ORDER_TIMERS = -300;
-
-    /** The order of {@link Flixel#sound}. */
-    int ORDER_SOUND = -200;
-
-    /**
-     * The order a manager gets unless it overrides {@link #getOrder()}. Every built-in manager runs
-     * before it, so a manager with this order already sees this frame's input, tweens, and timers.
-     */
-    int ORDER_DEFAULT = 0;
-
-    /**
-     * Returns where this manager runs compared to the others. Lower orders run first, and managers
-     * with the same order run in the order they were added.
-     *
-     * <p>{@link FlixelManagers#add(Manager)} reads this once, when the manager is added.
-     *
-     * @return The order of this manager. The default is {@link #ORDER_DEFAULT}.
-     */
-    default int getOrder() {
-      return ORDER_DEFAULT;
-    }
-
-    /**
-     * Returns whether the update hooks of this manager stop while the game is paused.
-     *
-     * <p>Return {@code false} for work that must keep going while the game is paused, such as
-     * reading input or talking to the debugger.
-     *
-     * @return {@code true} (the default) if the update hooks are skipped while the game is paused.
-     */
-    default boolean isPausable() {
-      return true;
-    }
-
-    /**
-     * Returns the name of this manager, used as its section in {@link Flixel#profiler}.
-     *
-     * <p>Return a constant, such as {@code "mylibrary.network"}, so tracing never builds a string.
-     *
-     * @return The name of this manager. The default is {@code "flixel.manager"}.
-     */
-    @NotNull
-    default String getName() {
-      return "flixel.manager";
-    }
-
-    /** Called once when the game starts, or right away when added to a running game. */
-    @Override
-    default void create() {}
-
-    /**
-     * Called at the start of every frame, before anything is updated or drawn.
-     *
-     * <p>It runs whether or not the game is paused, and {@link Flixel#getElapsed()} already holds
-     * this frame's time. It is the place for work that must be done before any other manager or the
-     * state looks at the frame, such as resetting per-frame counters.
-     */
-    default void beginFrame() {}
-
-    /**
-     * Called at the very start of the update pass, before any {@link #update(float)}.
-     *
-     * @param elapsed The scaled seconds since the last frame.
-     */
-    default void preUpdate(float elapsed) {}
-
-    /**
-     * Called every frame right before the state updates.
-     *
-     * @param elapsed The scaled seconds since the last frame.
-     */
-    @Override
-    default void update(float elapsed) {}
-
-    /**
-     * Called every frame after the state updated. The cameras and the global overlay update in this
-     * pass too, at {@link #ORDER_CAMERAS} and {@link #ORDER_OVERLAY}.
-     *
-     * @param elapsed The scaled seconds since the last frame.
-     */
-    default void postUpdate(float elapsed) {}
-
-    /**
-     * Called every frame before anything is drawn, so a manager can prepare its own render targets.
-     *
-     * @param batch The framework batch. It has not been begun.
-     */
-    default void preDraw(@NotNull FlixelBatch batch) {}
-
-    /**
-     * Called every frame in the main draw pass.
-     *
-     * <p>{@link Flixel#render} draws every camera, the global shaders, and the overlay here at
-     * {@link #ORDER_RENDER}, which comes before every other built-in order. A manager that draws here
-     * with a later order draws straight on top of the finished picture. To draw inside a camera or on
-     * the overlay instead, use {@link #drawCamera(FlixelCamera, FlixelBatch)} or
-     * {@link #drawOverlay(FlixelBatch)}.
-     *
-     * @param batch The framework batch. It has not been begun.
-     */
-    default void draw(@NotNull FlixelBatch batch) {}
-
-    /**
-     * Called once for every camera, after the state drew on it and before the camera's effects
-     * (such as a flash or a fade) are drawn on top.
-     *
-     * <p>The batch is already begun with the camera's projection, so drawing at world coordinates
-     * lands in the right place. Do not end the batch. {@link Flixel#getDrawCamera()} returns
-     * {@code camera} during this call.
-     *
-     * @param camera The camera being drawn.
-     * @param batch The framework batch, already begun.
-     */
-    default void drawCamera(@NotNull FlixelCamera camera, @NotNull FlixelBatch batch) {}
-
-    /**
-     * Called every frame on top of every camera, the global shaders, and the global overlay.
-     *
-     * <p>The batch is already begun with the overlay camera's projection, whose scroll is always
-     * zero, so drawing at {@code (x, y)} lands at those design-resolution coordinates. Do not end
-     * the batch.
-     *
-     * @param batch The framework batch, already begun.
-     */
-    default void drawOverlay(@NotNull FlixelBatch batch) {}
-
-    /**
-     * Called every frame after the whole frame is drawn and stretched to the window.
-     *
-     * @param batch The framework batch. It has not been begun.
-     */
-    default void postDraw(@NotNull FlixelBatch batch) {}
-
-    /**
-     * Called every frame after the frame is updated and drawn. Input managers use it to finalize
-     * this frame's state, which keeps checks such as {@code justPressed()} valid for the whole frame.
-     */
-    default void endFrame() {}
-
-    /**
-     * Called when the game's drawable surface changes size.
-     *
-     * @param width The new surface width in pixels.
-     * @param height The new surface height in pixels.
-     */
-    default void resize(int width, int height) {}
-
-    /** Called when the window loses focus, or the application goes to the background. */
-    default void onFocusLost() {}
-
-    /** Called when the window regains focus, or the application returns to the foreground. */
-    default void onFocusGained() {}
-
-    /** Called when the desktop window is minimized. Never called on mobile or web. */
-    default void onMinimized() {}
-
-    /** Called when the platform may stop the game soon without a clean shutdown, so data should be saved now. */
-    default void onSuspended() {}
-
-    /**
-     * Called when the game is paused or resumed through {@link FlixelGame#setGamePaused(boolean)}.
-     *
-     * @param paused {@code true} when the game was just paused, {@code false} when it was resumed.
-     */
-    default void onPaused(boolean paused) {}
-
-    /**
-     * Called when a state switch begins, before the current state is destroyed.
-     *
-     * @param data Holds the state that is about to be destroyed, which is {@code null} for the
-     *     first state.
-     */
-    default void preStateSwitch(@NotNull StateSwitchSignalData data) {}
-
-    /**
-     * Called in the middle of a state switch, after the old state was destroyed and before the new
-     * state is created.
-     *
-     * <p>This is the place to clear anything that belonged to the old state, since the old state
-     * already released what it owned and the new state has not started anything yet.
-     *
-     * @param data Holds the state that was just destroyed, which is {@code null} for the first state.
-     */
-    default void onStateSwitch(@NotNull StateSwitchSignalData data) {}
-
-    /**
-     * Called when a state switch ends, after the new state was created.
-     *
-     * @param data Holds the state that was just created.
-     */
-    default void postStateSwitch(@NotNull StateSwitchSignalData data) {}
-
-    /** Called once when the game closes, or right away when removed from a running game. */
-    @Override
-    default void destroy() {}
   }
 }

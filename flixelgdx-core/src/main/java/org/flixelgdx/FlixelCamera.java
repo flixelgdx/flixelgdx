@@ -31,6 +31,7 @@ import org.flixelgdx.graphics.FlixelFrame;
 import org.flixelgdx.graphics.FlixelRenderTarget;
 import org.flixelgdx.graphics.FlixelShader;
 import org.flixelgdx.graphics.FlixelViewport;
+import org.flixelgdx.managers.FlixelManager;
 import org.flixelgdx.math.FlixelMath;
 import org.flixelgdx.math.FlixelMatrix;
 import org.flixelgdx.math.FlixelRect;
@@ -1978,7 +1979,7 @@ public class FlixelCamera extends FlixelBasic implements FlixelColorable, Flixel
    * <p>Think of it as the camera crew: it sets up the default camera when the game starts, moves
    * every camera each frame (follow, shake, flash, fade), refits them when the window changes size,
    * and puts a fresh default camera in place on every state switch. It is registered in
-   * {@link Flixel#managers} at {@link FlixelManagers.Manager#ORDER_CAMERAS} and reached through
+   * {@link Flixel#managers} at {@link FlixelManager#ORDER_CAMERAS} and reached through
    * {@link Flixel#cameraManager}.
    *
    * <p>It also owns the overlay camera, which draws the global overlay on top of every game camera.
@@ -1992,7 +1993,7 @@ public class FlixelCamera extends FlixelBasic implements FlixelColorable, Flixel
    * Flixel.cameraManager.reset();
    * }</pre>
    */
-  public static class Manager implements FlixelManagers.Manager {
+  public static class Manager implements FlixelManager {
 
     /** The camera that draws the global overlay. Created in {@link #create()}. */
     @Nullable
