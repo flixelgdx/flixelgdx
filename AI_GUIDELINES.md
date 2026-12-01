@@ -22,7 +22,7 @@ To ensure we have a stable codebase, we ask everyone to follow these simple rule
   okay by us — just let us know beforehand!
 - **Drafting and creating pull requests**. We're going to be very specific about this one. We do **NOT** mean
   "let the AI do everything for you and vibe it out until it works". If you're going to use AI heavily in your
-  workflow, you still need to be able to define a problem, and then break that problem into smaller pieces.
+  workflow, you still need to be able to define a problem, and then break that problem down into smaller pieces.
   Additionally, we also don't mean you can stuff a bunch of bloat into a single PR. No human being on this
   planet wants to wake up and see a one billion diff on a pull request.  
 
