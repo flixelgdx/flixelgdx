@@ -819,6 +819,11 @@ public class FlixelEmitter<P extends FlixelParticle> extends FlixelBasic
     return count;
   }
 
+  /**
+   * Returns the maximum number of particles this emitter can hold at once.
+   *
+   * @return the particle capacity
+   */
   public int getCapacity() {
     return particles.length;
   }

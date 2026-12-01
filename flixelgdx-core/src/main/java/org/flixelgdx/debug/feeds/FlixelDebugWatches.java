@@ -347,10 +347,20 @@ public class FlixelDebugWatches extends FlixelDebugFeedBase {
     return watches.getSize();
   }
 
+  /**
+   * Returns whether the mouse watch entry is currently registered.
+   *
+   * @return {@code true} if the mouse is watched
+   */
   public boolean isMouseWatched() {
     return has(MOUSE_NAME);
   }
 
+  /**
+   * Returns whether the camera watch entry is currently registered.
+   *
+   * @return {@code true} if the camera is watched
+   */
   public boolean isCameraWatched() {
     return has(CAMERA_NAME);
   }

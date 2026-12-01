@@ -38,7 +38,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>A backend populates a mapping by calling {@link #registerButton(FlixelGamepadButton, int)} and
  * {@link #registerAxis(FlixelGamepadAxis, int)} for each input the hardware actually exposes.
- * Any button or axis not registered returns {@link #UNDEFINED} from its getter, signalling the
+ * Any button or axis not registered returns {@link #UNDEFINED} from its getter, signaling the
  * manager that the input is unavailable on this device.
  *
  * <p>The L2/R2 trigger duality is handled naturally: call {@link #registerButton} for L2 when the

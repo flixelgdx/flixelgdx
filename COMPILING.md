@@ -307,6 +307,19 @@ Composite build lets the test project use your local FlixelGDX source so changes
 
 ---
 
+## How to run the code quality checks
+
+The framework uses [jlint](https://github.com/stringdotjar/jlint) to check the rules that Spotless (formatting) and
+Javadoc (HTML validity) do not cover, such as naming, modifier order, banned collections, and Javadoc completeness. The
+rules live in `jlint.yml` in the root folder. Run the check for every module, including `flixelgdx-android`, from the
+root folder:
+
+```bash
+./gradlew jlintCheck
+```
+
+`./gradlew jlintFix` applies the safe automatic fixes. CI runs `jlintCheck` on every pull request.
+
 ## How to run unit tests
 
 Most unit tests live in a separate Gradle module, `flixelgdx-test`, which does not depend on any platform backend. The

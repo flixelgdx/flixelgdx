@@ -23,10 +23,12 @@
  */
 package org.flixelgdx.functional;
 
+import org.flixelgdx.FlixelSprite;
+
 /**
  * Something that can apply antialiasing on itself.
  *
- * @see org.flixelgdx.FlixelSprite
+ * @see FlixelSprite
  */
 public interface FlixelAntialiasable {
 

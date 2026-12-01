@@ -76,6 +76,8 @@ Once EditorConfig is enabled, new and edited files will respect the project’s 
 
 Match the existing style in the file you are editing. When in doubt, run `./gradlew spotlessApply` and rely on the build; we expect code to look like it was written by a single person. Spotless covers every Java module, including `flixelgdx-android`, and you do not need the Android SDK or `-PincludeAndroid=true` for it to do so.
 
+Rules that formatting cannot enforce, such as naming, modifier order, banned collections, and Javadoc completeness, are checked by [jlint](https://github.com/stringdotjar/jlint). Its rules live in `jlint.yml`, and `./gradlew jlintCheck` runs them (`./gradlew jlintFix` applies the safe fixes). CI runs the same task on every pull request.
+
 ### Naming and Style
 
 - **Types**: PascalCase for classes, interfaces, and enums (e.g. `FlixelSprite`, `FlixelTweenManager`).

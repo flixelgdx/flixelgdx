@@ -23,6 +23,8 @@
  */
 package org.flixelgdx.functional;
 
+import org.flixelgdx.FlixelBasic;
+
 /**
  * Lifecycle flags controlling whether an object participates in the update-draw loop each frame.
  *
@@ -34,7 +36,7 @@ package org.flixelgdx.functional;
  *       is skipped; drawing still proceeds as long as {@link #isExists()} is {@code true}.</li>
  * </ul>
  *
- * @see org.flixelgdx.FlixelBasic
+ * @see FlixelBasic
  * @see IFlixelBasic
  */
 public interface FlixelExistable {

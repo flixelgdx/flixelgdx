@@ -28,7 +28,7 @@ import org.flixelgdx.FlixelObject;
 /**
  * Something with a rotation angle in degrees that angle tweens and motion integration can drive.
  *
- * @see org.flixelgdx.FlixelObject
+ * @see FlixelObject
  */
 public interface FlixelAngleable {
 

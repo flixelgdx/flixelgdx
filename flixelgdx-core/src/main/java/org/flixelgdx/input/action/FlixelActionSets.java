@@ -57,7 +57,7 @@ public final class FlixelActionSets {
    * The manager that updates every registered action set right after the input devices are read,
    * and finalizes them at the end of the frame. The framework registers it in {@code Flixel.managers}.
    */
-  @SuppressWarnings("checkstyle:ConstantName")
+  @SuppressWarnings("jlint:naming")
   public static final FlixelManager MANAGER = new FlixelManager() {
 
     @Override
@@ -87,7 +87,7 @@ public final class FlixelActionSets {
     }
   };
 
-  @SuppressWarnings("checkstyle:ConstantName")
+  @SuppressWarnings("jlint:naming")
   private static final FlixelArray<FlixelActionSet> registered = new FlixelArray<>(8);
 
   private FlixelActionSets() {}

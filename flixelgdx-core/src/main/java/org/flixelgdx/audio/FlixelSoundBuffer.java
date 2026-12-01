@@ -36,6 +36,9 @@ import java.util.Objects;
  * a {@link FlixelSound} is created. Keeping audio in memory this way means sounds work
  * identically from a folder on disk, a packaged JAR, or any other file root, with no
  * temp-file extraction or string-path tricks.
+ *
+ * @param path The asset path the bytes came from, for diagnostics.
+ * @param data The encoded audio bytes, exactly as read from the file.
  */
 public record FlixelSoundBuffer(@NotNull String path, byte @NotNull [] data) {
 

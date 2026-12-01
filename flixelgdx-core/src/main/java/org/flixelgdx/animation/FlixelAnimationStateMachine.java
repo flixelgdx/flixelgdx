@@ -103,7 +103,7 @@ import org.jetbrains.annotations.Nullable;
  * }</pre>
  *
  * @see FlixelAnimationController
- * @see org.flixelgdx.FlixelSprite#ensureAnimation()
+ * @see FlixelSprite#ensureAnimation()
  */
 public class FlixelAnimationStateMachine implements FlixelDestroyable, FlixelUpdatable {
 

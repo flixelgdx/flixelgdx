@@ -229,7 +229,7 @@ Before finishing a coding task finished, run:
 
 1. Compiling: `./gradlew :flixelgdx-*:compileJava`
 2. Spotless: `./gradlew spotlessApply`
-3. Checkstyle: `./gradlew checkstyleMain`
+3. jlint: `./gradlew jlintCheck`
 4. Javadocs: `./gradlew javadocAll`
 5. Unit tests: `./gradlew test` (always the root task, so every module's tests run, never a single module's)
 

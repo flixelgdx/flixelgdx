@@ -52,8 +52,8 @@ import org.jetbrains.annotations.Nullable;
  *       targets weak devices.
  * </ul>
  *
- * @see org.flixelgdx.FlixelSprite
- * @see org.flixelgdx.FlixelCamera
+ * @see FlixelSprite
+ * @see FlixelCamera
  */
 public interface FlixelShaderable {
 

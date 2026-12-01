@@ -212,6 +212,11 @@ public class FlixelSpriteGroup extends FlixelSprite implements FlixelBasicGroupa
     members.end();
   }
 
+  /**
+   * Returns the alpha of the group tint.
+   *
+   * @return the alpha, from {@code 0} (invisible) to {@code 1} (opaque)
+   */
   public float getAlpha() {
     return getColor().getAlpha();
   }

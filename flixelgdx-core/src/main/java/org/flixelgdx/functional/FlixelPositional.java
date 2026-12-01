@@ -34,7 +34,7 @@ import org.flixelgdx.FlixelObject;
  * {@link FlixelPhysical}, which extends this interface.
  *
  * @see FlixelPhysical
- * @see org.flixelgdx.FlixelObject
+ * @see FlixelObject
  */
 public interface FlixelPositional extends FlixelAngleable {
 

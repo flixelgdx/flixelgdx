@@ -33,7 +33,7 @@ import org.flixelgdx.FlixelObject;
  * <p>Motion tweens and physics code that need both position and kinematics should accept this type
  * rather than {@link FlixelPositional}, which covers only spatial layout.
  *
- * @see org.flixelgdx.FlixelObject
+ * @see FlixelObject
  * @see FlixelPositional
  */
 public interface FlixelPhysical extends FlixelPositional {

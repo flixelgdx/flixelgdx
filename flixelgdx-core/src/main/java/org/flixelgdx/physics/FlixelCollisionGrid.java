@@ -74,7 +74,7 @@ public final class FlixelCollisionGrid {
   public static final int GRID_COST = 16;
 
   /** One grid per nesting level, so a callback can safely call {@link Flixel#overlap} again. */
-  @SuppressWarnings("checkstyle:ConstantName")
+  @SuppressWarnings("jlint:naming")
   private static final FlixelArray<FlixelCollisionGrid> contexts = new FlixelArray<>(FlixelCollisionGrid[]::new, 2);
   private static int depth;
 

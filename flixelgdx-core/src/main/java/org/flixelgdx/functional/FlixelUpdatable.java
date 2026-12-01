@@ -23,10 +23,12 @@
  */
 package org.flixelgdx.functional;
 
+import org.flixelgdx.FlixelBasic;
+
 /**
  * Interface for Flixel-based objects that can be updated.
  *
- * @see org.flixelgdx.FlixelBasic
+ * @see FlixelBasic
  */
 public interface FlixelUpdatable {
 

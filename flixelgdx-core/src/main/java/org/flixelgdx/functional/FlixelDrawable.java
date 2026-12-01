@@ -23,13 +23,14 @@
  */
 package org.flixelgdx.functional;
 
+import org.flixelgdx.FlixelBasic;
 import org.flixelgdx.graphics.FlixelBatch;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * Interface for Flixel-based visible objects that can be drawn.
  *
- * @see org.flixelgdx.FlixelBasic
+ * @see FlixelBasic
  */
 public interface FlixelDrawable {
 

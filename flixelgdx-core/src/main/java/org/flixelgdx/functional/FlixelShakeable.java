@@ -35,11 +35,11 @@ import org.flixelgdx.tween.type.FlixelShakeTween;
  * the underlying channel is a sprite graphic offset, a world position, or a desktop window position.
  *
  * <p>Implementations choose what X and Y mean: {@link FlixelSprite} uses graphic
- * {@linkplain org.flixelgdx.FlixelSprite#getOffsetX() offset}; {@link FlixelObject}
- * uses world {@linkplain org.flixelgdx.functional.FlixelPositional position};
+ * {@linkplain FlixelSprite#getOffsetX() offset}; {@link FlixelObject}
+ * uses world {@linkplain FlixelPositional position};
  * {@link FlixelWindow} uses window placement in screen coordinates.
  *
- * @see org.flixelgdx.tween.type.FlixelShakeTween
+ * @see FlixelShakeTween
  */
 public interface FlixelShakeable {
 
