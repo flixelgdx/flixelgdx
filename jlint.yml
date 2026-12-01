@@ -63,7 +63,7 @@ rules:
       - java.util.EnumSet
       - java.util.WeakHashMap
       - java.util.IdentityHashMap
-    allow-in: ["flixelgdx-json-processor/**"]
+    allow-in: ["flixelgdx-json-processor/**", "flixelgdx-plugins/**"]
     message: "Do not use the standard Java collection {type}; use a FlixelGDX collection (FlixelArray, FlixelMap, and so on) instead."
   missing-javadoc:
     level: error
