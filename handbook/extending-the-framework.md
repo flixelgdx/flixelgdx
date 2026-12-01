@@ -53,8 +53,8 @@ Register boot callbacks before the game starts, for example in your game class's
 When your extension has to follow the whole game (update every frame, draw on top of a camera, save when the app is
 suspended, clean up when the game closes), make it a **manager** instead of asking users to subclass `FlixelGame` or to
 wire up several signals. It is exactly how the framework's own systems (input, sound, cameras, the renderer) plug in,
-so yours gets the same hooks, in the same predictable order. See
-[Architecture](architecture.md#the-game-loop-one-state-and-many-managers) for the full picture.
+so yours gets the same hooks, in the same predictable order. This section is a quick reference for extension authors;
+the [Managers](managers.md) guide covers every hook, the built-in managers, pausing, and state switches in depth.
 
 Implement `FlixelManager` and override only the hooks you need; every hook has an empty default:
 
@@ -118,7 +118,7 @@ public int getOrder() {
 ```
 
 The order is read once, when the manager is added. The full table of built-in orders is in
-[Architecture](architecture.md#the-built-in-managers).
+[Managers](managers.md#the-built-in-managers).
 
 ### Picking the right hook
 

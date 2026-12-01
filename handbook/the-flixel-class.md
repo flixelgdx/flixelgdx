@@ -1,7 +1,8 @@
 # The Flixel Class: Your Toolbox of Global Services
 
-`Flixel` is a static class you never create. It is the stage crew from the theater analogy: always backstage, ready
-whenever you need something. This guide lists every service it holds, explains when they become available, and
+`Flixel` is a static class you never create. It is the call sheet from the theater analogy: it tells you where to
+find every member of the stage crew (the [managers](managers.md)) and every other global service, whenever you need
+something. This guide lists every service it holds, explains when they become available, and
 covers its helper methods and global signals.
 
 ## Table of contents
@@ -16,8 +17,9 @@ covers its helper methods and global signals.
 8. [Logging shortcuts](#logging-shortcuts)
 9. [Global signals](#global-signals)
 10. [Three rules for using services](#three-rules-for-using-services)
-11. [Why services are interfaces](#why-services-are-interfaces)
-12. [Check your understanding](#check-your-understanding)
+11. [Many services are managers](#many-services-are-managers)
+12. [Why services are interfaces](#why-services-are-interfaces)
+13. [Check your understanding](#check-your-understanding)
 
 ## Why one global toolbox?
 
@@ -188,10 +190,27 @@ Listeners on global signals stay registered across state switches until you remo
    Before then, most services are safe "no-op" stand-ins that do nothing, so early calls are silently lost rather
    than crashing.
 2. **Use them from the main thread.** Unless a method's documentation says otherwise, call framework APIs from your
-   game code (your state's methods), not from your own background threads. If you must hand work back to the game
+   game code (your states and managers), not from your own background threads. If you must hand work back to the game
    thread, queue it with `Flixel.runtime.queueMainThread(() -> ...)`.
 3. **Do not cache what can change.** `Flixel.state` changes on every switch, and `Flixel.cameras.first()` is a new
    camera after every switch. Read them when you need them instead of storing them in a long-lived field.
+
+## Many services are managers
+
+Most of the fields in the table above, such as `Flixel.keys`, `Flixel.sound`, `Flixel.assets`, and `Flixel.debug`, are
+also [managers](managers.md): objects registered in `Flixel.managers` that the game calls at every step of every frame.
+That is how the keyboard is read before your state updates, and how sounds pause with the game, without your code
+doing anything. A few more managers have fields of their own:
+
+| Field                  | What it is for                                                              |
+|------------------------|-----------------------------------------------------------------------------|
+| `Flixel.managers`      | The registry of every manager. Add your own here.                           |
+| `Flixel.render`        | Draws every frame, and holds the background color behind every camera.      |
+| `Flixel.cameraManager` | Creates, moves, refits, and resets the cameras.                             |
+| `Flixel.overlay`       | A group drawn on top of every camera that survives state switches.          |
+
+Because the registry reads each field every time it calls a manager, you can replace one of them with your own
+subclass and it takes over from the next hook on. See [Managers](managers.md#replacing-a-built-in-manager).
 
 ## Why services are interfaces
 

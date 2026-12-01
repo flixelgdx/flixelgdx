@@ -46,8 +46,15 @@ Override `onFocusLost()` in your state and open the pause substate. ([The Game L
 `Flixel.quit();` (desktop only). ([The Game Loop](game-loop.md#quitting-the-game))
 
 **...keep a value across states?**
-A constructor argument for the next state, a field on your game class, or `Flixel.save`.
+A constructor argument for the next state, a [manager](managers.md), or `Flixel.save`.
 ([States and Substates](states-and-substates.md#passing-data-between-states))
+
+**...run code on every screen, every frame?**
+Make it a manager: implement `FlixelManager`, override `update(...)`, and register it with
+`Flixel.boot.afterStart(() -> Flixel.managers.add(new MyManager()));`. ([Managers](managers.md))
+
+**...clear my own data when the state changes?**
+Override `onStateSwitch(data)` in your manager. ([Managers](managers.md#working-with-states-the-switch-hooks))
 
 **...show something on every screen, like an FPS counter?**
 `Flixel.overlay.add(fpsText); Flixel.overlay.setEnabled(true);` ([The Game Loop](game-loop.md#things-that-live-across-states))

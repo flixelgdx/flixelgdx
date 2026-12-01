@@ -109,6 +109,9 @@ Two safety details:
 Here is everything that happens in one frame, in order. You do not need to memorize it, but it answers questions
 like "why is `justPressed` still true here?" and "does my camera move before or after my sprite?"
 
+Read it as a sandwich: the managers in `Flixel.managers` run before the state, the state runs in the middle, and the
+managers run again after it. See [Managers](managers.md) for what each manager does.
+
 **Before the frame.** The platform measures how long the last frame took and calls `advanceTime(...)`, which clamps
 it and applies `Flixel.timeScale`. Then every manager runs `beginFrame()`, even while the game is paused.
 
@@ -258,9 +261,9 @@ public void onFocusLost() {
 ## Global hooks with managers
 
 When a whole system has to follow the game from start to finish (a library, an achievement tracker, a networking
-layer), make it a **manager**. A manager is like a passenger on a train: once it boards, it rides through every stop
-of the loop without the game having to know about it. Implement `FlixelManager`, override only the hooks you
-need (every hook has an empty default), and register it in `Flixel.managers`:
+layer), make it a **manager**. Managers are the other half of every game: the state runs one screen, and the managers
+run everything that outlives it. Every step of the frame above that is not the state (reading input, advancing tweens,
+moving the cameras, drawing) is a manager's hook, and yours get the same hooks in the same order:
 
 ```java
 public class AchievementManager implements FlixelManager {
@@ -279,23 +282,14 @@ public class AchievementManager implements FlixelManager {
 Flixel.boot.afterStart(() -> Flixel.managers.add(new AchievementManager()));
 ```
 
-Managers run from the lowest `getOrder()` to the highest, and `destroy()` runs in the reverse order. The framework's own
-systems are managers too, at the orders named by the `ORDER_*` constants of `FlixelManager`: assets, fonts,
-the renderer, the cameras, the overlay, keys, mouse, touches, gamepads, input actions, the debugger, tweens, timers,
-and sound, in that order. They are spaced
-apart so yours can slip in between, for example `ORDER_ACTIONS + 50` to read this frame's input before the debugger
-takes the input it owns. The default order (`ORDER_DEFAULT`) runs after all of them. A manager added
-to a running game is created right away, and one removed from a running game is destroyed right away. Return `false`
-from `isPausable()` for work that must keep running while the game is paused. Return a constant from `getName()`
-(such as `"mylibrary.network"`) to name your manager's section in platform profilers.
-
 Prefer a manager over subclassing `FlixelGame` or listening to several signals at once: it gets every hook in one
-place, in a predictable order.
+place, in a predictable order. The [Managers](managers.md) guide covers the built-in managers, every hook, orders,
+pausing, and the state switch hooks.
 
 ## Global hooks with signals
 
-Sometimes code needs to run every frame no matter which state is active, such as a music system or an achievement
-tracker. Instead of copying it into every state, listen to `Flixel.Signals.preUpdate` or `postUpdate`:
+For a single, lightweight reaction that does not need a whole manager, listen to a global signal instead, such as
+`Flixel.Signals.preUpdate` or `postUpdate`:
 
 ```java
 private final FlixelSignal.SignalHandler<UpdateSignalData> tick = data -> achievements.tick(data.elapsed());
