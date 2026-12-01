@@ -220,8 +220,14 @@ You need a separate test project that depends on FlixelGDX.
 
 Use the [FlixelGDX plugin for IntelliJ IDEA](https://github.com/flixelgdx/flixelgdx-intellij) to create a test
 project. Its **File > New > Project > FlixelGDX** wizard writes a fully wired, ready-to-run Gradle multi-module
-project. The plugin is not on the JetBrains Marketplace yet, so build it from its repository and install it with
-**Settings > Plugins > Install Plugin from Disk...**.
+project.
+
+> [!IMPORTANT]
+> The plugin is **not published on the JetBrains Marketplace yet**, so for now build it from its repository
+> (`./gradlew buildPlugin`, see its [COMPILING.md](https://github.com/flixelgdx/flixelgdx-intellij/blob/master/COMPILING.md))
+> and install the ZIP from `build/distributions/` with **Settings > Plugins > gear icon > Install Plugin from Disk...**.
+> Once it is published, install it from **Settings > Plugins > Marketplace** by searching `flixelgdx`. The full steps
+> are in the handbook's [Getting Started](handbook/getting-started.md#installing-the-plugin) guide.
 
 In the wizard, pick the platforms you need to test (Desktop, Web, Android) and the language (Java or Kotlin). The
 result looks like this:
