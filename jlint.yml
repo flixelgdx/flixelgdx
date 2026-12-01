@@ -15,24 +15,11 @@ docs:
   language: en-US
 
 rules:
-  # Modifier keywords must follow the order public, protected, private, abstract, static, final, and so on.
   modifier-order: error
-
-  # Remove modifiers that the context already implies, such as public on interface methods.
   redundant-modifier: error
-
-  # Every if, else, for, while and do body must be a block.
   need-braces: error
-
-  # Long literals must end in an uppercase L, because a lowercase l reads like the digit 1.
   upper-ell: error
-
-  # Declare one variable per statement to keep diffs readable. A for loop header may still declare several.
   one-var-per-declaration: error
-
-  # Standard Java naming conventions. A static final field that holds a mutable object (a singleton such as
-  # Flixel.random, a signal or a private cache) is not a constant, so it keeps lowerCamelCase and opts out
-  # with @SuppressWarnings("jlint:naming") on that field.
   naming:
     level: error
     patterns:
@@ -54,16 +41,9 @@ rules:
       pattern-variable: "^([a-z][a-zA-Z0-9]*|_)$"
       record-component: "^[a-z][a-zA-Z0-9]*$"
       type-parameter: "^[A-Z]$"
-
-  # Switches use arrow labels (case X -> ...), which cannot fall through by accident and work for both switch
-  # statements and switch expressions.
   banned-syntax:
     level: error
     constructs: [colon-case]
-
-  # Standard Java collection implementations allocate garbage and use more memory than the lean FlixelGDX
-  # collections. The java.util interfaces (List, Map, Collection) and the utility classes (Arrays, Collections,
-  # Objects) are not banned.
   banned-types:
     level: error
     types:
@@ -85,29 +65,19 @@ rules:
       - java.util.IdentityHashMap
     allow-in: ["flixelgdx-json-processor/**"]
     message: "Do not use the standard Java collection {type}; use a FlixelGDX collection (FlixelArray, FlixelMap, and so on) instead."
-
-  # Every public type, method and constructor needs a documentation comment. Simple getters and setters are exempt.
   missing-javadoc:
     level: error
     scope: public
     kinds: [types, methods, constructors]
     skip-overrides: true
     skip-simple-accessors: true
-
-  # Reject empty @param, @return, @throws and @deprecated descriptions.
   non-empty-tags: error
-
-  # Keep the block tags in the order @param, @return, @throws, @exception, @deprecated.
   tag-order:
     level: error
     order: [param, return, throws, exception, deprecated]
-
-  # The first sentence of every documentation comment is a summary that ends with a period.
   summary-sentence:
     level: error
     single-sentence: false
-
-  # Documented methods list every parameter and the return value.
   doc-tags:
     level: error
     require-type-params: true
@@ -115,13 +85,9 @@ rules:
     require-throws: false
     scope: public
     skip-overrides: true
-
-  # Link to types with their short name and an import. Package descriptions cannot import the types they link to.
   short-links:
     level: error
     allow-in: ["**/package-info.java"]
-
-  # Use American English spelling in comments and documentation.
   spelling-locale:
     level: error
     language: en-US
