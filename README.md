@@ -127,7 +127,7 @@ FlixelTween.shake(player, FlixelAxes.XY, 0.008f, new FlixelTweenSettings());
 
 ### Particles
 
-The engine provides a performant particle set, with endless customization, and — like always — is performance- and beginner-first:
+The engine's API includes a particle set, with endless customization, and — like always — is performance- and beginner-first:
 
 ```java
 FlixelEmitter<FlixelParticle> sparks = new FlixelEmitter<>(64, FlixelParticle::new);
