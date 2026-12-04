@@ -127,8 +127,7 @@ FlixelTween.shake(player, FlixelAxes.XY, 0.008f, new FlixelTweenSettings());
 
 ### Particles
 
-Emitters launch hundreds of lightweight particles without allocating a single object while your game runs, and draw
-them all in one batch. They're configured with HaxeFlixel-style ranges:
+The engine provides a performant particle set, with endless customization, and — like always — is performance- and beginner-first:
 
 ```java
 FlixelEmitter<FlixelParticle> sparks = new FlixelEmitter<>(64, FlixelParticle::new);
@@ -144,35 +143,33 @@ add(sparks);
 sparks.start(true, 0f, 20); // Burst 20 sparks at once.
 ```
 
-### Remote Debugger
+### Debugging Suite
 
-A game running in debug mode streams its internals to a separate desktop debugger app: frame times and memory, the
-log, live watches, loaded textures, the scene tree, a property inspector with editing, a command console, the save
-data, and a live map of the screen that lets you pick objects, drag them, and fly the camera from the app (handy on a
-phone, which has no keyboard or mouse). It can also press keys, move and click a pointer, and type text in the game, and
-take a picture of the finished frame, so a tool (or an AI agent) can drive and watch the game. Register your own values
-and panels with a line each:
+The framework provides a large, abundant, and simple debugging toolset, including a UI toolkit for panels, utilities
+for any situation like manipulating objects with custom properties, reading rolling graphs, trackers, and so, so much more:
 
 ```java
-Flixel.debug.watches.addFloat("Player X", player::getX);
-Flixel.debug.console.register("god", "god [on|off]", "Makes the player invincible.", args -> {
-  player.setInvincible(args.getBoolean(0, true));
+// Manipulate or configure your game's tools through any panel on the remote debugger app via their feeds.
+Flixel.debug.watch.addInt("Player X", player::getX);
+Flixel.debug.tracker.add(new PlayerDebugTracker());
+Flixel.debug.controls.setHitboxes(true);  // Remotely toggle hitboxes through code.
+
+// Don't like the default binds? Change the debug hotkeys at any time.
+Flixel.debug.controls.setPauseKey(FlixelKey.BACKSLASH);
+
+// Add as many commands as you need.
+Flixel.debug.console.register("godmode", "godmode <boolean>", "Toggle god mode for the player.", args -> {
+  boolean enabled = args.getBool(0, false);  // Get the first argument, and return false if it wasn't provided or was invalid.
+  player.setGodMod(enabled);
 });
+
+// Register a class with custom properties to manipulate in the app or code in real time while your game runs.
+Flixel.debug.inspector.register(SwordItem.class, "Sword", b -> b
+    .intProp("Strength", SwordItem::getStrength, SwordItem::setStrength)  // Make it readable and editable.
+    .enumProp("Status", SwordItem::getStatus));  // Don't want it editable? Simple as not providing a setter and that's it. 
 ```
 
-Start the game in debug mode (`-Dflixel.mode=debug` on desktop, `?flixel.mode=debug` on the web, or any debuggable
-Android build) and it connects to the debugger app on `127.0.0.1:6510` by itself. Nothing runs, and nothing is sent, in
-release builds. The game is the WebSocket client and retries every two seconds, so you can start the app before or after
-the game.
-
-| Platform | Reach another computer with |
-|----------|-----------------------------|
-| Desktop  | `-Dflixel.debugHost=host[:port]` |
-| Android  | `adb shell am start ... -e flixel.debugHost host[:port]`, or `adb reverse tcp:6510 tcp:6510` for a USB device (see [Debugging on Android](ANDROID_DEBUGGING.md)) |
-| Web      | `?flixel.debugHost=host[:port]` in the page address |
-
-A page served over `https` may only reach `localhost`, so keep the debugger app on the computer that runs the browser.
-The wire format is in the [Remote Debug Protocol](DEBUG_PROTOCOL.md).
+Want the app. Get it [here](https://github.com/flixelgdx/flixelgdx-debugger/releases).
 
 ### Performant Collection System
 
