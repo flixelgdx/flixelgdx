@@ -54,7 +54,7 @@ import java.util.function.Supplier;
  * switches it out through {@link Flixel#switchState(Supplier)}. Everything else is crew working
  * behind the scenes, and every crew member is a {@link FlixelManager} in
  * {@link Flixel#managers}: input, the debugger, tweens, timers, sound, the cameras
- * ({@link Flixel#cameraManager}), the global overlay ({@link Flixel#overlay}), and the renderer
+ * ({@link Flixel#cameras}), the global overlay ({@link Flixel#overlay}), and the renderer
  * ({@link Flixel#render}). This class calls the matching manager hook at every step of the
  * lifecycle, next to the matching {@link Flixel.Signals signal}.
  *

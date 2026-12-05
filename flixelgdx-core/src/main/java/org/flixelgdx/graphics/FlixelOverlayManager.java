@@ -37,7 +37,7 @@ import org.jetbrains.annotations.NotNull;
  * <p>Think of it like a sticker on the TV screen instead of a prop on the stage: the state (the
  * stage) is swapped out on every switch, but the sticker stays where it is. That suits an FPS
  * counter, a "now playing" banner, or a watermark. The overlay draws with the overlay camera of
- * {@link Flixel#cameraManager}, whose scroll is always zero, so a member placed at {@code (x, y)}
+ * {@link Flixel#cameras}, whose scroll is always zero, so a member placed at {@code (x, y)}
  * always appears at those design-resolution coordinates. It draws after the global shaders, so
  * shaders never affect it.
  *

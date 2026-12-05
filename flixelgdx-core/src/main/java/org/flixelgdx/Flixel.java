@@ -321,16 +321,17 @@ public final class Flixel {
   public static FlixelConfig config;
 
   /**
-   * The global list of active {@link FlixelCamera cameras}, ordered back-to-front.
+   * The global list of active {@link FlixelCamera cameras}, ordered back-to-front, and the manager
+   * that keeps them in step with the game.
    *
    * <p>The first entry, {@code Flixel.cameras.first()}, is the main camera that the framework follows
    * and renders to by default. Add more cameras for split-screen, picture-in-picture, or separate UI
    * layers.
    *
-   * <p>This reference is {@code final} and never {@code null}: the framework creates a default camera
-   * at startup and refreshes the list (in place) on a state switch, so it is safe to read from your
-   * state's {@code create()} onward. Mutate it through the list's own methods (for example
-   * {@link FlixelArray#add}); the array itself is never replaced.
+   * <p>The framework creates a default camera at startup and puts a fresh one in place on every
+   * state switch, so the list is safe to read from your state's {@code create()} onward. The
+   * cameras move every frame, refit on resize, and the overlay camera lives here too. See
+   * {@link FlixelCameraManager}.
    *
    * <p>Example:
    * <pre>{@code
@@ -340,11 +341,13 @@ public final class Flixel {
    *
    * // A second camera for a UI overlay.
    * Flixel.cameras.add(new FlixelCamera(Flixel.getDesignWidth(), Flixel.getDesignHeight()));
+   *
+   * // Back to one default camera.
+   * Flixel.cameras.reset();
    * }</pre>
    */
   @NotNull
-  @SuppressWarnings("jlint:naming")
-  public static final FlixelArray<FlixelCamera> cameras = new FlixelArray<>(FlixelCamera[]::new);
+  public static FlixelCameraManager cameras = new FlixelCameraManager();
 
   /**
    * The registry of every {@link FlixelManager} that follows the game's global lifecycle.
@@ -356,7 +359,7 @@ public final class Flixel {
    * {@link FlixelGame} or listening to several {@link Signals signals}.
    *
    * <p>The framework's own systems are already registered here, each at its own order: {@link #assets},
-   * the font registry, {@link #render}, {@link #cameraManager}, {@link #overlay}, {@link #keys}, {@link #mouse}, {@link #touches}, {@link #gamepads}, the input
+   * the font registry, {@link #render}, {@link #cameras}, {@link #overlay}, {@link #keys}, {@link #mouse}, {@link #touches}, {@link #gamepads}, the input
    * action sets, {@link #debug}, the global tweens and timers, and {@link #sound}. Their slots always
    * reach whatever object the field holds, so replacing a field such as {@link #sound} is safe. See
    * the {@code ORDER_*} constants of {@link FlixelManager} for where your own manager can
@@ -772,18 +775,6 @@ public final class Flixel {
    * }</pre>
    */
   public static FlixelRenderManager render = new FlixelRenderManager();
-
-  /**
-   * The manager that keeps {@link #cameras} and the overlay camera in step with the game: it moves
-   * them every frame, refits them on resize, and puts a fresh default camera in place on every state
-   * switch. See {@link FlixelCamera.Manager}.
-   *
-   * <p>Example:
-   * <pre>{@code
-   * Flixel.cameraManager.reset(); // Back to one default camera.
-   * }</pre>
-   */
-  public static FlixelCamera.Manager cameraManager = new FlixelCamera.Manager();
 
   /**
    * The global overlay: a group drawn on top of every camera that stays on screen across state
@@ -1852,7 +1843,7 @@ public final class Flixel {
     list.add(() -> assets, FlixelManager.ORDER_ASSETS);
     list.add(() -> FlixelFontRegistry.MANAGER, FlixelManager.ORDER_FONTS);
     list.add(() -> render, FlixelManager.ORDER_RENDER);
-    list.add(() -> cameraManager, FlixelManager.ORDER_CAMERAS);
+    list.add(() -> cameras, FlixelManager.ORDER_CAMERAS);
     list.add(() -> overlay, FlixelManager.ORDER_OVERLAY);
     list.add(() -> keys, FlixelManager.ORDER_KEYS);
     list.add(() -> mouse, FlixelManager.ORDER_MOUSE);
