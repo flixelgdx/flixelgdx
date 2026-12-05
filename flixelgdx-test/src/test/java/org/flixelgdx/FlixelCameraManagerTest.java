@@ -42,13 +42,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FlixelCameraManagerTest {
 
-  private FlixelCameraManager manager;
+  private FlixelCamera.Manager manager;
 
   @BeforeEach
   void setUp() {
     Flixel.config = new FlixelConfig.Builder("Cameras").size(320, 180).build();
     Flixel.graphics = new RecordingGraphics();
-    manager = new FlixelCameraManager();
+    manager = new FlixelCamera.Manager();
   }
 
   @Test
@@ -217,7 +217,7 @@ class FlixelCameraManagerTest {
     assertSame(b, manager.getItems()[1]);
     assertTrue(manager.isOrdered());
     assertTrue(manager.contains(b, true));
-    assertNull(new FlixelCameraManager().getRandom(new FlixelRandom(1L)));
+    assertNull(new FlixelCamera.Manager().getRandom(new FlixelRandom(1L)));
     FlixelCamera random = manager.getRandom(new FlixelRandom(1L));
     assertTrue(random == a || random == b);
     int count = 0;

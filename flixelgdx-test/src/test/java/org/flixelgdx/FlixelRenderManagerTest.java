@@ -54,7 +54,7 @@ class FlixelRenderManagerTest {
     Flixel.graphics = graphics;
     render = new FlixelRenderManager();
     log = new StringBuilder();
-    Flixel.cameras = new FlixelCameraManager();
+    Flixel.cameras = new FlixelCamera.Manager();
     recorder = new FlixelManagersTest.Recorder("m", 0, log);
     Flixel.managers.add(recorder);
   }

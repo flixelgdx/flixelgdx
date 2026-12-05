@@ -116,7 +116,7 @@ public final class FlixelHeadlessExtension
     private FlixelWindow window;
     private FlixelGraphicsManager graphics;
     private FlixelRenderManager render;
-    private FlixelCameraManager cameraManager;
+    private FlixelCamera.Manager cameraManager;
     private FlixelOverlayManager overlay;
     private FlixelHostIntegration host;
     private FlixelHaptics haptics;
