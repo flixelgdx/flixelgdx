@@ -1011,6 +1011,8 @@ public final class Flixel {
   /** Whether the game should use antialiasing globally. */
   private static boolean antialiasing = false;
 
+  private Flixel() {}
+
   /**
    * Starts the entire Flixel system and runs the game.
    *
@@ -1227,6 +1229,17 @@ public final class Flixel {
   }
 
   /**
+   * Logs a debug message with any number of arguments. Prefer the fixed-argument overloads when you have three or
+   * fewer arguments, because they do not create an array.
+   *
+   * @param format The message, where each {@code {}} is replaced by the next argument.
+   * @param args The arguments. A trailing {@link Throwable} that no placeholder uses becomes the exception.
+   */
+  public static void debug(String format, Object... args) {
+    log.debug(format, args);
+  }
+
+  /**
    * Logs a debug message with two arguments.
    *
    * @param format The message, where each {@code {}} is replaced by the next argument.
@@ -1250,17 +1263,6 @@ public final class Flixel {
   }
 
   /**
-   * Logs a debug message with any number of arguments. Prefer the fixed-argument overloads when you have three or
-   * fewer arguments, because they do not create an array.
-   *
-   * @param format The message, where each {@code {}} is replaced by the next argument.
-   * @param args The arguments. A trailing {@link Throwable} that no placeholder uses becomes the exception.
-   */
-  public static void debug(String format, Object... args) {
-    log.debug(format, args);
-  }
-
-  /**
    * Logs a generic informational message.
    *
    * <p>This is likely the method you will use the most, as it is for general messages that do not fit the other
@@ -1280,6 +1282,17 @@ public final class Flixel {
    */
   public static void info(String format, Object a1) {
     log.info(format, a1);
+  }
+
+  /**
+   * Logs a generic informational message with any number of arguments. Prefer the fixed-argument overloads when you have three or
+   * fewer arguments, because they do not create an array.
+   *
+   * @param format The message, where each {@code {}} is replaced by the next argument.
+   * @param args The arguments. A trailing {@link Throwable} that no placeholder uses becomes the exception.
+   */
+  public static void info(String format, Object... args) {
+    log.info(format, args);
   }
 
   /**
@@ -1306,17 +1319,6 @@ public final class Flixel {
   }
 
   /**
-   * Logs a generic informational message with any number of arguments. Prefer the fixed-argument overloads when you have three or
-   * fewer arguments, because they do not create an array.
-   *
-   * @param format The message, where each {@code {}} is replaced by the next argument.
-   * @param args The arguments. A trailing {@link Throwable} that no placeholder uses becomes the exception.
-   */
-  public static void info(String format, Object... args) {
-    log.info(format, args);
-  }
-
-  /**
    * Logs a warning message.
    *
    * <p>Use it for problems that are not errors, but should be looked at. The message is logged through {@link #log},
@@ -1336,6 +1338,17 @@ public final class Flixel {
    */
   public static void warn(String format, Object a1) {
     log.warn(format, a1);
+  }
+
+  /**
+   * Logs a warning message with any number of arguments. Prefer the fixed-argument overloads when you have three or
+   * fewer arguments, because they do not create an array.
+   *
+   * @param format The message, where each {@code {}} is replaced by the next argument.
+   * @param args The arguments. A trailing {@link Throwable} that no placeholder uses becomes the exception.
+   */
+  public static void warn(String format, Object... args) {
+    log.warn(format, args);
   }
 
   /**
@@ -1362,17 +1375,6 @@ public final class Flixel {
   }
 
   /**
-   * Logs a warning message with any number of arguments. Prefer the fixed-argument overloads when you have three or
-   * fewer arguments, because they do not create an array.
-   *
-   * @param format The message, where each {@code {}} is replaced by the next argument.
-   * @param args The arguments. A trailing {@link Throwable} that no placeholder uses becomes the exception.
-   */
-  public static void warn(String format, Object... args) {
-    log.warn(format, args);
-  }
-
-  /**
    * Logs an error message.
    *
    * <p>Use it for something that is wrong and needs attention. To attach an exception, pass it as the last argument,
@@ -1396,6 +1398,17 @@ public final class Flixel {
   }
 
   /**
+   * Logs an error message with any number of arguments. Prefer the fixed-argument overloads when you have three or
+   * fewer arguments, because they do not create an array.
+   *
+   * @param format The message, where each {@code {}} is replaced by the next argument.
+   * @param args The arguments. A trailing {@link Throwable} that no placeholder uses becomes the exception.
+   */
+  public static void error(String format, Object... args) {
+    log.error(format, args);
+  }
+
+  /**
    * Logs an error message with two arguments.
    *
    * @param format The message, where each {@code {}} is replaced by the next argument.
@@ -1416,17 +1429,6 @@ public final class Flixel {
    */
   public static void error(String format, Object a1, Object a2, Object a3) {
     log.error(format, a1, a2, a3);
-  }
-
-  /**
-   * Logs an error message with any number of arguments. Prefer the fixed-argument overloads when you have three or
-   * fewer arguments, because they do not create an array.
-   *
-   * @param format The message, where each {@code {}} is replaced by the next argument.
-   * @param args The arguments. A trailing {@link Throwable} that no placeholder uses becomes the exception.
-   */
-  public static void error(String format, Object... args) {
-    log.error(format, args);
   }
 
   /**
@@ -1542,29 +1544,6 @@ public final class Flixel {
   }
 
   /**
-   * The camera currently being drawn in {@link FlixelDrawable#draw(FlixelBatch)},
-   * or {@code null} if not in a camera pass.
-   *
-   * @return The active draw camera, or {@code null} if no camera pass is in progress.
-   */
-  @Nullable
-  public static FlixelCamera getDrawCamera() {
-    return drawCamera;
-  }
-
-  /**
-   * Sets the camera currently being drawn, which {@link #getDrawCamera()} returns.
-   *
-   * <p>The render manager sets this around every camera pass and clears it with {@code null} once the
-   * pass ends. Only call it from a custom renderer that runs its own camera passes.
-   *
-   * @param camera The camera being drawn, or {@code null} once the pass ends.
-   */
-  public static void setDrawCamera(@Nullable FlixelCamera camera) {
-    drawCamera = camera;
-  }
-
-  /**
    * Whether something with the given {@code cameras} list should render during the current draw pass.
    *
    * <p>When {@code cameras} is {@code null} or empty, the result follows
@@ -1591,10 +1570,6 @@ public final class Flixel {
       }
     }
     return false;
-  }
-
-  public static boolean isAntialiasing() {
-    return antialiasing;
   }
 
   /**
@@ -1701,18 +1676,6 @@ public final class Flixel {
   }
 
   /**
-   * Returns the world bounds used for collision broad-phase culling.
-   *
-   * <p>{@link #overlap} and {@link #collide} skip any object that lies completely outside these bounds.
-   * The returned array is {@code [x, y, width, height]}.
-   *
-   * @return A float array of length 4 containing {@code [x, y, width, height]}.
-   */
-  public static float[] getWorldBounds() {
-    return worldBounds;
-  }
-
-  /**
    * Sets the world bounds used for collision culling.
    *
    * <p>{@link #overlap} and {@link #collide} skip any object that lies completely outside these bounds,
@@ -1729,6 +1692,18 @@ public final class Flixel {
     worldBounds[1] = y;
     worldBounds[2] = width;
     worldBounds[3] = height;
+  }
+
+  /**
+   * Shorthand for {@link #overlap(FlixelBasic, FlixelBasic, BiConsumer, BiPredicate)}
+   * with no callbacks.
+   *
+   * @param objectOrGroup1 First object or group (may be {@code null} to use the current state).
+   * @param objectOrGroup2 Second object or group (may be {@code null} to use the current state).
+   * @return {@code true} if any overlaps were detected.
+   */
+  public static boolean overlap(@Nullable FlixelBasic objectOrGroup1, @Nullable FlixelBasic objectOrGroup2) {
+    return overlap(objectOrGroup1, objectOrGroup2, null, null);
   }
 
   /**
@@ -1785,15 +1760,16 @@ public final class Flixel {
   }
 
   /**
-   * Shorthand for {@link #overlap(FlixelBasic, FlixelBasic, BiConsumer, BiPredicate)}
-   * with no callbacks.
+   * Shorthand for {@link #collide(FlixelBasic, FlixelBasic, BiConsumer)} with
+   * no {@code notifyCallback}.
    *
-   * @param objectOrGroup1 First object or group (may be {@code null} to use the current state).
-   * @param objectOrGroup2 Second object or group (may be {@code null} to use the current state).
-   * @return {@code true} if any overlaps were detected.
+   * @param objectOrGroup1 First object or group.
+   * @param objectOrGroup2 Second object or group.
+   * @return {@code true} if any objects were separated.
    */
-  public static boolean overlap(@Nullable FlixelBasic objectOrGroup1, @Nullable FlixelBasic objectOrGroup2) {
-    return overlap(objectOrGroup1, objectOrGroup2, null, null);
+  public static boolean collide(@Nullable FlixelBasic objectOrGroup1,
+      @Nullable FlixelBasic objectOrGroup2) {
+    return collide(objectOrGroup1, objectOrGroup2, null);
   }
 
   /**
@@ -1809,19 +1785,6 @@ public final class Flixel {
       @Nullable FlixelBasic objectOrGroup2,
       @Nullable BiConsumer<FlixelObject, FlixelObject> notifyCallback) {
     return overlap(objectOrGroup1, objectOrGroup2, notifyCallback, FlixelObject::separate);
-  }
-
-  /**
-   * Shorthand for {@link #collide(FlixelBasic, FlixelBasic, BiConsumer)} with
-   * no {@code notifyCallback}.
-   *
-   * @param objectOrGroup1 First object or group.
-   * @param objectOrGroup2 Second object or group.
-   * @return {@code true} if any objects were separated.
-   */
-  public static boolean collide(@Nullable FlixelBasic objectOrGroup1,
-      @Nullable FlixelBasic objectOrGroup2) {
-    return collide(objectOrGroup1, objectOrGroup2, null);
   }
 
   /**
@@ -1864,6 +1827,45 @@ public final class Flixel {
     list.add(() -> FlixelTimer.getGlobalManager(), FlixelManager.ORDER_TIMERS);
     list.add(() -> sound, FlixelManager.ORDER_SOUND);
     return list;
+  }
+
+  /**
+   * The camera currently being drawn in {@link FlixelDrawable#draw(FlixelBatch)},
+   * or {@code null} if not in a camera pass.
+   *
+   * @return The active draw camera, or {@code null} if no camera pass is in progress.
+   */
+  @Nullable
+  public static FlixelCamera getDrawCamera() {
+    return drawCamera;
+  }
+
+  /**
+   * Sets the camera currently being drawn, which {@link #getDrawCamera()} returns.
+   *
+   * <p>The render manager sets this around every camera pass and clears it with {@code null} once the
+   * pass ends. Only call it from a custom renderer that runs its own camera passes.
+   *
+   * @param camera The camera being drawn, or {@code null} once the pass ends.
+   */
+  public static void setDrawCamera(@Nullable FlixelCamera camera) {
+    drawCamera = camera;
+  }
+
+  public static boolean isAntialiasing() {
+    return antialiasing;
+  }
+
+  /**
+   * Returns the world bounds used for collision broad-phase culling.
+   *
+   * <p>{@link #overlap} and {@link #collide} skip any object that lies completely outside these bounds.
+   * The returned array is {@code [x, y, width, height]}.
+   *
+   * @return A float array of length 4 containing {@code [x, y, width, height]}.
+   */
+  public static float[] getWorldBounds() {
+    return worldBounds;
   }
 
   /**
@@ -1919,6 +1921,4 @@ public final class Flixel {
       public void clear() {}
     }
   }
-
-  private Flixel() {}
 }

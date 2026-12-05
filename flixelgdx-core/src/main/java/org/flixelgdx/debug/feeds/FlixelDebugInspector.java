@@ -833,6 +833,16 @@ public class FlixelDebugInspector extends FlixelDebugFeedBase {
   }
 
   /**
+   * Returns the id of the selected object.
+   *
+   * @return The id, or {@link FlixelDebugObjectIds#NONE} when nothing is selected.
+   */
+  public int getSelectedId() {
+    Object current = getSelected();
+    return current != null ? ids.idOf(current) : FlixelDebugObjectIds.NONE;
+  }
+
+  /**
    * Returns the selected object, or {@code null} when nothing is selected.
    *
    * <p>The object may have its {@code exists} flag off while it is still in the scene. One that was destroyed or
@@ -843,16 +853,6 @@ public class FlixelDebugInspector extends FlixelDebugFeedBase {
   @Nullable
   public Object getSelected() {
     return selected;
-  }
-
-  /**
-   * Returns the id of the selected object.
-   *
-   * @return The id, or {@link FlixelDebugObjectIds#NONE} when nothing is selected.
-   */
-  public int getSelectedId() {
-    Object current = getSelected();
-    return current != null ? ids.idOf(current) : FlixelDebugObjectIds.NONE;
   }
 
   /**

@@ -165,10 +165,6 @@ public abstract class FlixelDebugNumberWidget<W extends FlixelDebugNumberWidget<
     }
   }
 
-  public double getValue() {
-    return value;
-  }
-
   /**
    * Sets the shown number.
    *
@@ -182,18 +178,6 @@ public abstract class FlixelDebugNumberWidget<W extends FlixelDebugNumberWidget<
       markDirty(FlixelDebugProtocol.PROP_VALUE);
     }
     return self();
-  }
-
-  public double getMin() {
-    return min;
-  }
-
-  public double getMax() {
-    return max;
-  }
-
-  public double getStep() {
-    return step;
   }
 
   /**
@@ -211,10 +195,6 @@ public abstract class FlixelDebugNumberWidget<W extends FlixelDebugNumberWidget<
     return self();
   }
 
-  public int getDecimals() {
-    return decimals;
-  }
-
   /**
    * Sets how many decimals the field shows.
    *
@@ -228,5 +208,25 @@ public abstract class FlixelDebugNumberWidget<W extends FlixelDebugNumberWidget<
       markDirty(FlixelDebugProtocol.PROP_DECIMALS);
     }
     return self();
+  }
+
+  public double getValue() {
+    return value;
+  }
+
+  public double getMin() {
+    return min;
+  }
+
+  public double getMax() {
+    return max;
+  }
+
+  public double getStep() {
+    return step;
+  }
+
+  public int getDecimals() {
+    return decimals;
   }
 }

@@ -32,6 +32,8 @@ import org.jetbrains.annotations.NotNull;
  */
 public final class FlixelStringUtil {
 
+  private FlixelStringUtil() {}
+
   /**
    * Compares the content of two {@link CharSequence}s for equality. This works for
    * {@link String}s, {@link StringBuilder}s, and any {@link CharSequence}s.
@@ -132,6 +134,4 @@ public final class FlixelStringUtil {
   public static void appendFloatRoundedOneDecimal(@NotNull FlixelCharArray out, float value) {
     appendFloatRounded(out, value, 1);
   }
-
-  private FlixelStringUtil() {}
 }

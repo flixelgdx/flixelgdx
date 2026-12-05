@@ -291,19 +291,6 @@ public class FlixelDebugProperties extends FlixelDebugWidget<FlixelDebugProperti
     return false;
   }
 
-  /**
-   * Sets what runs when the person edits a row that was written by hand. Rows of live sections apply their setters
-   * on their own.
-   *
-   * @param onEdit The listener, or {@code null} for nothing.
-   * @return This grid, for chaining.
-   */
-  @NotNull
-  public FlixelDebugProperties onEdit(@Nullable FlixelDebugEditListener onEdit) {
-    this.onEdit = onEdit;
-    return this;
-  }
-
   @Override
   protected long getPropMask() {
     return super.getPropMask() | bit(FlixelDebugProtocol.PROP_SECTIONS);
@@ -367,5 +354,18 @@ public class FlixelDebugProperties extends FlixelDebugWidget<FlixelDebugProperti
    */
   public int getSectionCount() {
     return sections.getCount();
+  }
+
+  /**
+   * Sets what runs when the person edits a row that was written by hand. Rows of live sections apply their setters
+   * on their own.
+   *
+   * @param onEdit The listener, or {@code null} for nothing.
+   * @return This grid, for chaining.
+   */
+  @NotNull
+  public FlixelDebugProperties onEdit(@Nullable FlixelDebugEditListener onEdit) {
+    this.onEdit = onEdit;
+    return this;
   }
 }

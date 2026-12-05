@@ -214,17 +214,6 @@ public class FlixelDesktopInputDevice extends FlixelBaseInputDevice {
     return SDLKeyboard.SDL_HasScreenKeyboardSupport();
   }
 
-  /**
-   * Binds the native SDL window handle this device requests text input and IME placement on. The
-   * {@link FlixelDesktopRunner runner} calls this once the SDL window exists and before any text
-   * input request is made.
-   *
-   * @param windowHandle The native SDL_Window pointer.
-   */
-  public void setWindowHandle(long windowHandle) {
-    this.windowHandle = windowHandle;
-  }
-
   @Override
   public boolean isKeyPressed(int key) {
     return key >= 0 && key < keyDown.length && keyDown[key];
@@ -241,17 +230,28 @@ public class FlixelDesktopInputDevice extends FlixelBaseInputDevice {
   }
 
   @Override
-  public int getY() {
-    return mouseY;
-  }
-
-  @Override
   public int getX(int pointer) {
     return pointer == 0 ? mouseX : 0;
   }
 
   @Override
+  public int getY() {
+    return mouseY;
+  }
+
+  @Override
   public int getY(int pointer) {
     return pointer == 0 ? mouseY : 0;
+  }
+
+  /**
+   * Binds the native SDL window handle this device requests text input and IME placement on. The
+   * {@link FlixelDesktopRunner runner} calls this once the SDL window exists and before any text
+   * input request is made.
+   *
+   * @param windowHandle The native SDL_Window pointer.
+   */
+  public void setWindowHandle(long windowHandle) {
+    this.windowHandle = windowHandle;
   }
 }

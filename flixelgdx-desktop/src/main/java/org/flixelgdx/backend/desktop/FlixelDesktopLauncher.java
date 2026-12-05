@@ -148,22 +148,6 @@ public final class FlixelDesktopLauncher {
   }
 
   /**
-   * Makes LWJGL use Java's foreign memory API instead of {@code sun.misc.Unsafe}.
-   *
-   * <p>LWJGL picks how it reads and writes native memory once, the first time it is used. Its default is
-   * {@code sun.misc.Unsafe}, which Java 25 warns about on every start and is removing. Its foreign memory backend
-   * does the same job through the supported API, so the launcher selects it before anything touches LWJGL. A game
-   * that sets {@code org.lwjgl.system.memoryBackend} itself keeps its choice, and a GraalVM native image keeps
-   * LWJGL's default.
-   */
-  private static void useForeignMemoryForLwjgl() {
-    if (System.getProperty(LWJGL_MEMORY_BACKEND) == null
-        && System.getProperty("org.graalvm.nativeimage.imagecode") == null) {
-      System.setProperty(LWJGL_MEMORY_BACKEND, "ffm");
-    }
-  }
-
-  /**
    * Launches the game with full control over the runtime mode.
    *
    * @param game The game instance to run.
@@ -264,6 +248,22 @@ public final class FlixelDesktopLauncher {
     Flixel.start(game, runner);
     if (AnsiConsole.isInstalled()) {
       AnsiConsole.systemUninstall();
+    }
+  }
+
+  /**
+   * Makes LWJGL use Java's foreign memory API instead of {@code sun.misc.Unsafe}.
+   *
+   * <p>LWJGL picks how it reads and writes native memory once, the first time it is used. Its default is
+   * {@code sun.misc.Unsafe}, which Java 25 warns about on every start and is removing. Its foreign memory backend
+   * does the same job through the supported API, so the launcher selects it before anything touches LWJGL. A game
+   * that sets {@code org.lwjgl.system.memoryBackend} itself keeps its choice, and a GraalVM native image keeps
+   * LWJGL's default.
+   */
+  private static void useForeignMemoryForLwjgl() {
+    if (System.getProperty(LWJGL_MEMORY_BACKEND) == null
+        && System.getProperty("org.graalvm.nativeimage.imagecode") == null) {
+      System.setProperty(LWJGL_MEMORY_BACKEND, "ffm");
     }
   }
 

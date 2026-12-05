@@ -108,15 +108,6 @@ public class FlixelHtml5Gamepad implements FlixelGamepad {
     resetVibration(index);
   }
 
-  /**
-   * Returns the browser slot index this controller occupies.
-   *
-   * @return The slot index.
-   */
-  public int getIndex() {
-    return index;
-  }
-
   @JSBody(params = "i", script = "var g = navigator.getGamepads()[i]; return g ? g.id : '';")
   private static native String gamepadId(int i);
 
@@ -159,6 +150,15 @@ public class FlixelHtml5Gamepad implements FlixelGamepad {
       }
       """)
   private static native void resetVibration(int i);
+
+  /**
+   * Returns the browser slot index this controller occupies.
+   *
+   * @return The slot index.
+   */
+  public int getIndex() {
+    return index;
+  }
 
   public int getButtonCount() {
     return buttonCount;

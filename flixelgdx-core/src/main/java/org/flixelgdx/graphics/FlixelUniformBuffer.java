@@ -208,42 +208,12 @@ public final class FlixelUniformBuffer {
   }
 
   /**
-   * Returns whether any value changed since the last {@link #clearDirty()}. A new buffer starts dirty so its
-   * zeros are uploaded once.
-   *
-   * @return {@code true} when the bytes need to be uploaded again.
-   */
-  public boolean isDirty() {
-    return dirty;
-  }
-
-  /**
-   * Returns the bytes in the exact layout of the shader's uniform struct. The array is the live backing store, so do not
-   * modify it directly.
-   *
-   * @return The uniform bytes.
-   */
-  public byte @NotNull [] getData() {
-    return data;
-  }
-
-  /**
    * Returns the size of the struct in bytes.
    *
    * @return The byte count.
    */
   public int getSize() {
     return data.length;
-  }
-
-  /**
-   * Returns the layout this buffer follows.
-   *
-   * @return The parsed layout.
-   */
-  @NotNull
-  public FlixelUniformLayout getLayout() {
-    return layout;
   }
 
   private void writeComponents(int field, float x, float y, float z, float w, int provided) {
@@ -288,5 +258,35 @@ public final class FlixelUniformBuffer {
       data[at + 3] = b3;
       dirty = true;
     }
+  }
+
+  /**
+   * Returns whether any value changed since the last {@link #clearDirty()}. A new buffer starts dirty so its
+   * zeros are uploaded once.
+   *
+   * @return {@code true} when the bytes need to be uploaded again.
+   */
+  public boolean isDirty() {
+    return dirty;
+  }
+
+  /**
+   * Returns the bytes in the exact layout of the shader's uniform struct. The array is the live backing store, so do not
+   * modify it directly.
+   *
+   * @return The uniform bytes.
+   */
+  public byte @NotNull [] getData() {
+    return data;
+  }
+
+  /**
+   * Returns the layout this buffer follows.
+   *
+   * @return The parsed layout.
+   */
+  @NotNull
+  public FlixelUniformLayout getLayout() {
+    return layout;
   }
 }

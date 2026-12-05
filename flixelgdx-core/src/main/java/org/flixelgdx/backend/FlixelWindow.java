@@ -427,23 +427,6 @@ public interface FlixelWindow extends FlixelShakeable {
   default void setFullscreen(FlixelDisplayMode mode) {}
 
   /**
-   * Returns to a normal window at the given logical size, leaving fullscreen if it was active.
-   *
-   * @param width Target logical width.
-   * @param height Target logical height.
-   */
-  default void setWindowed(int width, int height) {}
-
-  /**
-   * Returns {@code true} if {@link #setFullscreen(FlixelDisplayMode)} can take effect on this session.
-   *
-   * @return {@code true} when the backend supports switching to fullscreen.
-   */
-  default boolean supportsFullscreen() {
-    return false;
-  }
-
-  /**
    * Switches fullscreen mode on or off.
    *
    * <p>When enabling, uses the current display mode from
@@ -470,6 +453,23 @@ public interface FlixelWindow extends FlixelShakeable {
       }
       setWindowed(w, h);
     }
+  }
+
+  /**
+   * Returns to a normal window at the given logical size, leaving fullscreen if it was active.
+   *
+   * @param width Target logical width.
+   * @param height Target logical height.
+   */
+  default void setWindowed(int width, int height) {}
+
+  /**
+   * Returns {@code true} if {@link #setFullscreen(FlixelDisplayMode)} can take effect on this session.
+   *
+   * @return {@code true} when the backend supports switching to fullscreen.
+   */
+  default boolean supportsFullscreen() {
+    return false;
   }
 
   /** Toggles fullscreen mode on if it is currently off, and off if it is currently on. */

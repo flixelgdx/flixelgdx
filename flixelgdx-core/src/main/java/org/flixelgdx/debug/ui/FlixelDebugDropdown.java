@@ -115,18 +115,6 @@ public class FlixelDebugDropdown extends FlixelDebugWidget<FlixelDebugDropdown> 
     return endItems(texts.length);
   }
 
-  /**
-   * Sets what runs when the person picks an item.
-   *
-   * @param onChange Receives the picked position, or {@code null} for nothing.
-   * @return This dropdown, for chaining.
-   */
-  @NotNull
-  public FlixelDebugDropdown onChange(@Nullable IntConsumer onChange) {
-    this.onChange = onChange;
-    return this;
-  }
-
   @Override
   protected long getPropMask() {
     long mask = super.getPropMask() | bit(FlixelDebugProtocol.PROP_ITEMS);
@@ -165,10 +153,6 @@ public class FlixelDebugDropdown extends FlixelDebugWidget<FlixelDebugDropdown> 
     }
   }
 
-  public int getSelected() {
-    return selected;
-  }
-
   /**
    * Chooses an item.
    *
@@ -191,5 +175,21 @@ public class FlixelDebugDropdown extends FlixelDebugWidget<FlixelDebugDropdown> 
    */
   public int getItemCount() {
     return items.getCount();
+  }
+
+  /**
+   * Sets what runs when the person picks an item.
+   *
+   * @param onChange Receives the picked position, or {@code null} for nothing.
+   * @return This dropdown, for chaining.
+   */
+  @NotNull
+  public FlixelDebugDropdown onChange(@Nullable IntConsumer onChange) {
+    this.onChange = onChange;
+    return this;
+  }
+
+  public int getSelected() {
+    return selected;
   }
 }

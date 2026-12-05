@@ -254,25 +254,6 @@ public class FlixelDesktopLogFileSink implements FlixelLogFileSink {
   }
 
   /**
-   * Returns the absolute path of the log file that is open now, or that was opened last.
-   *
-   * @return The path, or {@code null} if no file has been opened yet.
-   */
-  @Nullable
-  public String getLogFilePath() {
-    return logFilePath;
-  }
-
-  /**
-   * Returns how many lines can wait for the writer thread at once.
-   *
-   * @return The number of queue slots.
-   */
-  public int getCapacity() {
-    return capacity;
-  }
-
-  /**
    * Returns how many lines are waiting for the writer thread right now.
    *
    * @return The number of queued lines.
@@ -396,5 +377,24 @@ public class FlixelDesktopLogFileSink implements FlixelLogFileSink {
     marker.concat('\n');
     FlixelCharArray chars = marker.charBuffer();
     writer.write(chars.getItems(), 0, chars.getSize());
+  }
+
+  /**
+   * Returns the absolute path of the log file that is open now, or that was opened last.
+   *
+   * @return The path, or {@code null} if no file has been opened yet.
+   */
+  @Nullable
+  public String getLogFilePath() {
+    return logFilePath;
+  }
+
+  /**
+   * Returns how many lines can wait for the writer thread at once.
+   *
+   * @return The number of queue slots.
+   */
+  public int getCapacity() {
+    return capacity;
   }
 }

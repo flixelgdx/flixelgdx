@@ -276,11 +276,6 @@ public abstract class FlixelState extends FlixelBasicGroup<IFlixelBasic> impleme
     }
   }
 
-  @Nullable
-  public FlixelSubState getSubState() {
-    return subState;
-  }
-
   /**
    * Reads the first camera's {@link FlixelCamera#bgColor}.
    *
@@ -320,5 +315,10 @@ public abstract class FlixelState extends FlixelBasicGroup<IFlixelBasic> impleme
   public String toString() {
     FlixelArray<?> m = getMembers();
     return "FlixelState(members=" + (m != null ? m.getSize() : 0) + ", subState=" + subState + ")";
+  }
+
+  @Nullable
+  public FlixelSubState getSubState() {
+    return subState;
   }
 }

@@ -376,6 +376,15 @@ public final class FlixelKtx2 {
   }
 
   /**
+   * Returns the number of mip levels stored in the file.
+   *
+   * @return the level count
+   */
+  public int getLevels() {
+    return levelOffsets.length;
+  }
+
+  /**
    * Returns the Vulkan format number of the payload.
    *
    * @return The format, or 0 for Basis Universal files.
@@ -390,15 +399,6 @@ public final class FlixelKtx2 {
 
   public int getHeight() {
     return height;
-  }
-
-  /**
-   * Returns the number of mip levels stored in the file.
-   *
-   * @return the level count
-   */
-  public int getLevels() {
-    return levelOffsets.length;
   }
 
   /**

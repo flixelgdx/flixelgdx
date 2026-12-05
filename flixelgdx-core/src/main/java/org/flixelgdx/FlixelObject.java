@@ -582,14 +582,6 @@ public class FlixelObject extends FlixelBasic implements FlixelDebugDrawable, Fl
     this.moves = moves;
   }
 
-  public int getAllowCollisions() {
-    return allowCollisions;
-  }
-
-  public void setAllowCollisions(int flags) {
-    this.allowCollisions = flags;
-  }
-
   /**
    * Convenience accessor, returns {@code true} when {@code allowCollisions} is not {@link FlixelDirectionFlags#NONE}.
    *
@@ -617,26 +609,9 @@ public class FlixelObject extends FlixelBasic implements FlixelDebugDrawable, Fl
     allowCollisions = solid ? FlixelDirectionFlags.ANY : FlixelDirectionFlags.NONE;
   }
 
-  public int getTouching() {
-    return touching;
-  }
-
-  public int getWasTouching() {
-    return wasTouching;
-  }
-
   /** {@inheritDoc} */
   @Override
   public boolean isImmovable() {
-    return immovable;
-  }
-
-  /**
-   * Returns whether this object is immovable during collision resolution.
-   *
-   * @return {@code true} when this object cannot be pushed by collision resolution.
-   */
-  public boolean getImmovable() {
     return immovable;
   }
 
@@ -674,22 +649,6 @@ public class FlixelObject extends FlixelBasic implements FlixelDebugDrawable, Fl
   @Override
   public float getShakeHeight() {
     return getHeight();
-  }
-
-  public float getElasticity() {
-    return elasticity;
-  }
-
-  public void setElasticity(float elasticity) {
-    this.elasticity = elasticity;
-  }
-
-  public float getMass() {
-    return mass;
-  }
-
-  public void setMass(float mass) {
-    this.mass = mass;
   }
 
   /**
@@ -1151,6 +1110,54 @@ public class FlixelObject extends FlixelBasic implements FlixelDebugDrawable, Fl
     return debugColorSolid;
   }
 
+  @Override
+  public String toString() {
+    return getClass().getSimpleName() + "(ID=" + id
+        + ", x=" + x + ", y=" + y
+        + ", w=" + width + ", h=" + height + ")";
+  }
+
+  public int getAllowCollisions() {
+    return allowCollisions;
+  }
+
+  public void setAllowCollisions(int flags) {
+    this.allowCollisions = flags;
+  }
+
+  public int getTouching() {
+    return touching;
+  }
+
+  public int getWasTouching() {
+    return wasTouching;
+  }
+
+  /**
+   * Returns whether this object is immovable during collision resolution.
+   *
+   * @return {@code true} when this object cannot be pushed by collision resolution.
+   */
+  public boolean getImmovable() {
+    return immovable;
+  }
+
+  public float getElasticity() {
+    return elasticity;
+  }
+
+  public void setElasticity(float elasticity) {
+    this.elasticity = elasticity;
+  }
+
+  public float getMass() {
+    return mass;
+  }
+
+  public void setMass(float mass) {
+    this.mass = mass;
+  }
+
   /**
    * Forces a specific debug bounding box color, overriding the automatic
    * selection. Pass {@code null} to re-enable automatic color selection.
@@ -1169,12 +1176,5 @@ public class FlixelObject extends FlixelBasic implements FlixelDebugDrawable, Fl
   @Nullable
   public float[] getDebugBoundingBoxColorOverride() {
     return debugColorOverride;
-  }
-
-  @Override
-  public String toString() {
-    return getClass().getSimpleName() + "(ID=" + id
-        + ", x=" + x + ", y=" + y
-        + ", w=" + width + ", h=" + height + ")";
   }
 }

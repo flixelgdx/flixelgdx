@@ -135,42 +135,6 @@ public class FlixelDebugTree extends FlixelDebugWidget<FlixelDebugTree> {
     return this;
   }
 
-  /**
-   * Sets what runs when the person selects a node or clears the selection.
-   *
-   * @param onSelect Receives the node id, or {@code -1} when nothing is selected; {@code null} for nothing.
-   * @return This tree, for chaining.
-   */
-  @NotNull
-  public FlixelDebugTree onSelect(@Nullable LongConsumer onSelect) {
-    this.onSelect = onSelect;
-    return this;
-  }
-
-  /**
-   * Sets what runs when the person double-clicks a node or presses Enter on it.
-   *
-   * @param onActivate Receives the node id, or {@code null} for nothing.
-   * @return This tree, for chaining.
-   */
-  @NotNull
-  public FlixelDebugTree onActivate(@Nullable LongConsumer onActivate) {
-    this.onActivate = onActivate;
-    return this;
-  }
-
-  /**
-   * Sets what runs when the person picks an item of the right-click menu.
-   *
-   * @param onMenu The listener, or {@code null} for nothing.
-   * @return This tree, for chaining.
-   */
-  @NotNull
-  public FlixelDebugTree onMenu(@Nullable FlixelDebugMenuListener onMenu) {
-    this.onMenu = onMenu;
-    return this;
-  }
-
   @Override
   protected long getPropMask() {
     long mask = super.getPropMask() | bit(FlixelDebugProtocol.PROP_ITEMS);
@@ -234,10 +198,6 @@ public class FlixelDebugTree extends FlixelDebugWidget<FlixelDebugTree> {
     return nodes.getCount();
   }
 
-  public long getSelected() {
-    return selected;
-  }
-
   /**
    * Selects a node, or clears the selection. The app opens the node's parents so it can be seen.
    *
@@ -253,11 +213,6 @@ public class FlixelDebugTree extends FlixelDebugWidget<FlixelDebugTree> {
     return this;
   }
 
-  @Nullable
-  public FlixelDebugTextBox getFilter() {
-    return filter;
-  }
-
   /**
    * Sets a text box whose text filters the nodes. The box must be in the same panel.
    *
@@ -271,6 +226,51 @@ public class FlixelDebugTree extends FlixelDebugWidget<FlixelDebugTree> {
       markDirty(FlixelDebugProtocol.PROP_FILTER);
     }
     return this;
+  }
+
+  /**
+   * Sets what runs when the person selects a node or clears the selection.
+   *
+   * @param onSelect Receives the node id, or {@code -1} when nothing is selected; {@code null} for nothing.
+   * @return This tree, for chaining.
+   */
+  @NotNull
+  public FlixelDebugTree onSelect(@Nullable LongConsumer onSelect) {
+    this.onSelect = onSelect;
+    return this;
+  }
+
+  /**
+   * Sets what runs when the person double-clicks a node or presses Enter on it.
+   *
+   * @param onActivate Receives the node id, or {@code null} for nothing.
+   * @return This tree, for chaining.
+   */
+  @NotNull
+  public FlixelDebugTree onActivate(@Nullable LongConsumer onActivate) {
+    this.onActivate = onActivate;
+    return this;
+  }
+
+  /**
+   * Sets what runs when the person picks an item of the right-click menu.
+   *
+   * @param onMenu The listener, or {@code null} for nothing.
+   * @return This tree, for chaining.
+   */
+  @NotNull
+  public FlixelDebugTree onMenu(@Nullable FlixelDebugMenuListener onMenu) {
+    this.onMenu = onMenu;
+    return this;
+  }
+
+  public long getSelected() {
+    return selected;
+  }
+
+  @Nullable
+  public FlixelDebugTextBox getFilter() {
+    return filter;
   }
 
   /**

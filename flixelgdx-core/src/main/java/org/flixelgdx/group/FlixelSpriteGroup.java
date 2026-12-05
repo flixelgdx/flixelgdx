@@ -176,22 +176,6 @@ public class FlixelSpriteGroup extends FlixelSprite implements FlixelBasicGroupa
     }
   }
 
-  public RotationMode getRotationMode() {
-    return rotationMode;
-  }
-
-  public void setRotationMode(RotationMode rotationMode) {
-    this.rotationMode = rotationMode;
-  }
-
-  public float getRotationRadius() {
-    return rotationRadius;
-  }
-
-  public void setRotationRadius(float rotationRadius) {
-    this.rotationRadius = rotationRadius;
-  }
-
   /**
    * Sets the opacity of the group and all of its current members. Members added later via
    * {@link #add(FlixelSprite)} will have their alpha multiplied by this value rather than
@@ -347,19 +331,6 @@ public class FlixelSpriteGroup extends FlixelSprite implements FlixelBasicGroupa
       }
     }
     members.end();
-  }
-
-  public boolean isAntialiasing() {
-    return antialiasing;
-  }
-
-  /**
-   * Returns whether antialiasing is enabled for sprites in this group.
-   *
-   * @return {@code true} if antialiasing is enabled for all sprites in this group.
-   */
-  public boolean getAntialiasing() {
-    return antialiasing;
   }
 
   @Override
@@ -976,6 +947,35 @@ public class FlixelSpriteGroup extends FlixelSprite implements FlixelBasicGroupa
       s.setPosition(px, py);
       s.setAngle(angleDeg);
     }
+  }
+
+  public RotationMode getRotationMode() {
+    return rotationMode;
+  }
+
+  public void setRotationMode(RotationMode rotationMode) {
+    this.rotationMode = rotationMode;
+  }
+
+  public float getRotationRadius() {
+    return rotationRadius;
+  }
+
+  public void setRotationRadius(float rotationRadius) {
+    this.rotationRadius = rotationRadius;
+  }
+
+  public boolean isAntialiasing() {
+    return antialiasing;
+  }
+
+  /**
+   * Returns whether antialiasing is enabled for sprites in this group.
+   *
+   * @return {@code true} if antialiasing is enabled for all sprites in this group.
+   */
+  public boolean getAntialiasing() {
+    return antialiasing;
   }
 
   /** Controls how a {@link FlixelSpriteGroup}'s rotation affects its members. */

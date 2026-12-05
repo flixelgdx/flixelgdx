@@ -84,16 +84,6 @@ public class FlixelHtml5Window implements FlixelWindow {
   }
 
   /**
-   * Registers the runner so {@link #close()} can stop the game loop before asking the browser to
-   * close the tab.
-   *
-   * @param runner The runner driving this session's game loop.
-   */
-  void setRunner(FlixelHtml5Runner runner) {
-    this.runner = runner;
-  }
-
-  /**
    * Records the current canvas size after a browser resize so the getters stay accurate.
    *
    * @param width The new width in CSS pixels.
@@ -245,6 +235,16 @@ public class FlixelHtml5Window implements FlixelWindow {
 
   @JSBody(script = "if (window.close) { window.close(); }")
   private static native void closeWindow();
+
+  /**
+   * Registers the runner so {@link #close()} can stop the game loop before asking the browser to
+   * close the tab.
+   *
+   * @param runner The runner driving this session's game loop.
+   */
+  void setRunner(FlixelHtml5Runner runner) {
+    this.runner = runner;
+  }
 
   @Nullable
   public HTMLCanvasElement getCanvas() {

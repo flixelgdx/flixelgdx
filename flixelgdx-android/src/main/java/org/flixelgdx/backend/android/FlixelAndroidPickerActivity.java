@@ -70,15 +70,6 @@ public class FlixelAndroidPickerActivity extends ComponentActivity {
   private static Listener pending;
 
   /**
-   * Sets who is told about the next picker result.
-   *
-   * @param listener The listener, or {@code null} to clear it.
-   */
-  static void setPending(@Nullable Listener listener) {
-    pending = listener;
-  }
-
-  /**
    * Returns {@code true} if a picker is currently waiting for a result.
    *
    * @return Whether a pick is in flight.
@@ -159,6 +150,15 @@ public class FlixelAndroidPickerActivity extends ComponentActivity {
     if (listener != null) {
       listener.onResult(uris != null ? uris : new Uri[0]);
     }
+  }
+
+  /**
+   * Sets who is told about the next picker result.
+   *
+   * @param listener The listener, or {@code null} to clear it.
+   */
+  static void setPending(@Nullable Listener listener) {
+    pending = listener;
   }
 
   /** Receives the URIs the user chose. */

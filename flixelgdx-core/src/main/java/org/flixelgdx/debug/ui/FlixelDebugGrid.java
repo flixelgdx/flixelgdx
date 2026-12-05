@@ -94,10 +94,6 @@ public class FlixelDebugGrid extends FlixelDebugContainer<FlixelDebugGrid> {
     return this;
   }
 
-  public float getSpacing() {
-    return spacing;
-  }
-
   /**
    * Sets the gap between cells.
    *
@@ -111,5 +107,9 @@ public class FlixelDebugGrid extends FlixelDebugContainer<FlixelDebugGrid> {
       markDirty(FlixelDebugProtocol.PROP_SPACING);
     }
     return this;
+  }
+
+  public float getSpacing() {
+    return spacing;
   }
 }

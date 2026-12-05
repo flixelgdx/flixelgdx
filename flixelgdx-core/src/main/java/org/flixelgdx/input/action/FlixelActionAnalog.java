@@ -319,10 +319,6 @@ public class FlixelActionAnalog extends FlixelAction {
     return active ? prevY : 0f;
   }
 
-  public float getFlickThreshold() {
-    return flickThreshold;
-  }
-
   /**
    * Sets how far the stick must move to count as a flick.
    *
@@ -385,5 +381,9 @@ public class FlixelActionAnalog extends FlixelAction {
    */
   public boolean flickedRepeating() {
     return active && flickRepeated;
+  }
+
+  public float getFlickThreshold() {
+    return flickThreshold;
   }
 }

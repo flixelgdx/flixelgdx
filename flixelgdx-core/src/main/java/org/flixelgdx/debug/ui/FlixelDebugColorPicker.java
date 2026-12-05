@@ -73,18 +73,6 @@ public class FlixelDebugColorPicker extends FlixelDebugWidget<FlixelDebugColorPi
     }
   }
 
-  /**
-   * Sets what runs when the person picks a color.
-   *
-   * @param onChange Receives the color as {@code 0xAARRGGBB}, or {@code null} for nothing.
-   * @return This color picker, for chaining.
-   */
-  @NotNull
-  public FlixelDebugColorPicker onChange(@Nullable IntConsumer onChange) {
-    this.onChange = onChange;
-    return this;
-  }
-
   @Override
   protected long getPropMask() {
     return super.getPropMask() | bit(FlixelDebugProtocol.PROP_VALUE);
@@ -114,10 +102,6 @@ public class FlixelDebugColorPicker extends FlixelDebugWidget<FlixelDebugColorPi
     }
   }
 
-  public int getArgb() {
-    return argb;
-  }
-
   /**
    * Sets the shown color.
    *
@@ -131,5 +115,21 @@ public class FlixelDebugColorPicker extends FlixelDebugWidget<FlixelDebugColorPi
       markDirty(FlixelDebugProtocol.PROP_VALUE);
     }
     return this;
+  }
+
+  /**
+   * Sets what runs when the person picks a color.
+   *
+   * @param onChange Receives the color as {@code 0xAARRGGBB}, or {@code null} for nothing.
+   * @return This color picker, for chaining.
+   */
+  @NotNull
+  public FlixelDebugColorPicker onChange(@Nullable IntConsumer onChange) {
+    this.onChange = onChange;
+    return this;
+  }
+
+  public int getArgb() {
+    return argb;
   }
 }

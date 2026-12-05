@@ -206,6 +206,17 @@ public class FlixelDebugPanels {
   }
 
   /**
+   * Returns the panel at a position.
+   *
+   * @param index A position from 0 to {@link #getCount()} minus 1.
+   * @return The panel.
+   */
+  @NotNull
+  public FlixelDebugPanel get(int index) {
+    return panels.get(index);
+  }
+
+  /**
    * Finds a panel by id and checks its type.
    *
    * @param id The id to look for.
@@ -350,17 +361,6 @@ public class FlixelDebugPanels {
    */
   public int getCount() {
     return panels.getSize();
-  }
-
-  /**
-   * Returns the panel at a position.
-   *
-   * @param index A position from 0 to {@link #getCount()} minus 1.
-   * @return The panel.
-   */
-  @NotNull
-  public FlixelDebugPanel get(int index) {
-    return panels.get(index);
   }
 
   /**

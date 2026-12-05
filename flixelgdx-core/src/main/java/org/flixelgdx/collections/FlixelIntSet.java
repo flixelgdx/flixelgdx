@@ -163,15 +163,6 @@ public class FlixelIntSet {
   }
 
   /**
-   * Returns the number of values.
-   *
-   * @return The value count.
-   */
-  public int getSize() {
-    return size;
-  }
-
-  /**
    * Reports whether the set has no values.
    *
    * @return {@code true} if empty.
@@ -246,6 +237,15 @@ public class FlixelIntSet {
     while (size < needed) {
       size <<= 1;
     }
+    return size;
+  }
+
+  /**
+   * Returns the number of values.
+   *
+   * @return The value count.
+   */
+  public int getSize() {
     return size;
   }
 

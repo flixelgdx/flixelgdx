@@ -68,6 +68,18 @@ public class FlixelTimerManager extends FlixelBasic implements FlixelManager {
   /**
    * Starts a pooled timer registered with {@code this} manager.
    *
+   * @param timeSeconds The time to complete the timer.
+   * @param onComplete The callback to run when the timer completes.
+   * @return The timer.
+   */
+  @NotNull
+  public FlixelTimer start(float timeSeconds, @Nullable FlixelTimerListener onComplete) {
+    return start(timeSeconds, onComplete, 1);
+  }
+
+  /**
+   * Starts a pooled timer registered with {@code this} manager.
+   *
    * @param timeSeconds See the documentation for {@link FlixelTimer#start(float, FlixelTimerListener, int)}.
    * @param onComplete Optional callback (each loop, including the last).
    * @param loopCount {@code 0} for infinite.
@@ -80,18 +92,6 @@ public class FlixelTimerManager extends FlixelBasic implements FlixelManager {
     t.startInternal(timeSeconds, onComplete, loopCount);
     addIfMissing(t);
     return t;
-  }
-
-  /**
-   * Starts a pooled timer registered with {@code this} manager.
-   *
-   * @param timeSeconds The time to complete the timer.
-   * @param onComplete The callback to run when the timer completes.
-   * @return The timer.
-   */
-  @NotNull
-  public FlixelTimer start(float timeSeconds, @Nullable FlixelTimerListener onComplete) {
-    return start(timeSeconds, onComplete, 1);
   }
 
   @Override

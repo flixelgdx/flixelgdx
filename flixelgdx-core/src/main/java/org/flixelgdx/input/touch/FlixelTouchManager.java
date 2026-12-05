@@ -278,15 +278,6 @@ public class FlixelTouchManager implements FlixelInputManager, FlixelTouchListen
   }
 
   /**
-   * Returns the current maximum number of tracked pointers.
-   *
-   * @return The maximum number of simultaneous touch pointers tracked.
-   */
-  public int getMaxPointers() {
-    return maxPointers;
-  }
-
-  /**
    * Refreshes screen and world coordinates for all active pointers. Called once per frame by
    * {@code FlixelGame.update()} before game logic runs.
    */
@@ -365,26 +356,6 @@ public class FlixelTouchManager implements FlixelInputManager, FlixelTouchListen
       t.worldX = 0f;
       t.worldY = 0f;
     }
-  }
-
-  /**
-   * Sets the camera used to unproject screen coordinates to world coordinates in {@link #update()}.
-   * Pass {@code null} to fall back to the first camera in {@link Flixel#cameras}.
-   *
-   * @param camera Camera to use for unprojection, or {@code null} for the default.
-   */
-  public void setWorldCamera(@Nullable FlixelCamera camera) {
-    this.worldCamera = camera;
-  }
-
-  /**
-   * Returns the camera used for world coordinate unprojection, or {@code null} if using default.
-   *
-   * @return The camera used for world coordinate unprojection, or {@code null} for the default.
-   */
-  @Nullable
-  public FlixelCamera getWorldCamera() {
-    return worldCamera;
   }
 
   /**
@@ -651,5 +622,34 @@ public class FlixelTouchManager implements FlixelInputManager, FlixelTouchListen
     } catch (Exception e) {
       return null;
     }
+  }
+
+  /**
+   * Returns the current maximum number of tracked pointers.
+   *
+   * @return The maximum number of simultaneous touch pointers tracked.
+   */
+  public int getMaxPointers() {
+    return maxPointers;
+  }
+
+  /**
+   * Sets the camera used to unproject screen coordinates to world coordinates in {@link #update()}.
+   * Pass {@code null} to fall back to the first camera in {@link Flixel#cameras}.
+   *
+   * @param camera Camera to use for unprojection, or {@code null} for the default.
+   */
+  public void setWorldCamera(@Nullable FlixelCamera camera) {
+    this.worldCamera = camera;
+  }
+
+  /**
+   * Returns the camera used for world coordinate unprojection, or {@code null} if using default.
+   *
+   * @return The camera used for world coordinate unprojection, or {@code null} for the default.
+   */
+  @Nullable
+  public FlixelCamera getWorldCamera() {
+    return worldCamera;
   }
 }

@@ -269,15 +269,6 @@ public class FlixelDebugMessageReader {
   /**
    * Skips one value (its kind byte and payload), including a whole list with everything inside it.
    *
-   * @param scratch Kept for callers written against older versions; skipping no longer needs it.
-   */
-  public void skipValue(@NotNull FlixelString scratch) {
-    skipValue();
-  }
-
-  /**
-   * Skips one value (its kind byte and payload), including a whole list with everything inside it.
-   *
    * <p>Lists are skipped item by item without recursion depth limits beyond the message itself, and nothing is
    * allocated.
    *
@@ -300,6 +291,15 @@ public class FlixelDebugMessageReader {
         default -> throw new FlixelDebugProtocolException("Unknown value kind: " + kind);
       }
     }
+  }
+
+  /**
+   * Skips one value (its kind byte and payload), including a whole list with everything inside it.
+   *
+   * @param scratch Kept for callers written against older versions; skipping no longer needs it.
+   */
+  public void skipValue(@NotNull FlixelString scratch) {
+    skipValue();
   }
 
   private void need(int count) {

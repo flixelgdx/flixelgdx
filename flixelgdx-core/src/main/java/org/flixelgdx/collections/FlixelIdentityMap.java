@@ -185,15 +185,6 @@ public class FlixelIdentityMap<K, V> {
   }
 
   /**
-   * Returns the number of entries.
-   *
-   * @return The entry count.
-   */
-  public int getSize() {
-    return size;
-  }
-
-  /**
    * Reports whether the map has no entries.
    *
    * @return {@code true} if empty.
@@ -255,6 +246,15 @@ public class FlixelIdentityMap<K, V> {
     while (size < needed) {
       size <<= 1;
     }
+    return size;
+  }
+
+  /**
+   * Returns the number of entries.
+   *
+   * @return The entry count.
+   */
+  public int getSize() {
     return size;
   }
 

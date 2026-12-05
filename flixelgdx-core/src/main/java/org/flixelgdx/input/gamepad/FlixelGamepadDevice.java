@@ -63,19 +63,6 @@ public final class FlixelGamepadDevice {
   }
 
   /**
-   * Returns the slot index for this device.
-   *
-   * <p>The ID is stable for as long as the controller stays at the same position in the backend's
-   * list. If the player unplugs the controller and plugs in a different one, the new hardware takes
-   * over the same slot and this device object automatically reflects it.
-   *
-   * @return Slot index in the range {@code [0, }{@link FlixelGamepadInputManager#MAX_GAMEPADS}{@code )}.
-   */
-  public int getId() {
-    return id;
-  }
-
-  /**
    * Returns whether this slot currently has a connected controller.
    *
    * <p>A {@link FlixelGamepadDevice} object always exists once you call
@@ -388,5 +375,18 @@ public final class FlixelGamepadDevice {
    */
   public float getTriggerR() {
     return manager.getTriggerR(id);
+  }
+
+  /**
+   * Returns the slot index for this device.
+   *
+   * <p>The ID is stable for as long as the controller stays at the same position in the backend's
+   * list. If the player unplugs the controller and plugs in a different one, the new hardware takes
+   * over the same slot and this device object automatically reflects it.
+   *
+   * @return Slot index in the range {@code [0, }{@link FlixelGamepadInputManager#MAX_GAMEPADS}{@code )}.
+   */
+  public int getId() {
+    return id;
   }
 }

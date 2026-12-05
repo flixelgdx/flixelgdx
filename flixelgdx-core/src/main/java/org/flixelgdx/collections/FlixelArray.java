@@ -138,6 +138,17 @@ public class FlixelArray<T> implements FlixelList<T> {
   }
 
   /**
+   * Creates an ordered list with the default initial capacity and a typed
+   * backing array.
+   *
+   * @param supplier Builds the typed backing array, for example
+   *     {@code Enemy[]::new}.
+   */
+  public FlixelArray(@NotNull FlixelArraySupplier<T[]> supplier) {
+    this(supplier, true, DEFAULT_CAPACITY);
+  }
+
+  /**
    * Creates an {@code Object[]}-backed list with the given ordering and initial
    * capacity.
    *
@@ -148,17 +159,6 @@ public class FlixelArray<T> implements FlixelList<T> {
   public FlixelArray(boolean ordered, int capacity) {
     this.ordered = ordered;
     this.items = (T[]) new Object[Math.max(1, capacity)];
-  }
-
-  /**
-   * Creates an ordered list with the default initial capacity and a typed
-   * backing array.
-   *
-   * @param supplier Builds the typed backing array, for example
-   *     {@code Enemy[]::new}.
-   */
-  public FlixelArray(@NotNull FlixelArraySupplier<T[]> supplier) {
-    this(supplier, true, DEFAULT_CAPACITY);
   }
 
   /**

@@ -98,6 +98,16 @@ public interface FlixelInputDevice {
   }
 
   /**
+   * Returns the horizontal position of a specific pointer, for multitouch.
+   *
+   * @param pointer The pointer (finger) index, where {@code 0} is the first finger or the mouse.
+   * @return The horizontal position in screen pixels from the left edge, or {@code 0} when unknown.
+   */
+  default int getX(int pointer) {
+    return 0;
+  }
+
+  /**
    * Returns the pointer's vertical position in screen pixels from the top edge, or {@code 0} when unknown.
    *
    * <p>Equivalent to {@link #getY(int)} with pointer {@code 0}.
@@ -105,16 +115,6 @@ public interface FlixelInputDevice {
    * @return The vertical position in screen pixels from the top edge, or {@code 0} when unknown.
    */
   default int getY() {
-    return 0;
-  }
-
-  /**
-   * Returns the horizontal position of a specific pointer, for multitouch.
-   *
-   * @param pointer The pointer (finger) index, where {@code 0} is the first finger or the mouse.
-   * @return The horizontal position in screen pixels from the left edge, or {@code 0} when unknown.
-   */
-  default int getX(int pointer) {
     return 0;
   }
 

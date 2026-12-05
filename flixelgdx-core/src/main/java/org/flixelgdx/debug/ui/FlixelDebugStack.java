@@ -86,10 +86,6 @@ public class FlixelDebugStack extends FlixelDebugContainer<FlixelDebugStack> {
     }
   }
 
-  public boolean isHorizontal() {
-    return horizontal;
-  }
-
   /**
    * Sets whether the children form a row or a column.
    *
@@ -105,10 +101,6 @@ public class FlixelDebugStack extends FlixelDebugContainer<FlixelDebugStack> {
     return this;
   }
 
-  public float getSpacing() {
-    return spacing;
-  }
-
   /**
    * Sets the gap between children.
    *
@@ -122,5 +114,13 @@ public class FlixelDebugStack extends FlixelDebugContainer<FlixelDebugStack> {
       markDirty(FlixelDebugProtocol.PROP_SPACING);
     }
     return this;
+  }
+
+  public boolean isHorizontal() {
+    return horizontal;
+  }
+
+  public float getSpacing() {
+    return spacing;
   }
 }

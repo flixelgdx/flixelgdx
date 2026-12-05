@@ -103,10 +103,6 @@ final class FlixelWgslTokens {
     return new FlixelWgslTokens(out, at, n);
   }
 
-  int size() {
-    return count;
-  }
-
   @NotNull
   String get(int index) {
     return index >= 0 && index < count ? text[index] : "";
@@ -160,5 +156,9 @@ final class FlixelWgslTokens {
 
   private static boolean isIdentPart(char c) {
     return isIdentStart(c) || (c >= '0' && c <= '9');
+  }
+
+  int size() {
+    return count;
   }
 }

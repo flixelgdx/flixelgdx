@@ -125,16 +125,6 @@ public class FlixelAnimationController implements FlixelUpdatable {
   }
 
   /**
-   * The sprite that owns this controller. Package use includes spritemap loading helpers.
-   *
-   * @return The sprite that created and owns this controller; never {@code null}.
-   */
-  @NotNull
-  public FlixelSprite getOwner() {
-    return owner;
-  }
-
-  /**
    * Adobe/CreateJS spritemap plus animation index JSON. See {@link FlixelSpritemapJsonLoader#load} for file shapes.
    *
    * @param textureFile Handle to the already-enqueued spritemap PNG.
@@ -432,27 +422,9 @@ public class FlixelAnimationController implements FlixelUpdatable {
     paused = false;
   }
 
-  /**
-   * Returns {@code true} when animation playback is currently paused.
-   *
-   * @return {@code true} when playback is paused, {@code false} when it is running.
-   */
-  public boolean isPaused() {
-    return paused;
-  }
-
   /** Toggles playback direction. Time still advances by {@link #update(float)} while not paused. */
   public void reverse() {
     playDirection = -playDirection;
-  }
-
-  /**
-   * Returns the current play direction: {@code 1} for forward, {@code -1} for reversed.
-   *
-   * @return {@code 1} when playing forward, {@code -1} when playing in reverse.
-   */
-  public float getPlayDirection() {
-    return playDirection;
   }
 
   /**
@@ -914,20 +886,6 @@ public class FlixelAnimationController implements FlixelUpdatable {
     }
   }
 
-  @NotNull
-  public FlixelMap<String, FlixelAnimation<FlixelFrame>> getAnimations() {
-    return animations;
-  }
-
-  public float getStateTime() {
-    return stateTime;
-  }
-
-  @NotNull
-  public String getCurrentAnim() {
-    return currentAnim;
-  }
-
   /**
    * Zero-based key index in the current clip. Computed from {@link #getStateTime()} and the
    * controller's {@link #isLooping() looping} flag rather than from the underlying
@@ -1003,6 +961,48 @@ public class FlixelAnimationController implements FlixelUpdatable {
       return total - 1;
     }
     return idx;
+  }
+
+  /**
+   * The sprite that owns this controller. Package use includes spritemap loading helpers.
+   *
+   * @return The sprite that created and owns this controller; never {@code null}.
+   */
+  @NotNull
+  public FlixelSprite getOwner() {
+    return owner;
+  }
+
+  /**
+   * Returns {@code true} when animation playback is currently paused.
+   *
+   * @return {@code true} when playback is paused, {@code false} when it is running.
+   */
+  public boolean isPaused() {
+    return paused;
+  }
+
+  /**
+   * Returns the current play direction: {@code 1} for forward, {@code -1} for reversed.
+   *
+   * @return {@code 1} when playing forward, {@code -1} when playing in reverse.
+   */
+  public float getPlayDirection() {
+    return playDirection;
+  }
+
+  @NotNull
+  public FlixelMap<String, FlixelAnimation<FlixelFrame>> getAnimations() {
+    return animations;
+  }
+
+  public float getStateTime() {
+    return stateTime;
+  }
+
+  @NotNull
+  public String getCurrentAnim() {
+    return currentAnim;
   }
 
   /**

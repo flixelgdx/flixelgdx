@@ -406,13 +406,13 @@ public class FlixelHtml5InputDevice extends FlixelBaseInputDevice {
   }
 
   @Override
-  public int getY() {
-    return mouseY;
+  public int getX(int pointer) {
+    return pointer == 0 ? mouseX : 0;
   }
 
   @Override
-  public int getX(int pointer) {
-    return pointer == 0 ? mouseX : 0;
+  public int getY() {
+    return mouseY;
   }
 
   @Override

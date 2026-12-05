@@ -56,32 +56,6 @@ public class FlixelAnimationFrameSignalData {
     this.frame = frame;
   }
 
-  @NotNull
-  public String getAnimationName() {
-    return animationName;
-  }
-
-  public int getFrameIndex() {
-    return frameIndex;
-  }
-
-  @Nullable
-  public FlixelFrame getFrame() {
-    return frame;
-  }
-
-  public void setAnimationName(@NotNull String animationName) {
-    this.animationName = animationName;
-  }
-
-  public void setFrameIndex(int frameIndex) {
-    this.frameIndex = frameIndex;
-  }
-
-  public void setFrame(@Nullable FlixelFrame frame) {
-    this.frame = frame;
-  }
-
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -115,5 +89,31 @@ public class FlixelAnimationFrameSignalData {
     return "FlixelAnimationFrameSignalData(animationName=" + animationName +
         ", frameIndex=" + frameIndex +
         ", frame=" + frame + ")";
+  }
+
+  @NotNull
+  public String getAnimationName() {
+    return animationName;
+  }
+
+  public int getFrameIndex() {
+    return frameIndex;
+  }
+
+  @Nullable
+  public FlixelFrame getFrame() {
+    return frame;
+  }
+
+  public void setAnimationName(@NotNull String animationName) {
+    this.animationName = animationName;
+  }
+
+  public void setFrameIndex(int frameIndex) {
+    this.frameIndex = frameIndex;
+  }
+
+  public void setFrame(@Nullable FlixelFrame frame) {
+    this.frame = frame;
   }
 }

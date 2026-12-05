@@ -318,28 +318,6 @@ public abstract class FlixelSound extends FlixelBasic implements FlixelAsset<Fli
   public abstract FlixelSound resume();
 
   /**
-   * Returns the position (in milliseconds) at which playback will stop, or
-   * {@code null} if the sound will play to the end.
-   *
-   * @return End time in milliseconds, or {@code null}.
-   */
-  @Nullable
-  public Float getEndTime() {
-    return endTimeMs;
-  }
-
-  /**
-   * Sets the position (ms) at which to stop. {@code null} means play to the end.
-   *
-   * @param endTimeMs End time in milliseconds, or {@code null}.
-   * @return {@code this} for chaining.
-   */
-  public FlixelSound setEndTime(@Nullable Float endTimeMs) {
-    this.endTimeMs = endTimeMs;
-    return this;
-  }
-
-  /**
    * Fades in from 0 to 1 over the given duration (seconds).
    *
    * @param durationSeconds Fade duration in seconds.
@@ -396,6 +374,114 @@ public abstract class FlixelSound extends FlixelBasic implements FlixelAsset<Fli
   }
 
   /**
+   * Sets world position for proximity/panning.
+   *
+   * @param x World X coordinate.
+   * @param y World Y coordinate.
+   * @return {@code this} for chaining.
+   */
+  public FlixelSound setPosition(float x, float y) {
+    this.x = x;
+    this.y = y;
+    applyPosition(x, y, 0f);
+    return this;
+  }
+
+  @Override
+  public void update(float elapsed) {
+    if (!active || !exists) {
+      return;
+    }
+
+    if (isEnd() && !isLooped() && !completeFired) {
+      completeFired = true;
+      onComplete.dispatch();
+      if (autoDestroy) {
+        destroy();
+      }
+      return;
+    }
+
+    if (endTimeMs != null && getTime() >= endTimeMs) {
+      stop();
+      onComplete.dispatch();
+      if (autoDestroy) {
+        destroy();
+      }
+    }
+  }
+
+  @Override
+  public void destroy() {
+    super.destroy();
+    release();
+    if (sourceAsset != null) {
+      sourceAsset.release();
+      sourceAsset = null;
+    }
+    cancelFadeTween();
+    onComplete.clear();
+    pause();
+    setTime(0f);
+    setPitch(1f);
+    setPan(0f);
+    setPosition(0f, 0f);
+    endTimeMs = null;
+    autoDestroy = false;
+    persist = false;
+    completeFired = false;
+    disposeAudio();
+  }
+
+  /**
+   * Returns {@code true} when the cursor is at or past the end of the stream.
+   * Used internally by {@link #update(float)} to fire {@link #onComplete}.
+   */
+  protected abstract boolean isEnd();
+
+  /**
+   * Applies a 3-D position for spatial audio. Backends without spatial audio ignore this.
+   * Called by {@link #setPosition(float, float)} and {@link #destroy()}.
+   *
+   * @param x X position.
+   * @param y Y position.
+   * @param z Z position.
+   */
+  protected abstract void applyPosition(float x, float y, float z);
+
+  /** Releases the backend voice's native resources. Called at the end of {@link #destroy()}. */
+  protected abstract void disposeAudio();
+
+  private void cancelFadeTween() {
+    if (fadeTween != null) {
+      fadeTween.cancel();
+      fadeTween = null;
+    }
+  }
+
+  /**
+   * Returns the position (in milliseconds) at which playback will stop, or
+   * {@code null} if the sound will play to the end.
+   *
+   * @return End time in milliseconds, or {@code null}.
+   */
+  @Nullable
+  public Float getEndTime() {
+    return endTimeMs;
+  }
+
+  /**
+   * Sets the position (ms) at which to stop. {@code null} means play to the end.
+   *
+   * @param endTimeMs End time in milliseconds, or {@code null}.
+   * @return {@code this} for chaining.
+   */
+  public FlixelSound setEndTime(@Nullable Float endTimeMs) {
+    this.endTimeMs = endTimeMs;
+    return this;
+  }
+
+  /**
    * Returns the tween used for fade-in/fade-out, if any.
    *
    * @return The active fade tween, or {@code null}.
@@ -421,20 +507,6 @@ public abstract class FlixelSound extends FlixelBasic implements FlixelAsset<Fli
    */
   public float getY() {
     return y;
-  }
-
-  /**
-   * Sets world position for proximity/panning.
-   *
-   * @param x World X coordinate.
-   * @param y World Y coordinate.
-   * @return {@code this} for chaining.
-   */
-  public FlixelSound setPosition(float x, float y) {
-    this.x = x;
-    this.y = y;
-    applyPosition(x, y, 0f);
-    return this;
   }
 
   /**
@@ -521,77 +593,5 @@ public abstract class FlixelSound extends FlixelBasic implements FlixelAsset<Fli
   public FlixelSound setSourceAsset(@Nullable FlixelAsset<FlixelSoundSource> sourceAsset) {
     this.sourceAsset = sourceAsset;
     return this;
-  }
-
-  @Override
-  public void update(float elapsed) {
-    if (!active || !exists) {
-      return;
-    }
-
-    if (isEnd() && !isLooped() && !completeFired) {
-      completeFired = true;
-      onComplete.dispatch();
-      if (autoDestroy) {
-        destroy();
-      }
-      return;
-    }
-
-    if (endTimeMs != null && getTime() >= endTimeMs) {
-      stop();
-      onComplete.dispatch();
-      if (autoDestroy) {
-        destroy();
-      }
-    }
-  }
-
-  @Override
-  public void destroy() {
-    super.destroy();
-    release();
-    if (sourceAsset != null) {
-      sourceAsset.release();
-      sourceAsset = null;
-    }
-    cancelFadeTween();
-    onComplete.clear();
-    pause();
-    setTime(0f);
-    setPitch(1f);
-    setPan(0f);
-    setPosition(0f, 0f);
-    endTimeMs = null;
-    autoDestroy = false;
-    persist = false;
-    completeFired = false;
-    disposeAudio();
-  }
-
-  /**
-   * Returns {@code true} when the cursor is at or past the end of the stream.
-   * Used internally by {@link #update(float)} to fire {@link #onComplete}.
-   */
-  protected abstract boolean isEnd();
-
-  /**
-   * Applies a 3-D position for spatial audio. Backends without spatial audio ignore this.
-   * Called by {@link #setPosition(float, float)} and {@link #destroy()}.
-   *
-   * @param x X position.
-   * @param y Y position.
-   * @param z Z position.
-   */
-  protected abstract void applyPosition(float x, float y, float z);
-
-  /** Releases the backend voice's native resources. Called at the end of {@link #destroy()}. */
-  protected abstract void disposeAudio();
-
-  private void cancelFadeTween() {
-    if (fadeTween != null) {
-      fadeTween.cancel();
-      fadeTween = null;
-    }
   }
 }

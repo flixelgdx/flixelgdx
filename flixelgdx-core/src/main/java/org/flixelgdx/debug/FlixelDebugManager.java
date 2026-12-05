@@ -505,16 +505,6 @@ public class FlixelDebugManager implements FlixelManager {
     }
   }
 
-  /**
-   * Replaces the address of the debugger app. A running agent keeps its current connection; the new address is
-   * used the next time the transport is set or the debugger starts.
-   *
-   * @param endpoint The new address.
-   */
-  public void setEndpoint(@NotNull FlixelDebugEndpoint endpoint) {
-    this.endpoint = endpoint;
-  }
-
   private void startAgent() {
     if (transport == FlixelNoopDebugTransport.INSTANCE || agent != null) {
       return;
@@ -556,40 +546,6 @@ public class FlixelDebugManager implements FlixelManager {
     return false;
   }
 
-  public FlixelArray<FlixelBatch> getTrackedBatches() {
-    return trackedBatches;
-  }
-
-  /**
-   * Returns the transport the agent uses.
-   *
-   * @return The transport, {@link FlixelNoopDebugTransport#INSTANCE} when there is none.
-   */
-  @NotNull
-  public FlixelDebugTransport getTransport() {
-    return transport;
-  }
-
-  /**
-   * Returns the address of the debugger app.
-   *
-   * @return The address.
-   */
-  @NotNull
-  public FlixelDebugEndpoint getEndpoint() {
-    return endpoint;
-  }
-
-  /**
-   * Returns the agent that talks to the debugger app.
-   *
-   * @return The agent, or {@code null} when the debugger has not started or no transport is installed.
-   */
-  @Nullable
-  public FlixelDebugAgent getAgent() {
-    return agent;
-  }
-
   /**
    * Returns how many feeds exist. Together with {@link #getFeed(int)} this walks the feeds in order without creating
    * an iterator.
@@ -625,5 +581,49 @@ public class FlixelDebugManager implements FlixelManager {
       }
     }
     return null;
+  }
+
+  /**
+   * Replaces the address of the debugger app. A running agent keeps its current connection; the new address is
+   * used the next time the transport is set or the debugger starts.
+   *
+   * @param endpoint The new address.
+   */
+  public void setEndpoint(@NotNull FlixelDebugEndpoint endpoint) {
+    this.endpoint = endpoint;
+  }
+
+  public FlixelArray<FlixelBatch> getTrackedBatches() {
+    return trackedBatches;
+  }
+
+  /**
+   * Returns the transport the agent uses.
+   *
+   * @return The transport, {@link FlixelNoopDebugTransport#INSTANCE} when there is none.
+   */
+  @NotNull
+  public FlixelDebugTransport getTransport() {
+    return transport;
+  }
+
+  /**
+   * Returns the address of the debugger app.
+   *
+   * @return The address.
+   */
+  @NotNull
+  public FlixelDebugEndpoint getEndpoint() {
+    return endpoint;
+  }
+
+  /**
+   * Returns the agent that talks to the debugger app.
+   *
+   * @return The agent, or {@code null} when the debugger has not started or no transport is installed.
+   */
+  @Nullable
+  public FlixelDebugAgent getAgent() {
+    return agent;
   }
 }

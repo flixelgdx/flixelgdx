@@ -94,25 +94,6 @@ public class FlixelHtml5ConsoleSink implements FlixelLogSink {
   }
 
   /**
-   * Returns whether the location part of each line is styled with CSS.
-   *
-   * @return {@code true} when styled (the default), {@code false} for plain text.
-   */
-  public boolean isStyled() {
-    return styled;
-  }
-
-  /**
-   * Turns the CSS styling of each line on or off.
-   *
-   * @param styled {@code true} for a bold location and a blue debug message, {@code false} for
-   *   plain text.
-   */
-  public void setStyled(boolean styled) {
-    this.styled = styled;
-  }
-
-  /**
    * Sends one line to the matching developer tools console method.
    *
    * @param level The level code: 0 for debug, 1 for info, 2 for warn, and 3 for error.
@@ -135,4 +116,23 @@ public class FlixelHtml5ConsoleSink implements FlixelLogSink {
       }
       """)
   private static native void print(int level, String text, int headLen, boolean styled);
+
+  /**
+   * Returns whether the location part of each line is styled with CSS.
+   *
+   * @return {@code true} when styled (the default), {@code false} for plain text.
+   */
+  public boolean isStyled() {
+    return styled;
+  }
+
+  /**
+   * Turns the CSS styling of each line on or off.
+   *
+   * @param styled {@code true} for a bold location and a blue debug message, {@code false} for
+   *   plain text.
+   */
+  public void setStyled(boolean styled) {
+    this.styled = styled;
+  }
 }

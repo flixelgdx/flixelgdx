@@ -107,22 +107,6 @@ public class FlixelDebugSplit extends FlixelDebugContainer<FlixelDebugSplit> {
   }
 
   /**
-   * Sets what runs when the person lets go of the bar.
-   *
-   * @param onChange Receives the new share of the first child, or {@code null} for nothing.
-   * @return This split, for chaining.
-   */
-  @NotNull
-  public FlixelDebugSplit onChange(@Nullable DoubleConsumer onChange) {
-    this.onChange = onChange;
-    return this;
-  }
-
-  public boolean isHorizontal() {
-    return horizontal;
-  }
-
-  /**
    * Sets whether the two parts sit side by side or one above the other.
    *
    * @param horizontal {@code true} for side by side.
@@ -135,10 +119,6 @@ public class FlixelDebugSplit extends FlixelDebugContainer<FlixelDebugSplit> {
       markDirty(FlixelDebugProtocol.PROP_HORIZONTAL);
     }
     return this;
-  }
-
-  public double getRatio() {
-    return ratio;
   }
 
   /**
@@ -155,5 +135,25 @@ public class FlixelDebugSplit extends FlixelDebugContainer<FlixelDebugSplit> {
       markDirty(FlixelDebugProtocol.PROP_VALUE);
     }
     return this;
+  }
+
+  /**
+   * Sets what runs when the person lets go of the bar.
+   *
+   * @param onChange Receives the new share of the first child, or {@code null} for nothing.
+   * @return This split, for chaining.
+   */
+  @NotNull
+  public FlixelDebugSplit onChange(@Nullable DoubleConsumer onChange) {
+    this.onChange = onChange;
+    return this;
+  }
+
+  public boolean isHorizontal() {
+    return horizontal;
+  }
+
+  public double getRatio() {
+    return ratio;
   }
 }

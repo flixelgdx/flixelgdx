@@ -1116,6 +1116,11 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
     private int gamepadId;
     private FlixelGamepadModel model;
 
+    void set(int gamepadId, @NotNull FlixelGamepadModel model) {
+      this.gamepadId = gamepadId;
+      this.model = model;
+    }
+
     /**
      * Returns the ID of the connected gamepad.
      *
@@ -1133,11 +1138,6 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
     @NotNull
     public FlixelGamepadModel model() {
       return model;
-    }
-
-    void set(int gamepadId, @NotNull FlixelGamepadModel model) {
-      this.gamepadId = gamepadId;
-      this.model = model;
     }
   }
 

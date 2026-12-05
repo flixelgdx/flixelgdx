@@ -99,6 +99,8 @@ public final class FlixelMath {
     }
   }
 
+  private FlixelMath() {}
+
   /**
    * Returns the sine of the given angle using a fast lookup table.
    *
@@ -335,6 +337,4 @@ public final class FlixelMath {
     float scale = (float) Math.pow(10, decimalPlaces);
     return Math.round(value * scale) / scale;
   }
-
-  private FlixelMath() {}
 }

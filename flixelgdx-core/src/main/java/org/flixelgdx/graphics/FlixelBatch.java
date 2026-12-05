@@ -70,67 +70,6 @@ public interface FlixelBatch extends FlixelDestroyable {
   void flush();
 
   /**
-   * Draws a full texture stretched into the given rectangle.
-   *
-   * @param texture The texture to draw.
-   * @param x Left edge in world units.
-   * @param y Bottom edge in world units.
-   * @param width Drawn width in world units.
-   * @param height Drawn height in world units.
-   */
-  void draw(@NotNull FlixelTexture texture, float x, float y, float width, float height);
-
-  /**
-   * Draws a rectangle of a texture selected by normalized coordinates.
-   *
-   * @param texture The texture to draw.
-   * @param x Left edge in world units.
-   * @param y Bottom edge in world units.
-   * @param width Drawn width in world units.
-   * @param height Drawn height in world units.
-   * @param u Left texture coordinate in {@code [0, 1]}.
-   * @param v Top texture coordinate in {@code [0, 1]}.
-   * @param u2 Right texture coordinate in {@code [0, 1]}.
-   * @param v2 Bottom texture coordinate in {@code [0, 1]}.
-   */
-  void draw(@NotNull FlixelTexture texture, float x, float y, float width, float height,
-      float u, float v, float u2, float v2);
-
-  /**
-   * Draws a frame (texture region) into the given rectangle.
-   *
-   * @param frame The frame to draw.
-   * @param x Left edge in world units.
-   * @param y Top edge in world units (world Y increases downward).
-   * @param width Drawn width in world units.
-   * @param height Drawn height in world units.
-   */
-  void draw(@NotNull FlixelFrame frame, float x, float y, float width, float height);
-
-  /**
-   * Draws a frame with scaling, rotation, and mirroring around an origin point.
-   *
-   * <p>This is the workhorse overload sprites render through. The origin is measured from the
-   * quad's top-left corner in unscaled pixels; scaling and rotation happen around it.
-   *
-   * @param frame The frame to draw.
-   * @param x Left edge of the unscaled quad in world units.
-   * @param y Top edge of the unscaled quad in world units (world Y increases downward).
-   * @param originX Origin x, relative to {@code x}.
-   * @param originY Origin y, relative to {@code y}.
-   * @param width Unscaled quad width.
-   * @param height Unscaled quad height.
-   * @param scaleX Horizontal scale factor around the origin.
-   * @param scaleY Vertical scale factor around the origin.
-   * @param rotation Rotation in degrees, clockwise around the origin on screen.
-   * @param flipX {@code true} to mirror horizontally.
-   * @param flipY {@code true} to mirror vertically.
-   */
-  void draw(@NotNull FlixelFrame frame, float x, float y, float originX, float originY,
-      float width, float height, float scaleX, float scaleY, float rotation,
-      boolean flipX, boolean flipY);
-
-  /**
    * Draws a frame through an arbitrary affine transform, used by rigged and skewed rendering.
    *
    * @param frame The frame to draw.
@@ -142,7 +81,7 @@ public interface FlixelBatch extends FlixelDestroyable {
 
   /**
    * Draws raw textured quads from a caller-built vertex array, for custom meshes such as corner-pin
-   * warps, skewed grids, and other effects the fixed overloads above cannot express.
+   * warps, skewed grids, and other effects the fixed-quad overloads cannot express.
    *
    * <p>Each vertex is five floats in this exact order: {@code x}, {@code y} (world position),
    * {@code u}, {@code v} (texture coordinates in {@code [0, 1]}), and a packed color float from
@@ -173,6 +112,67 @@ public interface FlixelBatch extends FlixelDestroyable {
    * @param count The number of floats to read, ideally a multiple of twenty.
    */
   void draw(@NotNull FlixelTexture texture, float @NotNull [] vertices, int offset, int count);
+
+  /**
+   * Draws a full texture stretched into the given rectangle.
+   *
+   * @param texture The texture to draw.
+   * @param x Left edge in world units.
+   * @param y Bottom edge in world units.
+   * @param width Drawn width in world units.
+   * @param height Drawn height in world units.
+   */
+  void draw(@NotNull FlixelTexture texture, float x, float y, float width, float height);
+
+  /**
+   * Draws a frame (texture region) into the given rectangle.
+   *
+   * @param frame The frame to draw.
+   * @param x Left edge in world units.
+   * @param y Top edge in world units (world Y increases downward).
+   * @param width Drawn width in world units.
+   * @param height Drawn height in world units.
+   */
+  void draw(@NotNull FlixelFrame frame, float x, float y, float width, float height);
+
+  /**
+   * Draws a rectangle of a texture selected by normalized coordinates.
+   *
+   * @param texture The texture to draw.
+   * @param x Left edge in world units.
+   * @param y Bottom edge in world units.
+   * @param width Drawn width in world units.
+   * @param height Drawn height in world units.
+   * @param u Left texture coordinate in {@code [0, 1]}.
+   * @param v Top texture coordinate in {@code [0, 1]}.
+   * @param u2 Right texture coordinate in {@code [0, 1]}.
+   * @param v2 Bottom texture coordinate in {@code [0, 1]}.
+   */
+  void draw(@NotNull FlixelTexture texture, float x, float y, float width, float height,
+      float u, float v, float u2, float v2);
+
+  /**
+   * Draws a frame with scaling, rotation, and mirroring around an origin point.
+   *
+   * <p>This is the workhorse overload sprites render through. The origin is measured from the
+   * quad's top-left corner in unscaled pixels; scaling and rotation happen around it.
+   *
+   * @param frame The frame to draw.
+   * @param x Left edge of the unscaled quad in world units.
+   * @param y Top edge of the unscaled quad in world units (world Y increases downward).
+   * @param originX Origin x, relative to {@code x}.
+   * @param originY Origin y, relative to {@code y}.
+   * @param width Unscaled quad width.
+   * @param height Unscaled quad height.
+   * @param scaleX Horizontal scale factor around the origin.
+   * @param scaleY Vertical scale factor around the origin.
+   * @param rotation Rotation in degrees, clockwise around the origin on screen.
+   * @param flipX {@code true} to mirror horizontally.
+   * @param flipY {@code true} to mirror vertically.
+   */
+  void draw(@NotNull FlixelFrame frame, float x, float y, float originX, float originY,
+      float width, float height, float scaleX, float scaleY, float rotation,
+      boolean flipX, boolean flipY);
 
   /**
    * Returns the number of GPU draw submissions issued by this batch since the last

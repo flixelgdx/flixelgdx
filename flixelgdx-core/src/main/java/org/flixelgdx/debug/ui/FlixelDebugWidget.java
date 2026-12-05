@@ -372,6 +372,141 @@ public abstract class FlixelDebugWidget<W extends FlixelDebugWidget<W>> {
     dirty = 0L;
   }
 
+  /**
+   * Sets the stable name that tools (such as AI agents) use to find this widget, for example {@code "pause"}.
+   *
+   * <p>A name should be unique inside its panel. It is part of the tree, so set it before the panel is shown.
+   *
+   * @param name The name, or {@code null} for none.
+   * @return This widget, for chaining.
+   */
+  @NotNull
+  public W setName(@Nullable String name) {
+    String value = name != null ? name : "";
+    if (!this.name.equals(value)) {
+      this.name = value;
+      markStructureChanged();
+    }
+    return self();
+  }
+
+  /**
+   * Shows or hides the widget. A hidden widget takes no space.
+   *
+   * @param visible {@code true} to show it.
+   * @return This widget, for chaining.
+   */
+  @NotNull
+  public W setVisible(boolean visible) {
+    if (this.visible != visible) {
+      this.visible = visible;
+      markDirty(FlixelDebugProtocol.PROP_VISIBLE);
+    }
+    return self();
+  }
+
+  /**
+   * Sets whether the person can use the widget. A disabled widget is shown grayed out.
+   *
+   * @param enabled {@code true} to allow input.
+   * @return This widget, for chaining.
+   */
+  @NotNull
+  public W setEnabled(boolean enabled) {
+    if (this.enabled != enabled) {
+      this.enabled = enabled;
+      markDirty(FlixelDebugProtocol.PROP_ENABLED);
+    }
+    return self();
+  }
+
+  /**
+   * Sets the text shown while the pointer rests on the widget.
+   *
+   * @param tooltip The tooltip, or {@code null} for none.
+   * @return This widget, for chaining.
+   */
+  @NotNull
+  public W setTooltip(@Nullable String tooltip) {
+    String value = tooltip != null ? tooltip : "";
+    if (!this.tooltip.equals(value)) {
+      this.tooltip = value;
+      markDirty(FlixelDebugProtocol.PROP_TOOLTIP);
+    }
+    return self();
+  }
+
+  /**
+   * Sets the preferred width in device-independent pixels.
+   *
+   * @param width The width, or {@code 0} to size the widget to its content.
+   * @return This widget, for chaining.
+   */
+  @NotNull
+  public W setWidth(float width) {
+    if (this.width != width) {
+      this.width = width;
+      markDirty(FlixelDebugProtocol.PROP_WIDTH);
+    }
+    return self();
+  }
+
+  /**
+   * Sets the preferred height in device-independent pixels.
+   *
+   * @param height The height, or {@code 0} to size the widget to its content.
+   * @return This widget, for chaining.
+   */
+  @NotNull
+  public W setHeight(float height) {
+    if (this.height != height) {
+      this.height = height;
+      markDirty(FlixelDebugProtocol.PROP_HEIGHT);
+    }
+    return self();
+  }
+
+  /**
+   * Sets how much of the leftover space this widget takes inside a {@link FlixelDebugStack}.
+   *
+   * <p>Two children with a grow of {@code 1} share the leftover space evenly; a child with {@code 2} gets twice as
+   * much as one with {@code 1}. A grow of {@code 0} (the default) makes the widget only as big as its content. A
+   * table that should fill the rest of a panel usually gets {@code setGrow(1f)}.
+   *
+   * @param grow The share, {@code 0} or more.
+   * @return This widget, for chaining.
+   */
+  @NotNull
+  public W setGrow(float grow) {
+    if (this.grow != grow) {
+      this.grow = grow;
+      markDirty(FlixelDebugProtocol.PROP_GROW);
+    }
+    return self();
+  }
+
+  /**
+   * Sets the style bits of this widget: a tone (such as {@link FlixelDebugProtocol#TONE_ERROR}) combined with
+   * flags such as {@link FlixelDebugProtocol#STYLE_BOLD} or {@link FlixelDebugProtocol#STYLE_MONO}.
+   *
+   * <p>The app picks the real colors and fonts so every panel matches its theme.
+   *
+   * <pre>{@code
+   * label.setStyle(FlixelDebugProtocol.TONE_WARNING | FlixelDebugProtocol.STYLE_BOLD);
+   * }</pre>
+   *
+   * @param style The style bits.
+   * @return This widget, for chaining.
+   */
+  @NotNull
+  public W setStyle(int style) {
+    if (this.style != style) {
+      this.style = style;
+      markDirty(FlixelDebugProtocol.PROP_STYLE);
+    }
+    return self();
+  }
+
   void setParent(@Nullable FlixelDebugContainer<?> parent) {
     this.parent = parent;
   }
@@ -423,60 +558,12 @@ public abstract class FlixelDebugWidget<W extends FlixelDebugWidget<W>> {
     return name;
   }
 
-  /**
-   * Sets the stable name that tools (such as AI agents) use to find this widget, for example {@code "pause"}.
-   *
-   * <p>A name should be unique inside its panel. It is part of the tree, so set it before the panel is shown.
-   *
-   * @param name The name, or {@code null} for none.
-   * @return This widget, for chaining.
-   */
-  @NotNull
-  public W setName(@Nullable String name) {
-    String value = name != null ? name : "";
-    if (!this.name.equals(value)) {
-      this.name = value;
-      markStructureChanged();
-    }
-    return self();
-  }
-
   public boolean isVisible() {
     return visible;
   }
 
-  /**
-   * Shows or hides the widget. A hidden widget takes no space.
-   *
-   * @param visible {@code true} to show it.
-   * @return This widget, for chaining.
-   */
-  @NotNull
-  public W setVisible(boolean visible) {
-    if (this.visible != visible) {
-      this.visible = visible;
-      markDirty(FlixelDebugProtocol.PROP_VISIBLE);
-    }
-    return self();
-  }
-
   public boolean isEnabled() {
     return enabled;
-  }
-
-  /**
-   * Sets whether the person can use the widget. A disabled widget is shown grayed out.
-   *
-   * @param enabled {@code true} to allow input.
-   * @return This widget, for chaining.
-   */
-  @NotNull
-  public W setEnabled(boolean enabled) {
-    if (this.enabled != enabled) {
-      this.enabled = enabled;
-      markDirty(FlixelDebugProtocol.PROP_ENABLED);
-    }
-    return self();
   }
 
   @NotNull
@@ -484,106 +571,19 @@ public abstract class FlixelDebugWidget<W extends FlixelDebugWidget<W>> {
     return tooltip;
   }
 
-  /**
-   * Sets the text shown while the pointer rests on the widget.
-   *
-   * @param tooltip The tooltip, or {@code null} for none.
-   * @return This widget, for chaining.
-   */
-  @NotNull
-  public W setTooltip(@Nullable String tooltip) {
-    String value = tooltip != null ? tooltip : "";
-    if (!this.tooltip.equals(value)) {
-      this.tooltip = value;
-      markDirty(FlixelDebugProtocol.PROP_TOOLTIP);
-    }
-    return self();
-  }
-
   public float getWidth() {
     return width;
-  }
-
-  /**
-   * Sets the preferred width in device-independent pixels.
-   *
-   * @param width The width, or {@code 0} to size the widget to its content.
-   * @return This widget, for chaining.
-   */
-  @NotNull
-  public W setWidth(float width) {
-    if (this.width != width) {
-      this.width = width;
-      markDirty(FlixelDebugProtocol.PROP_WIDTH);
-    }
-    return self();
   }
 
   public float getHeight() {
     return height;
   }
 
-  /**
-   * Sets the preferred height in device-independent pixels.
-   *
-   * @param height The height, or {@code 0} to size the widget to its content.
-   * @return This widget, for chaining.
-   */
-  @NotNull
-  public W setHeight(float height) {
-    if (this.height != height) {
-      this.height = height;
-      markDirty(FlixelDebugProtocol.PROP_HEIGHT);
-    }
-    return self();
-  }
-
   public float getGrow() {
     return grow;
   }
 
-  /**
-   * Sets how much of the leftover space this widget takes inside a {@link FlixelDebugStack}.
-   *
-   * <p>Two children with a grow of {@code 1} share the leftover space evenly; a child with {@code 2} gets twice as
-   * much as one with {@code 1}. A grow of {@code 0} (the default) makes the widget only as big as its content. A
-   * table that should fill the rest of a panel usually gets {@code setGrow(1f)}.
-   *
-   * @param grow The share, {@code 0} or more.
-   * @return This widget, for chaining.
-   */
-  @NotNull
-  public W setGrow(float grow) {
-    if (this.grow != grow) {
-      this.grow = grow;
-      markDirty(FlixelDebugProtocol.PROP_GROW);
-    }
-    return self();
-  }
-
   public int getStyle() {
     return style;
-  }
-
-  /**
-   * Sets the style bits of this widget: a tone (such as {@link FlixelDebugProtocol#TONE_ERROR}) combined with
-   * flags such as {@link FlixelDebugProtocol#STYLE_BOLD} or {@link FlixelDebugProtocol#STYLE_MONO}.
-   *
-   * <p>The app picks the real colors and fonts so every panel matches its theme.
-   *
-   * <pre>{@code
-   * label.setStyle(FlixelDebugProtocol.TONE_WARNING | FlixelDebugProtocol.STYLE_BOLD);
-   * }</pre>
-   *
-   * @param style The style bits.
-   * @return This widget, for chaining.
-   */
-  @NotNull
-  public W setStyle(int style) {
-    if (this.style != style) {
-      this.style = style;
-      markDirty(FlixelDebugProtocol.PROP_STYLE);
-    }
-    return self();
   }
 }

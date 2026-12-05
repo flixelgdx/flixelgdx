@@ -292,24 +292,6 @@ public final class FlixelFont implements FlixelDestroyable {
   }
 
   /**
-   * Returns the vertical distance between two consecutive line tops, in baked pixels.
-   *
-   * @return The line height in baked pixels.
-   */
-  public float getLineHeight() {
-    return lineHeight;
-  }
-
-  /**
-   * Returns the distance from a line's top to its baseline, in baked pixels.
-   *
-   * @return The baseline offset from the top of a line, in baked pixels.
-   */
-  public float getBase() {
-    return base;
-  }
-
-  /**
    * Rasterizes one codepoint, packs it onto the dynamic page, and remembers the result.
    *
    * @return The new glyph, or {@link #MISSING} when it cannot be produced.
@@ -410,5 +392,23 @@ public final class FlixelFont implements FlixelDestroyable {
     } catch (NumberFormatException e) {
       return 0;
     }
+  }
+
+  /**
+   * Returns the vertical distance between two consecutive line tops, in baked pixels.
+   *
+   * @return The line height in baked pixels.
+   */
+  public float getLineHeight() {
+    return lineHeight;
+  }
+
+  /**
+   * Returns the distance from a line's top to its baseline, in baked pixels.
+   *
+   * @return The baseline offset from the top of a line, in baked pixels.
+   */
+  public float getBase() {
+    return base;
   }
 }

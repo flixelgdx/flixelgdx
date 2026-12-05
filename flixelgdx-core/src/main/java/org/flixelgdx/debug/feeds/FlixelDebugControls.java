@@ -821,26 +821,6 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
     }
   }
 
-  public boolean isHitboxes() {
-    return hitboxes;
-  }
-
-  public void setHitboxes(boolean hitboxes) {
-    this.hitboxes = hitboxes;
-  }
-
-  /**
-   * Returns whether the free camera was asked for.
-   *
-   * <p>This is {@code true} from the moment it is requested, even if no camera existed yet to fly. See
-   * {@link #isFreeCamActive()} for whether a camera is flying right now.
-   *
-   * @return {@code true} when the free camera is on.
-   */
-  public boolean isFreeCam() {
-    return freeCam;
-  }
-
   /**
    * Turns the free camera on or off.
    *
@@ -860,19 +840,6 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
     } else if (freeCamActive) {
       leaveFreeCam();
     }
-  }
-
-  /**
-   * Returns whether the free camera is flying a camera right now.
-   *
-   * @return {@code true} when a camera is under the free camera's control.
-   */
-  public boolean isFreeCamActive() {
-    return freeCamActive;
-  }
-
-  public int getFreeCamIndex() {
-    return freeCamIndex;
   }
 
   /**
@@ -899,10 +866,6 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
     }
   }
 
-  public float getFreeCamSpeed() {
-    return freeCamSpeed;
-  }
-
   /**
    * Sets how fast the free camera pans.
    *
@@ -912,10 +875,6 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
     this.freeCamSpeed = Math.max(1f, freeCamSpeed);
   }
 
-  public int getRate() {
-    return rate;
-  }
-
   /**
    * Sets how many times per second the stats panel samples.
    *
@@ -923,10 +882,6 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
    */
   public void setRate(int rate) {
     this.rate = Math.max(MIN_RATE, Math.min(MAX_RATE, rate));
-  }
-
-  public int getLogLevel() {
-    return logLevel;
   }
 
   /**
@@ -958,10 +913,6 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
     logLevel = level;
   }
 
-  public int getPauseKey() {
-    return pauseKey;
-  }
-
   /**
    * Sets the key that pauses and resumes the game.
    *
@@ -971,10 +922,6 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
     this.pauseKey = pauseKey;
     pauseKeyName = FlixelKey.toString(pauseKey);
     markChanged();
-  }
-
-  public int getHitboxesKey() {
-    return hitboxesKey;
   }
 
   /**
@@ -988,10 +935,6 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
     markChanged();
   }
 
-  public int getFreeCamKey() {
-    return freeCamKey;
-  }
-
   /**
    * Sets the key that turns the free camera on and off.
    *
@@ -1001,6 +944,63 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
     this.freeCamKey = freeCamKey;
     freeCamKeyName = FlixelKey.toString(freeCamKey);
     markChanged();
+  }
+
+  public boolean isHitboxes() {
+    return hitboxes;
+  }
+
+  public void setHitboxes(boolean hitboxes) {
+    this.hitboxes = hitboxes;
+  }
+
+  /**
+   * Returns whether the free camera was asked for.
+   *
+   * <p>This is {@code true} from the moment it is requested, even if no camera existed yet to fly. See
+   * {@link #isFreeCamActive()} for whether a camera is flying right now.
+   *
+   * @return {@code true} when the free camera is on.
+   */
+  public boolean isFreeCam() {
+    return freeCam;
+  }
+
+  /**
+   * Returns whether the free camera is flying a camera right now.
+   *
+   * @return {@code true} when a camera is under the free camera's control.
+   */
+  public boolean isFreeCamActive() {
+    return freeCamActive;
+  }
+
+  public int getFreeCamIndex() {
+    return freeCamIndex;
+  }
+
+  public float getFreeCamSpeed() {
+    return freeCamSpeed;
+  }
+
+  public int getRate() {
+    return rate;
+  }
+
+  public int getLogLevel() {
+    return logLevel;
+  }
+
+  public int getPauseKey() {
+    return pauseKey;
+  }
+
+  public int getHitboxesKey() {
+    return hitboxesKey;
+  }
+
+  public int getFreeCamKey() {
+    return freeCamKey;
   }
 
   /**

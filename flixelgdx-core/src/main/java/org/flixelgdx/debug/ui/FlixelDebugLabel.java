@@ -110,11 +110,6 @@ public class FlixelDebugLabel extends FlixelDebugWidget<FlixelDebugLabel> implem
     }
   }
 
-  @NotNull
-  public CharSequence getText() {
-    return text;
-  }
-
   /**
    * Replaces the text. The text is copied, so a reused {@link FlixelString} can be passed every frame.
    *
@@ -127,10 +122,6 @@ public class FlixelDebugLabel extends FlixelDebugWidget<FlixelDebugLabel> implem
       markDirty(FlixelDebugProtocol.PROP_TEXT);
     }
     return this;
-  }
-
-  public boolean isWrap() {
-    return wrap;
   }
 
   /**
@@ -147,5 +138,14 @@ public class FlixelDebugLabel extends FlixelDebugWidget<FlixelDebugLabel> implem
       markDirty(FlixelDebugProtocol.PROP_WRAP);
     }
     return this;
+  }
+
+  @NotNull
+  public CharSequence getText() {
+    return text;
+  }
+
+  public boolean isWrap() {
+    return wrap;
   }
 }

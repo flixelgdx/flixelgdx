@@ -65,6 +65,8 @@ public final class FlixelSpriteUtil {
 
   private static final Object WHITE_PIXEL_LOCK = new Object();
 
+  private FlixelSpriteUtil() {}
+
   /**
    * Returns the shared 1x1 white pixel as a full-texture {@link FlixelFrame}, ready for the
    * batch's draw calls. The first call creates the texture, wraps it in a persistent
@@ -550,6 +552,4 @@ public final class FlixelSpriteUtil {
     out.set(sprite.getX() + w * 0.5f, sprite.getY() + h * 0.5f);
     return out;
   }
-
-  private FlixelSpriteUtil() {}
 }

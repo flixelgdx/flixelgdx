@@ -152,30 +152,12 @@ public final class FlixelDebugValue {
   }
 
   /**
-   * Returns the held number as a {@code long}, truncating like a Java cast.
-   *
-   * @return The number as a long.
-   */
-  public long asLong() {
-    return longValue;
-  }
-
-  /**
    * Returns the held number as a {@code float}.
    *
    * @return The number as a float.
    */
   public float asFloat() {
     return (float) doubleValue;
-  }
-
-  /**
-   * Returns the held number as a {@code double}.
-   *
-   * @return The number as a double.
-   */
-  public double asDouble() {
-    return doubleValue;
   }
 
   /**
@@ -195,6 +177,24 @@ public final class FlixelDebugValue {
     for (int i = 0, n = reader.readCount(); i < n; i++) {
       reader.skipValue();
     }
+  }
+
+  /**
+   * Returns the held number as a {@code long}, truncating like a Java cast.
+   *
+   * @return The number as a long.
+   */
+  public long asLong() {
+    return longValue;
+  }
+
+  /**
+   * Returns the held number as a {@code double}.
+   *
+   * @return The number as a double.
+   */
+  public double asDouble() {
+    return doubleValue;
   }
 
   /**

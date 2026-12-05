@@ -403,23 +403,6 @@ public class FlixelDebugTextures extends FlixelDebugFeedBase {
   }
 
   /**
-   * Returns how many textures are in the list.
-   *
-   * @return The texture count as of the last refresh.
-   */
-  public int getTextureCount() {
-    return count;
-  }
-
-  public long getTotalBytes() {
-    return totalBytes;
-  }
-
-  public int getDuplicateCount() {
-    return duplicates;
-  }
-
-  /**
    * Returns the texture of a list entry. Together with {@link #getTextureCount()} this walks the list without an
    * iterator.
    *
@@ -511,6 +494,23 @@ public class FlixelDebugTextures extends FlixelDebugFeedBase {
    */
   public boolean isDuplicate(int index) {
     return rows.get(index).duplicate;
+  }
+
+  /**
+   * Returns how many textures are in the list.
+   *
+   * @return The texture count as of the last refresh.
+   */
+  public int getTextureCount() {
+    return count;
+  }
+
+  public long getTotalBytes() {
+    return totalBytes;
+  }
+
+  public int getDuplicateCount() {
+    return duplicates;
   }
 
   /**

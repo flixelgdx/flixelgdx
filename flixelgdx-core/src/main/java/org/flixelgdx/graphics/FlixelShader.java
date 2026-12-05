@@ -102,18 +102,6 @@ public class FlixelShader extends FlixelBasic {
   private String source;
 
   /**
-   * Wraps a backend program compiled by {@link #load(String)} and records the shader name so
-   * {@link #reload()} can recompile it later.
-   *
-   * @param program The backend program handle to wrap.
-   * @param loadedName The name passed to {@link #load(String)}.
-   */
-  private FlixelShader(FlixelShaderProgram program, String loadedName) {
-    this.program = program;
-    this.loadedName = loadedName;
-  }
-
-  /**
    * Compiles a shader from the text of a WGSL shader file.
    *
    * <p>The source needs a fragment entry point named {@code fs_main}. It may add a vertex entry point named
@@ -126,6 +114,18 @@ public class FlixelShader extends FlixelBasic {
   public FlixelShader(@NotNull String wgslSource) {
     this.source = wgslSource;
     this.program = Flixel.graphics.compileShaderSource(wgslSource);
+  }
+
+  /**
+   * Wraps a backend program compiled by {@link #load(String)} and records the shader name so
+   * {@link #reload()} can recompile it later.
+   *
+   * @param program The backend program handle to wrap.
+   * @param loadedName The name passed to {@link #load(String)}.
+   */
+  private FlixelShader(FlixelShaderProgram program, String loadedName) {
+    this.program = program;
+    this.loadedName = loadedName;
   }
 
   /**
@@ -308,6 +308,16 @@ public class FlixelShader extends FlixelBasic {
   }
 
   /**
+   * Returns {@code true} if the underlying shader program compiled successfully and is ready for
+   * use.
+   *
+   * @return Whether the backend shader program is valid.
+   */
+  public boolean isCompiled() {
+    return program != null && program.isValid();
+  }
+
+  /**
    * Returns the underlying backend shader program, or {@code null} if {@link #destroy()} has
    * been called.
    *
@@ -316,15 +326,5 @@ public class FlixelShader extends FlixelBasic {
   @Nullable
   public FlixelShaderProgram getProgram() {
     return program;
-  }
-
-  /**
-   * Returns {@code true} if the underlying shader program compiled successfully and is ready for
-   * use.
-   *
-   * @return Whether the backend shader program is valid.
-   */
-  public boolean isCompiled() {
-    return program != null && program.isValid();
   }
 }

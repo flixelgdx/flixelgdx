@@ -128,18 +128,6 @@ public class FlixelActionDigital extends FlixelAction {
   }
 
   /**
-   * Returns the binding registered under the given slot name, or {@code null} if the slot is
-   * unknown.
-   *
-   * @param slot Slot name passed to {@link #addBinding(String, FlixelDigitalBinding)}.
-   * @return The registered binding, or {@code null} if no binding is registered under that slot.
-   */
-  @Nullable
-  public FlixelDigitalBinding getBinding(@NotNull String slot) {
-    return namedBindings.get(Objects.requireNonNull(slot, "slot cannot be null."));
-  }
-
-  /**
    * Removes a specific binding by reference identity.
    *
    * <p>If the binding was added via {@link #addBinding(String, FlixelDigitalBinding)}, its slot
@@ -158,6 +146,18 @@ public class FlixelActionDigital extends FlixelAction {
       }
     }
     return false;
+  }
+
+  /**
+   * Returns the binding registered under the given slot name, or {@code null} if the slot is
+   * unknown.
+   *
+   * @param slot Slot name passed to {@link #addBinding(String, FlixelDigitalBinding)}.
+   * @return The registered binding, or {@code null} if no binding is registered under that slot.
+   */
+  @Nullable
+  public FlixelDigitalBinding getBinding(@NotNull String slot) {
+    return namedBindings.get(Objects.requireNonNull(slot, "slot cannot be null."));
   }
 
   @Override

@@ -138,11 +138,6 @@ public abstract class FlixelDebugBooleanWidget<W extends FlixelDebugBooleanWidge
     }
   }
 
-  @NotNull
-  public CharSequence getText() {
-    return text;
-  }
-
   /**
    * Sets the text next to the box. The text is copied, so a reused buffer is safe to pass.
    *
@@ -155,10 +150,6 @@ public abstract class FlixelDebugBooleanWidget<W extends FlixelDebugBooleanWidge
       markDirty(FlixelDebugProtocol.PROP_TEXT);
     }
     return self();
-  }
-
-  public boolean getValue() {
-    return value;
   }
 
   /**
@@ -174,5 +165,14 @@ public abstract class FlixelDebugBooleanWidget<W extends FlixelDebugBooleanWidge
       markDirty(FlixelDebugProtocol.PROP_VALUE);
     }
     return self();
+  }
+
+  @NotNull
+  public CharSequence getText() {
+    return text;
+  }
+
+  public boolean getValue() {
+    return value;
   }
 }

@@ -811,15 +811,6 @@ public class FlixelEmitter<P extends FlixelParticle> extends FlixelBasic
   }
 
   /**
-   * Returns how many particles are alive right now.
-   *
-   * @return The number of living particles.
-   */
-  public int getCount() {
-    return count;
-  }
-
-  /**
    * Returns the maximum number of particles this emitter can hold at once.
    *
    * @return the particle capacity
@@ -847,11 +838,6 @@ public class FlixelEmitter<P extends FlixelParticle> extends FlixelBasic
    */
   public FlixelFrame getFrame(int index) {
     return frames[index];
-  }
-
-  @Nullable
-  public FlixelGraphic getGraphic() {
-    return graphic;
   }
 
   @Override
@@ -992,11 +978,6 @@ public class FlixelEmitter<P extends FlixelParticle> extends FlixelBasic
     }
   }
 
-  @NotNull
-  public FlixelBlendMode getBlendMode() {
-    return blendMode;
-  }
-
   /**
    * Sets how particles mix with what is behind them. {@link FlixelBlendMode#ADD} makes overlapping
    * particles glow, which suits fire, sparks, and magic.
@@ -1049,5 +1030,24 @@ public class FlixelEmitter<P extends FlixelParticle> extends FlixelBasic
   @Override
   public void setShader(@Nullable FlixelShader shader) {
     this.shader = shader;
+  }
+
+  /**
+   * Returns how many particles are alive right now.
+   *
+   * @return The number of living particles.
+   */
+  public int getCount() {
+    return count;
+  }
+
+  @Nullable
+  public FlixelGraphic getGraphic() {
+    return graphic;
+  }
+
+  @NotNull
+  public FlixelBlendMode getBlendMode() {
+    return blendMode;
   }
 }

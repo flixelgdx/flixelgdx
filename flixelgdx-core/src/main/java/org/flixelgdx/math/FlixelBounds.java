@@ -82,6 +82,16 @@ public class FlixelBounds {
   }
 
   /**
+   * Copies both ends from other bounds.
+   *
+   * @param other The bounds to copy from.
+   * @return {@code this} bounds for chaining.
+   */
+  public FlixelBounds set(FlixelBounds other) {
+    return set(other.min, other.max);
+  }
+
+  /**
    * Sets both ends of these bounds.
    *
    * @param min The smallest value a roll can produce.
@@ -92,16 +102,6 @@ public class FlixelBounds {
     this.min = min;
     this.max = max;
     return this;
-  }
-
-  /**
-   * Copies both ends from other bounds.
-   *
-   * @param other The bounds to copy from.
-   * @return {@code this} bounds for chaining.
-   */
-  public FlixelBounds set(FlixelBounds other) {
-    return set(other.min, other.max);
   }
 
   /**

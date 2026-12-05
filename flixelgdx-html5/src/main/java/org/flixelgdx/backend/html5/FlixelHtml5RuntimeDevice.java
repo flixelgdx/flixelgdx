@@ -148,16 +148,6 @@ public class FlixelHtml5RuntimeDevice implements FlixelRuntimeDevice {
   }
 
   /**
-   * Returns the crash handler installed by {@link #setCrashHandler}.
-   *
-   * @return The installed crash handler, or {@code null} if none has been set.
-   */
-  @Nullable
-  public FlixelCrashHandler getCrashHandler() {
-    return crashHandler;
-  }
-
-  /**
    * Defines the two shared overlay globals and installs the browser error listeners.
    *
    * <p>{@code window.__flixelOverlay(title, message, titleColor, isCrash)} is the single
@@ -288,5 +278,15 @@ public class FlixelHtml5RuntimeDevice implements FlixelRuntimeDevice {
    */
   private static long usedHeapBytes() {
     return (long) usedHeap();
+  }
+
+  /**
+   * Returns the crash handler installed by {@link #setCrashHandler}.
+   *
+   * @return The installed crash handler, or {@code null} if none has been set.
+   */
+  @Nullable
+  public FlixelCrashHandler getCrashHandler() {
+    return crashHandler;
   }
 }

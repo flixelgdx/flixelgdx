@@ -87,10 +87,6 @@ public class FlixelDebugProgress extends FlixelDebugWidget<FlixelDebugProgress> 
     }
   }
 
-  public double getValue() {
-    return value;
-  }
-
   /**
    * Sets how full the bar is.
    *
@@ -107,11 +103,6 @@ public class FlixelDebugProgress extends FlixelDebugWidget<FlixelDebugProgress> 
     return this;
   }
 
-  @NotNull
-  public CharSequence getText() {
-    return text;
-  }
-
   /**
    * Sets the text drawn over the bar. The text is copied, so a reused buffer is safe to pass.
    *
@@ -124,5 +115,14 @@ public class FlixelDebugProgress extends FlixelDebugWidget<FlixelDebugProgress> 
       markDirty(FlixelDebugProtocol.PROP_TEXT);
     }
     return this;
+  }
+
+  public double getValue() {
+    return value;
+  }
+
+  @NotNull
+  public CharSequence getText() {
+    return text;
   }
 }

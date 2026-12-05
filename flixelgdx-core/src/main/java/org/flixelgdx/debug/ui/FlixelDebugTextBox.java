@@ -79,31 +79,6 @@ public class FlixelDebugTextBox extends FlixelDebugWidget<FlixelDebugTextBox> {
   }
 
   /**
-   * Sets what runs when the person presses Enter.
-   *
-   * @param onSubmit Receives the submitted text (a reused buffer; call {@code toString()} to keep it), or
-   *   {@code null} for nothing.
-   * @return This text box, for chaining.
-   */
-  @NotNull
-  public FlixelDebugTextBox onSubmit(@Nullable Consumer<CharSequence> onSubmit) {
-    this.onSubmit = onSubmit;
-    return this;
-  }
-
-  /**
-   * Sets what runs while the person types. It only runs when {@link #setLive(boolean)} is on.
-   *
-   * @param onChange Receives the current text (a reused buffer), or {@code null} for nothing.
-   * @return This text box, for chaining.
-   */
-  @NotNull
-  public FlixelDebugTextBox onChange(@Nullable Consumer<CharSequence> onChange) {
-    this.onChange = onChange;
-    return this;
-  }
-
-  /**
    * Starts replacing the completions. For every command write a list with three strings, the name, the usage, and
    * the description, then call {@link #endCompletions(int)}:
    *
@@ -207,11 +182,6 @@ public class FlixelDebugTextBox extends FlixelDebugWidget<FlixelDebugTextBox> {
     }
   }
 
-  @NotNull
-  public CharSequence getText() {
-    return text;
-  }
-
   /**
    * Replaces the text the person sees, which also replaces whatever they typed.
    *
@@ -224,11 +194,6 @@ public class FlixelDebugTextBox extends FlixelDebugWidget<FlixelDebugTextBox> {
       markDirty(FlixelDebugProtocol.PROP_TEXT);
     }
     return this;
-  }
-
-  @NotNull
-  public String getPlaceholder() {
-    return placeholder;
   }
 
   /**
@@ -247,10 +212,6 @@ public class FlixelDebugTextBox extends FlixelDebugWidget<FlixelDebugTextBox> {
     return this;
   }
 
-  public boolean isMultiline() {
-    return multiline;
-  }
-
   /**
    * Sets whether the box accepts several lines. A multiline box never submits.
    *
@@ -264,10 +225,6 @@ public class FlixelDebugTextBox extends FlixelDebugWidget<FlixelDebugTextBox> {
       markDirty(FlixelDebugProtocol.PROP_MULTILINE);
     }
     return this;
-  }
-
-  public boolean isReadOnly() {
-    return readOnly;
   }
 
   /**
@@ -285,10 +242,6 @@ public class FlixelDebugTextBox extends FlixelDebugWidget<FlixelDebugTextBox> {
     return this;
   }
 
-  public boolean isClearOnSubmit() {
-    return clearOnSubmit;
-  }
-
   /**
    * Sets whether the app empties the box after the person submits it, like a chat input.
    *
@@ -302,10 +255,6 @@ public class FlixelDebugTextBox extends FlixelDebugWidget<FlixelDebugTextBox> {
       markDirty(FlixelDebugProtocol.PROP_CLEAR_ON_SUBMIT);
     }
     return this;
-  }
-
-  public int getHistory() {
-    return history;
   }
 
   /**
@@ -323,10 +272,6 @@ public class FlixelDebugTextBox extends FlixelDebugWidget<FlixelDebugTextBox> {
     return this;
   }
 
-  public boolean isLive() {
-    return live;
-  }
-
   /**
    * Sets whether the app reports the text while the person types, not only on Enter. A text box that filters a
    * table does not need it, because the app filters on its own.
@@ -341,5 +286,60 @@ public class FlixelDebugTextBox extends FlixelDebugWidget<FlixelDebugTextBox> {
       markDirty(FlixelDebugProtocol.PROP_LIVE);
     }
     return this;
+  }
+
+  /**
+   * Sets what runs when the person presses Enter.
+   *
+   * @param onSubmit Receives the submitted text (a reused buffer; call {@code toString()} to keep it), or
+   *   {@code null} for nothing.
+   * @return This text box, for chaining.
+   */
+  @NotNull
+  public FlixelDebugTextBox onSubmit(@Nullable Consumer<CharSequence> onSubmit) {
+    this.onSubmit = onSubmit;
+    return this;
+  }
+
+  /**
+   * Sets what runs while the person types. It only runs when {@link #setLive(boolean)} is on.
+   *
+   * @param onChange Receives the current text (a reused buffer), or {@code null} for nothing.
+   * @return This text box, for chaining.
+   */
+  @NotNull
+  public FlixelDebugTextBox onChange(@Nullable Consumer<CharSequence> onChange) {
+    this.onChange = onChange;
+    return this;
+  }
+
+  @NotNull
+  public CharSequence getText() {
+    return text;
+  }
+
+  @NotNull
+  public String getPlaceholder() {
+    return placeholder;
+  }
+
+  public boolean isMultiline() {
+    return multiline;
+  }
+
+  public boolean isReadOnly() {
+    return readOnly;
+  }
+
+  public boolean isClearOnSubmit() {
+    return clearOnSubmit;
+  }
+
+  public int getHistory() {
+    return history;
+  }
+
+  public boolean isLive() {
+    return live;
   }
 }

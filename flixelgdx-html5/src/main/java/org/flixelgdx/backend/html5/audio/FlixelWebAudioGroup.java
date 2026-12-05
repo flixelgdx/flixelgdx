@@ -59,15 +59,6 @@ public class FlixelWebAudioGroup implements FlixelSoundGroup {
     FlixelWebAudioFactory.connect(gainNode, master);
   }
 
-  /**
-   * Returns the group's gain node, used by member sounds for their audio routing.
-   *
-   * @return The group's volume node.
-   */
-  public GainNode getGainNode() {
-    return gainNode;
-  }
-
   @Override
   public void pause() {
     for (int i = 0; i < sounds.getSize(); i++) {
@@ -136,6 +127,15 @@ public class FlixelWebAudioGroup implements FlixelSoundGroup {
    */
   void unregister(FlixelWebAudioSound sound) {
     sounds.removeValue(sound, true);
+  }
+
+  /**
+   * Returns the group's gain node, used by member sounds for their audio routing.
+   *
+   * @return The group's volume node.
+   */
+  public GainNode getGainNode() {
+    return gainNode;
   }
 
   public FlixelList<FlixelWebAudioSound> getSounds() {

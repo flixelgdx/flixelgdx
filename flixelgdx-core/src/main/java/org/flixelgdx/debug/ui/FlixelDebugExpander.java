@@ -97,6 +97,35 @@ public class FlixelDebugExpander extends FlixelDebugContainer<FlixelDebugExpande
   }
 
   /**
+   * Sets the header text. The text is copied, so a reused buffer is safe to pass.
+   *
+   * @param header The new header, or {@code null} for none.
+   * @return This expander, for chaining.
+   */
+  @NotNull
+  public FlixelDebugExpander setText(@Nullable CharSequence header) {
+    if (copyText(text, header)) {
+      markDirty(FlixelDebugProtocol.PROP_TEXT);
+    }
+    return this;
+  }
+
+  /**
+   * Opens or folds the expander.
+   *
+   * @param expanded {@code true} to show the content.
+   * @return This expander, for chaining.
+   */
+  @NotNull
+  public FlixelDebugExpander setExpanded(boolean expanded) {
+    if (this.expanded != expanded) {
+      this.expanded = expanded;
+      markDirty(FlixelDebugProtocol.PROP_EXPANDED);
+    }
+    return this;
+  }
+
+  /**
    * Sets what runs when the person opens or closes the expander.
    *
    * @param onChange Receives {@code true} when it was opened, or {@code null} for nothing.
@@ -113,36 +142,7 @@ public class FlixelDebugExpander extends FlixelDebugContainer<FlixelDebugExpande
     return text;
   }
 
-  /**
-   * Sets the header text. The text is copied, so a reused buffer is safe to pass.
-   *
-   * @param header The new header, or {@code null} for none.
-   * @return This expander, for chaining.
-   */
-  @NotNull
-  public FlixelDebugExpander setText(@Nullable CharSequence header) {
-    if (copyText(text, header)) {
-      markDirty(FlixelDebugProtocol.PROP_TEXT);
-    }
-    return this;
-  }
-
   public boolean isExpanded() {
     return expanded;
-  }
-
-  /**
-   * Opens or folds the expander.
-   *
-   * @param expanded {@code true} to show the content.
-   * @return This expander, for chaining.
-   */
-  @NotNull
-  public FlixelDebugExpander setExpanded(boolean expanded) {
-    if (this.expanded != expanded) {
-      this.expanded = expanded;
-      markDirty(FlixelDebugProtocol.PROP_EXPANDED);
-    }
-    return this;
   }
 }

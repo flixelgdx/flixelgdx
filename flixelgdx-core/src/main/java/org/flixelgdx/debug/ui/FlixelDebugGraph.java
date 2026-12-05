@@ -112,6 +112,19 @@ public class FlixelDebugGraph extends FlixelDebugWidget<FlixelDebugGraph> {
   }
 
   /**
+   * Adds a sample with one value per series, read from an array. Use it for graphs with more than three series.
+   *
+   * @param values The values, in series order. Missing values count as 0.
+   */
+  public void push(@NotNull float[] values) {
+    int base = beginSample();
+    for (int i = 0; i < seriesCount; i++) {
+      set(base, i, i < values.length ? values[i] : 0f);
+    }
+    endSample();
+  }
+
+  /**
    * Adds a sample to a graph with two series.
    *
    * @param a The value of the first series.
@@ -136,19 +149,6 @@ public class FlixelDebugGraph extends FlixelDebugWidget<FlixelDebugGraph> {
     set(base, 0, a);
     set(base, 1, b);
     set(base, 2, c);
-    endSample();
-  }
-
-  /**
-   * Adds a sample with one value per series, read from an array. Use it for graphs with more than three series.
-   *
-   * @param values The values, in series order. Missing values count as 0.
-   */
-  public void push(@NotNull float[] values) {
-    int base = beginSample();
-    for (int i = 0; i < seriesCount; i++) {
-      set(base, i, i < values.length ? values[i] : 0f);
-    }
     endSample();
   }
 
@@ -256,11 +256,6 @@ public class FlixelDebugGraph extends FlixelDebugWidget<FlixelDebugGraph> {
     writer.endList(n);
   }
 
-  @NotNull
-  public CharSequence getTitle() {
-    return title;
-  }
-
   /**
    * Sets the title above the graph. The text is copied, so a reused buffer is safe to pass.
    *
@@ -287,19 +282,6 @@ public class FlixelDebugGraph extends FlixelDebugWidget<FlixelDebugGraph> {
     }
     int last = (head - 1 + limit) % limit;
     return samples[last * seriesCount + seriesIndex];
-  }
-
-  /**
-   * Returns how many samples the graph holds.
-   *
-   * @return The count, at most the limit.
-   */
-  public int getSampleCount() {
-    return count;
-  }
-
-  public int getLimit() {
-    return limit;
   }
 
   /**
@@ -338,5 +320,23 @@ public class FlixelDebugGraph extends FlixelDebugWidget<FlixelDebugGraph> {
       markDirty(FlixelDebugProtocol.PROP_MAX);
     }
     return this;
+  }
+
+  @NotNull
+  public CharSequence getTitle() {
+    return title;
+  }
+
+  /**
+   * Returns how many samples the graph holds.
+   *
+   * @return The count, at most the limit.
+   */
+  public int getSampleCount() {
+    return count;
+  }
+
+  public int getLimit() {
+    return limit;
   }
 }

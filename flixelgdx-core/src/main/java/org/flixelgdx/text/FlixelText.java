@@ -238,15 +238,6 @@ public class FlixelText extends FlixelSprite {
   }
 
   /**
-   * Returns the text currently being displayed.
-   *
-   * @return The internal text buffer holding the current text content.
-   */
-  public FlixelString getTextBuffer() {
-    return textBuffer;
-  }
-
-  /**
    * Gets the string version of the text being displayed for {@code this} text object.
    *
    * <p>Note that you should <strong>not</strong> call this every frame. If you must get
@@ -284,15 +275,6 @@ public class FlixelText extends FlixelSprite {
   }
 
   /**
-   * Returns the font size in pixels.
-   *
-   * @return The current font size in pixels.
-   */
-  public int getTextSize() {
-    return size;
-  }
-
-  /**
    * Sets the font size in pixels. When using a scalable font, this triggers a re-bake at the
    * new size. When using the packaged default font, the atlas is scaled.
    *
@@ -305,15 +287,6 @@ public class FlixelText extends FlixelSprite {
       fontDirty = true;
       layoutDirty = true;
     }
-  }
-
-  /**
-   * Returns the current text alignment.
-   *
-   * @return The current horizontal alignment setting.
-   */
-  public Alignment getAlignment() {
-    return alignment;
   }
 
   /**
@@ -330,24 +303,6 @@ public class FlixelText extends FlixelSprite {
   }
 
   /**
-   * Returns whether word wrapping is enabled.
-   *
-   * @return {@code true} if word wrapping is active.
-   */
-  public boolean isWordWrap() {
-    return wordWrap;
-  }
-
-  /**
-   * Returns whether word wrapping is enabled.
-   *
-   * @return {@code true} if word wrapping is active.
-   */
-  public boolean getWordWrap() {
-    return wordWrap;
-  }
-
-  /**
    * Enables or disables word wrapping. Defaults to {@code true}.
    *
    * @param wordWrap Whether to wrap text at the field width.
@@ -357,24 +312,6 @@ public class FlixelText extends FlixelSprite {
       this.wordWrap = wordWrap;
       layoutDirty = true;
     }
-  }
-
-  /**
-   * Returns whether the text field auto-sizes to fit its content.
-   *
-   * @return {@code true} if the field dimensions are derived from the text content.
-   */
-  public boolean isAutoSize() {
-    return autoSize;
-  }
-
-  /**
-   * Returns whether the text field auto-sizes to fit its content.
-   *
-   * @return {@code true} if the field dimensions are derived from the text content.
-   */
-  public boolean getAutoSize() {
-    return autoSize;
   }
 
   /**
@@ -393,15 +330,6 @@ public class FlixelText extends FlixelSprite {
   }
 
   /**
-   * Returns the width of the text field, or {@code 0} if auto-sizing.
-   *
-   * @return The fixed field width in pixels, or {@code 0} when auto-sizing is active.
-   */
-  public float getFieldWidth() {
-    return fieldWidth;
-  }
-
-  /**
    * Sets the width of the text field. A positive value disables auto-sizing so
    * the hitbox and layout use this fixed width; a value {@code <= 0} re-enables
    * auto-sizing so dimensions are derived from the text content.
@@ -417,15 +345,6 @@ public class FlixelText extends FlixelSprite {
   }
 
   /**
-   * Returns the height of the text field, or {@code 0} if auto-sizing.
-   *
-   * @return The fixed field height in pixels, or {@code 0} when auto-sizing is active.
-   */
-  public float getFieldHeight() {
-    return fieldHeight;
-  }
-
-  /**
    * Sets the height of the text field. Only used when {@link #isAutoSize()} is {@code false}.
    *
    * @param fieldHeight The field height in pixels.
@@ -435,24 +354,6 @@ public class FlixelText extends FlixelSprite {
       this.fieldHeight = fieldHeight;
       layoutDirty = true;
     }
-  }
-
-  /**
-   * Returns whether bold rendering is requested.
-   *
-   * @return {@code true} if bold rendering has been requested.
-   */
-  public boolean isBold() {
-    return bold;
-  }
-
-  /**
-   * Returns whether bold rendering is requested.
-   *
-   * @return {@code true} if bold rendering has been requested.
-   */
-  public boolean getBold() {
-    return bold;
   }
 
   /**
@@ -469,24 +370,6 @@ public class FlixelText extends FlixelSprite {
   }
 
   /**
-   * Returns whether italic rendering is requested.
-   *
-   * @return {@code true} if italic rendering has been requested.
-   */
-  public boolean isItalic() {
-    return italic;
-  }
-
-  /**
-   * Returns whether italic rendering is requested.
-   *
-   * @return {@code true} if italic rendering has been requested.
-   */
-  public boolean getItalic() {
-    return italic;
-  }
-
-  /**
    * Requests italic rendering. Takes effect only when the selected font file provides an
    * italic variant; regular fonts render unchanged.
    *
@@ -497,15 +380,6 @@ public class FlixelText extends FlixelSprite {
       this.italic = italic;
       fontDirty = true;
     }
-  }
-
-  /**
-   * Returns the extra spacing between characters, in pixels.
-   *
-   * @return The current letter spacing in pixels.
-   */
-  public float getLetterSpacing() {
-    return letterSpacing;
   }
 
   /**
@@ -537,16 +411,6 @@ public class FlixelText extends FlixelSprite {
    */
   public boolean getEmbedded() {
     return isEmbedded();
-  }
-
-  /**
-   * Returns the current {@link FlixelFontRegistry} font id, or {@code null}.
-   *
-   * @return The registry id of the active font, or {@code null} if no registry font is selected.
-   */
-  @Nullable
-  public String getFont() {
-    return fontRegistryId;
   }
 
   /**
@@ -590,39 +454,22 @@ public class FlixelText extends FlixelSprite {
   }
 
   /**
-   * Returns the current border style.
+   * Configures a black border with default size and quality.
    *
-   * @return The active border style.
+   * @param style The border style.
    */
-  public BorderStyle getBorderStyle() {
-    return borderStyle;
+  public void setBorderStyle(BorderStyle style) {
+    setBorderStyle(style, FlixelColor.BLACK, 1, 1);
   }
 
   /**
-   * Returns the border color. Treat as read-only.
+   * Configures the text border with default size and quality.
    *
-   * @return The shared border color instance.
+   * @param style The border style.
+   * @param color The border color.
    */
-  public FlixelColor getBorderColor() {
-    return borderColor;
-  }
-
-  /**
-   * Returns the border thickness in pixels.
-   *
-   * @return The current border size in pixels.
-   */
-  public float getBorderSize() {
-    return borderSize;
-  }
-
-  /**
-   * Returns the border quality factor.
-   *
-   * @return The border quality value between {@code 0} and {@code 1}.
-   */
-  public float getBorderQuality() {
-    return borderQuality;
+  public void setBorderStyle(BorderStyle style, @NotNull FlixelColor color) {
+    setBorderStyle(style, color, 1, 1);
   }
 
   /**
@@ -643,22 +490,35 @@ public class FlixelText extends FlixelSprite {
   }
 
   /**
-   * Configures the text border with default size and quality.
+   * Applies size and color at once, keeping the current font.
    *
-   * @param style The border style.
-   * @param color The border color.
+   * @param size The font size in pixels.
+   * @param color The text color.
    */
-  public void setBorderStyle(BorderStyle style, @NotNull FlixelColor color) {
-    setBorderStyle(style, color, 1, 1);
+  public void setFormat(int size, @NotNull FlixelColor color) {
+    setFormat((String) null, size, color, null, null, null);
   }
 
   /**
-   * Configures a black border with default size and quality.
+   * Applies font file, size, and color at once.
    *
-   * @param style The border style.
+   * @param fontFile The scalable font file, or {@code null} to keep the current font.
+   * @param size The font size in pixels.
+   * @param color The text color.
    */
-  public void setBorderStyle(BorderStyle style) {
-    setBorderStyle(style, FlixelColor.BLACK, 1, 1);
+  public void setFormat(@Nullable FlixelFile fontFile, int size, @NotNull FlixelColor color) {
+    setFormat(fontFile, size, color, null, null, null);
+  }
+
+  /**
+   * Applies registered font id, size, and color at once.
+   *
+   * @param fontId The {@link FlixelFontRegistry} id, or {@code null} to keep the current font.
+   * @param size The font size in pixels.
+   * @param color The text color.
+   */
+  public void setFormat(@Nullable String fontId, int size, @NotNull FlixelColor color) {
+    setFormat(fontId, size, color, null, null, null);
   }
 
   /**
@@ -691,17 +551,6 @@ public class FlixelText extends FlixelSprite {
   }
 
   /**
-   * Applies font file, size, and color at once.
-   *
-   * @param fontFile The scalable font file, or {@code null} to keep the current font.
-   * @param size The font size in pixels.
-   * @param color The text color.
-   */
-  public void setFormat(@Nullable FlixelFile fontFile, int size, @NotNull FlixelColor color) {
-    setFormat(fontFile, size, color, null, null, null);
-  }
-
-  /**
    * Applies several format settings at once from a registered font id.
    *
    * @param fontId The {@link FlixelFontRegistry} id, or {@code null} to keep the current font.
@@ -728,27 +577,6 @@ public class FlixelText extends FlixelSprite {
     } else if (borderColor != null) {
       this.borderColor.set(borderColor);
     }
-  }
-
-  /**
-   * Applies registered font id, size, and color at once.
-   *
-   * @param fontId The {@link FlixelFontRegistry} id, or {@code null} to keep the current font.
-   * @param size The font size in pixels.
-   * @param color The text color.
-   */
-  public void setFormat(@Nullable String fontId, int size, @NotNull FlixelColor color) {
-    setFormat(fontId, size, color, null, null, null);
-  }
-
-  /**
-   * Applies size and color at once, keeping the current font.
-   *
-   * @param size The font size in pixels.
-   * @param color The text color.
-   */
-  public void setFormat(int size, @NotNull FlixelColor color) {
-    setFormat((String) null, size, color, null, null, null);
   }
 
   /**
@@ -1206,6 +1034,178 @@ public class FlixelText extends FlixelSprite {
 
       default -> throw new IllegalArgumentException("Unexpected value: " + borderStyle);
     }
+  }
+
+  /**
+   * Returns the text currently being displayed.
+   *
+   * @return The internal text buffer holding the current text content.
+   */
+  public FlixelString getTextBuffer() {
+    return textBuffer;
+  }
+
+  /**
+   * Returns the font size in pixels.
+   *
+   * @return The current font size in pixels.
+   */
+  public int getTextSize() {
+    return size;
+  }
+
+  /**
+   * Returns the current text alignment.
+   *
+   * @return The current horizontal alignment setting.
+   */
+  public Alignment getAlignment() {
+    return alignment;
+  }
+
+  /**
+   * Returns whether word wrapping is enabled.
+   *
+   * @return {@code true} if word wrapping is active.
+   */
+  public boolean isWordWrap() {
+    return wordWrap;
+  }
+
+  /**
+   * Returns whether word wrapping is enabled.
+   *
+   * @return {@code true} if word wrapping is active.
+   */
+  public boolean getWordWrap() {
+    return wordWrap;
+  }
+
+  /**
+   * Returns whether the text field auto-sizes to fit its content.
+   *
+   * @return {@code true} if the field dimensions are derived from the text content.
+   */
+  public boolean isAutoSize() {
+    return autoSize;
+  }
+
+  /**
+   * Returns whether the text field auto-sizes to fit its content.
+   *
+   * @return {@code true} if the field dimensions are derived from the text content.
+   */
+  public boolean getAutoSize() {
+    return autoSize;
+  }
+
+  /**
+   * Returns the width of the text field, or {@code 0} if auto-sizing.
+   *
+   * @return The fixed field width in pixels, or {@code 0} when auto-sizing is active.
+   */
+  public float getFieldWidth() {
+    return fieldWidth;
+  }
+
+  /**
+   * Returns the height of the text field, or {@code 0} if auto-sizing.
+   *
+   * @return The fixed field height in pixels, or {@code 0} when auto-sizing is active.
+   */
+  public float getFieldHeight() {
+    return fieldHeight;
+  }
+
+  /**
+   * Returns whether bold rendering is requested.
+   *
+   * @return {@code true} if bold rendering has been requested.
+   */
+  public boolean isBold() {
+    return bold;
+  }
+
+  /**
+   * Returns whether bold rendering is requested.
+   *
+   * @return {@code true} if bold rendering has been requested.
+   */
+  public boolean getBold() {
+    return bold;
+  }
+
+  /**
+   * Returns whether italic rendering is requested.
+   *
+   * @return {@code true} if italic rendering has been requested.
+   */
+  public boolean isItalic() {
+    return italic;
+  }
+
+  /**
+   * Returns whether italic rendering is requested.
+   *
+   * @return {@code true} if italic rendering has been requested.
+   */
+  public boolean getItalic() {
+    return italic;
+  }
+
+  /**
+   * Returns the extra spacing between characters, in pixels.
+   *
+   * @return The current letter spacing in pixels.
+   */
+  public float getLetterSpacing() {
+    return letterSpacing;
+  }
+
+  /**
+   * Returns the current {@link FlixelFontRegistry} font id, or {@code null}.
+   *
+   * @return The registry id of the active font, or {@code null} if no registry font is selected.
+   */
+  @Nullable
+  public String getFont() {
+    return fontRegistryId;
+  }
+
+  /**
+   * Returns the current border style.
+   *
+   * @return The active border style.
+   */
+  public BorderStyle getBorderStyle() {
+    return borderStyle;
+  }
+
+  /**
+   * Returns the border color. Treat as read-only.
+   *
+   * @return The shared border color instance.
+   */
+  public FlixelColor getBorderColor() {
+    return borderColor;
+  }
+
+  /**
+   * Returns the border thickness in pixels.
+   *
+   * @return The current border size in pixels.
+   */
+  public float getBorderSize() {
+    return borderSize;
+  }
+
+  /**
+   * Returns the border quality factor.
+   *
+   * @return The border quality value between {@code 0} and {@code 1}.
+   */
+  public float getBorderQuality() {
+    return borderQuality;
   }
 
   /** Horizontal alignment options for text within its field. */

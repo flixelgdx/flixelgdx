@@ -68,6 +68,13 @@ public final class FlixelPngEncoder {
   private static final byte[] IDAT = { 'I', 'D', 'A', 'T' };
   private static final byte[] IEND = { 'I', 'E', 'N', 'D' };
 
+  private byte[] raw = new byte[0];
+  private byte[] out = new byte[0];
+
+  private int length;
+  private int width;
+  private int height;
+
   static {
     for (int n = 0; n < 256; n++) {
       int c = n;
@@ -77,13 +84,6 @@ public final class FlixelPngEncoder {
       CRC_TABLE[n] = c;
     }
   }
-
-  private byte[] raw = new byte[0];
-  private byte[] out = new byte[0];
-
-  private int length;
-  private int width;
-  private int height;
 
   /** Creates an encoder with empty buffers. */
   public FlixelPngEncoder() {}
@@ -157,43 +157,6 @@ public final class FlixelPngEncoder {
       }
     }
     return write(rawSize, outW, outH);
-  }
-
-  /**
-   * Returns the buffer that holds the PNG after {@link #encode}. Only the first {@link #getLength()} bytes belong
-   * to the picture, and the array is replaced when a larger picture is encoded.
-   *
-   * @return The encoder's output buffer.
-   */
-  public byte @NotNull [] getBytes() {
-    return out;
-  }
-
-  /**
-   * Returns how many bytes of {@link #getBytes()} the last picture uses.
-   *
-   * @return The PNG size in bytes, or {@code 0} before the first {@link #encode}.
-   */
-  public int getLength() {
-    return length;
-  }
-
-  /**
-   * Returns the width of the last encoded picture after shrinking.
-   *
-   * @return The width in pixels.
-   */
-  public int getWidth() {
-    return width;
-  }
-
-  /**
-   * Returns the height of the last encoded picture after shrinking.
-   *
-   * @return The height in pixels.
-   */
-  public int getHeight() {
-    return height;
   }
 
   private int write(int rawSize, int outW, int outH) {
@@ -281,5 +244,42 @@ public final class FlixelPngEncoder {
       b %= ADLER_MOD;
     }
     return (b << 16) | a;
+  }
+
+  /**
+   * Returns the buffer that holds the PNG after {@link #encode}. Only the first {@link #getLength()} bytes belong
+   * to the picture, and the array is replaced when a larger picture is encoded.
+   *
+   * @return The encoder's output buffer.
+   */
+  public byte @NotNull [] getBytes() {
+    return out;
+  }
+
+  /**
+   * Returns how many bytes of {@link #getBytes()} the last picture uses.
+   *
+   * @return The PNG size in bytes, or {@code 0} before the first {@link #encode}.
+   */
+  public int getLength() {
+    return length;
+  }
+
+  /**
+   * Returns the width of the last encoded picture after shrinking.
+   *
+   * @return The width in pixels.
+   */
+  public int getWidth() {
+    return width;
+  }
+
+  /**
+   * Returns the height of the last encoded picture after shrinking.
+   *
+   * @return The height in pixels.
+   */
+  public int getHeight() {
+    return height;
   }
 }

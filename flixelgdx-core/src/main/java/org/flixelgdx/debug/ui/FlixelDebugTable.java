@@ -254,42 +254,6 @@ public class FlixelDebugTable extends FlixelDebugWidget<FlixelDebugTable> {
     return this;
   }
 
-  /**
-   * Sets what runs when the person selects a row or clears the selection.
-   *
-   * @param onSelect Receives the row id, or {@code -1} when nothing is selected; {@code null} for nothing.
-   * @return This table, for chaining.
-   */
-  @NotNull
-  public FlixelDebugTable onSelect(@Nullable LongConsumer onSelect) {
-    this.onSelect = onSelect;
-    return this;
-  }
-
-  /**
-   * Sets what runs when the person double-clicks a row or presses Enter on it.
-   *
-   * @param onActivate Receives the row id, or {@code null} for nothing.
-   * @return This table, for chaining.
-   */
-  @NotNull
-  public FlixelDebugTable onActivate(@Nullable LongConsumer onActivate) {
-    this.onActivate = onActivate;
-    return this;
-  }
-
-  /**
-   * Sets what runs when the person picks an item of the right-click menu.
-   *
-   * @param onMenu The listener, or {@code null} for nothing.
-   * @return This table, for chaining.
-   */
-  @NotNull
-  public FlixelDebugTable onMenu(@Nullable FlixelDebugMenuListener onMenu) {
-    this.onMenu = onMenu;
-    return this;
-  }
-
   @Override
   protected long getPropMask() {
     long mask = super.getPropMask() | bit(FlixelDebugProtocol.PROP_ITEMS);
@@ -447,10 +411,6 @@ public class FlixelDebugTable extends FlixelDebugWidget<FlixelDebugTable> {
     return rowCount;
   }
 
-  public long getSelected() {
-    return selected;
-  }
-
   /**
    * Selects a row, or clears the selection.
    *
@@ -466,10 +426,6 @@ public class FlixelDebugTable extends FlixelDebugWidget<FlixelDebugTable> {
     return this;
   }
 
-  public int getLimit() {
-    return limit;
-  }
-
   /**
    * Sets the most rows the table keeps when rows are appended. The oldest rows are dropped first.
    *
@@ -483,10 +439,6 @@ public class FlixelDebugTable extends FlixelDebugWidget<FlixelDebugTable> {
       markDirty(FlixelDebugProtocol.PROP_LIMIT);
     }
     return this;
-  }
-
-  public boolean isFollow() {
-    return follow;
   }
 
   /**
@@ -505,11 +457,6 @@ public class FlixelDebugTable extends FlixelDebugWidget<FlixelDebugTable> {
     return this;
   }
 
-  @Nullable
-  public FlixelDebugTextBox getFilter() {
-    return filter;
-  }
-
   /**
    * Sets a text box whose text filters the rows. The app hides every row in which no cell contains the text,
    * ignoring case. The box must be in the same panel.
@@ -526,10 +473,6 @@ public class FlixelDebugTable extends FlixelDebugWidget<FlixelDebugTable> {
     return this;
   }
 
-  public int getSort() {
-    return sort;
-  }
-
   /**
    * Sets the column the app sorts the rows by at first.
    *
@@ -544,6 +487,63 @@ public class FlixelDebugTable extends FlixelDebugWidget<FlixelDebugTable> {
       markDirty(FlixelDebugProtocol.PROP_SORT);
     }
     return this;
+  }
+
+  /**
+   * Sets what runs when the person selects a row or clears the selection.
+   *
+   * @param onSelect Receives the row id, or {@code -1} when nothing is selected; {@code null} for nothing.
+   * @return This table, for chaining.
+   */
+  @NotNull
+  public FlixelDebugTable onSelect(@Nullable LongConsumer onSelect) {
+    this.onSelect = onSelect;
+    return this;
+  }
+
+  /**
+   * Sets what runs when the person double-clicks a row or presses Enter on it.
+   *
+   * @param onActivate Receives the row id, or {@code null} for nothing.
+   * @return This table, for chaining.
+   */
+  @NotNull
+  public FlixelDebugTable onActivate(@Nullable LongConsumer onActivate) {
+    this.onActivate = onActivate;
+    return this;
+  }
+
+  /**
+   * Sets what runs when the person picks an item of the right-click menu.
+   *
+   * @param onMenu The listener, or {@code null} for nothing.
+   * @return This table, for chaining.
+   */
+  @NotNull
+  public FlixelDebugTable onMenu(@Nullable FlixelDebugMenuListener onMenu) {
+    this.onMenu = onMenu;
+    return this;
+  }
+
+  public long getSelected() {
+    return selected;
+  }
+
+  public int getLimit() {
+    return limit;
+  }
+
+  public boolean isFollow() {
+    return follow;
+  }
+
+  @Nullable
+  public FlixelDebugTextBox getFilter() {
+    return filter;
+  }
+
+  public int getSort() {
+    return sort;
   }
 
   /**
@@ -570,20 +570,6 @@ public class FlixelDebugTable extends FlixelDebugWidget<FlixelDebugTable> {
     @NotNull
     public Row cell(@Nullable CharSequence text) {
       out.writeValue(text);
-      cells++;
-      return this;
-    }
-
-    /**
-     * Adds a cell that shows text but sorts by a number, for example {@code "64 x 64"} sorted by its pixel count.
-     *
-     * @param text The text to show.
-     * @param sortKey The number to sort by.
-     * @return This row, for chaining.
-     */
-    @NotNull
-    public Row cell(@Nullable CharSequence text, double sortKey) {
-      out.beginList().writeValue(text).writeValue(sortKey).endList(2);
       cells++;
       return this;
     }
@@ -664,6 +650,20 @@ public class FlixelDebugTable extends FlixelDebugWidget<FlixelDebugTable> {
     @NotNull
     public Row cell(boolean value) {
       out.writeValue(value);
+      cells++;
+      return this;
+    }
+
+    /**
+     * Adds a cell that shows text but sorts by a number, for example {@code "64 x 64"} sorted by its pixel count.
+     *
+     * @param text The text to show.
+     * @param sortKey The number to sort by.
+     * @return This row, for chaining.
+     */
+    @NotNull
+    public Row cell(@Nullable CharSequence text, double sortKey) {
+      out.beginList().writeValue(text).writeValue(sortKey).endList(2);
       cells++;
       return this;
     }

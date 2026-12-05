@@ -76,18 +76,6 @@ public class FlixelDebugButton extends FlixelDebugWidget<FlixelDebugButton> {
     }
   }
 
-  /**
-   * Sets what runs on a click.
-   *
-   * @param onClick The action, or {@code null} for nothing.
-   * @return This button, for chaining.
-   */
-  @NotNull
-  public FlixelDebugButton onClick(@Nullable Runnable onClick) {
-    this.onClick = onClick;
-    return this;
-  }
-
   @Override
   protected long getPropMask() {
     long mask = super.getPropMask() | bit(FlixelDebugProtocol.PROP_TEXT);
@@ -113,11 +101,6 @@ public class FlixelDebugButton extends FlixelDebugWidget<FlixelDebugButton> {
     }
   }
 
-  @NotNull
-  public CharSequence getText() {
-    return text;
-  }
-
   /**
    * Sets the text on the button. The text is copied, so a reused buffer is safe to pass.
    *
@@ -130,11 +113,6 @@ public class FlixelDebugButton extends FlixelDebugWidget<FlixelDebugButton> {
       markDirty(FlixelDebugProtocol.PROP_TEXT);
     }
     return this;
-  }
-
-  @NotNull
-  public String getConfirm() {
-    return confirm;
   }
 
   /**
@@ -151,5 +129,27 @@ public class FlixelDebugButton extends FlixelDebugWidget<FlixelDebugButton> {
       markDirty(FlixelDebugProtocol.PROP_CONFIRM);
     }
     return this;
+  }
+
+  /**
+   * Sets what runs on a click.
+   *
+   * @param onClick The action, or {@code null} for nothing.
+   * @return This button, for chaining.
+   */
+  @NotNull
+  public FlixelDebugButton onClick(@Nullable Runnable onClick) {
+    this.onClick = onClick;
+    return this;
+  }
+
+  @NotNull
+  public CharSequence getText() {
+    return text;
+  }
+
+  @NotNull
+  public String getConfirm() {
+    return confirm;
   }
 }

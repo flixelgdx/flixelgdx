@@ -835,6 +835,24 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
 
   @NotNull
   @Override
+  public FlixelTexture createTexture(@NotNull FlixelImage image) {
+    return new FlixelGpuTexture(this, image);
+  }
+
+  /**
+   * Uploads a prepared image, with all of its mip levels.
+   *
+   * @param image An image from {@link #prepareCompressedTexture(ByteBuffer)}.
+   * @return The texture. Drawing it works like any other texture; see {@link FlixelGpuTexture} for how its size is
+   *     reported.
+   */
+  @NotNull
+  public FlixelTexture createTexture(@NotNull FlixelGpuCompressedImage image) {
+    return new FlixelGpuTexture(this, image);
+  }
+
+  @NotNull
+  @Override
   public FlixelTexture createTexture(int width, int height) {
     return new FlixelGpuTexture(this, Math.max(1, width), Math.max(1, height), 0L);
   }
@@ -846,12 +864,6 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
     rgba.position(0).limit(width * height * 4);
     copy.put(rgba).flip();
     return new FlixelGpuTexture(this, new FlixelImage(width, height, copy));
-  }
-
-  @NotNull
-  @Override
-  public FlixelTexture createTexture(@NotNull FlixelImage image) {
-    return new FlixelGpuTexture(this, image);
   }
 
   @Override
@@ -1101,18 +1113,6 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
   @NotNull
   public FlixelGpuCompressedImage prepareCompressedTexture(@NotNull ByteBuffer container) {
     return FlixelKtx2.decode(container, blockFormats, basisTranscoder);
-  }
-
-  /**
-   * Uploads a prepared image, with all of its mip levels.
-   *
-   * @param image An image from {@link #prepareCompressedTexture(ByteBuffer)}.
-   * @return The texture. Drawing it works like any other texture; see {@link FlixelGpuTexture} for how its size is
-   *     reported.
-   */
-  @NotNull
-  public FlixelTexture createTexture(@NotNull FlixelGpuCompressedImage image) {
-    return new FlixelGpuTexture(this, image);
   }
 
   /**
@@ -1691,33 +1691,12 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
     return program != null ? program : FlixelUnsupportedShader.INSTANCE;
   }
 
-  /**
-   * Returns how many devices this renderer has been initialized with.
-   *
-   * <p>It goes up by one every time {@link #initialize} runs again after a device loss. Textures and shader programs
-   * remember the value they were created with, so they can tell that their GPU objects belong to a dead device.
-   *
-   * @return The device generation, starting at 1 after the first initialization.
-   */
-  int getDeviceEpoch() {
-    return deviceEpoch;
-  }
-
   void forgetProgram(FlixelGpuShaderProgram program) {
     synchronized (gpuLock) {
       if (pipelines != null) {
         pipelines.forget(program.getId());
       }
     }
-  }
-
-  /**
-   * Returns how far the rings have been rewound, so shaders know when their uploaded uniforms are gone.
-   *
-   * @return A number that changes whenever the rings are rewound.
-   */
-  long getRingEpoch() {
-    return ringEpoch;
   }
 
   /**
@@ -1765,18 +1744,6 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
   @Override
   public void setTargetFps(int fps) {
     targetFps = Math.max(0, fps);
-  }
-
-  /**
-   * Gives the renderer a way to let pending GPU callbacks run while it waits for a shader to be validated.
-   *
-   * <p>The desktop passes {@code instance::processEvents}. The web leaves it unset, because the browser delivers
-   * callbacks on its own, and shader errors then show up in the log a moment later.
-   *
-   * @param pump The pump, or {@code null}.
-   */
-  public void setEventPump(@Nullable Runnable pump) {
-    this.eventPump = pump;
   }
 
   /**
@@ -1839,6 +1806,39 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
   @NotNull
   public FlixelRenderStats getStats() {
     return stats;
+  }
+
+  /**
+   * Returns how many devices this renderer has been initialized with.
+   *
+   * <p>It goes up by one every time {@link #initialize} runs again after a device loss. Textures and shader programs
+   * remember the value they were created with, so they can tell that their GPU objects belong to a dead device.
+   *
+   * @return The device generation, starting at 1 after the first initialization.
+   */
+  int getDeviceEpoch() {
+    return deviceEpoch;
+  }
+
+  /**
+   * Returns how far the rings have been rewound, so shaders know when their uploaded uniforms are gone.
+   *
+   * @return A number that changes whenever the rings are rewound.
+   */
+  long getRingEpoch() {
+    return ringEpoch;
+  }
+
+  /**
+   * Gives the renderer a way to let pending GPU callbacks run while it waits for a shader to be validated.
+   *
+   * <p>The desktop passes {@code instance::processEvents}. The web leaves it unset, because the browser delivers
+   * callbacks on its own, and shader errors then show up in the log a moment later.
+   *
+   * @param pump The pump, or {@code null}.
+   */
+  public void setEventPump(@Nullable Runnable pump) {
+    this.eventPump = pump;
   }
 
   /**

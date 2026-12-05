@@ -215,16 +215,6 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
   }
 
   /**
-   * Stores the crash handler so render thread exceptions can be forwarded. Called by the launcher after
-   * {@link Flixel#start} has wired the runtime.
-   *
-   * @param handler The handler installed by the framework.
-   */
-  public void setCrashHandler(@Nullable FlixelCrashHandler handler) {
-    this.crashHandler = handler;
-  }
-
-  /**
    * Called on the UI thread when Android creates the surface. The size follows in {@link #surfaceChanged}.
    *
    * @param holder The holder of the new surface.
@@ -743,6 +733,27 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
     }
   }
 
+  /**
+   * Returns whether the activity is in the foreground, as last reported by {@link #pause()} and {@link #resume()}.
+   *
+   * @return {@code true} while frames are allowed to run.
+   */
+  public boolean isResumed() {
+    synchronized (lock) {
+      return resumed;
+    }
+  }
+
+  /**
+   * Stores the crash handler so render thread exceptions can be forwarded. Called by the launcher after
+   * {@link Flixel#start} has wired the runtime.
+   *
+   * @param handler The handler installed by the framework.
+   */
+  public void setCrashHandler(@Nullable FlixelCrashHandler handler) {
+    this.crashHandler = handler;
+  }
+
   @NotNull
   public FlixelAndroidWindow getWindow() {
     return window;
@@ -774,16 +785,5 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
 
   public boolean isDeviceReady() {
     return deviceReady;
-  }
-
-  /**
-   * Returns whether the activity is in the foreground, as last reported by {@link #pause()} and {@link #resume()}.
-   *
-   * @return {@code true} while frames are allowed to run.
-   */
-  public boolean isResumed() {
-    synchronized (lock) {
-      return resumed;
-    }
   }
 }

@@ -168,6 +168,15 @@ public class FlixelLogcatSink implements FlixelLogSink {
   }
 
   /**
+   * Sets the Logcat tag used when a logger has no tag of its own.
+   *
+   * @param defaultTag The new default tag. An empty or {@code null} value means {@code FlixelGDX}.
+   */
+  public void setDefaultTag(String defaultTag) {
+    this.defaultTag = normalize(defaultTag);
+  }
+
+  /**
    * Returns the Logcat tag used when a logger has no tag of its own.
    *
    * @return The default tag, never empty.
@@ -175,14 +184,5 @@ public class FlixelLogcatSink implements FlixelLogSink {
   @NotNull
   public String getDefaultTag() {
     return defaultTag;
-  }
-
-  /**
-   * Sets the Logcat tag used when a logger has no tag of its own.
-   *
-   * @param defaultTag The new default tag. An empty or {@code null} value means {@code FlixelGDX}.
-   */
-  public void setDefaultTag(String defaultTag) {
-    this.defaultTag = normalize(defaultTag);
   }
 }

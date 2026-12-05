@@ -375,6 +375,17 @@ public interface FlixelGraphicsManager {
   default void endScene() {}
 
   /**
+   * Uploads a CPU-side image to a new GPU texture.
+   *
+   * @param image The pixels to upload.
+   * @return A texture handle; a size-only stand-in when no backend is present.
+   */
+  @NotNull
+  default FlixelTexture createTexture(@NotNull FlixelImage image) {
+    return createTexture(image.getWidth(), image.getHeight(), image.getPixels());
+  }
+
+  /**
    * Creates a blank, updateable GPU texture of the given dimensions.
    *
    * <p>Unlike {@link #createTexture(FlixelImage)}, which uploads pixels immediately and produces a
@@ -472,17 +483,6 @@ public interface FlixelGraphicsManager {
    */
   default void captureScene(@NotNull FlixelPixelReadback callback) {
     callback.onPixels(null, 0, 0, 0);
-  }
-
-  /**
-   * Uploads a CPU-side image to a new GPU texture.
-   *
-   * @param image The pixels to upload.
-   * @return A texture handle; a size-only stand-in when no backend is present.
-   */
-  @NotNull
-  default FlixelTexture createTexture(@NotNull FlixelImage image) {
-    return createTexture(image.getWidth(), image.getHeight(), image.getPixels());
   }
 
   /**

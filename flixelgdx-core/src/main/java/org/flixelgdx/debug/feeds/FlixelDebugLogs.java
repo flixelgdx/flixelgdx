@@ -330,17 +330,6 @@ public class FlixelDebugLogs extends FlixelDebugFeedBase {
   }
 
   /**
-   * Returns the sink that fills this feed, so it can be attached to a logger other than
-   * {@link Flixel#log}.
-   *
-   * @return The sink, never {@code null}.
-   */
-  @NotNull
-  public FlixelLogSink getSink() {
-    return sink;
-  }
-
-  /**
    * Returns how many lines are stored right now.
    *
    * @return A count from 0 to {@value #MAX_LINES}.
@@ -373,8 +362,34 @@ public class FlixelDebugLogs extends FlixelDebugFeedBase {
     }
   }
 
+  /**
+   * Returns the sink that fills this feed, so it can be attached to a logger other than
+   * {@link Flixel#log}.
+   *
+   * @return The sink, never {@code null}.
+   */
+  @NotNull
+  public FlixelLogSink getSink() {
+    return sink;
+  }
+
   public boolean isAttached() {
     return attached;
+  }
+
+  private static final class Line {
+
+    long seq;
+    double time;
+
+    final FlixelString tag = new FlixelString(32);
+    final FlixelString callSite = new FlixelString(32);
+    final FlixelString message = new FlixelString(192);
+    final FlixelString stack = new FlixelString(0);
+
+    int level;
+
+    boolean uncaught;
   }
 
   /**
@@ -397,20 +412,5 @@ public class FlixelDebugLogs extends FlixelDebugFeedBase {
      */
     void visit(long seq, double time, int level, boolean uncaught, @NotNull CharSequence tag,
         @NotNull CharSequence callSite, @NotNull CharSequence message, @NotNull CharSequence stack);
-  }
-
-  private static final class Line {
-
-    long seq;
-    double time;
-
-    final FlixelString tag = new FlixelString(32);
-    final FlixelString callSite = new FlixelString(32);
-    final FlixelString message = new FlixelString(192);
-    final FlixelString stack = new FlixelString(0);
-
-    int level;
-
-    boolean uncaught;
   }
 }

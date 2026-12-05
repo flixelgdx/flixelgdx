@@ -67,25 +67,25 @@ public enum FlixelUnsupportedBatch implements FlixelBatch {
   public void destroy() {}
 
   @Override
+  public void draw(@NotNull FlixelFrame frame, float width, float height, @NotNull FlixelAffine transform) {}
+
+  @Override
+  public void draw(@NotNull FlixelTexture texture, float @NotNull [] vertices, int offset, int count) {}
+
+  @Override
   public void draw(@NotNull FlixelTexture texture, float x, float y, float width, float height) {}
+
+  @Override
+  public void draw(@NotNull FlixelFrame frame, float x, float y, float width, float height) {}
 
   @Override
   public void draw(@NotNull FlixelTexture texture, float x, float y, float width, float height,
       float u, float v, float u2, float v2) {}
 
   @Override
-  public void draw(@NotNull FlixelFrame frame, float x, float y, float width, float height) {}
-
-  @Override
   public void draw(@NotNull FlixelFrame frame, float x, float y, float originX, float originY,
       float width, float height, float scaleX, float scaleY, float rotation,
       boolean flipX, boolean flipY) {}
-
-  @Override
-  public void draw(@NotNull FlixelFrame frame, float width, float height, @NotNull FlixelAffine transform) {}
-
-  @Override
-  public void draw(@NotNull FlixelTexture texture, float @NotNull [] vertices, int offset, int count) {}
 
   @Override
   public int getRenderCalls() {

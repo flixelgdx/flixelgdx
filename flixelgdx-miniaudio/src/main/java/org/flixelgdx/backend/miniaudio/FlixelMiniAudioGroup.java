@@ -51,11 +51,6 @@ public class FlixelMiniAudioGroup implements FlixelSoundGroup {
     this.handle = handle;
   }
 
-  /** Returns the native group handle, used when creating sounds in this group. */
-  long getHandle() {
-    return handle;
-  }
-
   @Override
   public void pause() {
     if (handle != 0L) {
@@ -111,5 +106,10 @@ public class FlixelMiniAudioGroup implements FlixelSoundGroup {
       handle = 0L;
     }
     sounds.clear();
+  }
+
+  /** Returns the native group handle, used when creating sounds in this group. */
+  long getHandle() {
+    return handle;
   }
 }

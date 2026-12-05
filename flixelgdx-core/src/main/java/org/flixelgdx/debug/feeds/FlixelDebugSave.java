@@ -1161,6 +1161,17 @@ public class FlixelDebugSave extends FlixelDebugFeedBase {
   }
 
   /**
+   * Returns the label of a save in the list that {@link #select(int)} picks from, such as {@code profile/1}.
+   *
+   * @param index A position from 0 to {@link #getSaveCount()} minus 1.
+   * @return The reused label text.
+   */
+  @NotNull
+  public CharSequence getSaveLabel(int index) {
+    return labels.get(index);
+  }
+
+  /**
    * Returns the status line: a summary of the save, or the result of the last action.
    *
    * @return The reused status text.
@@ -1177,17 +1188,6 @@ public class FlixelDebugSave extends FlixelDebugFeedBase {
    */
   public boolean isStatusError() {
     return statusError;
-  }
-
-  /**
-   * Returns the label of a save in the list that {@link #select(int)} picks from, such as {@code profile/1}.
-   *
-   * @param index A position from 0 to {@link #getSaveCount()} minus 1.
-   * @return The reused label text.
-   */
-  @NotNull
-  public CharSequence getSaveLabel(int index) {
-    return labels.get(index);
   }
 
   public int getUnsavedCount() {

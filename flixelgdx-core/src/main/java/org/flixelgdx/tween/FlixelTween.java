@@ -868,21 +868,6 @@ public abstract class FlixelTween implements FlixelPoolable {
     return this;
   }
 
-  public FlixelTweenSettings getTweenSettings() {
-    return tweenSettings;
-  }
-
-  /**
-   * Sets the tween settings for this tween.
-   *
-   * @param tweenSettings The new settings to apply.
-   * @return {@code this} for chaining.
-   */
-  public FlixelTween setTweenSettings(@NotNull FlixelTweenSettings tweenSettings) {
-    this.tweenSettings = tweenSettings;
-    return this;
-  }
-
   /**
    * Registers a tween type with a pool factory on the global manager.
    * Returns the manager so calls can be chained when registering several types at startup.
@@ -996,6 +981,49 @@ public abstract class FlixelTween implements FlixelPoolable {
     globalManager.cancelAll();
   }
 
+  /**
+   * Moves this tween to a different manager, removing it from the current one first.
+   *
+   * @param newManager The manager to assign this tween to.
+   * @return {@code this} for chaining.
+   */
+  public FlixelTween setManager(@NotNull FlixelTweenManager newManager) {
+    if (manager != null) {
+      manager.removeTween(this, true);
+    }
+    manager = newManager;
+    manager.getActiveTweens().add(this);
+    return this;
+  }
+
+  /**
+   * Whether this tween is considered to animate {@code object} for the given logical field or path.
+   * Used by {@link FlixelTweenManager#cancelTweensOf(Object, String...)} and related APIs.
+   *
+   * @param object The instance to test (e.g. the root passed to {@code cancelTweensOf}).
+   * @param field Optional goal key or dotted path (e.g. {@code "x"} or {@code "weapon.rotation"}); {@code null} or
+   *     empty matches any field on {@code object} for types that support it.
+   * @return {@code false} by default; subclasses override.
+   */
+  public boolean isTweenOf(Object object, String field) {
+    return false;
+  }
+
+  public FlixelTweenSettings getTweenSettings() {
+    return tweenSettings;
+  }
+
+  /**
+   * Sets the tween settings for this tween.
+   *
+   * @param tweenSettings The new settings to apply.
+   * @return {@code this} for chaining.
+   */
+  public FlixelTween setTweenSettings(@NotNull FlixelTweenSettings tweenSettings) {
+    this.tweenSettings = tweenSettings;
+    return this;
+  }
+
   public static FlixelTweenManager getGlobalManager() {
     return globalManager;
   }
@@ -1032,33 +1060,5 @@ public abstract class FlixelTween implements FlixelPoolable {
 
   public void setActive(boolean active) {
     this.active = active;
-  }
-
-  /**
-   * Moves this tween to a different manager, removing it from the current one first.
-   *
-   * @param newManager The manager to assign this tween to.
-   * @return {@code this} for chaining.
-   */
-  public FlixelTween setManager(@NotNull FlixelTweenManager newManager) {
-    if (manager != null) {
-      manager.removeTween(this, true);
-    }
-    manager = newManager;
-    manager.getActiveTweens().add(this);
-    return this;
-  }
-
-  /**
-   * Whether this tween is considered to animate {@code object} for the given logical field or path.
-   * Used by {@link FlixelTweenManager#cancelTweensOf(Object, String...)} and related APIs.
-   *
-   * @param object The instance to test (e.g. the root passed to {@code cancelTweensOf}).
-   * @param field Optional goal key or dotted path (e.g. {@code "x"} or {@code "weapon.rotation"}); {@code null} or
-   *     empty matches any field on {@code object} for types that support it.
-   * @return {@code false} by default; subclasses override.
-   */
-  public boolean isTweenOf(Object object, String field) {
-    return false;
   }
 }

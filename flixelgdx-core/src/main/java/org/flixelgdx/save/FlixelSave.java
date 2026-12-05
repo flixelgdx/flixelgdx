@@ -478,6 +478,37 @@ public class FlixelSave implements FlixelDestroyable {
     out.concat('"');
   }
 
+  /**
+   * Gives this save object its own handler, replacing the one it had.
+   *
+   * <p>Only this save object changes. The {@link #data} already in memory is kept, so the next
+   * {@link #flush()} writes it to the new handler; call {@link #load()} to read from the new handler
+   * instead.
+   *
+   * @param handler The storage this save should read from and write to.
+   */
+  public void setHandler(@Nullable FlixelSaveHandler handler) {
+    this.handler = Objects.requireNonNull(handler, "The provided handler cannot be null.");
+  }
+
+  /**
+   * Returns whether the save holds no data.
+   *
+   * @return {@code true} if the save is empty
+   */
+  public boolean isEmpty() {
+    return data.isEmpty();
+  }
+
+  /**
+   * Returns whether the bound save currently holds no data.
+   *
+   * @return {@code true} if the save holds no data, {@code false} otherwise.
+   */
+  public boolean getEmpty() {
+    return data.isEmpty();
+  }
+
   public boolean isBound() {
     return bound;
   }
@@ -506,39 +537,8 @@ public class FlixelSave implements FlixelDestroyable {
     return handler;
   }
 
-  /**
-   * Gives this save object its own handler, replacing the one it had.
-   *
-   * <p>Only this save object changes. The {@link #data} already in memory is kept, so the next
-   * {@link #flush()} writes it to the new handler; call {@link #load()} to read from the new handler
-   * instead.
-   *
-   * @param handler The storage this save should read from and write to.
-   */
-  public void setHandler(@Nullable FlixelSaveHandler handler) {
-    this.handler = Objects.requireNonNull(handler, "The provided handler cannot be null.");
-  }
-
   @NotNull
   public FlixelSaveStatus getStatus() {
     return status;
-  }
-
-  /**
-   * Returns whether the save holds no data.
-   *
-   * @return {@code true} if the save is empty
-   */
-  public boolean isEmpty() {
-    return data.isEmpty();
-  }
-
-  /**
-   * Returns whether the bound save currently holds no data.
-   *
-   * @return {@code true} if the save holds no data, {@code false} otherwise.
-   */
-  public boolean getEmpty() {
-    return data.isEmpty();
   }
 }

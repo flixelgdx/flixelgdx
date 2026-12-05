@@ -208,20 +208,6 @@ public class FlixelMouseInputManager implements FlixelInputManager, FlixelMouseL
   }
 
   /**
-   * Sets the camera for world coordinates; {@code null} uses {@link Flixel#cameras}.
-   *
-   * @param worldCamera The camera to use for world-coordinate unprojection, or {@code null} to use the default.
-   */
-  public void setWorldCamera(@Nullable FlixelCamera worldCamera) {
-    this.worldCamera = worldCamera;
-  }
-
-  @Nullable
-  public FlixelCamera getWorldCamera() {
-    return worldCamera;
-  }
-
-  /**
    * Call at end of frame after game logic (with
    * {@link FlixelKeyInputManager#endFrame()}). Resets
    * {@link #getScrollDeltaX()} and {@link #getScrollDeltaY()} to zero for the next frame.
@@ -237,20 +223,16 @@ public class FlixelMouseInputManager implements FlixelInputManager, FlixelMouseL
     injectedScrollY = 0f;
   }
 
-  public int getScreenX() {
-    return screenX;
-  }
-
-  public int getScreenY() {
-    return screenY;
-  }
-
+  /**
+   * Returns the mouse X position in world coordinates, using the camera set with
+   * {@link #setWorldCamera(FlixelCamera)}, or the default camera when none is set.
+   *
+   * <p>The value is worked out once per frame, so reading it is free.
+   *
+   * @return The world X coordinate.
+   */
   public float getWorldX() {
     return worldX;
-  }
-
-  public float getWorldY() {
-    return worldY;
   }
 
   /**
@@ -259,10 +241,23 @@ public class FlixelMouseInputManager implements FlixelInputManager, FlixelMouseL
    * @param cam The camera used to unproject screen coordinates.
    * @return The unprojected world X coordinate.
    */
+  @SuppressWarnings("jlint:member-order")
   public float getWorldX(@NotNull FlixelCamera cam) {
     tmpUnproject.set(screenX, screenY);
     cam.unproject(tmpUnproject);
     return tmpUnproject.x;
+  }
+
+  /**
+   * Returns the mouse Y position in world coordinates, using the camera set with
+   * {@link #setWorldCamera(FlixelCamera)}, or the default camera when none is set.
+   *
+   * <p>The value is worked out once per frame, so reading it is free.
+   *
+   * @return The world Y coordinate.
+   */
+  public float getWorldY() {
+    return worldY;
   }
 
   /**
@@ -271,6 +266,7 @@ public class FlixelMouseInputManager implements FlixelInputManager, FlixelMouseL
    * @param cam The camera used to unproject screen coordinates.
    * @return The unprojected world Y coordinate.
    */
+  @SuppressWarnings("jlint:member-order")
   public float getWorldY(@NotNull FlixelCamera cam) {
     tmpUnproject.set(screenX, screenY);
     cam.unproject(tmpUnproject);
@@ -466,17 +462,6 @@ public class FlixelMouseInputManager implements FlixelInputManager, FlixelMouseL
   }
 
   /**
-   * Returns the vertical scroll of this frame even when scrolling is {@linkplain #setScrollBlocked(boolean) blocked}.
-   *
-   * <p>This is for tools that take the wheel away from the game. Game code should use {@link #getScrollDeltaY()}.
-   *
-   * @return The accumulated vertical scroll delta for the current frame.
-   */
-  public float getRawScrollDeltaY() {
-    return scrollDeltaY;
-  }
-
-  /**
    * Returns whether the given mouse button is held down.
    *
    * @param button Button index (e.g. {@code 0} for left mouse button).
@@ -584,22 +569,6 @@ public class FlixelMouseInputManager implements FlixelInputManager, FlixelMouseL
    */
   public boolean isBlocked(int button) {
     return button >= 0 && button <= MAX_BUTTON && blocked[button];
-  }
-
-  /**
-   * Hides the scroll wheel from the game, or shows it again.
-   *
-   * <p>While blocked, {@link #getScrollDeltaX()} and {@link #getScrollDeltaY()} return {@code 0}. The raw scroll
-   * stays available through {@link #getRawScrollDeltaY()}.
-   *
-   * @param scrollBlocked {@code true} to hide the wheel from the game.
-   */
-  public void setScrollBlocked(boolean scrollBlocked) {
-    this.scrollBlocked = scrollBlocked;
-  }
-
-  public boolean isScrollBlocked() {
-    return scrollBlocked;
   }
 
   private boolean hidden(int button) {
@@ -733,5 +702,54 @@ public class FlixelMouseInputManager implements FlixelInputManager, FlixelMouseL
         && x <= obj.getX() + obj.getWidth()
         && y >= obj.getY()
         && y <= obj.getY() + obj.getHeight();
+  }
+
+  /**
+   * Sets the camera for world coordinates; {@code null} uses {@link Flixel#cameras}.
+   *
+   * @param worldCamera The camera to use for world-coordinate unprojection, or {@code null} to use the default.
+   */
+  public void setWorldCamera(@Nullable FlixelCamera worldCamera) {
+    this.worldCamera = worldCamera;
+  }
+
+  @Nullable
+  public FlixelCamera getWorldCamera() {
+    return worldCamera;
+  }
+
+  public int getScreenX() {
+    return screenX;
+  }
+
+  public int getScreenY() {
+    return screenY;
+  }
+
+  /**
+   * Returns the vertical scroll of this frame even when scrolling is {@linkplain #setScrollBlocked(boolean) blocked}.
+   *
+   * <p>This is for tools that take the wheel away from the game. Game code should use {@link #getScrollDeltaY()}.
+   *
+   * @return The accumulated vertical scroll delta for the current frame.
+   */
+  public float getRawScrollDeltaY() {
+    return scrollDeltaY;
+  }
+
+  /**
+   * Hides the scroll wheel from the game, or shows it again.
+   *
+   * <p>While blocked, {@link #getScrollDeltaX()} and {@link #getScrollDeltaY()} return {@code 0}. The raw scroll
+   * stays available through {@link #getRawScrollDeltaY()}.
+   *
+   * @param scrollBlocked {@code true} to hide the wheel from the game.
+   */
+  public void setScrollBlocked(boolean scrollBlocked) {
+    this.scrollBlocked = scrollBlocked;
+  }
+
+  public boolean isScrollBlocked() {
+    return scrollBlocked;
   }
 }

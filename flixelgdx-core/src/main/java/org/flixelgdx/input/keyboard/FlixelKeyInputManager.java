@@ -261,6 +261,24 @@ public class FlixelKeyInputManager implements FlixelInputManager, FlixelKeyboard
   /**
    * Returns whether at least one of the given keys is currently pressed.
    *
+   * @param keys The keys to check.
+   * @return {@code true} if any key in the given list is pressed and input is enabled.
+   */
+  public boolean anyPressed(int... keys) {
+    if (!enabled || keys == null) {
+      return false;
+    }
+    for (int key : keys) {
+      if (pressed(key)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Returns whether at least one of the given keys is currently pressed.
+   *
    * @param k1 The first key code to check.
    * @param k2 The second key code to check.
    * @return {@code true} if any key in the given list is pressed and input is enabled.
@@ -324,24 +342,6 @@ public class FlixelKeyInputManager implements FlixelInputManager, FlixelKeyboard
   }
 
   /**
-   * Returns whether at least one of the given keys is currently pressed.
-   *
-   * @param keys The keys to check.
-   * @return {@code true} if any key in the given list is pressed and input is enabled.
-   */
-  public boolean anyPressed(int... keys) {
-    if (!enabled || keys == null) {
-      return false;
-    }
-    for (int key : keys) {
-      if (pressed(key)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /**
    * Returns whether at least one of the given keys was just pressed this frame.
    *
    * @param k1 The first key code to check.
@@ -349,6 +349,24 @@ public class FlixelKeyInputManager implements FlixelInputManager, FlixelKeyboard
    */
   public boolean anyJustPressed(int k1) {
     return enabled && justPressed(k1);
+  }
+
+  /**
+   * Returns whether at least one of the given keys was just pressed this frame.
+   *
+   * @param keys The keys to check.
+   * @return {@code true} if any key in the given list was just pressed and input is enabled.
+   */
+  public boolean anyJustPressed(int... keys) {
+    if (!enabled || keys == null) {
+      return false;
+    }
+    for (int key : keys) {
+      if (justPressed(key)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /**
@@ -429,24 +447,6 @@ public class FlixelKeyInputManager implements FlixelInputManager, FlixelKeyboard
   }
 
   /**
-   * Returns whether at least one of the given keys was just pressed this frame.
-   *
-   * @param keys The keys to check.
-   * @return {@code true} if any key in the given list was just pressed and input is enabled.
-   */
-  public boolean anyJustPressed(int... keys) {
-    if (!enabled || keys == null) {
-      return false;
-    }
-    for (int key : keys) {
-      if (justPressed(key)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /**
    * Returns whether at least one of the given keys was just released this frame.
    *
    * @param k1 The first key code to check.
@@ -454,6 +454,24 @@ public class FlixelKeyInputManager implements FlixelInputManager, FlixelKeyboard
    */
   public boolean anyJustReleased(int k1) {
     return enabled && justReleased(k1);
+  }
+
+  /**
+   * Returns whether at least one of the given keys was just released this frame.
+   *
+   * @param keys The keys to check.
+   * @return {@code true} if any key in the given list was just released and input is enabled.
+   */
+  public boolean anyJustReleased(int... keys) {
+    if (!enabled || keys == null) {
+      return false;
+    }
+    for (int key : keys) {
+      if (justReleased(key)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /**
@@ -522,24 +540,6 @@ public class FlixelKeyInputManager implements FlixelInputManager, FlixelKeyboard
     return enabled
         && (justReleased(k1) || justReleased(k2) || justReleased(k3) || justReleased(k4) || justReleased(k5)
             || justReleased(k6));
-  }
-
-  /**
-   * Returns whether at least one of the given keys was just released this frame.
-   *
-   * @param keys The keys to check.
-   * @return {@code true} if any key in the given list was just released and input is enabled.
-   */
-  public boolean anyJustReleased(int... keys) {
-    if (!enabled || keys == null) {
-      return false;
-    }
-    for (int key : keys) {
-      if (justReleased(key)) {
-        return true;
-      }
-    }
-    return false;
   }
 
   /**

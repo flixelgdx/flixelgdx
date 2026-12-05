@@ -75,6 +75,8 @@ public final class FlixelAlign {
   /** Aligned to the bottom-right corner. */
   public static final int BOTTOM_RIGHT = BOTTOM | RIGHT;
 
+  private FlixelAlign() {}
+
   /**
    * Reports whether the given alignment includes the left edge.
    *
@@ -136,6 +138,4 @@ public final class FlixelAlign {
   public static boolean isCenterVertical(int align) {
     return (align & (TOP | BOTTOM)) == 0;
   }
-
-  private FlixelAlign() {}
 }

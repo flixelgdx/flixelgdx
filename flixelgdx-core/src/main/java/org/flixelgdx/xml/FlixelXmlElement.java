@@ -70,30 +70,6 @@ public final class FlixelXmlElement {
     children.add(child);
   }
 
-  void setText(@Nullable String text) {
-    this.text = text;
-  }
-
-  /**
-   * Returns this element's tag name.
-   *
-   * @return The XML tag name of this element; never {@code null}.
-   */
-  @NotNull
-  public String getName() {
-    return name;
-  }
-
-  /**
-   * Returns this element's text content, or {@code null} when it has none.
-   *
-   * @return The text content of this element, or {@code null} if it has no text.
-   */
-  @Nullable
-  public String getText() {
-    return text;
-  }
-
   /**
    * Returns the number of direct child elements.
    *
@@ -202,5 +178,29 @@ public final class FlixelXmlElement {
    */
   public boolean hasAttribute(@NotNull String key) {
     return attributes.containsKey(key);
+  }
+
+  void setText(@Nullable String text) {
+    this.text = text;
+  }
+
+  /**
+   * Returns this element's tag name.
+   *
+   * @return The XML tag name of this element; never {@code null}.
+   */
+  @NotNull
+  public String getName() {
+    return name;
+  }
+
+  /**
+   * Returns this element's text content, or {@code null} when it has none.
+   *
+   * @return The text content of this element, or {@code null} if it has no text.
+   */
+  @Nullable
+  public String getText() {
+    return text;
   }
 }

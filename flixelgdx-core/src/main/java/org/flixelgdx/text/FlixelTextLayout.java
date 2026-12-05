@@ -261,24 +261,6 @@ public final class FlixelTextLayout {
   }
 
   /**
-   * Returns the laid-out text width in game pixels.
-   *
-   * @return The total width of the laid-out text block in game pixels.
-   */
-  public float getWidth() {
-    return width;
-  }
-
-  /**
-   * Returns the laid-out text height in game pixels.
-   *
-   * @return The total height of the laid-out text block in game pixels.
-   */
-  public float getHeight() {
-    return height;
-  }
-
-  /**
    * Returns the caret x position immediately before a character, in game pixels from the text
    * block's left edge.
    *
@@ -299,24 +281,6 @@ public final class FlixelTextLayout {
    */
   public int getCharLine(int index) {
     return charLine.get(index);
-  }
-
-  /**
-   * Returns the number of laid-out lines.
-   *
-   * @return The line count; always at least {@code 1}, even for empty text.
-   */
-  public int getLineCount() {
-    return lineCount;
-  }
-
-  /**
-   * Returns the distance between two consecutive line tops.
-   *
-   * @return The line height in game pixels.
-   */
-  public float getLineHeight() {
-    return lineHeight;
   }
 
   /**
@@ -416,5 +380,41 @@ public final class FlixelTextLayout {
   private static float spaceAdvanceAt(@NotNull FlixelFont font, float scale, float letterSpacing) {
     FlixelGlyph space = font.getGlyph(' ');
     return (space != null ? space.xAdvance * scale : 0f) + letterSpacing;
+  }
+
+  /**
+   * Returns the laid-out text width in game pixels.
+   *
+   * @return The total width of the laid-out text block in game pixels.
+   */
+  public float getWidth() {
+    return width;
+  }
+
+  /**
+   * Returns the laid-out text height in game pixels.
+   *
+   * @return The total height of the laid-out text block in game pixels.
+   */
+  public float getHeight() {
+    return height;
+  }
+
+  /**
+   * Returns the number of laid-out lines.
+   *
+   * @return The line count; always at least {@code 1}, even for empty text.
+   */
+  public int getLineCount() {
+    return lineCount;
+  }
+
+  /**
+   * Returns the distance between two consecutive line tops.
+   *
+   * @return The line height in game pixels.
+   */
+  public float getLineHeight() {
+    return lineHeight;
   }
 }

@@ -37,6 +37,8 @@ import org.flixelgdx.FlixelState;
  */
 public final class FlixelSignalData {
 
+  private FlixelSignalData() {}
+
   /**
    * Mutable carrier for per-frame update data. Reuse the same instance across frames to
    * avoid GC pressure. Do NOT store a reference to this object; read values during the
@@ -101,6 +103,4 @@ public final class FlixelSignalData {
     /** Shared data dispatched when the game loop is resumed. */
     public static final GamePausedSignalData RESUMED = new GamePausedSignalData(false);
   }
-
-  private FlixelSignalData() {}
 }

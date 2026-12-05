@@ -206,6 +206,15 @@ public final class FlixelGpuShaderProgram implements FlixelShaderProgram {
   }
 
   /**
+   * Returns whether the fragment output is premultiplied, which decides the blend factors.
+   *
+   * @return {@code true} when the framework's premultiplying entry point is used.
+   */
+  public boolean isPremultiplied() {
+    return fragmentEntry.equals(FlixelWgsl.PREMULTIPLIED_FRAGMENT_ENTRY);
+  }
+
+  /**
    * Returns the id used in pipeline cache keys.
    *
    * @return The shader id.
@@ -232,15 +241,6 @@ public final class FlixelGpuShaderProgram implements FlixelShaderProgram {
   @NotNull
   public String getFragmentEntry() {
     return fragmentEntry;
-  }
-
-  /**
-   * Returns whether the fragment output is premultiplied, which decides the blend factors.
-   *
-   * @return {@code true} when the framework's premultiplying entry point is used.
-   */
-  public boolean isPremultiplied() {
-    return fragmentEntry.equals(FlixelWgsl.PREMULTIPLIED_FRAGMENT_ENTRY);
   }
 
   /**

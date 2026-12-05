@@ -113,6 +113,26 @@ public final class FlixelConfig {
     this.transparentFramebuffer = builder.transparentFramebuffer;
   }
 
+  /**
+   * Returns the render (display) width in pixels, falling back to the design width when none was
+   * set.
+   *
+   * @return The render width to display the game at.
+   */
+  public int getRenderWidth() {
+    return renderWidth > 0 ? renderWidth : width;
+  }
+
+  /**
+   * Returns the render (display) height in pixels, falling back to the design height when none was
+   * set.
+   *
+   * @return The render height to display the game at.
+   */
+  public int getRenderHeight() {
+    return renderHeight > 0 ? renderHeight : height;
+  }
+
   @NotNull
   public String getTitle() {
     return title;
@@ -165,26 +185,6 @@ public final class FlixelConfig {
    */
   public boolean isRenderResolutionEnabled() {
     return renderResolutionEnabled;
-  }
-
-  /**
-   * Returns the render (display) width in pixels, falling back to the design width when none was
-   * set.
-   *
-   * @return The render width to display the game at.
-   */
-  public int getRenderWidth() {
-    return renderWidth > 0 ? renderWidth : width;
-  }
-
-  /**
-   * Returns the render (display) height in pixels, falling back to the design height when none was
-   * set.
-   *
-   * @return The render height to display the game at.
-   */
-  public int getRenderHeight() {
-    return renderHeight > 0 ? renderHeight : height;
   }
 
   /**
@@ -330,42 +330,6 @@ public final class FlixelConfig {
     }
 
     /**
-     * Sets the target update and render framerate.
-     *
-     * @param framerate Frames per second.
-     * @return This builder, for chaining.
-     */
-    @NotNull
-    public Builder framerate(int framerate) {
-      this.framerate = framerate;
-      return this;
-    }
-
-    /**
-     * Controls whether VSync is requested at startup.
-     *
-     * @param vsync {@code true} to cap rendering to the monitor's refresh rate.
-     * @return This builder, for chaining.
-     */
-    @NotNull
-    public Builder vsync(boolean vsync) {
-      this.vsync = vsync;
-      return this;
-    }
-
-    /**
-     * Controls whether the game starts in fullscreen mode.
-     *
-     * @param fullscreen {@code true} to start fullscreen.
-     * @return This builder, for chaining.
-     */
-    @NotNull
-    public Builder fullscreen(boolean fullscreen) {
-      this.fullscreen = fullscreen;
-      return this;
-    }
-
-    /**
      * Sets the resolution the game is displayed at when it starts, with smooth (linear) filtering.
      *
      * <p>A render resolution is <b>on by default</b> at the design size set by
@@ -452,6 +416,52 @@ public final class FlixelConfig {
     }
 
     /**
+     * Builds the immutable {@link FlixelConfig} from the values set on this builder.
+     *
+     * @return A new, immutable config instance.
+     */
+    @NotNull
+    public FlixelConfig build() {
+      return new FlixelConfig(this);
+    }
+
+    /**
+     * Sets the target update and render framerate.
+     *
+     * @param framerate Frames per second.
+     * @return This builder, for chaining.
+     */
+    @NotNull
+    public Builder framerate(int framerate) {
+      this.framerate = framerate;
+      return this;
+    }
+
+    /**
+     * Controls whether VSync is requested at startup.
+     *
+     * @param vsync {@code true} to cap rendering to the monitor's refresh rate.
+     * @return This builder, for chaining.
+     */
+    @NotNull
+    public Builder vsync(boolean vsync) {
+      this.vsync = vsync;
+      return this;
+    }
+
+    /**
+     * Controls whether the game starts in fullscreen mode.
+     *
+     * @param fullscreen {@code true} to start fullscreen.
+     * @return This builder, for chaining.
+     */
+    @NotNull
+    public Builder fullscreen(boolean fullscreen) {
+      this.fullscreen = fullscreen;
+      return this;
+    }
+
+    /**
      * Requests an alpha-capable (transparent) default framebuffer at launch.
      *
      * <p>When {@code true}, the window is created with compositor support so
@@ -492,16 +502,6 @@ public final class FlixelConfig {
     public Builder mode(@Nullable FlixelRuntimeMode mode) {
       this.mode = mode;
       return this;
-    }
-
-    /**
-     * Builds the immutable {@link FlixelConfig} from the values set on this builder.
-     *
-     * @return A new, immutable config instance.
-     */
-    @NotNull
-    public FlixelConfig build() {
-      return new FlixelConfig(this);
     }
   }
 }

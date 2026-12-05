@@ -122,18 +122,6 @@ public class FlixelDebugTabs extends FlixelDebugContainer<FlixelDebugTabs> {
     }
   }
 
-  /**
-   * Sets what runs when the person opens another page.
-   *
-   * @param onChange Receives the position of the opened page, or {@code null} for nothing.
-   * @return These tabs, for chaining.
-   */
-  @NotNull
-  public FlixelDebugTabs onChange(@Nullable IntConsumer onChange) {
-    this.onChange = onChange;
-    return this;
-  }
-
   private void rebuildTitles() {
     FlixelDebugMessageWriter writer = items.begin();
     int n = Math.min(titles.getSize(), getChildCount());
@@ -143,10 +131,6 @@ public class FlixelDebugTabs extends FlixelDebugContainer<FlixelDebugTabs> {
     if (items.end(n)) {
       markDirty(FlixelDebugProtocol.PROP_ITEMS);
     }
-  }
-
-  public int getSelected() {
-    return selected;
   }
 
   /**
@@ -162,5 +146,21 @@ public class FlixelDebugTabs extends FlixelDebugContainer<FlixelDebugTabs> {
       markDirty(FlixelDebugProtocol.PROP_VALUE);
     }
     return this;
+  }
+
+  /**
+   * Sets what runs when the person opens another page.
+   *
+   * @param onChange Receives the position of the opened page, or {@code null} for nothing.
+   * @return These tabs, for chaining.
+   */
+  @NotNull
+  public FlixelDebugTabs onChange(@Nullable IntConsumer onChange) {
+    this.onChange = onChange;
+    return this;
+  }
+
+  public int getSelected() {
+    return selected;
   }
 }

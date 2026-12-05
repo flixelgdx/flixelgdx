@@ -139,6 +139,24 @@ public class FlixelTweenSettings {
     return this;
   }
 
+  /** Removes all tween goals added with {@link #addGoal}. */
+  public void clearGoals() {
+    goals.clear();
+  }
+
+  /**
+   * Visits each registered goal with the given visitor.
+   *
+   * @param visitor The visitor to call for each goal.
+   * @return {@code this} tween settings object for chaining.
+   */
+  public FlixelTweenSettings forEachGoal(FlixelTweenGoalVisitor visitor) {
+    for (FlixelTweenGoal goal : goals) {
+      visitor.visit(goal);
+    }
+    return this;
+  }
+
   /**
    * Sets the duration of how long the tween should last for.
    *
@@ -199,11 +217,6 @@ public class FlixelTweenSettings {
   public FlixelTweenSettings setEase(FlixelEaseFunction ease) {
     this.ease = ease;
     return this;
-  }
-
-  /** Removes all tween goals added with {@link #addGoal}. */
-  public void clearGoals() {
-    goals.clear();
   }
 
   /**
@@ -282,19 +295,6 @@ public class FlixelTweenSettings {
    */
   public FlixelTweenSettings setOnComplete(FlixelTweenCallback onComplete) {
     this.onComplete = onComplete;
-    return this;
-  }
-
-  /**
-   * Visits each registered goal with the given visitor.
-   *
-   * @param visitor The visitor to call for each goal.
-   * @return {@code this} tween settings object for chaining.
-   */
-  public FlixelTweenSettings forEachGoal(FlixelTweenGoalVisitor visitor) {
-    for (FlixelTweenGoal goal : goals) {
-      visitor.visit(goal);
-    }
     return this;
   }
 

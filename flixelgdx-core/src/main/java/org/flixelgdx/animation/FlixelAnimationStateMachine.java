@@ -343,16 +343,6 @@ public class FlixelAnimationStateMachine implements FlixelDestroyable, FlixelUpd
   }
 
   /**
-   * Returns the current logical state, or {@code ""} if {@link #setState} has not run yet.
-   *
-   * @return The current state name, or an empty string if no state has been set yet.
-   */
-  @NotNull
-  public String getState() {
-    return state;
-  }
-
-  /**
    * Returns {@code true} if a state with the given name is registered.
    *
    * @param name The state name to look up.
@@ -360,6 +350,16 @@ public class FlixelAnimationStateMachine implements FlixelDestroyable, FlixelUpd
    */
   public boolean hasState(@NotNull String name) {
     return states.containsKey(name);
+  }
+
+  /**
+   * Returns the current logical state, or {@code ""} if {@link #setState} has not run yet.
+   *
+   * @return The current state name, or an empty string if no state has been set yet.
+   */
+  @NotNull
+  public String getState() {
+    return state;
   }
 
   /**
@@ -397,17 +397,6 @@ public class FlixelAnimationStateMachine implements FlixelDestroyable, FlixelUpd
     }
 
     /**
-     * Sets whether this state's clip loops.
-     *
-     * @param loop {@code true} to loop, {@code false} to play once.
-     * @return This state, for chaining.
-     */
-    public State loop(boolean loop) {
-      this.loop = loop;
-      return this;
-    }
-
-    /**
      * Makes this state automatically transition to {@code target} as soon as its clip finishes. This
      * implies a non-looping clip, so it also sets {@link #loop(boolean) loop} to {@code false}. Pair
      * with {@link #delay(float)} to hold the final frame for a moment before advancing.
@@ -418,6 +407,39 @@ public class FlixelAnimationStateMachine implements FlixelDestroyable, FlixelUpd
     public State autoAdvanceTo(@NotNull String target) {
       this.autoNext = target;
       this.loop = false;
+      return this;
+    }
+
+    /**
+     * Restricts which states may be entered directly from this one. Without any call to this method,
+     * every transition out of this state is allowed; once called, only the listed targets are legal.
+     * May be called more than once to add more targets.
+     *
+     * @param targets The state names reachable from this state.
+     * @return This state, for chaining.
+     */
+    public State allowTo(@NotNull String... targets) {
+      if (allowed == null) {
+        allowed = new FlixelSet<>();
+      }
+      for (String target : targets) {
+        allowed.add(target);
+      }
+      return this;
+    }
+
+    private boolean canTransitionTo(@NotNull String target) {
+      return allowed == null || allowed.contains(target);
+    }
+
+    /**
+     * Sets whether this state's clip loops.
+     *
+     * @param loop {@code true} to loop, {@code false} to play once.
+     * @return This state, for chaining.
+     */
+    public State loop(boolean loop) {
+      this.loop = loop;
       return this;
     }
 
@@ -459,28 +481,6 @@ public class FlixelAnimationStateMachine implements FlixelDestroyable, FlixelUpd
     public State onExit(@NotNull Runnable action) {
       this.onExit = action;
       return this;
-    }
-
-    /**
-     * Restricts which states may be entered directly from this one. Without any call to this method,
-     * every transition out of this state is allowed; once called, only the listed targets are legal.
-     * May be called more than once to add more targets.
-     *
-     * @param targets The state names reachable from this state.
-     * @return This state, for chaining.
-     */
-    public State allowTo(@NotNull String... targets) {
-      if (allowed == null) {
-        allowed = new FlixelSet<>();
-      }
-      for (String target : targets) {
-        allowed.add(target);
-      }
-      return this;
-    }
-
-    private boolean canTransitionTo(@NotNull String target) {
-      return allowed == null || allowed.contains(target);
     }
   }
 }

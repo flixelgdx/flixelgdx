@@ -111,16 +111,6 @@ public final class FlixelFontRegistry {
   private FlixelFontRegistry() {}
 
   /**
-   * Installs the platform's font rasterizer. Called by the backend launcher before startup;
-   * replacing it invalidates nothing that is already baked.
-   *
-   * @param newRasterizer The rasterizer, or {@code null} to leave scalable fonts unavailable.
-   */
-  public static void setRasterizer(@Nullable FlixelFontRasterizer newRasterizer) {
-    rasterizer = newRasterizer;
-  }
-
-  /**
    * Registers a scalable font file under an id, replacing any previous registration and
    * destroying fonts baked from it.
    *
@@ -175,26 +165,6 @@ public final class FlixelFontRegistry {
       ids.add(key);
     }
     return ids;
-  }
-
-  /**
-   * Marks a registered font as the default used by {@link FlixelText} objects that never call
-   * {@code setFont}.
-   *
-   * @param id The id passed to {@link #register}, or {@code null} to fall back to the packaged font.
-   */
-  public static void setDefault(@Nullable String id) {
-    defaultFontId = id;
-  }
-
-  /**
-   * Returns the current default font id, or {@code null} when the packaged font is the default.
-   *
-   * @return The default font ID, or {@code null} if the packaged built-in font is used.
-   */
-  @Nullable
-  public static String getDefault() {
-    return defaultFontId;
   }
 
   /**
@@ -337,5 +307,35 @@ public final class FlixelFontRegistry {
   private static byte @NotNull [] readPackagedResource(@NotNull String path) {
     FlixelFile file = Flixel.files.classpath(path);
     return file.exists() ? file.readBytes() : new byte[0];
+  }
+
+  /**
+   * Installs the platform's font rasterizer. Called by the backend launcher before startup;
+   * replacing it invalidates nothing that is already baked.
+   *
+   * @param newRasterizer The rasterizer, or {@code null} to leave scalable fonts unavailable.
+   */
+  public static void setRasterizer(@Nullable FlixelFontRasterizer newRasterizer) {
+    rasterizer = newRasterizer;
+  }
+
+  /**
+   * Marks a registered font as the default used by {@link FlixelText} objects that never call
+   * {@code setFont}.
+   *
+   * @param id The id passed to {@link #register}, or {@code null} to fall back to the packaged font.
+   */
+  public static void setDefault(@Nullable String id) {
+    defaultFontId = id;
+  }
+
+  /**
+   * Returns the current default font id, or {@code null} when the packaged font is the default.
+   *
+   * @return The default font ID, or {@code null} if the packaged built-in font is used.
+   */
+  @Nullable
+  public static String getDefault() {
+    return defaultFontId;
   }
 }

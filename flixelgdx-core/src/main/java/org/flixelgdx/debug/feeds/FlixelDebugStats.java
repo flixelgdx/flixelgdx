@@ -273,6 +273,15 @@ public class FlixelDebugStats extends FlixelDebugFeedBase {
     this.recvKbps = recvKbps;
   }
 
+  /**
+   * Returns the slot of the oldest valid sample, which is where reading a history in order starts.
+   *
+   * @return A ring index.
+   */
+  public int getHistoryStart() {
+    return historyCount < HISTORY_SIZE ? 0 : historyHead;
+  }
+
   public float getFps() {
     return fps;
   }
@@ -407,15 +416,6 @@ public class FlixelDebugStats extends FlixelDebugFeedBase {
    */
   public int getHistoryHead() {
     return historyHead;
-  }
-
-  /**
-   * Returns the slot of the oldest valid sample, which is where reading a history in order starts.
-   *
-   * @return A ring index.
-   */
-  public int getHistoryStart() {
-    return historyCount < HISTORY_SIZE ? 0 : historyHead;
   }
 
   /**

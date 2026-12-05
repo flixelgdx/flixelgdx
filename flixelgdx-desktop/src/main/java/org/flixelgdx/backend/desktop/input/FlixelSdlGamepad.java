@@ -68,11 +68,6 @@ public class FlixelSdlGamepad implements FlixelGamepad {
     this.productId = SDLGamepad.SDL_GetGamepadProduct(handle) & 0xFFFF;
   }
 
-  /** Returns the SDL joystick instance id this wrapper was opened for. */
-  int getInstanceId() {
-    return instanceId;
-  }
-
   /** Closes the underlying SDL gamepad handle. */
   void close() {
     SDLGamepad.SDL_CloseGamepad(handle);
@@ -145,5 +140,10 @@ public class FlixelSdlGamepad implements FlixelGamepad {
       return 0f;
     }
     return Math.min(v, 1f);
+  }
+
+  /** Returns the SDL joystick instance id this wrapper was opened for. */
+  int getInstanceId() {
+    return instanceId;
   }
 }

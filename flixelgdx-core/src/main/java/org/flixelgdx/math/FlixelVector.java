@@ -87,17 +87,6 @@ public class FlixelVector implements FlixelPoolable {
   }
 
   /**
-   * Creates a vector with the given components.
-   *
-   * @param x The horizontal component.
-   * @param y The vertical component.
-   */
-  public FlixelVector(float x, float y) {
-    this.x = x;
-    this.y = y;
-  }
-
-  /**
    * Creates a vector that copies another's components.
    *
    * @param other The vector to copy.
@@ -106,6 +95,17 @@ public class FlixelVector implements FlixelPoolable {
     this.x = other.x;
     this.y = other.y;
     this.weak = other.weak;
+  }
+
+  /**
+   * Creates a vector with the given components.
+   *
+   * @param x The horizontal component.
+   * @param y The vertical component.
+   */
+  public FlixelVector(float x, float y) {
+    this.x = x;
+    this.y = y;
   }
 
   /**
@@ -171,28 +171,6 @@ public class FlixelVector implements FlixelPoolable {
   }
 
   /**
-   * Sets only the horizontal component.
-   *
-   * @param x The new horizontal component.
-   * @return This vector, for chaining.
-   */
-  public @NotNull FlixelVector setX(float x) {
-    this.x = x;
-    return this;
-  }
-
-  /**
-   * Sets only the vertical component.
-   *
-   * @param y The new vertical component.
-   * @return This vector, for chaining.
-   */
-  public @NotNull FlixelVector setY(float y) {
-    this.y = y;
-    return this;
-  }
-
-  /**
    * Resets both components to zero.
    *
    * @return This vector, for chaining.
@@ -216,6 +194,16 @@ public class FlixelVector implements FlixelPoolable {
   }
 
   /**
+   * Adds another vector to this one.
+   *
+   * @param other The vector to add.
+   * @return This vector, for chaining.
+   */
+  public @NotNull FlixelVector add(@NotNull FlixelVector other) {
+    return add(other.x, other.y);
+  }
+
+  /**
    * Adds the given offsets to this vector.
    *
    * @param dx The amount to add to {@code x}.
@@ -229,13 +217,13 @@ public class FlixelVector implements FlixelPoolable {
   }
 
   /**
-   * Adds another vector to this one.
+   * Subtracts another vector from this one.
    *
-   * @param other The vector to add.
+   * @param other The vector to subtract.
    * @return This vector, for chaining.
    */
-  public @NotNull FlixelVector add(@NotNull FlixelVector other) {
-    return add(other.x, other.y);
+  public @NotNull FlixelVector subtract(@NotNull FlixelVector other) {
+    return subtract(other.x, other.y);
   }
 
   /**
@@ -249,16 +237,6 @@ public class FlixelVector implements FlixelPoolable {
     this.x -= dx;
     this.y -= dy;
     return this;
-  }
-
-  /**
-   * Subtracts another vector from this one.
-   *
-   * @param other The vector to subtract.
-   * @return This vector, for chaining.
-   */
-  public @NotNull FlixelVector subtract(@NotNull FlixelVector other) {
-    return subtract(other.x, other.y);
   }
 
   /**
@@ -421,6 +399,35 @@ public class FlixelVector implements FlixelPoolable {
     }
   }
 
+  @Override
+  public void reset() {
+    x = 0f;
+    y = 0f;
+    weak = false;
+  }
+
+  /**
+   * Sets only the horizontal component.
+   *
+   * @param x The new horizontal component.
+   * @return This vector, for chaining.
+   */
+  public @NotNull FlixelVector setX(float x) {
+    this.x = x;
+    return this;
+  }
+
+  /**
+   * Sets only the vertical component.
+   *
+   * @param y The new vertical component.
+   * @return This vector, for chaining.
+   */
+  public @NotNull FlixelVector setY(float y) {
+    this.y = y;
+    return this;
+  }
+
   /**
    * Reports whether this vector is a weak (auto-recycling) vector.
    *
@@ -428,12 +435,5 @@ public class FlixelVector implements FlixelPoolable {
    */
   public boolean isWeak() {
     return weak;
-  }
-
-  @Override
-  public void reset() {
-    x = 0f;
-    y = 0f;
-    weak = false;
   }
 }

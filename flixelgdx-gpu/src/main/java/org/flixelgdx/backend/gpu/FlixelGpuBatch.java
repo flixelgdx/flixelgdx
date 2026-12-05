@@ -124,8 +124,49 @@ public class FlixelGpuBatch implements FlixelBatch {
   }
 
   @Override
+  public void draw(@NotNull FlixelFrame frame, float width, float height, @NotNull FlixelAffine t) {
+    switchTexture(frame.getTexture());
+    // Transform the four unit-quad corners (0,0)-(width,height) through the affine.
+    float x0 = t.m02;
+    float y0 = t.m12;
+    float x1 = t.m00 * width + t.m02;
+    float y1 = t.m10 * width + t.m12;
+    float x2 = t.m00 * width + t.m01 * height + t.m02;
+    float y2 = t.m10 * width + t.m11 * height + t.m12;
+    float x3 = t.m01 * height + t.m02;
+    float y3 = t.m11 * height + t.m12;
+    pushQuadCorners(x0, y0, x1, y1, x2, y2, x3, y3, frame.getU(), frame.getV(), frame.getU2(), frame.getV2());
+  }
+
+  @Override
+  public void draw(@NotNull FlixelTexture texture, float @NotNull [] vertices, int offset, int count) {
+    int floatsPerQuad = VERTICES_PER_QUAD * FLOATS_PER_VERTEX;
+    int end = offset + count;
+    // The caller's layout already matches this batch's internal one, so whole quads copy directly.
+    for (int i = offset; i + floatsPerQuad <= end; i += floatsPerQuad) {
+      switchTexture(texture);
+      int base = quadCount * floatsPerQuad;
+      System.arraycopy(vertices, i, this.vertices, base, floatsPerQuad);
+      if (uScale != 1f || vScale != 1f) {
+        for (int v = 0; v < VERTICES_PER_QUAD; v++) {
+          int at = base + v * FLOATS_PER_VERTEX;
+          this.vertices[at + 2] *= uScale;
+          this.vertices[at + 3] *= vScale;
+        }
+      }
+      quadCount++;
+    }
+  }
+
+  @Override
   public void draw(@NotNull FlixelTexture texture, float x, float y, float width, float height) {
     draw(texture, x, y, width, height, 0f, 0f, 1f, 1f);
+  }
+
+  @Override
+  public void draw(@NotNull FlixelFrame frame, float x, float y, float width, float height) {
+    switchTexture(frame.getTexture());
+    pushQuad(x, y, x + width, y + height, frame.getU(), frame.getV(), frame.getU2(), frame.getV2());
   }
 
   @Override
@@ -133,12 +174,6 @@ public class FlixelGpuBatch implements FlixelBatch {
       float u, float v, float u2, float v2) {
     switchTexture(texture);
     pushQuad(x, y, x + width, y + height, u, v, u2, v2);
-  }
-
-  @Override
-  public void draw(@NotNull FlixelFrame frame, float x, float y, float width, float height) {
-    switchTexture(frame.getTexture());
-    pushQuad(x, y, x + width, y + height, frame.getU(), frame.getV(), frame.getU2(), frame.getV2());
   }
 
   @Override
@@ -173,41 +208,6 @@ public class FlixelGpuBatch implements FlixelBatch {
     float y3 = py + lx0 * sin + ly1 * cos;
 
     pushQuadCorners(x0, y0, x1, y1, x2, y2, x3, y3, u, v, u2, v2);
-  }
-
-  @Override
-  public void draw(@NotNull FlixelFrame frame, float width, float height, @NotNull FlixelAffine t) {
-    switchTexture(frame.getTexture());
-    // Transform the four unit-quad corners (0,0)-(width,height) through the affine.
-    float x0 = t.m02;
-    float y0 = t.m12;
-    float x1 = t.m00 * width + t.m02;
-    float y1 = t.m10 * width + t.m12;
-    float x2 = t.m00 * width + t.m01 * height + t.m02;
-    float y2 = t.m10 * width + t.m11 * height + t.m12;
-    float x3 = t.m01 * height + t.m02;
-    float y3 = t.m11 * height + t.m12;
-    pushQuadCorners(x0, y0, x1, y1, x2, y2, x3, y3, frame.getU(), frame.getV(), frame.getU2(), frame.getV2());
-  }
-
-  @Override
-  public void draw(@NotNull FlixelTexture texture, float @NotNull [] vertices, int offset, int count) {
-    int floatsPerQuad = VERTICES_PER_QUAD * FLOATS_PER_VERTEX;
-    int end = offset + count;
-    // The caller's layout already matches this batch's internal one, so whole quads copy directly.
-    for (int i = offset; i + floatsPerQuad <= end; i += floatsPerQuad) {
-      switchTexture(texture);
-      int base = quadCount * floatsPerQuad;
-      System.arraycopy(vertices, i, this.vertices, base, floatsPerQuad);
-      if (uScale != 1f || vScale != 1f) {
-        for (int v = 0; v < VERTICES_PER_QUAD; v++) {
-          int at = base + v * FLOATS_PER_VERTEX;
-          this.vertices[at + 2] *= uScale;
-          this.vertices[at + 3] *= vScale;
-        }
-      }
-      quadCount++;
-    }
   }
 
   private void switchTexture(@NotNull FlixelTexture texture) {

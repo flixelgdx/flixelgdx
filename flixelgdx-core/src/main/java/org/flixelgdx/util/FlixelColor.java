@@ -410,10 +410,6 @@ public class FlixelColor {
     b = tb + m;
   }
 
-  public float getRed() {
-    return r;
-  }
-
   /**
    * Sets the red component from a whole number in {@code [0, 255]}.
    *
@@ -432,10 +428,6 @@ public class FlixelColor {
     this.r = clamp(r);
   }
 
-  public float getGreen() {
-    return g;
-  }
-
   /**
    * Sets the green component from a whole number in {@code [0, 255]}.
    *
@@ -452,10 +444,6 @@ public class FlixelColor {
    */
   public void setGreen(float g) {
     this.g = clamp(g);
-  }
-
-  public float getBlue() {
-    return b;
   }
 
   /**
@@ -477,20 +465,32 @@ public class FlixelColor {
   }
 
   /**
-   * Returns the alpha component, where {@code 0} is fully transparent and {@code 1} is fully opaque.
-   *
-   * @return The alpha component in {@code [0, 1]}.
-   */
-  public float getAlpha() {
-    return a;
-  }
-
-  /**
    * Sets the alpha component, where {@code 0} is fully transparent and {@code 1} is fully opaque.
    *
    * @param a The alpha component in {@code [0, 1]}; values outside that range are clamped.
    */
   public void setAlpha(float a) {
     this.a = clamp(a);
+  }
+
+  public float getRed() {
+    return r;
+  }
+
+  public float getGreen() {
+    return g;
+  }
+
+  public float getBlue() {
+    return b;
+  }
+
+  /**
+   * Returns the alpha component, where {@code 0} is fully transparent and {@code 1} is fully opaque.
+   *
+   * @return The alpha component in {@code [0, 1]}.
+   */
+  public float getAlpha() {
+    return a;
   }
 }

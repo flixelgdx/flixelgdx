@@ -257,32 +257,12 @@ public class FlixelDebugPanel {
   }
 
   /**
-   * Returns whether the whole tree has to be sent, because the panel was just opened or widgets were added or
-   * removed.
-   *
-   * @return {@code true} when {@link #writeTree(FlixelDebugMessageWriter)} should be sent next.
-   */
-  public boolean needsTree() {
-    return treeChanged;
-  }
-
-  /**
    * Returns whether any widget has changes for a patch.
    *
    * @return {@code true} when {@link #writePatch(FlixelDebugMessageWriter)} has something to write.
    */
   public boolean hasChanges() {
     return dirtyWidgets.getSize() > 0 || pendingWidgets.getSize() > 0;
-  }
-
-  /**
-   * Returns whether the panel handled an event since its last patch, so the patch should go out at once instead of
-   * waiting for the next send slot. That keeps clicks feeling instant.
-   *
-   * @return {@code true} after an event.
-   */
-  public boolean isUrgent() {
-    return urgent;
   }
 
   /**
@@ -405,35 +385,11 @@ public class FlixelDebugPanel {
     treeChanged = true;
   }
 
-  void setOwner(@Nullable FlixelDebugPanels owner) {
-    this.owner = owner;
-  }
-
   private void logError(String what, RuntimeException e) {
     if (!errorLogged) {
       errorLogged = true;
       Flixel.log.tagged("Debugger/Panels").error("The debug panel '{}' failed while {}: {}", id, what, e.toString());
     }
-  }
-
-  @NotNull
-  public String getId() {
-    return id;
-  }
-
-  @NotNull
-  public String getTitle() {
-    return title;
-  }
-
-  /**
-   * Returns the root widget of this panel.
-   *
-   * @return The content, or {@code null} before {@link #setContent(FlixelDebugWidget)}.
-   */
-  @Nullable
-  public FlixelDebugWidget<?> getContent() {
-    return content;
   }
 
   /**
@@ -457,6 +413,60 @@ public class FlixelDebugPanel {
       content.attach(this);
     }
     treeChanged = true;
+  }
+
+  /**
+   * Returns the debug manager this panel is registered in, which gives access to every feed.
+   *
+   * @return The manager, or {@code null} while the panel is not registered.
+   */
+  @Nullable
+  public FlixelDebugManager getManager() {
+    return owner != null ? owner.getManager() : null;
+  }
+
+  /**
+   * Returns whether the whole tree has to be sent, because the panel was just opened or widgets were added or
+   * removed.
+   *
+   * @return {@code true} when {@link #writeTree(FlixelDebugMessageWriter)} should be sent next.
+   */
+  public boolean needsTree() {
+    return treeChanged;
+  }
+
+  /**
+   * Returns whether the panel handled an event since its last patch, so the patch should go out at once instead of
+   * waiting for the next send slot. That keeps clicks feeling instant.
+   *
+   * @return {@code true} after an event.
+   */
+  public boolean isUrgent() {
+    return urgent;
+  }
+
+  void setOwner(@Nullable FlixelDebugPanels owner) {
+    this.owner = owner;
+  }
+
+  @NotNull
+  public String getId() {
+    return id;
+  }
+
+  @NotNull
+  public String getTitle() {
+    return title;
+  }
+
+  /**
+   * Returns the root widget of this panel.
+   *
+   * @return The content, or {@code null} before {@link #setContent(FlixelDebugWidget)}.
+   */
+  @Nullable
+  public FlixelDebugWidget<?> getContent() {
+    return content;
   }
 
   /**
@@ -532,15 +542,5 @@ public class FlixelDebugPanel {
   @Nullable
   public FlixelDebugPanels getOwner() {
     return owner;
-  }
-
-  /**
-   * Returns the debug manager this panel is registered in, which gives access to every feed.
-   *
-   * @return The manager, or {@code null} while the panel is not registered.
-   */
-  @Nullable
-  public FlixelDebugManager getManager() {
-    return owner != null ? owner.getManager() : null;
   }
 }

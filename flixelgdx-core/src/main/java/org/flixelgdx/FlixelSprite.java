@@ -277,15 +277,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
   }
 
   /**
-   * Called by {@link FlixelAnimationController} when the displayed keyframe changes.
-   *
-   * @param frame The frame to draw, or {@code null} to leave static graphic unchanged.
-   */
-  public void setCurrentFrameForAnimation(@Nullable FlixelFrame frame) {
-    currentFrame = frame;
-  }
-
-  /**
    * Clears the active Sparrow / atlas / animation display frame. {@link #draw} will draw nothing
    * until a frame is set again (e.g. by {@link FlixelAnimationController} or {@link #applySparrowAtlas}).
    */
@@ -314,6 +305,16 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
   }
 
   /**
+   * Loads a graphic from a {@link FlixelGraphic}.
+   *
+   * @param g The {@link FlixelGraphic} to load.
+   * @return {@code this} sprite for chaining.
+   */
+  public FlixelSprite loadGraphic(FlixelGraphic g) {
+    return loadGraphic(g, g.getTexture().getWidth(), g.getTexture().getHeight());
+  }
+
+  /**
    * Loads a texture from a file handle and automatically resizes {@code this} sprite.
    *
    * @param file A handle to the {@code .png} to load onto {@code this} sprite. Must not be {@code null}.
@@ -324,6 +325,17 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
     FlixelGraphic g = Flixel.assets.<FlixelGraphic>get(file.getPath()).retain().get();
     FlixelTexture t = g.getTexture();
     return loadGraphic(g, frameWidth, t.getHeight());
+  }
+
+  /**
+   * Loads a graphic from a {@link FlixelGraphic}.
+   *
+   * @param g The {@link FlixelGraphic} to load.
+   * @param frameWidth The width of the graphic.
+   * @return {@code this} sprite for chaining.
+   */
+  public FlixelSprite loadGraphic(FlixelGraphic g, int frameWidth) {
+    return loadGraphic(g, frameWidth, g.getTexture().getHeight());
   }
 
   /**
@@ -367,27 +379,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
     updateHitbox(frameWidth, frameHeight);
     setAntialiasing(antialiasing);
     return this;
-  }
-
-  /**
-   * Loads a graphic from a {@link FlixelGraphic}.
-   *
-   * @param g The {@link FlixelGraphic} to load.
-   * @return {@code this} sprite for chaining.
-   */
-  public FlixelSprite loadGraphic(FlixelGraphic g) {
-    return loadGraphic(g, g.getTexture().getWidth(), g.getTexture().getHeight());
-  }
-
-  /**
-   * Loads a graphic from a {@link FlixelGraphic}.
-   *
-   * @param g The {@link FlixelGraphic} to load.
-   * @param frameWidth The width of the graphic.
-   * @return {@code this} sprite for chaining.
-   */
-  public FlixelSprite loadGraphic(FlixelGraphic g, int frameWidth) {
-    return loadGraphic(g, frameWidth, g.getTexture().getHeight());
   }
 
   /**
@@ -923,18 +914,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
   }
 
   /**
-   * Returns the {@link FlixelGraphic} currently loaded onto this sprite, or {@code null} if no
-   * graphic has been loaded. The graphic is reference-counted; do not call {@link FlixelGraphic#release()}
-   * on the returned instance unless you called {@link FlixelGraphic#retain()} on it yourself.
-   *
-   * @return The active graphic, or {@code null}.
-   */
-  @Nullable
-  public FlixelGraphic getGraphic() {
-    return graphic;
-  }
-
-  /**
    * Returns the backing {@link FlixelTexture} of the current frame, or {@code null} if no frame is
    * loaded. The texture is owned by the sprite's {@link FlixelGraphic}; do not destroy it directly.
    *
@@ -942,14 +921,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
    */
   public FlixelTexture getTexture() {
     return currentFrame != null ? currentFrame.getTexture() : null;
-  }
-
-  public float getScaleX() {
-    return scaleX;
-  }
-
-  public float getScaleY() {
-    return scaleY;
   }
 
   /**
@@ -975,22 +946,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
   public void setScale(float scaleX, float scaleY) {
     this.scaleX = scaleX;
     this.scaleY = scaleY;
-  }
-
-  public void setScaleX(float scaleX) {
-    this.scaleX = scaleX;
-  }
-
-  public void setScaleY(float scaleY) {
-    this.scaleY = scaleY;
-  }
-
-  public float getOriginX() {
-    return originX;
-  }
-
-  public float getOriginY() {
-    return originY;
   }
 
   /**
@@ -1024,22 +979,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
     originY = (fh > 0f ? fh : getHeight()) / 2f;
   }
 
-  public float getOffsetX() {
-    return offsetX;
-  }
-
-  public void setOffsetX(float offsetX) {
-    this.offsetX = offsetX;
-  }
-
-  public float getOffsetY() {
-    return offsetY;
-  }
-
-  public void setOffsetY(float offsetY) {
-    this.offsetY = offsetY;
-  }
-
   /**
    * Sets both graphic offset components at once.
    *
@@ -1058,15 +997,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
 
   @Override
   public boolean isAntialiasing() {
-    return antialiasing;
-  }
-
-  /**
-   * Returns whether linear texture filtering (antialiasing) is enabled for this sprite.
-   *
-   * @return {@code true} if antialiasing is enabled for this sprite.
-   */
-  public boolean getAntialiasing() {
     return antialiasing;
   }
 
@@ -1097,39 +1027,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
    */
   public float getAlpha() {
     return color.getAlpha();
-  }
-
-  /**
-   * Returns the current facing direction. The value is one of the {@link FlixelDirectionFlags}
-   * constants; default is {@link FlixelDirectionFlags#RIGHT}.
-   *
-   * @return Current facing direction flag.
-   */
-  public int getFacing() {
-    return facing;
-  }
-
-  /**
-   * Sets the direction this sprite faces. When set to {@link FlixelDirectionFlags#LEFT}, the draw
-   * pipeline automatically mirrors the graphic on the X axis as if {@link #flipX} were {@code true},
-   * so directional characters do not need a manual flip on every direction change. {@link #flipX}
-   * and {@link #flipY} stack on top of this for additional control.
-   *
-   * @param facing A {@link FlixelDirectionFlags} constant; typically {@link FlixelDirectionFlags#LEFT}
-   *     or {@link FlixelDirectionFlags#RIGHT}.
-   */
-  public void setFacing(int facing) {
-    this.facing = facing;
-  }
-
-  /**
-   * Returns the current blend mode. Never {@code null}: defaults to {@link FlixelBlendMode#NORMAL}.
-   *
-   * @return The active blend mode.
-   */
-  @NotNull
-  public FlixelBlendMode getBlendMode() {
-    return blendMode;
   }
 
   /**
@@ -1221,30 +1118,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
     flipY ^= y;
   }
 
-  public boolean isFlipX() {
-    return flipX;
-  }
-
-  public boolean getFlipX() {
-    return flipX;
-  }
-
-  public void setFlipX(boolean flipX) {
-    this.flipX = flipX;
-  }
-
-  public boolean isFlipY() {
-    return flipY;
-  }
-
-  public boolean getFlipY() {
-    return flipY;
-  }
-
-  public void setFlipY(boolean flipY) {
-    this.flipY = flipY;
-  }
-
   /**
    * Replaces the currently displayed frame directly, bypassing the frame grid and animation
    * system. Useful for one-off sprites that source a frame from an existing atlas without going
@@ -1259,14 +1132,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
     if (region != null) {
       setOriginCenter();
     }
-  }
-
-  public FlixelFrame getFrame() {
-    return currentFrame;
-  }
-
-  public FlixelFrame getRegion() {
-    return currentFrame;
   }
 
   /**
@@ -1285,22 +1150,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
    */
   public int getRegionHeight() {
     return currentFrame != null ? currentFrame.getRegionHeight() : 0;
-  }
-
-  public FlixelArray<FlixelFrame> getAtlasRegions() {
-    return atlasFrames;
-  }
-
-  public @Nullable FlixelFrame getCurrentFrame() {
-    return currentFrame;
-  }
-
-  public FlixelFrame[][] getFrames() {
-    return frames;
-  }
-
-  public boolean isClipRectEnabled() {
-    return clipRectEnabled;
   }
 
   /**
@@ -1342,14 +1191,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
     clipRectEnabled = false;
   }
 
-  public float getClipRectX() {
-    return clipRectX;
-  }
-
-  public void setClipRectX(float clipRectX) {
-    this.clipRectX = clipRectX;
-  }
-
   /**
    * Shifts the clip rect X position by the given delta.
    *
@@ -1359,14 +1200,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
     this.clipRectX += clipRectX;
   }
 
-  public float getClipRectY() {
-    return clipRectY;
-  }
-
-  public void setClipRectY(float clipRectY) {
-    this.clipRectY = clipRectY;
-  }
-
   /**
    * Shifts the clip rect Y position by the given delta.
    *
@@ -1374,10 +1207,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
    */
   public void changeClipRectY(float clipRectY) {
     this.clipRectY += clipRectY;
-  }
-
-  public float getClipRectWidth() {
-    return clipRectWidth;
   }
 
   /**
@@ -1398,10 +1227,6 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
     setClipRectWidth(this.clipRectWidth + clipRectWidth);
   }
 
-  public float getClipRectHeight() {
-    return clipRectHeight;
-  }
-
   /**
    * Sets the height of the clip rectangle.
    *
@@ -1418,5 +1243,180 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
    */
   public void changeClipRectHeight(float clipRectHeight) {
     setClipRectHeight(this.clipRectHeight + clipRectHeight);
+  }
+
+  /**
+   * Called by {@link FlixelAnimationController} when the displayed keyframe changes.
+   *
+   * @param frame The frame to draw, or {@code null} to leave static graphic unchanged.
+   */
+  public void setCurrentFrameForAnimation(@Nullable FlixelFrame frame) {
+    currentFrame = frame;
+  }
+
+  /**
+   * Returns the {@link FlixelGraphic} currently loaded onto this sprite, or {@code null} if no
+   * graphic has been loaded. The graphic is reference-counted; do not call {@link FlixelGraphic#release()}
+   * on the returned instance unless you called {@link FlixelGraphic#retain()} on it yourself.
+   *
+   * @return The active graphic, or {@code null}.
+   */
+  @Nullable
+  public FlixelGraphic getGraphic() {
+    return graphic;
+  }
+
+  public float getScaleX() {
+    return scaleX;
+  }
+
+  public float getScaleY() {
+    return scaleY;
+  }
+
+  public void setScaleX(float scaleX) {
+    this.scaleX = scaleX;
+  }
+
+  public void setScaleY(float scaleY) {
+    this.scaleY = scaleY;
+  }
+
+  public float getOriginX() {
+    return originX;
+  }
+
+  public float getOriginY() {
+    return originY;
+  }
+
+  public float getOffsetX() {
+    return offsetX;
+  }
+
+  public void setOffsetX(float offsetX) {
+    this.offsetX = offsetX;
+  }
+
+  public float getOffsetY() {
+    return offsetY;
+  }
+
+  public void setOffsetY(float offsetY) {
+    this.offsetY = offsetY;
+  }
+
+  /**
+   * Returns whether linear texture filtering (antialiasing) is enabled for this sprite.
+   *
+   * @return {@code true} if antialiasing is enabled for this sprite.
+   */
+  public boolean getAntialiasing() {
+    return antialiasing;
+  }
+
+  /**
+   * Returns the current facing direction. The value is one of the {@link FlixelDirectionFlags}
+   * constants; default is {@link FlixelDirectionFlags#RIGHT}.
+   *
+   * @return Current facing direction flag.
+   */
+  public int getFacing() {
+    return facing;
+  }
+
+  /**
+   * Sets the direction this sprite faces. When set to {@link FlixelDirectionFlags#LEFT}, the draw
+   * pipeline automatically mirrors the graphic on the X axis as if {@link #flipX} were {@code true},
+   * so directional characters do not need a manual flip on every direction change. {@link #flipX}
+   * and {@link #flipY} stack on top of this for additional control.
+   *
+   * @param facing A {@link FlixelDirectionFlags} constant; typically {@link FlixelDirectionFlags#LEFT}
+   *     or {@link FlixelDirectionFlags#RIGHT}.
+   */
+  public void setFacing(int facing) {
+    this.facing = facing;
+  }
+
+  /**
+   * Returns the current blend mode. Never {@code null}: defaults to {@link FlixelBlendMode#NORMAL}.
+   *
+   * @return The active blend mode.
+   */
+  @NotNull
+  public FlixelBlendMode getBlendMode() {
+    return blendMode;
+  }
+
+  public boolean isFlipX() {
+    return flipX;
+  }
+
+  public boolean getFlipX() {
+    return flipX;
+  }
+
+  public void setFlipX(boolean flipX) {
+    this.flipX = flipX;
+  }
+
+  public boolean isFlipY() {
+    return flipY;
+  }
+
+  public boolean getFlipY() {
+    return flipY;
+  }
+
+  public void setFlipY(boolean flipY) {
+    this.flipY = flipY;
+  }
+
+  public FlixelFrame getFrame() {
+    return currentFrame;
+  }
+
+  public FlixelFrame getRegion() {
+    return currentFrame;
+  }
+
+  public FlixelArray<FlixelFrame> getAtlasRegions() {
+    return atlasFrames;
+  }
+
+  public @Nullable FlixelFrame getCurrentFrame() {
+    return currentFrame;
+  }
+
+  public FlixelFrame[][] getFrames() {
+    return frames;
+  }
+
+  public boolean isClipRectEnabled() {
+    return clipRectEnabled;
+  }
+
+  public float getClipRectX() {
+    return clipRectX;
+  }
+
+  public void setClipRectX(float clipRectX) {
+    this.clipRectX = clipRectX;
+  }
+
+  public float getClipRectY() {
+    return clipRectY;
+  }
+
+  public void setClipRectY(float clipRectY) {
+    this.clipRectY = clipRectY;
+  }
+
+  public float getClipRectWidth() {
+    return clipRectWidth;
+  }
+
+  public float getClipRectHeight() {
+    return clipRectHeight;
   }
 }

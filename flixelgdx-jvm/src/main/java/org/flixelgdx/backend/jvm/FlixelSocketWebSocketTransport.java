@@ -597,15 +597,6 @@ public class FlixelSocketWebSocketTransport implements FlixelDebugTransport {
   }
 
   /**
-   * Returns the time to wait between connection attempts.
-   *
-   * @return The delay in milliseconds.
-   */
-  public int getReconnectMillis() {
-    return reconnectMillis;
-  }
-
-  /**
    * Sets the time to wait between connection attempts. Call it before {@link #open(String, int)}; the default is
    * {@link FlixelDebugProtocol#RECONNECT_MILLIS}.
    *
@@ -636,6 +627,15 @@ public class FlixelSocketWebSocketTransport implements FlixelDebugTransport {
     synchronized (lock) {
       return droppedOut;
     }
+  }
+
+  /**
+   * Returns the time to wait between connection attempts.
+   *
+   * @return The delay in milliseconds.
+   */
+  public int getReconnectMillis() {
+    return reconnectMillis;
   }
 
   /** One live socket with its streams and per-connection state. */

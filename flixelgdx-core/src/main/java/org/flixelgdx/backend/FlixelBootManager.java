@@ -84,6 +84,11 @@ public class FlixelBootManager {
     afterStart.add(runnable);
   }
 
+  /** Marks the boot sequence as complete. Called internally by {@link Flixel#start}. */
+  public void markInitialized() {
+    initialized = true;
+  }
+
   /**
    * Returns the registered before-start callbacks. Called internally by {@link Flixel#start}.
    *
@@ -102,11 +107,6 @@ public class FlixelBootManager {
   @NotNull
   public FlixelArray<Runnable> getAfterStart() {
     return afterStart;
-  }
-
-  /** Marks the boot sequence as complete. Called internally by {@link Flixel#start}. */
-  public void markInitialized() {
-    initialized = true;
   }
 
   /**

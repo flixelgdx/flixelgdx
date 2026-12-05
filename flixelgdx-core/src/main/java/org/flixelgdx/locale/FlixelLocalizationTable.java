@@ -291,6 +291,15 @@ public final class FlixelLocalizationTable {
   }
 
   /**
+   * Returns how many plain strings this table holds, not counting plural entries.
+   *
+   * @return The number of plain keys.
+   */
+  public int getSize() {
+    return entries.getSize();
+  }
+
+  /**
    * Returns the normalized language tag this table belongs to.
    *
    * @return The tag, such as {@code "pt-BR"}.
@@ -298,14 +307,5 @@ public final class FlixelLocalizationTable {
   @NotNull
   public String getTag() {
     return tag;
-  }
-
-  /**
-   * Returns how many plain strings this table holds, not counting plural entries.
-   *
-   * @return The number of plain keys.
-   */
-  public int getSize() {
-    return entries.getSize();
   }
 }

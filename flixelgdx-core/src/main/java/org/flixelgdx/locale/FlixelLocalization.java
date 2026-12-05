@@ -306,6 +306,21 @@ public class FlixelLocalization {
   }
 
   /**
+   * Writes the translated text for {@code key} into {@code out} with every placeholder filled in.
+   *
+   * <p>This overload allocates an array on every call; prefer the fixed overloads in per-frame code.
+   *
+   * @param out The buffer to write into. It is cleared first.
+   * @param key The key to look up.
+   * @param args The values for {@code {0}}, {@code {1}}, and so on.
+   * @return {@code out}, for passing straight to a text object.
+   */
+  @NotNull
+  public FlixelString format(@NotNull FlixelString out, @NotNull String key, @Nullable CharSequence... args) {
+    return out.setFormat(get(key), args);
+  }
+
+  /**
    * Writes the translated text for {@code key} into {@code out} with {@code {0}} and {@code {1}} filled in.
    *
    * @param out The buffer to write into. It is cleared first.
@@ -338,21 +353,6 @@ public class FlixelLocalization {
       @Nullable CharSequence a1,
       @Nullable CharSequence a2) {
     return out.setFormat(get(key), a0, a1, a2);
-  }
-
-  /**
-   * Writes the translated text for {@code key} into {@code out} with every placeholder filled in.
-   *
-   * <p>This overload allocates an array on every call; prefer the fixed overloads in per-frame code.
-   *
-   * @param out The buffer to write into. It is cleared first.
-   * @param key The key to look up.
-   * @param args The values for {@code {0}}, {@code {1}}, and so on.
-   * @return {@code out}, for passing straight to a text object.
-   */
-  @NotNull
-  public FlixelString format(@NotNull FlixelString out, @NotNull String key, @Nullable CharSequence... args) {
-    return out.setFormat(get(key), args);
   }
 
   /**
@@ -395,24 +395,6 @@ public class FlixelLocalization {
   }
 
   /**
-   * Writes the plural form of {@code key} into {@code out}, with the count in {@code {0}} and the other values after it.
-   *
-   * @param out The buffer to write into. It is cleared first.
-   * @param key The key of the plural entry.
-   * @param count The number that picks the form. It is also written into {@code {0}}.
-   * @param a1 The value for {@code {1}}.
-   * @param a2 The value for {@code {2}}.
-   * @return {@code out}, for passing straight to a text object.
-   * @see #plural(FlixelString, String, long)
-   */
-  @NotNull
-  public FlixelString plural(
-      @NotNull FlixelString out, @NotNull String key, long count, @Nullable CharSequence a1,
-      @Nullable CharSequence a2) {
-    return out.setFormat(pluralText(key, count), countText.set(count), a1, a2);
-  }
-
-  /**
    * Writes the plural form of {@code key} into {@code out}, with the count in {@code {0}} and every other value after it.
    *
    * <p>This overload allocates an array on every call; prefer the fixed overloads in per-frame code.
@@ -434,6 +416,24 @@ public class FlixelLocalization {
       System.arraycopy(args, 0, all, 1, extra);
     }
     return out.setFormat(pluralText(key, count), all);
+  }
+
+  /**
+   * Writes the plural form of {@code key} into {@code out}, with the count in {@code {0}} and the other values after it.
+   *
+   * @param out The buffer to write into. It is cleared first.
+   * @param key The key of the plural entry.
+   * @param count The number that picks the form. It is also written into {@code {0}}.
+   * @param a1 The value for {@code {1}}.
+   * @param a2 The value for {@code {2}}.
+   * @return {@code out}, for passing straight to a text object.
+   * @see #plural(FlixelString, String, long)
+   */
+  @NotNull
+  public FlixelString plural(
+      @NotNull FlixelString out, @NotNull String key, long count, @Nullable CharSequence a1,
+      @Nullable CharSequence a2) {
+    return out.setFormat(pluralText(key, count), countText.set(count), a1, a2);
   }
 
   /**
@@ -544,16 +544,6 @@ public class FlixelLocalization {
   }
 
   /**
-   * Returns the current language tag.
-   *
-   * @return The tag, such as {@code "es"}.
-   */
-  @NotNull
-  public String getLocale() {
-    return locale;
-  }
-
-  /**
    * Switches the language and dispatches {@link #onLocaleChanged} if it actually changed.
    *
    * <p>The language does not need to be loaded yet; tables loaded later join the fallback chain
@@ -570,16 +560,6 @@ public class FlixelLocalization {
     reported.clear();
     rebuildChain();
     onLocaleChanged.dispatch(next);
-  }
-
-  /**
-   * Returns the language searched after the current one runs out.
-   *
-   * @return The fallback tag. Defaults to {@link #DEFAULT_TAG}.
-   */
-  @NotNull
-  public String getFallback() {
-    return fallback;
   }
 
   /**
@@ -636,11 +616,6 @@ public class FlixelLocalization {
     rebuildChainRules();
   }
 
-  @NotNull
-  public FlixelPluralRule getDefaultPluralRule() {
-    return defaultRule;
-  }
-
   /**
    * Sets the plural rule used by language tags that have no registered rule.
    *
@@ -649,6 +624,31 @@ public class FlixelLocalization {
   public void setDefaultPluralRule(@NotNull FlixelPluralRule rule) {
     defaultRule = rule;
     rebuildChainRules();
+  }
+
+  /**
+   * Returns the current language tag.
+   *
+   * @return The tag, such as {@code "es"}.
+   */
+  @NotNull
+  public String getLocale() {
+    return locale;
+  }
+
+  /**
+   * Returns the language searched after the current one runs out.
+   *
+   * @return The fallback tag. Defaults to {@link #DEFAULT_TAG}.
+   */
+  @NotNull
+  public String getFallback() {
+    return fallback;
+  }
+
+  @NotNull
+  public FlixelPluralRule getDefaultPluralRule() {
+    return defaultRule;
   }
 
   public boolean getWarnMissing() {

@@ -281,11 +281,6 @@ public class FlixelAnimateSprite extends FlixelSprite {
     return this;
   }
 
-  @Nullable
-  public FlixelAnimateRig getRig() {
-    return rig;
-  }
-
   /**
    * Routes the controller's per-frame "current keyframe" callback to the right renderer.
    *
@@ -638,5 +633,10 @@ public class FlixelAnimateSprite extends FlixelSprite {
   public void destroy() {
     rig = null;
     super.destroy();
+  }
+
+  @Nullable
+  public FlixelAnimateRig getRig() {
+    return rig;
   }
 }

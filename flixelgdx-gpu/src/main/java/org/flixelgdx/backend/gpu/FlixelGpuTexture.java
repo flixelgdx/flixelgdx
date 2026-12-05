@@ -79,30 +79,6 @@ public class FlixelGpuTexture implements FlixelTexture {
   private boolean compressed;
 
   /**
-   * Creates an empty (transparent) texture.
-   *
-   * @param graphics The renderer that owns the texture.
-   * @param width The width in pixels.
-   * @param height The height in pixels.
-   * @param extraUsage Additional {@code GpuTextureUsage} flags, such as {@code RENDER_ATTACHMENT}.
-   */
-  FlixelGpuTexture(@NotNull FlixelGpuGraphics graphics, int width, int height, long extraUsage) {
-    this.graphics = graphics;
-    this.width = width;
-    this.height = height;
-    this.extraUsage = extraUsage;
-    this.gpuWidth = width;
-    this.gpuHeight = height;
-    this.uScale = 1f;
-    this.vScale = 1f;
-    this.byteSize = (long) width * height * 4L;
-    this.epoch = graphics.getDeviceEpoch();
-    this.texture = graphics.createRawTexture(width, height, GpuTextureFormat.RGBA8_UNORM, 1, extraUsage);
-    this.view = texture.createView(null);
-    this.id = graphics.registerTexture(this);
-  }
-
-  /**
    * Creates a texture and uploads pixels into it.
    *
    * @param graphics The renderer that owns the texture.
@@ -139,6 +115,30 @@ public class FlixelGpuTexture implements FlixelTexture {
     for (int level = 0; level < image.getLevels(); level++) {
       graphics.writeLevel(texture, image, level);
     }
+  }
+
+  /**
+   * Creates an empty (transparent) texture.
+   *
+   * @param graphics The renderer that owns the texture.
+   * @param width The width in pixels.
+   * @param height The height in pixels.
+   * @param extraUsage Additional {@code GpuTextureUsage} flags, such as {@code RENDER_ATTACHMENT}.
+   */
+  FlixelGpuTexture(@NotNull FlixelGpuGraphics graphics, int width, int height, long extraUsage) {
+    this.graphics = graphics;
+    this.width = width;
+    this.height = height;
+    this.extraUsage = extraUsage;
+    this.gpuWidth = width;
+    this.gpuHeight = height;
+    this.uScale = 1f;
+    this.vScale = 1f;
+    this.byteSize = (long) width * height * 4L;
+    this.epoch = graphics.getDeviceEpoch();
+    this.texture = graphics.createRawTexture(width, height, GpuTextureFormat.RGBA8_UNORM, 1, extraUsage);
+    this.view = texture.createView(null);
+    this.id = graphics.registerTexture(this);
   }
 
   @Override
@@ -274,6 +274,26 @@ public class FlixelGpuTexture implements FlixelTexture {
     return format;
   }
 
+  @Override
+  public int getWidth() {
+    return width;
+  }
+
+  @Override
+  public int getHeight() {
+    return height;
+  }
+
+  @Override
+  public boolean isSmooth() {
+    return smooth;
+  }
+
+  @Override
+  public void setSmooth(boolean smooth) {
+    this.smooth = smooth;
+  }
+
   public int getGpuWidth() {
     return gpuWidth;
   }
@@ -315,26 +335,6 @@ public class FlixelGpuTexture implements FlixelTexture {
    */
   public boolean isCompressed() {
     return compressed;
-  }
-
-  @Override
-  public int getWidth() {
-    return width;
-  }
-
-  @Override
-  public int getHeight() {
-    return height;
-  }
-
-  @Override
-  public boolean isSmooth() {
-    return smooth;
-  }
-
-  @Override
-  public void setSmooth(boolean smooth) {
-    this.smooth = smooth;
   }
 
   /**

@@ -187,16 +187,6 @@ public class FlixelAndroidInputDevice extends FlixelBaseInputDevice {
   }
 
   /**
-   * Sets the gamepad provider that receives routed button and axis events. Set this from the
-   * launcher after the provider is created, before the first frame.
-   *
-   * @param provider The gamepad provider, or {@code null} to clear it.
-   */
-  public void setGamepadProvider(@Nullable FlixelAndroidGamepadProvider provider) {
-    this.gamepadProvider = provider;
-  }
-
-  /**
    * Returns a {@link View.OnTouchListener} that posts touch events into the ring buffer.
    * Attach this to the surface view once.
    *
@@ -433,13 +423,13 @@ public class FlixelAndroidInputDevice extends FlixelBaseInputDevice {
   }
 
   @Override
-  public int getY() {
-    return mouseY;
+  public int getX(int pointer) {
+    return (pointer >= 0 && pointer < MAX_POINTERS) ? pointerXs[pointer] : 0;
   }
 
   @Override
-  public int getX(int pointer) {
-    return (pointer >= 0 && pointer < MAX_POINTERS) ? pointerXs[pointer] : 0;
+  public int getY() {
+    return mouseY;
   }
 
   @Override
@@ -566,6 +556,16 @@ public class FlixelAndroidInputDevice extends FlixelBaseInputDevice {
       }
     }
     return false;
+  }
+
+  /**
+   * Sets the gamepad provider that receives routed button and axis events. Set this from the
+   * launcher after the provider is created, before the first frame.
+   *
+   * @param provider The gamepad provider, or {@code null} to clear it.
+   */
+  public void setGamepadProvider(@Nullable FlixelAndroidGamepadProvider provider) {
+    this.gamepadProvider = provider;
   }
 
   @Nullable

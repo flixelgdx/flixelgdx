@@ -208,10 +208,6 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
         + " (" + System.getProperty("os.arch", "?") + "), Java " + System.getProperty("java.version", "?");
   }
 
-  public FlixelLogger getLogger() {
-    return log;
-  }
-
   private static boolean tryStartProcess(ProcessBuilder pb) {
     try {
       pb.redirectError(ProcessBuilder.Redirect.DISCARD);
@@ -355,5 +351,9 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
 
   private boolean isLinux() {
     return OS.contains("linux");
+  }
+
+  public FlixelLogger getLogger() {
+    return log;
   }
 }

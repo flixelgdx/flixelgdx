@@ -93,11 +93,6 @@ public class FlixelSdlWindow implements FlixelWindow {
     cachedY = y;
   }
 
-  /** Returns {@code true} once {@link #close()} has been called, so the runner can exit the loop. */
-  boolean isCloseRequested() {
-    return closeRequested;
-  }
-
   @Override
   public void close() {
     closeRequested = true;
@@ -445,5 +440,10 @@ public class FlixelSdlWindow implements FlixelWindow {
       SDLVideo.SDL_GetWindowSizeInPixels(handle, w, h);
       return wantWidth ? w.get(0) : h.get(0);
     }
+  }
+
+  /** Returns {@code true} once {@link #close()} has been called, so the runner can exit the loop. */
+  boolean isCloseRequested() {
+    return closeRequested;
   }
 }

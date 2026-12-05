@@ -148,15 +148,6 @@ public class FlixelSet<T> implements Iterable<T> {
   }
 
   /**
-   * Returns the number of elements.
-   *
-   * @return The element count.
-   */
-  public int getSize() {
-    return size;
-  }
-
-  /**
    * Reports whether the set has no elements.
    *
    * @return {@code true} if empty.
@@ -217,6 +208,15 @@ public class FlixelSet<T> implements Iterable<T> {
     while (size < needed) {
       size <<= 1;
     }
+    return size;
+  }
+
+  /**
+   * Returns the number of elements.
+   *
+   * @return The element count.
+   */
+  public int getSize() {
     return size;
   }
 

@@ -188,20 +188,6 @@ public class FlixelBar extends FlixelSprite {
   }
 
   /**
-   * When {@code true}, the bar ignores the scroll of {@link Flixel#getDrawCamera()}, so it and its
-   * text stay fixed on the screen while the camera moves, like a health bar in a corner of the HUD.
-   * When {@code false}, the bar uses normal sprite coordinates and moves with the world, following
-   * its scroll factor.
-   *
-   * @param screenSpace {@code true} to pin to the viewport in screen space; {@code false} for world space.
-   * @return {@code this} for chaining.
-   */
-  public FlixelBar setScreenSpace(boolean screenSpace) {
-    this.screenSpace = screenSpace;
-    return this;
-  }
-
-  /**
    * Sets which edge of the bar is the fill origin and which axis the fill grows along. Changing this
    * may rebuild the internal gradient texture if a gradient is enabled.
    *
@@ -212,11 +198,6 @@ public class FlixelBar extends FlixelSprite {
     this.fillDirection = Objects.requireNonNull(direction);
     rebuildGradientIfNeeded();
     return this;
-  }
-
-  @NotNull
-  public BarFillDirection getFillDirection() {
-    return fillDirection;
   }
 
   /**
@@ -241,32 +222,6 @@ public class FlixelBar extends FlixelSprite {
     return this;
   }
 
-  public float getMin() {
-    return min;
-  }
-
-  public float getMax() {
-    return max;
-  }
-
-  /**
-   * Supplies a new maximum each frame (for example current max HP from a stats object). When non-null,
-   * {@link #update(float)} calls {@link #setRange(float, float)} with the current minimum and the
-   * supplied max so the bar stays consistent when max changes without manual range updates.
-   *
-   * @param maxSupplier {@code null} to use only {@link #setRange(float, float)}; otherwise polled each update.
-   * @return {@code this} for chaining.
-   */
-  public FlixelBar setMaxSupplier(@Nullable FloatSupplier maxSupplier) {
-    this.maxSupplier = maxSupplier;
-    return this;
-  }
-
-  @Nullable
-  public FloatSupplier getMaxSupplier() {
-    return maxSupplier;
-  }
-
   /**
    * Sets the target value when not using {@link #setTrack(FloatSupplier)}. Ignored while a track
    * supplier is set. If {@link #getLerp()} is {@code 1}, the displayed value snaps immediately;
@@ -281,32 +236,6 @@ public class FlixelBar extends FlixelSprite {
       this.displayedValue = this.value;
     }
     return this;
-  }
-
-  public float getValue() {
-    return value;
-  }
-
-  public float getDisplayedValue() {
-    return displayedValue;
-  }
-
-  /**
-   * When non-null, {@link #update(float)} sets the target value from {@link FloatSupplier#getAsFloat()}
-   * each frame (for example {@code player::getHealth}). When {@code null}, {@link #setValue(float)} drives
-   * the bar. Primitive supplier avoids boxing.
-   *
-   * @param supplier {@code null} for manual values; otherwise the polled value source.
-   * @return {@code this} for chaining.
-   */
-  public FlixelBar setTrack(@Nullable FloatSupplier supplier) {
-    this.valueSupplier = supplier;
-    return this;
-  }
-
-  @Nullable
-  public FloatSupplier getTrack() {
-    return valueSupplier;
   }
 
   /**
@@ -324,10 +253,6 @@ public class FlixelBar extends FlixelSprite {
       this.displayedValue = this.value;
     }
     return this;
-  }
-
-  public float getLerp() {
-    return lerp;
   }
 
   /**
@@ -353,30 +278,6 @@ public class FlixelBar extends FlixelSprite {
   public FlixelBar setFilledColor(@NotNull FlixelColor c) {
     filledColor.set(Objects.requireNonNull(c));
     filledRegion = null;
-    return this;
-  }
-
-  /**
-   * Uses a texture region for the full empty background stretched to the bar size. Set {@code null} to fall
-   * back to {@link #setEmptyColor(FlixelColor)}.
-   *
-   * @param region Empty-bar art, or {@code null} for solid {@link #setEmptyColor(FlixelColor)}.
-   * @return {@code this} for chaining.
-   */
-  public FlixelBar setEmptyGraphic(@Nullable FlixelFrame region) {
-    this.emptyRegion = region;
-    return this;
-  }
-
-  /**
-   * Uses a texture region for the fill; the bar crops UVs so only a fraction matching the current percent is shown.
-   * Set {@code null} to use {@link #setFilledColor(FlixelColor)} or {@link #setGradient(FlixelColor, FlixelColor)}.
-   *
-   * @param region Fill art, or {@code null} for color or gradient fill.
-   * @return {@code this} for chaining.
-   */
-  public FlixelBar setFilledGraphic(@Nullable FlixelFrame region) {
-    this.filledRegion = region;
     return this;
   }
 
@@ -899,6 +800,105 @@ public class FlixelBar extends FlixelSprite {
     // Copied conceptually from FlixelCamera.updateFollow. Converts lerp into a per-frame factor.
     elapsed = Math.max(0f, elapsed);
     return 1f - (float) Math.pow(1f - lerp, elapsed * 60f);
+  }
+
+  /**
+   * When {@code true}, the bar ignores the scroll of {@link Flixel#getDrawCamera()}, so it and its
+   * text stay fixed on the screen while the camera moves, like a health bar in a corner of the HUD.
+   * When {@code false}, the bar uses normal sprite coordinates and moves with the world, following
+   * its scroll factor.
+   *
+   * @param screenSpace {@code true} to pin to the viewport in screen space; {@code false} for world space.
+   * @return {@code this} for chaining.
+   */
+  public FlixelBar setScreenSpace(boolean screenSpace) {
+    this.screenSpace = screenSpace;
+    return this;
+  }
+
+  @NotNull
+  public BarFillDirection getFillDirection() {
+    return fillDirection;
+  }
+
+  public float getMin() {
+    return min;
+  }
+
+  public float getMax() {
+    return max;
+  }
+
+  /**
+   * Supplies a new maximum each frame (for example current max HP from a stats object). When non-null,
+   * {@link #update(float)} calls {@link #setRange(float, float)} with the current minimum and the
+   * supplied max so the bar stays consistent when max changes without manual range updates.
+   *
+   * @param maxSupplier {@code null} to use only {@link #setRange(float, float)}; otherwise polled each update.
+   * @return {@code this} for chaining.
+   */
+  public FlixelBar setMaxSupplier(@Nullable FloatSupplier maxSupplier) {
+    this.maxSupplier = maxSupplier;
+    return this;
+  }
+
+  @Nullable
+  public FloatSupplier getMaxSupplier() {
+    return maxSupplier;
+  }
+
+  public float getValue() {
+    return value;
+  }
+
+  public float getDisplayedValue() {
+    return displayedValue;
+  }
+
+  /**
+   * When non-null, {@link #update(float)} sets the target value from {@link FloatSupplier#getAsFloat()}
+   * each frame (for example {@code player::getHealth}). When {@code null}, {@link #setValue(float)} drives
+   * the bar. Primitive supplier avoids boxing.
+   *
+   * @param supplier {@code null} for manual values; otherwise the polled value source.
+   * @return {@code this} for chaining.
+   */
+  public FlixelBar setTrack(@Nullable FloatSupplier supplier) {
+    this.valueSupplier = supplier;
+    return this;
+  }
+
+  @Nullable
+  public FloatSupplier getTrack() {
+    return valueSupplier;
+  }
+
+  public float getLerp() {
+    return lerp;
+  }
+
+  /**
+   * Uses a texture region for the full empty background stretched to the bar size. Set {@code null} to fall
+   * back to {@link #setEmptyColor(FlixelColor)}.
+   *
+   * @param region Empty-bar art, or {@code null} for solid {@link #setEmptyColor(FlixelColor)}.
+   * @return {@code this} for chaining.
+   */
+  public FlixelBar setEmptyGraphic(@Nullable FlixelFrame region) {
+    this.emptyRegion = region;
+    return this;
+  }
+
+  /**
+   * Uses a texture region for the fill; the bar crops UVs so only a fraction matching the current percent is shown.
+   * Set {@code null} to use {@link #setFilledColor(FlixelColor)} or {@link #setGradient(FlixelColor, FlixelColor)}.
+   *
+   * @param region Fill art, or {@code null} for color or gradient fill.
+   * @return {@code this} for chaining.
+   */
+  public FlixelBar setFilledGraphic(@Nullable FlixelFrame region) {
+    this.filledRegion = region;
+    return this;
   }
 
   /**

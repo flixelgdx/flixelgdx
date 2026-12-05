@@ -133,6 +133,22 @@ public final class FlixelDebugMessageQueue {
   }
 
   /**
+   * Removes the oldest message and copies it into a buffer at the buffer's position, advancing the position.
+   *
+   * @param dst The buffer to fill. It must have room for {@link #peekLength()} bytes.
+   * @return The length of the message, or {@code -1} when the queue is empty.
+   */
+  public int poll(@NotNull ByteBuffer dst) {
+    if (size == 0) {
+      return -1;
+    }
+    int length = lengths[head];
+    dst.put(slots[head], 0, length);
+    discard();
+    return length;
+  }
+
+  /**
    * Removes the oldest message and copies it into an array.
    *
    * @param dst The array to fill. It must have room for {@link #peekLength()} bytes at {@code offset}.
@@ -145,22 +161,6 @@ public final class FlixelDebugMessageQueue {
     }
     int length = lengths[head];
     System.arraycopy(slots[head], 0, dst, offset, length);
-    discard();
-    return length;
-  }
-
-  /**
-   * Removes the oldest message and copies it into a buffer at the buffer's position, advancing the position.
-   *
-   * @param dst The buffer to fill. It must have room for {@link #peekLength()} bytes.
-   * @return The length of the message, or {@code -1} when the queue is empty.
-   */
-  public int poll(@NotNull ByteBuffer dst) {
-    if (size == 0) {
-      return -1;
-    }
-    int length = lengths[head];
-    dst.put(slots[head], 0, length);
     discard();
     return length;
   }
@@ -189,15 +189,6 @@ public final class FlixelDebugMessageQueue {
   }
 
   /**
-   * Returns how many messages are waiting.
-   *
-   * @return The count.
-   */
-  public int getSize() {
-    return size;
-  }
-
-  /**
    * Returns how many messages fit.
    *
    * @return The capacity.
@@ -213,5 +204,14 @@ public final class FlixelDebugMessageQueue {
    */
   public boolean isEmpty() {
     return size == 0;
+  }
+
+  /**
+   * Returns how many messages are waiting.
+   *
+   * @return The count.
+   */
+  public int getSize() {
+    return size;
   }
 }

@@ -575,15 +575,6 @@ public class FlixelDebugViewport extends FlixelDebugFeedBase {
   }
 
   /**
-   * Returns how many boxes the latest sample holds.
-   *
-   * @return A count from 0 to {@value #MAX_BOXES}.
-   */
-  public int getBoxCount() {
-    return boxCount;
-  }
-
-  /**
    * Returns the object id of a box from the latest sample.
    *
    * @param index A box index from 0 to {@link #getBoxCount()} minus 1, in draw order.
@@ -641,6 +632,38 @@ public class FlixelDebugViewport extends FlixelDebugFeedBase {
    */
   public int getBoxType(int index) {
     return boxTypes[index] & 0xFFFF;
+  }
+
+  /**
+   * Returns the flags of a box: a mix of the {@code VIEWPORT_BOX_*} bits of {@link FlixelDebugProtocol}.
+   *
+   * @param index A box index from 0 to {@link #getBoxCount()} minus 1.
+   * @return The flags.
+   */
+  public int getBoxFlags(int index) {
+    return boxFlags[index] & 0xFF;
+  }
+
+  /**
+   * Chooses which camera the map shows and the camera actions act on.
+   *
+   * <p>While the index is past the end of {@link Flixel#cameras}, the main camera (index {@code 0}) is shown
+   * instead, and the state message says so.
+   *
+   * @param cameraIndex A position in {@link Flixel#cameras}, clamped to {@code 0} to {@code 255}.
+   */
+  public void setCameraIndex(int cameraIndex) {
+    this.cameraIndex = Math.max(0, Math.min(MAX_CAMERA, cameraIndex));
+    dirty = true;
+  }
+
+  /**
+   * Returns how many boxes the latest sample holds.
+   *
+   * @return A count from 0 to {@value #MAX_BOXES}.
+   */
+  public int getBoxCount() {
+    return boxCount;
   }
 
   /**
@@ -740,30 +763,7 @@ public class FlixelDebugViewport extends FlixelDebugFeedBase {
     return actionCount;
   }
 
-  /**
-   * Returns the flags of a box: a mix of the {@code VIEWPORT_BOX_*} bits of {@link FlixelDebugProtocol}.
-   *
-   * @param index A box index from 0 to {@link #getBoxCount()} minus 1.
-   * @return The flags.
-   */
-  public int getBoxFlags(int index) {
-    return boxFlags[index] & 0xFF;
-  }
-
   public int getCameraIndex() {
     return cameraIndex;
-  }
-
-  /**
-   * Chooses which camera the map shows and the camera actions act on.
-   *
-   * <p>While the index is past the end of {@link Flixel#cameras}, the main camera (index {@code 0}) is shown
-   * instead, and the state message says so.
-   *
-   * @param cameraIndex A position in {@link Flixel#cameras}, clamped to {@code 0} to {@code 255}.
-   */
-  public void setCameraIndex(int cameraIndex) {
-    this.cameraIndex = Math.max(0, Math.min(MAX_CAMERA, cameraIndex));
-    dirty = true;
   }
 }

@@ -256,15 +256,6 @@ public class FlixelDebugConsole extends FlixelDebugFeedBase {
   }
 
   /**
-   * Returns whether a result was produced that has not been written yet.
-   *
-   * @return {@code true} when {@link #writeResult(FlixelDebugMessageWriter)} has something new.
-   */
-  public boolean hasPendingResult() {
-    return resultPending;
-  }
-
-  /**
    * Writes the outcome of the most recent {@link #run(CharSequence)} as a {@code RESULT} payload, then
    * marks it as sent.
    *
@@ -673,6 +664,15 @@ public class FlixelDebugConsole extends FlixelDebugFeedBase {
   @NotNull
   public String getCommandDescription(int index) {
     return commands.get(index).description;
+  }
+
+  /**
+   * Returns whether a result was produced that has not been written yet.
+   *
+   * @return {@code true} when {@link #writeResult(FlixelDebugMessageWriter)} has something new.
+   */
+  public boolean hasPendingResult() {
+    return resultPending;
   }
 
   /**

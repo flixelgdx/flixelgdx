@@ -190,10 +190,6 @@ public class FlixelTweenManager implements FlixelManager {
     }
   }
 
-  public FlixelArray<FlixelTween> getActiveTweens() {
-    return activeTweens;
-  }
-
   /**
    * Cancels all active tweens matching {@code object} and optional field paths (OR semantics).
    * When {@code fieldPaths} is empty, matches any tween {@link FlixelTween#isTweenOf(Object, String)} on {@code object} with a null/empty field.
@@ -427,6 +423,10 @@ public class FlixelTweenManager implements FlixelManager {
   @Override
   public String getName() {
     return "flixel.tweens";
+  }
+
+  public FlixelArray<FlixelTween> getActiveTweens() {
+    return activeTweens;
   }
 
   /**

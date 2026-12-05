@@ -94,56 +94,6 @@ public class FlixelGoalTween extends FlixelTween {
     super(settings);
   }
 
-  /**
-   * Sets the object {@code this} tween logically animates (required before {@link #start()}).
-   *
-   * <p>This has to be set because {@link #isTweenOf(Object, String)} needs to know the object to tween.
-   * This method is purely for logic purposes used by {@link FlixelTweenManager}, not
-   * for tweening purposes.
-   *
-   * @param tweenObject The object to tween.
-   * @return {@code this} for chaining.
-   */
-  public FlixelGoalTween setObject(@Nullable Object tweenObject) {
-    this.tweenObject = tweenObject;
-    return this;
-  }
-
-  /**
-   * Assigns an optional logical field name used by
-   * {@link #isTweenOf(Object, String)} when checking whether this tween
-   * animates a particular named property.
-   *
-   * @param fieldLabel The field label to associate with this tween, or {@code null} to clear any previously set label.
-   * @return This tween instance for method chaining.
-   */
-  public FlixelGoalTween setFieldLabel(@Nullable String fieldLabel) {
-    this.fieldLabel = fieldLabel;
-    return this;
-  }
-
-  /**
-   * Returns the logical target object that this tween animates, or
-   * {@code null} if no object has been set yet.
-   *
-   * @return The tween target object, or {@code null}.
-   */
-  @Nullable
-  public Object getTweenObject() {
-    return tweenObject;
-  }
-
-  /**
-   * Returns the optional logical field label associated with this tween, or
-   * {@code null} if none has been set.
-   *
-   * @return The field label, or {@code null}.
-   */
-  @Nullable
-  public String getFieldLabel() {
-    return fieldLabel;
-  }
-
   @Override
   public FlixelTween start() {
     if (tweenObject == null) {
@@ -247,5 +197,55 @@ public class FlixelGoalTween extends FlixelTween {
       cachedPropertyGoals.add(goal);
       propertyGoalStartValues.add(goal.getter().getAsFloat());
     }
+  }
+
+  /**
+   * Sets the object {@code this} tween logically animates (required before {@link #start()}).
+   *
+   * <p>This has to be set because {@link #isTweenOf(Object, String)} needs to know the object to tween.
+   * This method is purely for logic purposes used by {@link FlixelTweenManager}, not
+   * for tweening purposes.
+   *
+   * @param tweenObject The object to tween.
+   * @return {@code this} for chaining.
+   */
+  public FlixelGoalTween setObject(@Nullable Object tweenObject) {
+    this.tweenObject = tweenObject;
+    return this;
+  }
+
+  /**
+   * Assigns an optional logical field name used by
+   * {@link #isTweenOf(Object, String)} when checking whether this tween
+   * animates a particular named property.
+   *
+   * @param fieldLabel The field label to associate with this tween, or {@code null} to clear any previously set label.
+   * @return This tween instance for method chaining.
+   */
+  public FlixelGoalTween setFieldLabel(@Nullable String fieldLabel) {
+    this.fieldLabel = fieldLabel;
+    return this;
+  }
+
+  /**
+   * Returns the logical target object that this tween animates, or
+   * {@code null} if no object has been set yet.
+   *
+   * @return The tween target object, or {@code null}.
+   */
+  @Nullable
+  public Object getTweenObject() {
+    return tweenObject;
+  }
+
+  /**
+   * Returns the optional logical field label associated with this tween, or
+   * {@code null} if none has been set.
+   *
+   * @return The field label, or {@code null}.
+   */
+  @Nullable
+  public String getFieldLabel() {
+    return fieldLabel;
   }
 }

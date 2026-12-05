@@ -419,24 +419,6 @@ public class FlixelCamera extends FlixelBasic implements FlixelColorable, Flixel
   }
 
   /**
-   * Updates the viewport in response to a window resize event.
-   *
-   * @param screenWidth The new screen width in pixels.
-   * @param screenHeight The new screen height in pixels.
-   * @param centerCamera Whether to re-center the camera in the viewport.
-   */
-  public void update(int screenWidth, int screenHeight, boolean centerCamera) {
-    if (shouldUseSubScreenViewport(screenWidth, screenHeight)) {
-      updateSubScreenViewport(screenWidth, screenHeight, centerCamera);
-    } else {
-      viewport.update(screenWidth, screenHeight, centerCamera);
-    }
-    // The viewport update recenters the camera when centerCamera is true; Flixel owns the
-    // visible region via scrollX/scrollY, so re-apply the transform to stay correct.
-    applyCameraTransform();
-  }
-
-  /**
    * Updates the camera scroll, follow logic, and active effects. Called once per frame.
    *
    * @param elapsed Seconds that have elapsed since the last frame.
@@ -456,6 +438,24 @@ public class FlixelCamera extends FlixelBasic implements FlixelColorable, Flixel
     updateFlash(elapsed);
     updateFade(elapsed);
     updateShake(elapsed);
+    applyCameraTransform();
+  }
+
+  /**
+   * Updates the viewport in response to a window resize event.
+   *
+   * @param screenWidth The new screen width in pixels.
+   * @param screenHeight The new screen height in pixels.
+   * @param centerCamera Whether to re-center the camera in the viewport.
+   */
+  public void update(int screenWidth, int screenHeight, boolean centerCamera) {
+    if (shouldUseSubScreenViewport(screenWidth, screenHeight)) {
+      updateSubScreenViewport(screenWidth, screenHeight, centerCamera);
+    } else {
+      viewport.update(screenWidth, screenHeight, centerCamera);
+    }
+    // The viewport update recenters the camera when centerCamera is true; Flixel owns the
+    // visible region via scrollX/scrollY, so re-apply the transform to stay correct.
     applyCameraTransform();
   }
 
@@ -1435,26 +1435,6 @@ public class FlixelCamera extends FlixelBasic implements FlixelColorable, Flixel
   }
 
   /**
-   * Returns the shader currently assigned to this camera, or {@code null} if none is set.
-   *
-   * @return The active {@link FlixelShader}, or {@code null}.
-   */
-  @Nullable
-  public FlixelShader getShader() {
-    return shader;
-  }
-
-  /**
-   * Returns the internal {@link FlixelRenderTarget} used for post-processing, or {@code null}
-   * if no shader has been assigned via {@link #setShader(FlixelShader)}.
-   *
-   * @return The camera's render target, or {@code null}.
-   */
-  public FlixelRenderTarget getFbo() {
-    return fbo;
-  }
-
-  /**
    * Returns the combined view-projection matrix for drawing through this camera.
    *
    * @return The matrix mapping world coordinates to the screen; never {@code null}.
@@ -1522,15 +1502,6 @@ public class FlixelCamera extends FlixelBasic implements FlixelColorable, Flixel
     worldCoords.x -= getViewX();
     worldCoords.y -= getViewY();
     return viewport.project(worldCoords);
-  }
-
-  /**
-   * Returns the underlying {@link FlixelViewport} used for screen scaling.
-   *
-   * @return The viewport that manages this camera's screen scaling and world projection.
-   */
-  public FlixelViewport getViewport() {
-    return viewport;
   }
 
   /**
@@ -1725,33 +1696,6 @@ public class FlixelCamera extends FlixelBasic implements FlixelColorable, Flixel
   }
 
   /**
-   * Returns the current zoom level. {@code 1} = 1:1, {@code 2} = 2x magnification.
-   *
-   * @return The current zoom level, where {@code 1} is no zoom.
-   */
-  public float getZoom() {
-    return zoom;
-  }
-
-  /**
-   * Returns the horizontal scale, which is equal to the zoom level.
-   *
-   * @return The horizontal scale factor, equal to the current zoom level.
-   */
-  public float getScaleX() {
-    return zoom;
-  }
-
-  /**
-   * Returns the vertical scale, which is equal to the zoom level.
-   *
-   * @return The vertical scale factor, equal to the current zoom level.
-   */
-  public float getScaleY() {
-    return zoom;
-  }
-
-  /**
    * Returns the total horizontal scale. Equivalent to {@link #getScaleX()}.
    *
    * @return The total horizontal scale factor.
@@ -1809,15 +1753,6 @@ public class FlixelCamera extends FlixelBasic implements FlixelColorable, Flixel
   }
 
   /**
-   * Returns the current {@link RegionMode} used for screen-space viewport placement.
-   *
-   * @return The current region mode controlling how the camera's screen rectangle is interpreted.
-   */
-  public RegionMode getRegionMode() {
-    return regionMode;
-  }
-
-  /**
    * Sets the camera's screen rectangle in pixels. Interpretation depends on the current
    * {@link #getRegionMode()}: top-left anchored, bottom-left anchored, or center anchored.
    *
@@ -1859,6 +1794,93 @@ public class FlixelCamera extends FlixelBasic implements FlixelColorable, Flixel
    */
   public void clearScreenRegion() {
     hasCustomPixelRegion = false;
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  @NotNull
+  public FlixelColor getColor() {
+    return color;
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public void setColor(@NotNull FlixelColor tint) {
+    color.set(tint);
+  }
+
+  /**
+   * Sets the background color of this camera.
+   *
+   * @param tint The background color to set. Must not be {@code null}.
+   */
+  public void setBgColor(@NotNull FlixelColor tint) {
+    bgColor.set(tint);
+  }
+
+  /**
+   * Returns the shader currently assigned to this camera, or {@code null} if none is set.
+   *
+   * @return The active {@link FlixelShader}, or {@code null}.
+   */
+  @Nullable
+  public FlixelShader getShader() {
+    return shader;
+  }
+
+  /**
+   * Returns the internal {@link FlixelRenderTarget} used for post-processing, or {@code null}
+   * if no shader has been assigned via {@link #setShader(FlixelShader)}.
+   *
+   * @return The camera's render target, or {@code null}.
+   */
+  public FlixelRenderTarget getFbo() {
+    return fbo;
+  }
+
+  /**
+   * Returns the underlying {@link FlixelViewport} used for screen scaling.
+   *
+   * @return The viewport that manages this camera's screen scaling and world projection.
+   */
+  public FlixelViewport getViewport() {
+    return viewport;
+  }
+
+  /**
+   * Returns the current zoom level. {@code 1} = 1:1, {@code 2} = 2x magnification.
+   *
+   * @return The current zoom level, where {@code 1} is no zoom.
+   */
+  public float getZoom() {
+    return zoom;
+  }
+
+  /**
+   * Returns the horizontal scale, which is equal to the zoom level.
+   *
+   * @return The horizontal scale factor, equal to the current zoom level.
+   */
+  public float getScaleX() {
+    return zoom;
+  }
+
+  /**
+   * Returns the vertical scale, which is equal to the zoom level.
+   *
+   * @return The vertical scale factor, equal to the current zoom level.
+   */
+  public float getScaleY() {
+    return zoom;
+  }
+
+  /**
+   * Returns the current {@link RegionMode} used for screen-space viewport placement.
+   *
+   * @return The current region mode controlling how the camera's screen rectangle is interpreted.
+   */
+  public RegionMode getRegionMode() {
+    return regionMode;
   }
 
   /**
@@ -1949,28 +1971,6 @@ public class FlixelCamera extends FlixelBasic implements FlixelColorable, Flixel
    */
   public float getFadeAlpha() {
     return fadeAlpha;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  @NotNull
-  public FlixelColor getColor() {
-    return color;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setColor(@NotNull FlixelColor tint) {
-    color.set(tint);
-  }
-
-  /**
-   * Sets the background color of this camera.
-   *
-   * @param tint The background color to set. Must not be {@code null}.
-   */
-  public void setBgColor(@NotNull FlixelColor tint) {
-    bgColor.set(tint);
   }
 
   /**

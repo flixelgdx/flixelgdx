@@ -257,25 +257,6 @@ public class FlixelCharArray implements CharSequence, Appendable {
   }
 
   /**
-   * Appends part of a character sequence.
-   *
-   * @param sequence The source sequence; a {@code null} is written as
-   *     {@code "null"}.
-   * @param start The index of the first character to append.
-   * @param end The index just past the last character to append.
-   * @return This buffer, for chaining.
-   */
-  @Override
-  public @NotNull FlixelCharArray append(CharSequence sequence, int start, int end) {
-    CharSequence value = sequence == null ? "null" : sequence;
-    ensureCapacity(size + (end - start));
-    for (int i = start; i < end; i++) {
-      items[size++] = value.charAt(i);
-    }
-    return this;
-  }
-
-  /**
    * Appends every character of an array.
    *
    * @param chars The characters to append.
@@ -369,6 +350,25 @@ public class FlixelCharArray implements CharSequence, Appendable {
    */
   public @NotNull FlixelCharArray append(Object value) {
     return append(String.valueOf(value));
+  }
+
+  /**
+   * Appends part of a character sequence.
+   *
+   * @param sequence The source sequence; a {@code null} is written as
+   *     {@code "null"}.
+   * @param start The index of the first character to append.
+   * @param end The index just past the last character to append.
+   * @return This buffer, for chaining.
+   */
+  @Override
+  public @NotNull FlixelCharArray append(CharSequence sequence, int start, int end) {
+    CharSequence value = sequence == null ? "null" : sequence;
+    ensureCapacity(size + (end - start));
+    for (int i = start; i < end; i++) {
+      items[size++] = value.charAt(i);
+    }
+    return this;
   }
 
   /**
@@ -500,6 +500,11 @@ public class FlixelCharArray implements CharSequence, Appendable {
     return new String(items, 0, size);
   }
 
+  private void grow(int minCapacity) {
+    int newCapacity = Math.max(minCapacity, items.length + (items.length >> 1) + 1);
+    items = Arrays.copyOf(items, newCapacity);
+  }
+
   /**
    * Returns the backing array. Only the first {@link #getSize()} entries are live.
    *
@@ -535,10 +540,5 @@ public class FlixelCharArray implements CharSequence, Appendable {
    */
   public void setOrdered(boolean ordered) {
     this.ordered = ordered;
-  }
-
-  private void grow(int minCapacity) {
-    int newCapacity = Math.max(minCapacity, items.length + (items.length >> 1) + 1);
-    items = Arrays.copyOf(items, newCapacity);
   }
 }

@@ -75,6 +75,16 @@ public class FlixelRect implements FlixelPoolable {
   }
 
   /**
+   * Creates a rectangle that copies another's position and size.
+   *
+   * @param other The rectangle to copy.
+   */
+  public FlixelRect(@NotNull FlixelRect other) {
+    this(other.x, other.y, other.width, other.height);
+    weak = other.weak;
+  }
+
+  /**
    * Creates a rectangle with the given position and size.
    *
    * @param x The left edge.
@@ -87,16 +97,6 @@ public class FlixelRect implements FlixelPoolable {
     this.y = y;
     this.width = width;
     this.height = height;
-  }
-
-  /**
-   * Creates a rectangle that copies another's position and size.
-   *
-   * @param other The rectangle to copy.
-   */
-  public FlixelRect(@NotNull FlixelRect other) {
-    this(other.x, other.y, other.width, other.height);
-    weak = other.weak;
   }
 
   /**
@@ -185,6 +185,16 @@ public class FlixelRect implements FlixelPoolable {
   /**
    * Reports whether a point lies inside this rectangle.
    *
+   * @param point The point to test.
+   * @return {@code true} if the point is inside.
+   */
+  public boolean contains(@NotNull FlixelVector point) {
+    return contains(point.x, point.y);
+  }
+
+  /**
+   * Reports whether a point lies inside this rectangle.
+   *
    * <p>The left and top edges are inclusive; the right and bottom edges are
    * exclusive, so adjacent rectangles do not both claim a shared border pixel.
    *
@@ -194,16 +204,6 @@ public class FlixelRect implements FlixelPoolable {
    */
   public boolean contains(float px, float py) {
     return px >= x && px < x + width && py >= y && py < y + height;
-  }
-
-  /**
-   * Reports whether a point lies inside this rectangle.
-   *
-   * @param point The point to test.
-   * @return {@code true} if the point is inside.
-   */
-  public boolean contains(@NotNull FlixelVector point) {
-    return contains(point.x, point.y);
   }
 
   /**
@@ -306,15 +306,6 @@ public class FlixelRect implements FlixelPoolable {
     return y + height;
   }
 
-  /**
-   * Reports whether this rectangle is a weak (auto-recycling) rectangle.
-   *
-   * @return {@code true} if obtained via {@link #weak()}.
-   */
-  public boolean isWeak() {
-    return weak;
-  }
-
   @Override
   public void reset() {
     x = 0f;
@@ -322,5 +313,14 @@ public class FlixelRect implements FlixelPoolable {
     width = 0f;
     height = 0f;
     weak = false;
+  }
+
+  /**
+   * Reports whether this rectangle is a weak (auto-recycling) rectangle.
+   *
+   * @return {@code true} if obtained via {@link #weak()}.
+   */
+  public boolean isWeak() {
+    return weak;
   }
 }

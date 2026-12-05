@@ -127,10 +127,6 @@ public class FlixelDebugImage extends FlixelDebugWidget<FlixelDebugImage> {
     return length > 0;
   }
 
-  public float getScale() {
-    return scale;
-  }
-
   /**
    * Sets how big the picture is drawn.
    *
@@ -146,10 +142,6 @@ public class FlixelDebugImage extends FlixelDebugWidget<FlixelDebugImage> {
     return this;
   }
 
-  public boolean isSmooth() {
-    return smooth;
-  }
-
   /**
    * Sets whether the picture is smoothed when it is scaled.
    *
@@ -163,6 +155,14 @@ public class FlixelDebugImage extends FlixelDebugWidget<FlixelDebugImage> {
       markDirty(FlixelDebugProtocol.PROP_SMOOTH);
     }
     return this;
+  }
+
+  public float getScale() {
+    return scale;
+  }
+
+  public boolean isSmooth() {
+    return smooth;
   }
 
   /**

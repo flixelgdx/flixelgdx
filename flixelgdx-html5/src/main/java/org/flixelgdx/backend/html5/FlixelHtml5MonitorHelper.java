@@ -37,6 +37,41 @@ public final class FlixelHtml5MonitorHelper {
   private FlixelHtml5MonitorHelper() {}
 
   /**
+   * Native function that returns {@code true} if the Window Management API is allowed to be
+   * used on the JavaScript side.
+   *
+   * @return {@code true} if the browser's native Window Management API is available or
+   *     allowed to be used.
+   */
+  @JSBody(script = "return typeof window !== 'undefined' && 'getScreenDetails' in window;")
+  public static native boolean isWindowManagementSupported();
+
+  /**
+   * Sends a browser request to the user for permission to interact with their monitors.
+   *
+   * <p>This is primarily used by {@link FlixelHtml5HostIntegration#requestMonitorPermission()}
+   * and inside {@link FlixelHtml5Runner} during the boot sequence (aka during startup). It is
+   * incredibly important to note that this method should be called only <b>once</b>, as it registers
+   * a {@code 'screenschange'} callback on the JavaScript side, which automatically updates the
+   * monitors list that {@link FlixelHtml5HostIntegration} uses.
+   *
+   * @param callback The {@link MonitorUpdateCallback} that will be used when JavaScript
+   *     triggers a {@code 'screenschange'} event.
+   */
+  @JSBody(params = { "callback" }, script = """
+      if (!window.getScreenDetails) {
+        callback(null);
+        return;
+      }
+      window.getScreenDetails().then(details => {
+        callback(details.screens);
+        details.addEventListener('screenschange', () => callback(details.screens));
+      }).catch(err => {
+        callback(null);
+      });""")
+  public static native void requestScreenDetails(MonitorUpdateCallback callback);
+
+  /**
    * Callback that gets executed whenever JavaScript triggers a {@code 'screenschange'} event.
    *
    * @see #requestScreenDetails
@@ -110,39 +145,4 @@ public final class FlixelHtml5MonitorHelper {
     @JSProperty(value = "isPrimary")
     boolean isPrimary();
   }
-
-  /**
-   * Native function that returns {@code true} if the Window Management API is allowed to be
-   * used on the JavaScript side.
-   *
-   * @return {@code true} if the browser's native Window Management API is available or
-   *     allowed to be used.
-   */
-  @JSBody(script = "return typeof window !== 'undefined' && 'getScreenDetails' in window;")
-  public static native boolean isWindowManagementSupported();
-
-  /**
-   * Sends a browser request to the user for permission to interact with their monitors.
-   *
-   * <p>This is primarily used by {@link FlixelHtml5HostIntegration#requestMonitorPermission()}
-   * and inside {@link FlixelHtml5Runner} during the boot sequence (aka during startup). It is
-   * incredibly important to note that this method should be called only <b>once</b>, as it registers
-   * a {@code 'screenschange'} callback on the JavaScript side, which automatically updates the
-   * monitors list that {@link FlixelHtml5HostIntegration} uses.
-   *
-   * @param callback The {@link MonitorUpdateCallback} that will be used when JavaScript
-   *     triggers a {@code 'screenschange'} event.
-   */
-  @JSBody(params = { "callback" }, script = """
-      if (!window.getScreenDetails) {
-        callback(null);
-        return;
-      }
-      window.getScreenDetails().then(details => {
-        callback(details.screens);
-        details.addEventListener('screenschange', () => callback(details.screens));
-      }).catch(err => {
-        callback(null);
-      });""")
-  public static native void requestScreenDetails(MonitorUpdateCallback callback);
 }

@@ -320,19 +320,19 @@ public final class FlixelSpritemapJsonLoader {
     };
   }
 
-  private static int getIntField(@NotNull FlixelJsonValue o, @NotNull String a, @NotNull String b) {
+  private static int getIntField(@NotNull FlixelJsonValue o, @NotNull String a) {
     FlixelJsonValue u = o.get(a);
-    if (u == null) {
-      u = o.get(b);
-    }
     if (u == null) {
       throw new IllegalArgumentException("Missing int field: " + a);
     }
     return u.asInt();
   }
 
-  private static int getIntField(@NotNull FlixelJsonValue o, @NotNull String a) {
+  private static int getIntField(@NotNull FlixelJsonValue o, @NotNull String a, @NotNull String b) {
     FlixelJsonValue u = o.get(a);
+    if (u == null) {
+      u = o.get(b);
+    }
     if (u == null) {
       throw new IllegalArgumentException("Missing int field: " + a);
     }

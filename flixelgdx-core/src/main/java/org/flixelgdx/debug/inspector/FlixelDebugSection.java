@@ -188,6 +188,15 @@ public final class FlixelDebugSection {
   }
 
   /**
+   * Returns whether this section has a finder.
+   *
+   * @return {@code true} when {@link FlixelSectionBuilder#find(Function)} was used.
+   */
+  public boolean hasFinder() {
+    return finder != null;
+  }
+
+  /**
    * Returns the class this section was registered for.
    *
    * @return The class.
@@ -215,14 +224,5 @@ public final class FlixelDebugSection {
   @NotNull
   public String getDisplayName() {
     return displayName;
-  }
-
-  /**
-   * Returns whether this section has a finder.
-   *
-   * @return {@code true} when {@link FlixelSectionBuilder#find(Function)} was used.
-   */
-  public boolean hasFinder() {
-    return finder != null;
   }
 }

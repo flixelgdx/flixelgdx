@@ -234,14 +234,6 @@ public class FlixelDebugCanvas extends FlixelDebugWidget<FlixelDebugCanvas> {
     return shapes.getCount();
   }
 
-  public float getViewWidth() {
-    return viewWidth;
-  }
-
-  public float getViewHeight() {
-    return viewHeight;
-  }
-
   /**
    * Sets the size of the view in view units. The app keeps this aspect ratio when it scales the view.
    *
@@ -261,10 +253,6 @@ public class FlixelDebugCanvas extends FlixelDebugWidget<FlixelDebugCanvas> {
     return this;
   }
 
-  public int getInteract() {
-    return interact;
-  }
-
   /**
    * Sets which gestures the person may use.
    *
@@ -282,10 +270,6 @@ public class FlixelDebugCanvas extends FlixelDebugWidget<FlixelDebugCanvas> {
     return this;
   }
 
-  public boolean isSmooth() {
-    return smooth;
-  }
-
   /**
    * Sets whether the background picture is smoothed when it is scaled.
    *
@@ -299,6 +283,22 @@ public class FlixelDebugCanvas extends FlixelDebugWidget<FlixelDebugCanvas> {
       markDirty(FlixelDebugProtocol.PROP_SMOOTH);
     }
     return this;
+  }
+
+  public float getViewWidth() {
+    return viewWidth;
+  }
+
+  public float getViewHeight() {
+    return viewHeight;
+  }
+
+  public int getInteract() {
+    return interact;
+  }
+
+  public boolean isSmooth() {
+    return smooth;
   }
 
   @Nullable

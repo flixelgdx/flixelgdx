@@ -79,15 +79,6 @@ public abstract class FlixelDebugTrackerEntry {
   }
 
   /**
-   * Returns the display name of this tracker entry.
-   *
-   * @return The display name shown in the Tracker panel header.
-   */
-  public String getName() {
-    return name;
-  }
-
-  /**
    * Called by the tracker panel (on its refresh interval) to retrieve the {@code label -> value} pairs this
    * entry wants to display. Return an empty map to hide the entry temporarily.
    *
@@ -97,4 +88,13 @@ public abstract class FlixelDebugTrackerEntry {
    * @return The label-to-value map to display, never {@code null}.
    */
   public abstract FlixelMap<String, String> getTrackedValues();
+
+  /**
+   * Returns the display name of this tracker entry.
+   *
+   * @return The display name shown in the Tracker panel header.
+   */
+  public String getName() {
+    return name;
+  }
 }

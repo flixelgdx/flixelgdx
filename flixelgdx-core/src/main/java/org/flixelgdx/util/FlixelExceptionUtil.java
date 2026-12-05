@@ -30,6 +30,8 @@ import org.jetbrains.annotations.NotNull;
  */
 public final class FlixelExceptionUtil {
 
+  private FlixelExceptionUtil() {}
+
   /**
    * Obtains a string representation of where an exception was thrown from, including the class,
    * method, file, and line number.
@@ -97,6 +99,4 @@ public final class FlixelExceptionUtil {
     }
     return messageBuilder.toString();
   }
-
-  private FlixelExceptionUtil() {}
 }

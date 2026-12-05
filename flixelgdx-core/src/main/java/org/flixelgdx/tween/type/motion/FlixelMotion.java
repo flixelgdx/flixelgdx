@@ -70,10 +70,6 @@ public abstract class FlixelMotion extends FlixelTween {
     return this;
   }
 
-  public @Nullable FlixelPhysical getMotionTarget() {
-    return motionTarget;
-  }
-
   /** Restores prior immovable flag on the current target without clearing the reference. */
   protected void clearImmovableCapture() {
     if (motionTarget != null && immovableCaptured) {
@@ -120,6 +116,10 @@ public abstract class FlixelMotion extends FlixelTween {
       return Objects.equals(object, motionTarget);
     }
     return Objects.equals(object, motionTarget) && ("x".equals(field) || "y".equals(field));
+  }
+
+  public @Nullable FlixelPhysical getMotionTarget() {
+    return motionTarget;
   }
 
   public boolean isPriorImmovable() {

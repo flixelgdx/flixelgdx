@@ -326,6 +326,17 @@ public interface FlixelLogger {
   }
 
   /**
+   * Logs a message at the {@link FlixelLogLevel#DEBUG} level with any number of arguments. Prefer the
+   * fixed-argument overloads when you have three or fewer arguments, because they do not create an array.
+   *
+   * @param format The message, where each {@code {}} is replaced by the next argument.
+   * @param args The arguments.
+   */
+  default void debug(@Nullable String format, @Nullable Object... args) {
+    log(FlixelLogLevel.DEBUG, format, args != null ? args.length : 0, null, null, null, args);
+  }
+
+  /**
    * Logs a message at the {@link FlixelLogLevel#DEBUG} level with two arguments.
    *
    * @param format The message, where each {@code {}} is replaced by the next argument.
@@ -349,17 +360,6 @@ public interface FlixelLogger {
   }
 
   /**
-   * Logs a message at the {@link FlixelLogLevel#DEBUG} level with any number of arguments. Prefer the
-   * fixed-argument overloads when you have three or fewer arguments, because they do not create an array.
-   *
-   * @param format The message, where each {@code {}} is replaced by the next argument.
-   * @param args The arguments.
-   */
-  default void debug(@Nullable String format, @Nullable Object... args) {
-    log(FlixelLogLevel.DEBUG, format, args != null ? args.length : 0, null, null, null, args);
-  }
-
-  /**
    * Logs a message at the {@link FlixelLogLevel#INFO} level. Use it for general information about the game.
    *
    * @param message The message to log.
@@ -376,6 +376,17 @@ public interface FlixelLogger {
    */
   default void info(@Nullable String format, @Nullable Object a1) {
     log(FlixelLogLevel.INFO, format, 1, a1, null, null, null);
+  }
+
+  /**
+   * Logs a message at the {@link FlixelLogLevel#INFO} level with any number of arguments. Prefer the
+   * fixed-argument overloads when you have three or fewer arguments, because they do not create an array.
+   *
+   * @param format The message, where each {@code {}} is replaced by the next argument.
+   * @param args The arguments.
+   */
+  default void info(@Nullable String format, @Nullable Object... args) {
+    log(FlixelLogLevel.INFO, format, args != null ? args.length : 0, null, null, null, args);
   }
 
   /**
@@ -402,17 +413,6 @@ public interface FlixelLogger {
   }
 
   /**
-   * Logs a message at the {@link FlixelLogLevel#INFO} level with any number of arguments. Prefer the
-   * fixed-argument overloads when you have three or fewer arguments, because they do not create an array.
-   *
-   * @param format The message, where each {@code {}} is replaced by the next argument.
-   * @param args The arguments.
-   */
-  default void info(@Nullable String format, @Nullable Object... args) {
-    log(FlixelLogLevel.INFO, format, args != null ? args.length : 0, null, null, null, args);
-  }
-
-  /**
    * Logs a message at the {@link FlixelLogLevel#WARN} level. Use it for problems that are not fatal but
    * should be looked at.
    *
@@ -430,6 +430,17 @@ public interface FlixelLogger {
    */
   default void warn(@Nullable String format, @Nullable Object a1) {
     log(FlixelLogLevel.WARN, format, 1, a1, null, null, null);
+  }
+
+  /**
+   * Logs a message at the {@link FlixelLogLevel#WARN} level with any number of arguments. Prefer the
+   * fixed-argument overloads when you have three or fewer arguments, because they do not create an array.
+   *
+   * @param format The message, where each {@code {}} is replaced by the next argument.
+   * @param args The arguments.
+   */
+  default void warn(@Nullable String format, @Nullable Object... args) {
+    log(FlixelLogLevel.WARN, format, args != null ? args.length : 0, null, null, null, args);
   }
 
   /**
@@ -456,17 +467,6 @@ public interface FlixelLogger {
   }
 
   /**
-   * Logs a message at the {@link FlixelLogLevel#WARN} level with any number of arguments. Prefer the
-   * fixed-argument overloads when you have three or fewer arguments, because they do not create an array.
-   *
-   * @param format The message, where each {@code {}} is replaced by the next argument.
-   * @param args The arguments.
-   */
-  default void warn(@Nullable String format, @Nullable Object... args) {
-    log(FlixelLogLevel.WARN, format, args != null ? args.length : 0, null, null, null, args);
-  }
-
-  /**
    * Logs a message at the {@link FlixelLogLevel#ERROR} level. Use it for something that is wrong and
    * needs attention. To attach an exception, pass it as the last argument of one of the other overloads,
    * for example {@code error("Save failed", exception)}.
@@ -486,6 +486,17 @@ public interface FlixelLogger {
    */
   default void error(@Nullable String format, @Nullable Object a1) {
     log(FlixelLogLevel.ERROR, format, 1, a1, null, null, null);
+  }
+
+  /**
+   * Logs a message at the {@link FlixelLogLevel#ERROR} level with any number of arguments. Prefer the
+   * fixed-argument overloads when you have three or fewer arguments, because they do not create an array.
+   *
+   * @param format The message, where each {@code {}} is replaced by the next argument.
+   * @param args The arguments.
+   */
+  default void error(@Nullable String format, @Nullable Object... args) {
+    log(FlixelLogLevel.ERROR, format, args != null ? args.length : 0, null, null, null, args);
   }
 
   /**
@@ -511,16 +522,5 @@ public interface FlixelLogger {
    */
   default void error(@Nullable String format, @Nullable Object a1, @Nullable Object a2, @Nullable Object a3) {
     log(FlixelLogLevel.ERROR, format, 3, a1, a2, a3, null);
-  }
-
-  /**
-   * Logs a message at the {@link FlixelLogLevel#ERROR} level with any number of arguments. Prefer the
-   * fixed-argument overloads when you have three or fewer arguments, because they do not create an array.
-   *
-   * @param format The message, where each {@code {}} is replaced by the next argument.
-   * @param args The arguments.
-   */
-  default void error(@Nullable String format, @Nullable Object... args) {
-    log(FlixelLogLevel.ERROR, format, args != null ? args.length : 0, null, null, null, args);
   }
 }

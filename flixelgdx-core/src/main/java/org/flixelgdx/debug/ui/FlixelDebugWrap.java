@@ -64,10 +64,6 @@ public class FlixelDebugWrap extends FlixelDebugContainer<FlixelDebugWrap> {
     }
   }
 
-  public float getSpacing() {
-    return spacing;
-  }
-
   /**
    * Sets the gap between children.
    *
@@ -81,5 +77,9 @@ public class FlixelDebugWrap extends FlixelDebugContainer<FlixelDebugWrap> {
       markDirty(FlixelDebugProtocol.PROP_SPACING);
     }
     return this;
+  }
+
+  public float getSpacing() {
+    return spacing;
   }
 }

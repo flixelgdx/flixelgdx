@@ -61,14 +61,6 @@ public abstract class FlixelBasicGroup<T extends IFlixelBasic> extends FlixelBas
   }
 
   /**
-   * The backing {@link FlixelGroup} used for storage. Use for advanced access; most code should call {@link #add},
-   * {@link #getMembers}, etc. on this group.
-   */
-  protected @NotNull FlixelGroup<T> getMemberList() {
-    return memberList;
-  }
-
-  /**
    * Called by {@link #recycle()} when no dead member exists and the group is under {@link #getMaxSize()}. The default
    * returns {@code null}. {@link FlixelState} overrides this to allocate a
    * {@link FlixelSprite}.
@@ -208,5 +200,13 @@ public abstract class FlixelBasicGroup<T extends IFlixelBasic> extends FlixelBas
   @Override
   public void setMaxSize(int maxSize) {
     memberList.setMaxSize(maxSize);
+  }
+
+  /**
+   * The backing {@link FlixelGroup} used for storage. Use for advanced access; most code should call {@link #add},
+   * {@link #getMembers}, etc. on this group.
+   */
+  protected @NotNull FlixelGroup<T> getMemberList() {
+    return memberList;
   }
 }

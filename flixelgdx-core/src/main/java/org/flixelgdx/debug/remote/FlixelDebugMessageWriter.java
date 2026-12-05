@@ -314,22 +314,6 @@ public class FlixelDebugMessageWriter {
   /**
    * Writes a byte block as an {@code i32} length followed by the raw bytes.
    *
-   * @param data The source array.
-   * @param offset Index of the first byte to write.
-   * @param length How many bytes to write.
-   * @return {@code this} for chaining.
-   */
-  @NotNull
-  public FlixelDebugMessageWriter writeBytes(@NotNull byte[] data, int offset, int length) {
-    ensure(4 + length);
-    buffer.putInt(length);
-    buffer.put(data, offset, length);
-    return this;
-  }
-
-  /**
-   * Writes a byte block as an {@code i32} length followed by the raw bytes.
-   *
    * @param data The whole array is written.
    * @return {@code this} for chaining.
    */
@@ -350,6 +334,22 @@ public class FlixelDebugMessageWriter {
     ensure(4 + length);
     buffer.putInt(length);
     buffer.put(data);
+    return this;
+  }
+
+  /**
+   * Writes a byte block as an {@code i32} length followed by the raw bytes.
+   *
+   * @param data The source array.
+   * @param offset Index of the first byte to write.
+   * @param length How many bytes to write.
+   * @return {@code this} for chaining.
+   */
+  @NotNull
+  public FlixelDebugMessageWriter writeBytes(@NotNull byte[] data, int offset, int length) {
+    ensure(4 + length);
+    buffer.putInt(length);
+    buffer.put(data, offset, length);
     return this;
   }
 

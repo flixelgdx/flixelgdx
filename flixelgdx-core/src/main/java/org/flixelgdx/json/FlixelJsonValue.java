@@ -103,31 +103,6 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     children.add(child);
   }
 
-  void setName(@Nullable String name) {
-    this.name = name;
-  }
-
-  /**
-   * Returns what kind of JSON node this is.
-   *
-   * @return The {@link Kind} enum constant identifying this node's type.
-   */
-  @NotNull
-  public Kind getKind() {
-    return kind;
-  }
-
-  /**
-   * Returns this value's field name inside its parent object, or {@code null} for array
-   * elements and the root.
-   *
-   * @return The field name, or {@code null} when this node is an array element or the root.
-   */
-  @Nullable
-  public String getName() {
-    return name;
-  }
-
   /**
    * Returns {@code true} for object nodes.
    *
@@ -348,6 +323,31 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     } catch (NumberFormatException e) {
       return 0;
     }
+  }
+
+  void setName(@Nullable String name) {
+    this.name = name;
+  }
+
+  /**
+   * Returns what kind of JSON node this is.
+   *
+   * @return The {@link Kind} enum constant identifying this node's type.
+   */
+  @NotNull
+  public Kind getKind() {
+    return kind;
+  }
+
+  /**
+   * Returns this value's field name inside its parent object, or {@code null} for array
+   * elements and the root.
+   *
+   * @return The field name, or {@code null} when this node is an array element or the root.
+   */
+  @Nullable
+  public String getName() {
+    return name;
   }
 
   /** The JSON node kinds. */

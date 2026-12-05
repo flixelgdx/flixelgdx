@@ -264,6 +264,11 @@ public class FlixelByteArray {
     return Arrays.copyOf(items, size);
   }
 
+  private void grow(int minCapacity) {
+    int newCapacity = Math.max(minCapacity, items.length + (items.length >> 1) + 1);
+    items = Arrays.copyOf(items, newCapacity);
+  }
+
   /**
    * Returns the backing array. Only the first {@link #getSize()} entries are live.
    *
@@ -299,10 +304,5 @@ public class FlixelByteArray {
    */
   public void setOrdered(boolean ordered) {
     this.ordered = ordered;
-  }
-
-  private void grow(int minCapacity) {
-    int newCapacity = Math.max(minCapacity, items.length + (items.length >> 1) + 1);
-    items = Arrays.copyOf(items, newCapacity);
   }
 }

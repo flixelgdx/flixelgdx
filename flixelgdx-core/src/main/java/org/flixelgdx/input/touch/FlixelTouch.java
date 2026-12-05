@@ -81,6 +81,39 @@ public final class FlixelTouch {
   FlixelTouch() {}
 
   /**
+   * Returns this pointer's X position in the world coordinates of the given camera.
+   *
+   * <p>This uses the same math as {@link #worldX} but against {@code cam} instead of the touch
+   * manager's world camera, so {@code getWorldX(worldCamera)} equals {@link #worldX} for the
+   * current frame. Use it to hit-test objects that live on another camera, such as a UI camera.
+   * It does not allocate.
+   *
+   * @param cam The camera used to unproject the screen position.
+   * @return The unprojected world X coordinate.
+   */
+  public float getWorldX(@NotNull FlixelCamera cam) {
+    TMP.set(screenX, screenY);
+    cam.unproject(TMP);
+    return TMP.x;
+  }
+
+  /**
+   * Returns this pointer's Y position in the world coordinates of the given camera.
+   *
+   * <p>This uses the same math as {@link #worldY} but against {@code cam} instead of the touch
+   * manager's world camera, so {@code getWorldY(worldCamera)} equals {@link #worldY} for the
+   * current frame. It does not allocate.
+   *
+   * @param cam The camera used to unproject the screen position.
+   * @return The unprojected world Y coordinate.
+   */
+  public float getWorldY(@NotNull FlixelCamera cam) {
+    TMP.set(screenX, screenY);
+    cam.unproject(TMP);
+    return TMP.y;
+  }
+
+  /**
    * Returns {@code true} while this pointer is currently in contact with the screen.
    *
    * @return {@code true} if this pointer is currently pressed.
@@ -128,38 +161,5 @@ public final class FlixelTouch {
    */
   public boolean justCancelled() {
     return justCancelled;
-  }
-
-  /**
-   * Returns this pointer's X position in the world coordinates of the given camera.
-   *
-   * <p>This uses the same math as {@link #worldX} but against {@code cam} instead of the touch
-   * manager's world camera, so {@code getWorldX(worldCamera)} equals {@link #worldX} for the
-   * current frame. Use it to hit-test objects that live on another camera, such as a UI camera.
-   * It does not allocate.
-   *
-   * @param cam The camera used to unproject the screen position.
-   * @return The unprojected world X coordinate.
-   */
-  public float getWorldX(@NotNull FlixelCamera cam) {
-    TMP.set(screenX, screenY);
-    cam.unproject(TMP);
-    return TMP.x;
-  }
-
-  /**
-   * Returns this pointer's Y position in the world coordinates of the given camera.
-   *
-   * <p>This uses the same math as {@link #worldY} but against {@code cam} instead of the touch
-   * manager's world camera, so {@code getWorldY(worldCamera)} equals {@link #worldY} for the
-   * current frame. It does not allocate.
-   *
-   * @param cam The camera used to unproject the screen position.
-   * @return The unprojected world Y coordinate.
-   */
-  public float getWorldY(@NotNull FlixelCamera cam) {
-    TMP.set(screenX, screenY);
-    cam.unproject(TMP);
-    return TMP.y;
   }
 }

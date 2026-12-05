@@ -114,6 +114,17 @@ public final class FlixelLogEntry {
   }
 
   /**
+   * Builds a readable one-line description. This creates new objects, so do not use it in hot paths.
+   *
+   * @return The level, the tag (when present), and the message.
+   */
+  @Override
+  @NotNull
+  public String toString() {
+    return "[" + level + "] " + (tag.isEmpty() ? "" : "[" + tag + "] ") + message;
+  }
+
+  /**
    * Returns when the message was logged.
    *
    * @return The time in milliseconds since the Unix epoch.
@@ -172,16 +183,5 @@ public final class FlixelLogEntry {
   @Nullable
   public Throwable getThrowable() {
     return throwable;
-  }
-
-  /**
-   * Builds a readable one-line description. This creates new objects, so do not use it in hot paths.
-   *
-   * @return The level, the tag (when present), and the message.
-   */
-  @Override
-  @NotNull
-  public String toString() {
-    return "[" + level + "] " + (tag.isEmpty() ? "" : "[" + tag + "] ") + message;
   }
 }

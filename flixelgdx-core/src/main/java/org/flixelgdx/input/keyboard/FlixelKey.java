@@ -34,8 +34,6 @@ import org.flixelgdx.collections.FlixelMap;
  */
 public final class FlixelKey {
 
-  private FlixelKey() {}
-
   public static final int NONE = -2; // In HaxeFlixel, this is -1, but we use -2 to avoid confusion with ANY.
   public static final int ANY = -1;
   public static final int NUM_0 = 7;
@@ -526,6 +524,8 @@ public final class FlixelKey {
     CODES.put("BACKSPACE", DEL);
     CODES.put("CENTER", DPAD_CENTER);
   }
+
+  private FlixelKey() {}
 
   /**
    * Resolves a key name (as returned by {@link #toString(int)}) back to its key code. Recognizes

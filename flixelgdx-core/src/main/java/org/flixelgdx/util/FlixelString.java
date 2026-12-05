@@ -147,17 +147,6 @@ public class FlixelString implements CharSequence {
   }
 
   /**
-   * Returns the mutable backing {@link FlixelCharArray}. Callers must not retain references across frames if the
-   * owning {@link FlixelString} is reused or pooled, because the buffer contents change in place.
-   *
-   * @return The internal {@link FlixelCharArray} (never {@code null}).
-   */
-  @NotNull
-  public FlixelCharArray charBuffer() {
-    return buffer;
-  }
-
-  /**
    * Clears all characters without shrinking the allocated buffer.
    *
    * @see FlixelCharArray#clear()
@@ -458,6 +447,20 @@ public class FlixelString implements CharSequence {
   }
 
   /**
+   * Appends an object the same way {@link FlixelCharArray#append(Object)} does: {@code null} becomes the literal
+   * {@code "null"}, {@link CharSequence} is appended without {@link Object#toString()}, and other types use
+   * {@link Object#toString()}.
+   *
+   * @param obj Value to append (may be {@code null}).
+   * @return {@code this} for chaining.
+   */
+  @NotNull
+  public FlixelString concat(@Nullable Object obj) {
+    buffer.append(obj);
+    return this;
+  }
+
+  /**
    * Appends {@code value} rounded to {@code decimals} decimal places using the same rules as
    * {@link FlixelStringUtil#appendFloatRounded(FlixelCharArray, float, int)}. Does not clear the buffer
    * first.
@@ -487,20 +490,6 @@ public class FlixelString implements CharSequence {
   @NotNull
   public FlixelString concatFloatRoundedOneDecimal(float value) {
     return concatFloatRounded(value, 1);
-  }
-
-  /**
-   * Appends an object the same way {@link FlixelCharArray#append(Object)} does: {@code null} becomes the literal
-   * {@code "null"}, {@link CharSequence} is appended without {@link Object#toString()}, and other types use
-   * {@link Object#toString()}.
-   *
-   * @param obj Value to append (may be {@code null}).
-   * @return {@code this} for chaining.
-   */
-  @NotNull
-  public FlixelString concat(@Nullable Object obj) {
-    buffer.append(obj);
-    return this;
   }
 
   /**
@@ -643,6 +632,46 @@ public class FlixelString implements CharSequence {
   }
 
   /**
+   * Clears the buffer and writes {@code pattern} with every numbered placeholder replaced by the matching argument.
+   *
+   * <p>A placeholder is a zero-based index in curly braces: {@code {0}} is the first argument, {@code {1}} the
+   * second, and so on. The same placeholder may appear more than once, and placeholders may appear in any order,
+   * which is what lets a translation move words around:
+   *
+   * <pre>{@code
+   * // English: "{0} defeated {1}!"  Japanese might put the words in a different order.
+   * label.setFormat("{0} defeated {1}!", playerName, bossName);
+   * }</pre>
+   *
+   * <p>The rules are deliberately small so they behave the same on every platform:
+   *
+   * <ul>
+   *   <li><code>{{</code> writes a single <code>{</code>, and <code>}}</code> writes a single <code>}</code>.</li>
+   *   <li>A placeholder whose index has no matching argument (or that is not a plain number, such as
+   *     {@code {name}}) is copied through unchanged, so a typo stays visible instead of vanishing.</li>
+   *   <li>A {@code null} argument writes the literal {@code "null"}, matching {@link #set(CharSequence)}.</li>
+   * </ul>
+   *
+   * <p>Arguments are {@link CharSequence}s so numbers can be passed without creating a {@link String}: keep a
+   * second {@link FlixelString} around, {@link #set(int) set} the number into it, and pass that.
+   *
+   * <p>The one, two, and three argument overloads are allocation-free. This varargs overload allocates an
+   * array on every call, so prefer the fixed overloads in per-frame code.
+   *
+   * @param pattern The text to format.
+   * @param args The values for {@code {0}}, {@code {1}}, and so on.
+   * @return {@code this} for chaining.
+   * @throws IllegalArgumentException If {@code pattern} or any argument is this buffer.
+   */
+  @NotNull
+  public FlixelString setFormat(@NotNull CharSequence pattern, @Nullable CharSequence... args) {
+    checkFormatSources(pattern, null, null, null, args);
+    buffer.clear();
+    appendFormat(pattern, args != null ? args.length : 0, null, null, null, args);
+    return this;
+  }
+
+  /**
    * Clears the buffer and writes {@code pattern} with {@code {0}} and {@code {1}} replaced.
    *
    * <p>See {@link #setFormat(CharSequence, CharSequence...)} for the full placeholder rules.
@@ -686,46 +715,6 @@ public class FlixelString implements CharSequence {
   }
 
   /**
-   * Clears the buffer and writes {@code pattern} with every numbered placeholder replaced by the matching argument.
-   *
-   * <p>A placeholder is a zero-based index in curly braces: {@code {0}} is the first argument, {@code {1}} the
-   * second, and so on. The same placeholder may appear more than once, and placeholders may appear in any order,
-   * which is what lets a translation move words around:
-   *
-   * <pre>{@code
-   * // English: "{0} defeated {1}!"  Japanese might put the words in a different order.
-   * label.setFormat("{0} defeated {1}!", playerName, bossName);
-   * }</pre>
-   *
-   * <p>The rules are deliberately small so they behave the same on every platform:
-   *
-   * <ul>
-   *   <li><code>{{</code> writes a single <code>{</code>, and <code>}}</code> writes a single <code>}</code>.</li>
-   *   <li>A placeholder whose index has no matching argument (or that is not a plain number, such as
-   *     {@code {name}}) is copied through unchanged, so a typo stays visible instead of vanishing.</li>
-   *   <li>A {@code null} argument writes the literal {@code "null"}, matching {@link #set(CharSequence)}.</li>
-   * </ul>
-   *
-   * <p>Arguments are {@link CharSequence}s so numbers can be passed without creating a {@link String}: keep a
-   * second {@link FlixelString} around, {@link #set(int) set} the number into it, and pass that.
-   *
-   * <p>The one, two, and three argument overloads are allocation-free. This varargs overload allocates an
-   * array on every call, so prefer the fixed overloads in per-frame code.
-   *
-   * @param pattern The text to format.
-   * @param args The values for {@code {0}}, {@code {1}}, and so on.
-   * @return {@code this} for chaining.
-   * @throws IllegalArgumentException If {@code pattern} or any argument is this buffer.
-   */
-  @NotNull
-  public FlixelString setFormat(@NotNull CharSequence pattern, @Nullable CharSequence... args) {
-    checkFormatSources(pattern, null, null, null, args);
-    buffer.clear();
-    appendFormat(pattern, args != null ? args.length : 0, null, null, null, args);
-    return this;
-  }
-
-  /**
    * Appends {@code pattern} with its {@code {0}} placeholder replaced by {@code a0}, without clearing.
    *
    * <p>See {@link #setFormat(CharSequence, CharSequence...)} for the full placeholder rules.
@@ -739,6 +728,24 @@ public class FlixelString implements CharSequence {
   public FlixelString concatFormat(@NotNull CharSequence pattern, @Nullable CharSequence a0) {
     checkFormatSources(pattern, a0, null, null, null);
     appendFormat(pattern, 1, a0, null, null, null);
+    return this;
+  }
+
+  /**
+   * Appends {@code pattern} with every numbered placeholder replaced, without clearing.
+   *
+   * <p>See {@link #setFormat(CharSequence, CharSequence...)} for the full placeholder rules. This overload
+   * allocates an array on every call.
+   *
+   * @param pattern The text to format.
+   * @param args The values for {@code {0}}, {@code {1}}, and so on.
+   * @return {@code this} for chaining.
+   * @throws IllegalArgumentException If {@code pattern} or any argument is this buffer.
+   */
+  @NotNull
+  public FlixelString concatFormat(@NotNull CharSequence pattern, @Nullable CharSequence... args) {
+    checkFormatSources(pattern, null, null, null, args);
+    appendFormat(pattern, args != null ? args.length : 0, null, null, null, args);
     return this;
   }
 
@@ -781,24 +788,6 @@ public class FlixelString implements CharSequence {
       @Nullable CharSequence a2) {
     checkFormatSources(pattern, a0, a1, a2, null);
     appendFormat(pattern, 3, a0, a1, a2, null);
-    return this;
-  }
-
-  /**
-   * Appends {@code pattern} with every numbered placeholder replaced, without clearing.
-   *
-   * <p>See {@link #setFormat(CharSequence, CharSequence...)} for the full placeholder rules. This overload
-   * allocates an array on every call.
-   *
-   * @param pattern The text to format.
-   * @param args The values for {@code {0}}, {@code {1}}, and so on.
-   * @return {@code this} for chaining.
-   * @throws IllegalArgumentException If {@code pattern} or any argument is this buffer.
-   */
-  @NotNull
-  public FlixelString concatFormat(@NotNull CharSequence pattern, @Nullable CharSequence... args) {
-    checkFormatSources(pattern, null, null, null, args);
-    appendFormat(pattern, args != null ? args.length : 0, null, null, null, args);
     return this;
   }
 
@@ -934,5 +923,16 @@ public class FlixelString implements CharSequence {
   public String toString() {
     int n = buffer.getSize();
     return n == 0 ? "" : new String(buffer.getItems(), 0, n);
+  }
+
+  /**
+   * Returns the mutable backing {@link FlixelCharArray}. Callers must not retain references across frames if the
+   * owning {@link FlixelString} is reused or pooled, because the buffer contents change in place.
+   *
+   * @return The internal {@link FlixelCharArray} (never {@code null}).
+   */
+  @NotNull
+  public FlixelCharArray charBuffer() {
+    return buffer;
   }
 }

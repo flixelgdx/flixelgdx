@@ -166,31 +166,6 @@ public class FlixelSoundManager implements FlixelManager {
     return "flixel.sound";
   }
 
-  @NotNull
-  public FlixelSoundFactory getFactory() {
-    return factory;
-  }
-
-  /**
-   * Returns the SFX group. Use for playing sounds or custom sounds
-   * that should be categorized as SFX.
-   *
-   * @return The SFX group.
-   */
-  @NotNull
-  public FlixelSoundGroup getSfxGroup() {
-    return sfxGroup;
-  }
-
-  /**
-   * Returns the current master volume.
-   *
-   * @return Master volume in [0, 1].
-   */
-  public float getMasterVolume() {
-    return masterVolume;
-  }
-
   /**
    * Sets the global master volume applied to all sounds.
    *
@@ -538,5 +513,30 @@ public class FlixelSoundManager implements FlixelManager {
     activeSounds.clear();
     sfxGroup.destroy();
     factory.destroyEngine();
+  }
+
+  @NotNull
+  public FlixelSoundFactory getFactory() {
+    return factory;
+  }
+
+  /**
+   * Returns the SFX group. Use for playing sounds or custom sounds
+   * that should be categorized as SFX.
+   *
+   * @return The SFX group.
+   */
+  @NotNull
+  public FlixelSoundGroup getSfxGroup() {
+    return sfxGroup;
+  }
+
+  /**
+   * Returns the current master volume.
+   *
+   * @return Master volume in [0, 1].
+   */
+  public float getMasterVolume() {
+    return masterVolume;
   }
 }

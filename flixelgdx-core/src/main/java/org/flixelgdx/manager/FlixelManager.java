@@ -149,18 +149,6 @@ public interface FlixelManager extends FlixelCreatable, FlixelUpdatable, FlixelD
   }
 
   /**
-   * Returns where this manager runs compared to the others. Lower orders run first, and managers
-   * with the same order run in the order they were added.
-   *
-   * <p>{@link FlixelManagers#add(FlixelManager)} reads this once, when the manager is added.
-   *
-   * @return The order of this manager. The default is {@link #ORDER_DEFAULT}.
-   */
-  default int getOrder() {
-    return ORDER_DEFAULT;
-  }
-
-  /**
    * Returns the name of this manager, used as its section in {@link Flixel#profiler}.
    *
    * <p>Return a constant, such as {@code "mylibrary.network"}, so tracing never builds a string.
@@ -309,4 +297,16 @@ public interface FlixelManager extends FlixelCreatable, FlixelUpdatable, FlixelD
   /** Called once when the game closes, or right away when removed from a running game. */
   @Override
   default void destroy() {}
+
+  /**
+   * Returns where this manager runs compared to the others. Lower orders run first, and managers
+   * with the same order run in the order they were added.
+   *
+   * <p>{@link FlixelManagers#add(FlixelManager)} reads this once, when the manager is added.
+   *
+   * @return The order of this manager. The default is {@link #ORDER_DEFAULT}.
+   */
+  default int getOrder() {
+    return ORDER_DEFAULT;
+  }
 }

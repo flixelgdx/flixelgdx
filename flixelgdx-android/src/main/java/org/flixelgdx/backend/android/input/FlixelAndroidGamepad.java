@@ -150,15 +150,6 @@ public class FlixelAndroidGamepad implements FlixelGamepad {
   }
 
   /**
-   * Returns the Android input device ID for this gamepad.
-   *
-   * @return The Android input device ID.
-   */
-  public int getDeviceId() {
-    return deviceId;
-  }
-
-  /**
    * Updates the pressed state for a compact button index. Called from the UI thread on key
    * events whose source includes {@link InputDevice#SOURCE_GAMEPAD}.
    *
@@ -359,6 +350,15 @@ public class FlixelAndroidGamepad implements FlixelGamepad {
       return 0f;
     }
     return Math.min(v, 1f);
+  }
+
+  /**
+   * Returns the Android input device ID for this gamepad.
+   *
+   * @return The Android input device ID.
+   */
+  public int getDeviceId() {
+    return deviceId;
   }
 
   /**
