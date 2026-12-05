@@ -421,7 +421,7 @@ public class FlixelDebugViewport extends FlixelDebugFeedBase {
   /** Returns the camera the map shows, and remembers its index: the chosen one, or the main camera instead. */
   @Nullable
   private FlixelCamera shownCamera() {
-    FlixelArray<FlixelCamera> cameras = Flixel.cameras;
+    FlixelCamera.Manager cameras = Flixel.cameras;
     int size = cameras.getSize();
     shownIndex = cameraIndex < size ? cameraIndex : 0;
     return size > 0 ? cameras.get(shownIndex) : null;

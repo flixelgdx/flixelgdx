@@ -45,7 +45,7 @@ and ask for what you need. The front desk always knows where everything is.
 | `Flixel.assets`     | `FlixelAssetManager`         | Preload and cache images, sounds, and data.                            | [Files and Assets](files-and-assets.md) |
 | `Flixel.save`       | `FlixelSave`                 | A ready-to-use save file.                                              | [Saving](saving.md) |
 | `Flixel.locale`     | `FlixelLocalization`         | Translated text for the player's language.                             | [Localization](localization.md) |
-| `Flixel.cameras`    | `FlixelArray<FlixelCamera>`  | The list of active cameras. `Flixel.cameras.first()` is the main one.  | [Cameras](cameras.md) |
+| `Flixel.cameras`    | `FlixelCamera.Manager`       | The list of active cameras. `Flixel.cameras.first()` is the main one.  | [Cameras](cameras.md) |
 | `Flixel.graphics`   | `FlixelGraphicsManager`      | The GPU: textures, shaders, render resolution, display modes, FPS.     | [Graphics and Shaders](graphics-and-shaders.md) |
 | `Flixel.window`     | `FlixelWindow`               | The window: title, size, fullscreen, position, opacity.                | [Window and Platform Services](window-and-platform-services.md) |
 | `Flixel.host`       | `FlixelHostIntegration`      | The operating system: clipboard, notifications, file pickers, monitors. | [Window and Platform Services](window-and-platform-services.md) |
@@ -197,7 +197,7 @@ Listeners on global signals stay registered across state switches until you remo
 
 ## Many services are managers
 
-Most of the fields in the table above, such as `Flixel.keys`, `Flixel.sound`, `Flixel.assets`, and `Flixel.debug`, are
+Most of the fields in the table above, such as `Flixel.keys`, `Flixel.sound`, `Flixel.cameras`, and `Flixel.debug`, are
 also [managers](managers.md): objects registered in `Flixel.managers` that the game calls at every step of every frame.
 That is how the keyboard is read before your state updates, and how sounds pause with the game, without your code
 doing anything. A few more managers have fields of their own:
@@ -206,7 +206,6 @@ doing anything. A few more managers have fields of their own:
 |------------------------|-----------------------------------------------------------------------------|
 | `Flixel.managers`      | The registry of every manager. Add your own here.                           |
 | `Flixel.render`        | Draws every frame, and holds the background color behind every camera.      |
-| `Flixel.cameraManager` | Creates, moves, refits, and resets the cameras.                             |
 | `Flixel.overlay`       | A group drawn on top of every camera that survives state switches.          |
 
 Because the registry reads each field every time it calls a manager, you can replace one of them with your own

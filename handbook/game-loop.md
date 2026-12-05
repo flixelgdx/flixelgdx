@@ -130,7 +130,7 @@ it and applies `Flixel.timeScale`. Then every manager runs `beginFrame()`, even 
 4. If the game is not paused, the state chain updates: the active state, then each open substate. A state with an
    open substate only updates if its `persistentUpdate` flag is `true`.
 5. Every manager runs `postUpdate(...)`, from the lowest order to the highest:
-   1. Every camera updates (follow, shake, flash, fade), in `Flixel.cameraManager`.
+   1. Every camera updates (follow, shake, flash, fade), in `Flixel.cameras`.
    2. The global overlay updates, if it is on, in `Flixel.overlay`.
    3. In debug mode, the debugger samples the frame.
    4. Your own managers run their `postUpdate(...)`.

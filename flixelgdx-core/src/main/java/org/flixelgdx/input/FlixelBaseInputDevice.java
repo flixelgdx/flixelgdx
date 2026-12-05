@@ -131,11 +131,6 @@ public abstract class FlixelBaseInputDevice implements FlixelInputDevice {
   }
 
   /**
-   * Delivers a key-down event to every registered keyboard listener.
-   *
-   * @param keycode The {@link FlixelKey} code that went down.
-   */
-  /**
    * Delivers a key press to every keyboard listener as if the user had pressed it.
    *
    * <p>This is for tools that drive the game, such as the remote debugger. It does not change what the platform

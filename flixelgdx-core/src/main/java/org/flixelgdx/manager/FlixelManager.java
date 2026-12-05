@@ -92,7 +92,7 @@ public interface FlixelManager extends FlixelCreatable, FlixelUpdatable, FlixelD
   int ORDER_RENDER = -1800;
 
   /**
-   * The order of {@link Flixel#cameraManager}. The cameras update first in {@link #postUpdate(float)},
+   * The order of {@link Flixel#cameras}. The cameras update first in {@link #postUpdate(float)},
    * right after the state, so every manager after them sees where the cameras ended up.
    */
   int ORDER_CAMERAS = -1700;

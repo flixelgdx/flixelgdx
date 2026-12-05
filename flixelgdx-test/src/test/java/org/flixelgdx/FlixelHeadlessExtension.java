@@ -155,7 +155,7 @@ public final class FlixelHeadlessExtension
       g.window = Flixel.window;
       g.graphics = Flixel.graphics;
       g.render = Flixel.render;
-      g.cameraManager = Flixel.cameraManager;
+      g.cameraManager = Flixel.cameras;
       g.overlay = Flixel.overlay;
       g.host = Flixel.host;
       g.haptics = Flixel.haptics;
@@ -164,7 +164,9 @@ public final class FlixelHeadlessExtension
       g.files = Flixel.files;
       g.runtime = Flixel.runtime;
       g.cameras = new FlixelArray<>(FlixelCamera[]::new);
-      g.cameras.addAll(Flixel.cameras);
+      for (int i = 0, n = Flixel.cameras.getSize(); i < n; i++) {
+        g.cameras.add(Flixel.cameras.get(i));
+      }
       g.drawCamera = Flixel.getDrawCamera();
       g.saveHandler = FlixelSave.defaultHandler;
       g.debugTransport = FlixelDebugManager.defaultTransport;
@@ -195,7 +197,7 @@ public final class FlixelHeadlessExtension
       Flixel.window = window;
       Flixel.graphics = graphics;
       Flixel.render = render;
-      Flixel.cameraManager = cameraManager;
+      Flixel.cameras = cameraManager;
       Flixel.overlay = overlay;
       Flixel.host = host;
       Flixel.haptics = haptics;
