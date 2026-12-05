@@ -61,7 +61,12 @@ public class FlixelAnimationController implements FlixelUpdatable {
   @NotNull
   public final FlixelSignal<FlixelAnimationFrameSignalData> onFrameChanged = new FlixelSignal<>();
 
-  /** Dispatched once when a non-looping clip reaches its end, or when looping is turned off at end. */
+  /**
+   * Dispatched once when a non-looping clip reaches its end, or when looping is turned off at end.
+   *
+   * <p>The same data object is reused for every dispatch, so copy any value you want to keep instead of holding on
+   * to the object itself.
+   */
   @NotNull
   public final FlixelSignal<FlixelAnimationFrameSignalData> onAnimationFinished = new FlixelSignal<>();
 
@@ -104,6 +109,10 @@ public class FlixelAnimationController implements FlixelUpdatable {
 
   /** The current frame signal data to prevent allocation of a new object every time. */
   private final FlixelAnimationFrameSignalData currentFrameSignalData =
+      new FlixelAnimationFrameSignalData("", -1, null);
+
+  /** The data dispatched by {@link #onAnimationFinished}, reused so finishing a clip does not allocate. */
+  private final FlixelAnimationFrameSignalData finishedSignalData =
       new FlixelAnimationFrameSignalData("", -1, null);
 
   /** Whether the animation should loop. */
@@ -876,8 +885,10 @@ public class FlixelAnimationController implements FlixelUpdatable {
 
     boolean finished = !looping && duration > 0f && stateTime >= duration;
     if (finished && !lastFinished) {
-      FlixelAnimationFrameSignalData data = new FlixelAnimationFrameSignalData(currentAnim, frameIndex, frame);
-      onAnimationFinished.dispatch(data);
+      finishedSignalData.setAnimationName(currentAnim);
+      finishedSignalData.setFrameIndex(frameIndex);
+      finishedSignalData.setFrame(frame);
+      onAnimationFinished.dispatch(finishedSignalData);
     }
     lastFinished = finished;
 

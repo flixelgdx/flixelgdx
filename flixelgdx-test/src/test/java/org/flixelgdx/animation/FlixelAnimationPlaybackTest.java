@@ -35,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FlixelAnimationPlaybackTest {
@@ -85,6 +86,42 @@ class FlixelAnimationPlaybackTest {
       controller.update(0.5f);
     });
     assertNotNull(sprite.getCurrentFrame());
+  }
+
+  @Test
+  void finishingAClipDispatchesItsLastFrameOnceWithReusedData() {
+    FlixelSprite sprite = new FlixelSprite();
+    FlixelAnimationController controller = sprite.ensureAnimation();
+    FlixelTexture texture = new StubTexture();
+    FlixelArray<FlixelFrame> frames = new FlixelArray<>();
+    for (int i = 0; i < 3; i++) {
+      frames.add(new FlixelFrame(texture));
+    }
+    controller.getAnimations().put("test", new FlixelAnimation<>(0.1f, frames, FlixelAnimation.PlayMode.NORMAL));
+
+    FlixelArray<FlixelAnimationFrameSignalData> dispatched = new FlixelArray<>();
+    FlixelArray<String> names = new FlixelArray<>();
+    int[] indices = new int[4];
+    FlixelFrame[] seenFrames = new FlixelFrame[4];
+    controller.onAnimationFinished.add(data -> {
+      indices[dispatched.getSize()] = data.getFrameIndex();
+      seenFrames[dispatched.getSize()] = data.getFrame();
+      names.add(data.getAnimationName());
+      dispatched.add(data);
+    });
+
+    controller.play("test", false);
+    controller.update(0.5f);
+    controller.update(0.5f);
+    assertEquals(1, dispatched.getSize());
+    assertEquals("test", names.get(0));
+    assertEquals(2, indices[0]);
+    assertSame(frames.get(2), seenFrames[0]);
+
+    controller.play("test", false, true);
+    controller.update(0.5f);
+    assertEquals(2, dispatched.getSize());
+    assertSame(dispatched.get(0), dispatched.get(1));
   }
 
   private static final class StubTexture implements FlixelTexture {
