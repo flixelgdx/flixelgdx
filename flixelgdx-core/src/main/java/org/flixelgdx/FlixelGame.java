@@ -272,8 +272,6 @@ public abstract class FlixelGame implements FlixelCreatable, FlixelUpdatable, Fl
     boolean paused = isUpdatePaused();
     stepPending = false;
 
-    // Input reads the hardware first, then the debugger takes the input it owns, then the global
-    // tweens, timers, and sound advance. See FlixelManager for the full order.
     Flixel.managers.preUpdate(elapsed, paused);
     Flixel.managers.update(elapsed, paused);
 
@@ -286,7 +284,6 @@ public abstract class FlixelGame implements FlixelCreatable, FlixelUpdatable, Fl
       }
     }
 
-    // The cameras and the global overlay update here, right after the state.
     Flixel.managers.postUpdate(elapsed, paused);
 
     postUpdateData.set(elapsed);
@@ -306,7 +303,6 @@ public abstract class FlixelGame implements FlixelCreatable, FlixelUpdatable, Fl
     Flixel.Signals.preDraw.dispatch();
     Flixel.managers.preDraw(batch);
     Flixel.managers.draw(batch);
-    // The debugger draws its hitboxes here, straight onto the window.
     Flixel.managers.postDraw(batch);
     Flixel.Signals.postDraw.dispatch();
   }
@@ -538,8 +534,7 @@ public abstract class FlixelGame implements FlixelCreatable, FlixelUpdatable, Fl
     if (Flixel.state != null) {
       Flixel.state.destroy();
     }
-    // Destroys every manager in reverse order: the sound, tweens, timers, debugger, and input
-    // first, then the overlay, cameras, renderer, fonts, and the assets last.
+
     Flixel.managers.destroy();
 
     gamePaused = false;
