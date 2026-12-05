@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.asset;
 
-import org.flixelgdx.managers.FlixelManager;
+import org.flixelgdx.manager.FlixelManager;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -31,7 +31,7 @@ import org.flixelgdx.graphics.FlixelFrame;
 import org.flixelgdx.graphics.FlixelRenderTarget;
 import org.flixelgdx.graphics.FlixelShader;
 import org.flixelgdx.graphics.FlixelViewport;
-import org.flixelgdx.managers.FlixelManager;
+import org.flixelgdx.manager.FlixelManager;
 import org.flixelgdx.math.FlixelMath;
 import org.flixelgdx.math.FlixelMatrix;
 import org.flixelgdx.math.FlixelRect;

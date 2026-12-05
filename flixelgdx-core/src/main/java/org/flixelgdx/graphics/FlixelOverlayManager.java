@@ -27,7 +27,7 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.functional.FlixelAntialiasable;
 import org.flixelgdx.functional.IFlixelBasic;
 import org.flixelgdx.group.FlixelBasicGroup;
-import org.flixelgdx.managers.FlixelManager;
+import org.flixelgdx.manager.FlixelManager;
 import org.jetbrains.annotations.NotNull;
 
 /**

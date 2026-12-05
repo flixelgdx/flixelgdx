@@ -26,7 +26,7 @@ package org.flixelgdx.input.action;
 import org.flixelgdx.FlixelState;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.input.FlixelInputManager;
-import org.flixelgdx.managers.FlixelManager;
+import org.flixelgdx.manager.FlixelManager;
 import org.jetbrains.annotations.NotNull;
 
 /**

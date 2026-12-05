@@ -48,7 +48,7 @@ import org.flixelgdx.debug.remote.FlixelDebugTransport;
 import org.flixelgdx.debug.remote.FlixelNoopDebugTransport;
 import org.flixelgdx.debug.ui.FlixelDebugPanels;
 import org.flixelgdx.graphics.FlixelBatch;
-import org.flixelgdx.managers.FlixelManager;
+import org.flixelgdx.manager.FlixelManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
