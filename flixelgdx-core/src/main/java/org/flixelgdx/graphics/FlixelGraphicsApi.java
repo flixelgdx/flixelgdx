@@ -54,9 +54,6 @@ import java.util.Objects;
  */
 public final class FlixelGraphicsApi {
 
-  // Declared first on purpose: the constants below register themselves in it while the class initializes.
-  private static final FlixelMap<String, FlixelGraphicsApi> REGISTRY = new FlixelMap<>();
-
   /** The desktop OpenGL renderer. */
   public static final FlixelGraphicsApi OPENGL = of("OpenGL");
 
@@ -104,12 +101,12 @@ public final class FlixelGraphicsApi {
   @NotNull
   public static FlixelGraphicsApi of(@NotNull String id) {
     Objects.requireNonNull(id, "The ID for the provided graphics API cannot be null.");
-    FlixelGraphicsApi existing = REGISTRY.get(id);
+    FlixelGraphicsApi existing = Registry.MAP.get(id);
     if (existing != null) {
       return existing;
     }
     FlixelGraphicsApi created = new FlixelGraphicsApi(id);
-    REGISTRY.put(id, created);
+    Registry.MAP.put(id, created);
     return created;
   }
 
@@ -142,5 +139,15 @@ public final class FlixelGraphicsApi {
   @NotNull
   public String getId() {
     return id;
+  }
+
+  /**
+   * Holds the map of every interned FlixelGraphicsApi by ID.
+   *
+   * <p>The map lives in its own class so the JVM creates it the first time {@link #of(String)} needs it. That
+   * keeps it ready while the constants above register themselves, whatever order the fields are declared in.
+   */
+  private static final class Registry {
+    private static final FlixelMap<String, FlixelGraphicsApi> MAP = new FlixelMap<>();
   }
 }

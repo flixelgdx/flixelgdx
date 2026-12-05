@@ -57,9 +57,6 @@ import java.util.Objects;
  */
 public final class FlixelPlatform {
 
-  // Declared first on purpose: the constants below register themselves in it while the class initializes.
-  private static final FlixelMap<String, FlixelPlatform> REGISTRY = new FlixelMap<>();
-
   /** A desktop computer (Windows, macOS, Linux and similar). */
   public static final FlixelPlatform DESKTOP = of("Desktop");
 
@@ -93,12 +90,12 @@ public final class FlixelPlatform {
   @NotNull
   public static FlixelPlatform of(@NotNull String id) {
     Objects.requireNonNull(id, "The provided platform ID cannot be null.");
-    FlixelPlatform existing = REGISTRY.get(id);
+    FlixelPlatform existing = Registry.MAP.get(id);
     if (existing != null) {
       return existing;
     }
     FlixelPlatform created = new FlixelPlatform(id);
-    REGISTRY.put(id, created);
+    Registry.MAP.put(id, created);
     return created;
   }
 
@@ -131,5 +128,15 @@ public final class FlixelPlatform {
   @NotNull
   public String getId() {
     return id;
+  }
+
+  /**
+   * Holds the map of every interned FlixelPlatform by ID.
+   *
+   * <p>The map lives in its own class so the JVM creates it the first time {@link #of(String)} needs it. That
+   * keeps it ready while the constants above register themselves, whatever order the fields are declared in.
+   */
+  private static final class Registry {
+    private static final FlixelMap<String, FlixelPlatform> MAP = new FlixelMap<>();
   }
 }

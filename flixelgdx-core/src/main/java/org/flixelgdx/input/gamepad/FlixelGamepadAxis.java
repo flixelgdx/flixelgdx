@@ -52,9 +52,6 @@ import java.util.Objects;
  */
 public final class FlixelGamepadAxis {
 
-  // Declared first on purpose: the constants below register themselves in it while the class initializes.
-  private static final FlixelMap<String, FlixelGamepadAxis> REGISTRY = new FlixelMap<>();
-
   /** Horizontal axis of the left analog stick. Negative = left, positive = right. */
   public static final FlixelGamepadAxis LEFT_X = of("LeftX");
 
@@ -103,12 +100,12 @@ public final class FlixelGamepadAxis {
   @NotNull
   public static FlixelGamepadAxis of(@NotNull String id) {
     Objects.requireNonNull(id, "The provided axis ID cannot be null.");
-    FlixelGamepadAxis existing = REGISTRY.get(id);
+    FlixelGamepadAxis existing = Registry.MAP.get(id);
     if (existing != null) {
       return existing;
     }
     FlixelGamepadAxis created = new FlixelGamepadAxis(id);
-    REGISTRY.put(id, created);
+    Registry.MAP.put(id, created);
     return created;
   }
 
@@ -141,5 +138,15 @@ public final class FlixelGamepadAxis {
   @NotNull
   public String getId() {
     return id;
+  }
+
+  /**
+   * Holds the map of every interned FlixelGamepadAxis by ID.
+   *
+   * <p>The map lives in its own class so the JVM creates it the first time {@link #of(String)} needs it. That
+   * keeps it ready while the constants above register themselves, whatever order the fields are declared in.
+   */
+  private static final class Registry {
+    private static final FlixelMap<String, FlixelGamepadAxis> MAP = new FlixelMap<>();
   }
 }

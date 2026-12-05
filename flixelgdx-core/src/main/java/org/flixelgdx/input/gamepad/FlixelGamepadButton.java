@@ -58,9 +58,6 @@ import java.util.Objects;
  */
 public final class FlixelGamepadButton {
 
-  // Declared first on purpose: the constants below register themselves in it while the class initializes.
-  private static final FlixelMap<String, FlixelGamepadButton> REGISTRY = new FlixelMap<>();
-
   /** Matches no button; returned by queries that find no result. */
   public static final FlixelGamepadButton NONE = of("__none__");
 
@@ -148,12 +145,12 @@ public final class FlixelGamepadButton {
   @NotNull
   public static FlixelGamepadButton of(@NotNull String id) {
     Objects.requireNonNull(id, "The provided button ID cannot be null.");
-    FlixelGamepadButton existing = REGISTRY.get(id);
+    FlixelGamepadButton existing = Registry.MAP.get(id);
     if (existing != null) {
       return existing;
     }
     FlixelGamepadButton created = new FlixelGamepadButton(id);
-    REGISTRY.put(id, created);
+    Registry.MAP.put(id, created);
     return created;
   }
 
@@ -186,5 +183,15 @@ public final class FlixelGamepadButton {
   @NotNull
   public String getId() {
     return id;
+  }
+
+  /**
+   * Holds the map of every interned FlixelGamepadButton by ID.
+   *
+   * <p>The map lives in its own class so the JVM creates it the first time {@link #of(String)} needs it. That
+   * keeps it ready while the constants above register themselves, whatever order the fields are declared in.
+   */
+  private static final class Registry {
+    private static final FlixelMap<String, FlixelGamepadButton> MAP = new FlixelMap<>();
   }
 }
