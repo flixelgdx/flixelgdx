@@ -120,8 +120,9 @@ public class FlixelDebugTrackers extends FlixelDebugFeedBase {
         continue;
       }
       sortedKeys.clear();
-      for (FlixelMap.Entry<String, String> pair : values.entries()) {
-        insertSorted(pair.key);
+      FlixelMap.Keys<String> keys = values.keys();
+      while (keys.hasNext()) {
+        insertSorted(keys.next());
       }
       writer.writeString(entry.getName());
       int rows = Math.min(sortedKeys.getSize(), FlixelDebugProtocol.MAX_ARRAY_COUNT);

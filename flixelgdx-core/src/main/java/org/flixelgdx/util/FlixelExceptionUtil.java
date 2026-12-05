@@ -84,19 +84,21 @@ public final class FlixelExceptionUtil {
     messageBuilder.append("Exception: ").append(exception).append("\n");
     messageBuilder.append("Location: ").append(getExceptionLocation(exception)).append("\n");
     messageBuilder.append("Stack Trace:\n");
-    for (StackTraceElement element : exception.getStackTrace()) {
-      messageBuilder.append("\tat ").append(element.toString()).append("\n");
-    }
+    appendTrace(messageBuilder, exception.getStackTrace());
     Throwable cause = exception.getCause();
     int depth = 0;
     while (cause != null && depth < 8) {
       messageBuilder.append("Caused by: ").append(cause).append("\n");
-      for (StackTraceElement element : cause.getStackTrace()) {
-        messageBuilder.append("\tat ").append(element.toString()).append("\n");
-      }
+      appendTrace(messageBuilder, cause.getStackTrace());
       cause = cause.getCause();
       depth++;
     }
     return messageBuilder.toString();
+  }
+
+  private static void appendTrace(StringBuilder builder, StackTraceElement[] trace) {
+    for (int i = 0; i < trace.length; i++) {
+      builder.append("\tat ").append(trace[i]).append("\n");
+    }
   }
 }
