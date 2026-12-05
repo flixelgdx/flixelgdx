@@ -219,6 +219,15 @@ overrides:
           - java.util.HexFormat
           - java.util.Locale#of
 
+  # The annotation processor and the Gradle plugins run once while a game is built, never while it plays, so
+  # allocating in their loops costs the game nothing. The banned-types rule exempts them for the same reason.
+  - paths:
+      - "flixelgdx-json-processor/**"
+      - "flixelgdx-plugins/**"
+    rules:
+      hot-path-allocation: off
+      iterator-in-hot-path: off
+
 # Findings that already existed when each rule was adopted. A recorded finding no longer warns, but a new one does.
 # The file holds:
 #   - field-layout: the registries that must be declared before the constants that register in them

@@ -236,6 +236,7 @@ public final class FlixelSpritemapJsonLoader {
             "Animation \"" + name + "\" needs a \"frames\" array of indices.");
       }
       int n = framesNode.getSize();
+      // jlint:ignore hot-path-allocation -- each animation keeps its own index array, built once while loading
       int[] indices = new int[n];
       for (int fi = 0; fi < n; fi++) {
         indices[fi] = framesNode.get(fi).asInt();
@@ -277,6 +278,7 @@ public final class FlixelSpritemapJsonLoader {
         int y = row.get(1).asInt();
         int w = row.get(2).asInt();
         int h = row.get(3).asInt();
+        // jlint:ignore hot-path-allocation -- each frame gets its name once while loading
         out.add(buildFrame(texture, x, y, w, h, false, "frame" + index));
       }
       return out;

@@ -130,6 +130,7 @@ public class FlixelTouchManager implements FlixelInputManager, FlixelTouchListen
     this.maxPointers = maxPointers;
     list = new FlixelTouch[maxPointers];
     for (int i = 0; i < maxPointers; i++) {
+      // jlint:ignore hot-path-allocation -- the touches are created once with the manager
       FlixelTouch t = new FlixelTouch();
       t.pointer = i;
       list[i] = t;
@@ -269,6 +270,7 @@ public class FlixelTouchManager implements FlixelInputManager, FlixelTouchListen
     int keep = Math.min(maxPointers, n);
     System.arraycopy(list, 0, newList, 0, keep);
     for (int i = keep; i < n; i++) {
+      // jlint:ignore hot-path-allocation -- new touches are only created when the pointer limit grows
       FlixelTouch t = new FlixelTouch();
       t.pointer = i;
       newList[i] = t;

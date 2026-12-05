@@ -240,6 +240,7 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
 
     for (int i = 0; i < screens.getLength(); i++) {
       FlixelHtml5MonitorHelper.JSScreen screen = screens.get(i);
+      // jlint:ignore hot-path-allocation -- the monitor list is only built when it is asked for
       FlixelHtml5Monitor monitor = new FlixelHtml5Monitor(screen.getLabel(), screen.getLeft(), screen.getTop(),
           screen.getWidth(), screen.getHeight(), screen.isPrimary());
       monitors.add(monitor);
@@ -259,6 +260,7 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
       int count = names.getLength();
       FlixelFile[] files = new FlixelFile[count];
       for (int i = 0; i < count; i++) {
+        // jlint:ignore hot-path-allocation -- each picked file becomes a file object that the caller keeps
         files[i] = new FlixelHtml5MemoryFile(names.get(i).stringValue(), data.get(i).copyToJavaArray());
       }
       listener.onPick(files);

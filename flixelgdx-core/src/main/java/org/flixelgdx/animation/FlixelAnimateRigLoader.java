@@ -414,6 +414,7 @@ final class FlixelAnimateRigLoader {
    *   {@link FlixelAnimation} per clip name).
    * @param clipsOut The map to populate. Existing entries with the same name are overwritten.
    */
+  @SuppressWarnings("jlint:hot-path-allocation")
   private void bakeClipsInto(
       @NotNull ParsedAnimation parsed,
       float fps,
@@ -653,6 +654,7 @@ final class FlixelAnimateRigLoader {
       if (atlasIndex < 0) {
         continue;
       }
+      // jlint:ignore hot-path-allocation -- each part is read once while the rig loads
       RawPart part = new RawPart(atlasIndex);
       matrixFromFlashMxOrM3d(asi.get("MX"), asi.get("M3D"), part.flashMatrix);
       out.add(part);
@@ -745,6 +747,7 @@ final class FlixelAnimateRigLoader {
           if (atlasIndex < 0) {
             continue;
           }
+          // jlint:ignore hot-path-allocation -- each part is read once while the rig loads
           RawPart part = new RawPart(atlasIndex);
           matrixFromFlashMxOrM3d(asi.get("MX"), asi.get("M3D"), scratchMx);
           part.flashMatrix.set(worldMatrix).mul(scratchMx);
@@ -773,6 +776,7 @@ final class FlixelAnimateRigLoader {
         int firstFrame = readIntOr(si, "FF", 0);
         String loopMode = readStringOr(si, "LP", "loop");
 
+        // jlint:ignore hot-path-allocation -- each child symbol needs its own matrix while the rig loads
         FlixelAffine childWorld = new FlixelAffine().set(worldMatrix);
         matrixFromFlashMxOrM3d(si.get("MX"), si.get("M3D"), scratchMx);
         childWorld.mul(scratchMx);
@@ -1152,6 +1156,7 @@ final class FlixelAnimateRigLoader {
           if (duration < 1) {
             continue;
           }
+          // jlint:ignore hot-path-allocation -- each clip definition is read once while the rig loads
           clipDefs.add(new ClipDef(n.asString(), startTick, duration));
         }
       }

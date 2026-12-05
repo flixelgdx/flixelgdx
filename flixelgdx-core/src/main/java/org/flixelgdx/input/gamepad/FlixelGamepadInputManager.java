@@ -124,6 +124,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
   /** Creates a new gamepad input manager with empty state for all supported gamepad slots. */
   public FlixelGamepadInputManager() {
     for (int i = 0; i < MAX_GAMEPADS; i++) {
+      // jlint:ignore hot-path-allocation -- the per-gamepad lists are created once with the manager
       pressedOrder[i] = new FlixelIntArray();
     }
   }

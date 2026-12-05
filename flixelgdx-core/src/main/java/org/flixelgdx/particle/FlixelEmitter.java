@@ -792,6 +792,7 @@ public class FlixelEmitter<P extends FlixelParticle> extends FlixelBasic
     FlixelFrame[] out = new FlixelFrame[rows * cols];
     for (int i = 0; i < rows; i++) {
       for (int j = 0; j < cols; j++) {
+        // jlint:ignore hot-path-allocation -- every frame of the sheet is created once when the particles are loaded
         out[i * cols + j] = new FlixelFrame(texture, j * fw, i * fh, fw, fh);
       }
     }

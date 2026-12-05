@@ -157,6 +157,7 @@ public class FlixelJvmFile implements FlixelFile {
     }
     FlixelFile[] out = new FlixelFile[children.length];
     for (int i = 0; i < children.length; i++) {
+      // jlint:ignore hot-path-allocation -- each child becomes a file object that the caller keeps
       out[i] = new FlixelJvmFile(childPath(children[i].getName()), children[i], false);
     }
     return out;
@@ -179,6 +180,7 @@ public class FlixelJvmFile implements FlixelFile {
     int idx = 0;
     for (File child : children) {
       if (child.getName().endsWith(suffix)) {
+        // jlint:ignore hot-path-allocation -- each child becomes a file object that the caller keeps
         out[idx++] = new FlixelJvmFile(childPath(child.getName()), child, false);
       }
     }

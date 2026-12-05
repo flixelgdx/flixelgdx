@@ -189,6 +189,7 @@ public class FlixelHtml5File implements FlixelFile {
 
   @Override
   @NotNull
+  @SuppressWarnings("jlint:hot-path-allocation")
   public FlixelFile[] list() {
     if (kind != Kind.ASSET) {
       return new FlixelFile[0];

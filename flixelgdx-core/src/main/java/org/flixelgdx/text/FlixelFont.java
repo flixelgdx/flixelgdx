@@ -165,6 +165,7 @@ public final class FlixelFont implements FlixelDestroyable {
       if (bitmap == null) {
         continue;
       }
+      // jlint:ignore hot-path-allocation -- each glyph is created once while the font loads
       FlixelGlyph glyph = new FlixelGlyph();
       glyph.xAdvance = bitmap.advance;
       glyph.xOffset = bitmap.bearingX;
@@ -218,6 +219,7 @@ public final class FlixelFont implements FlixelDestroyable {
         scaleW = intAttr(line, "scaleW");
         scaleH = intAttr(line, "scaleH");
       } else if (line.startsWith("char ")) {
+        // jlint:ignore hot-path-allocation -- each glyph is created once while the font loads
         FlixelGlyph glyph = new FlixelGlyph();
         int id = intAttr(line, "id");
         glyph.x = intAttr(line, "x");
@@ -363,6 +365,7 @@ public final class FlixelFont implements FlixelDestroyable {
     while (values.hasNext()) {
       FlixelGlyph glyph = values.next();
       if (glyph.width > 0 && glyph.height > 0 && glyph.page < pages.getSize()) {
+        // jlint:ignore hot-path-allocation -- each glyph frame is created once while the font loads
         glyph.frame = new FlixelFrame(pages.get(glyph.page), glyph.x, glyph.y, glyph.width, glyph.height);
       }
     }

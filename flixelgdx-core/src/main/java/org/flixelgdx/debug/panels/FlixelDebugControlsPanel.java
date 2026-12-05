@@ -75,6 +75,7 @@ public class FlixelDebugControlsPanel extends FlixelDebugPanel {
    *
    * @param manager The debug manager whose controls feed the panel drives.
    */
+  @SuppressWarnings("jlint:hot-path-allocation")
   public FlixelDebugControlsPanel(@NotNull FlixelDebugManager manager) {
     super(FlixelDebugDefaultPanels.CONTROLS, "Controls");
     this.controls = manager.controls;
@@ -137,6 +138,7 @@ public class FlixelDebugControlsPanel extends FlixelDebugPanel {
     return true;
   }
 
+  @SuppressWarnings("jlint:hot-path-allocation")
   private void rebuildKeybinds() {
     keybinds.clear();
     shownKeys.clear();

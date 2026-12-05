@@ -136,6 +136,7 @@ public class FlixelAndroidLogFileSink implements FlixelLogFileSink {
       if (slots == null || slots.length != capacity) {
         slots = new FlixelString[capacity];
         for (int i = 0; i < capacity; i++) {
+          // jlint:ignore hot-path-allocation -- the reusable line buffers are created once with the sink
           slots[i] = new FlixelString(SLOT_CHARS);
         }
       }

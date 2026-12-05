@@ -262,11 +262,13 @@ public class FlixelAnimationController implements FlixelUpdatable {
         height = texH - y;
       }
 
+      // jlint:ignore hot-path-allocation -- each frame is created once when the animation frames are added
       FlixelFrame frame = new FlixelFrame(texture, x, y, width, height);
 
       String name = subTexture.getAttribute("name", null);
       // Prefix animations look frames up by name, so a missing name gets a stable synthetic one
       // instead of a null that would break sorting and lookups later.
+      // jlint:ignore hot-path-allocation -- only unnamed frames get a generated name, once when they are added
       frame.name = (name != null && !name.isEmpty()) ? name : "frame" + i;
 
       if (subTexture.hasAttribute("frameX") || subTexture.hasAttribute("frameY")) {

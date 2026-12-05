@@ -91,6 +91,7 @@ public final class FlixelWgslLayout implements FlixelUniformLayout {
    * @throws IllegalArgumentException if the declaration uses a type this parser cannot lay out.
    */
   @NotNull
+  @SuppressWarnings("jlint:hot-path-allocation")
   public static FlixelWgslLayout parse(@NotNull String source) {
     FlixelWgslTokens t = FlixelWgslTokens.of(source);
     int n = t.size();
@@ -558,6 +559,7 @@ public final class FlixelWgslLayout implements FlixelUniformLayout {
       switch (type.kind) {
         case Type.STRUCT -> {
           for (int i = 0; i < type.memberNames.length; i++) {
+            // jlint:ignore hot-path-allocation -- field names are built once when the shader layout is read
             String child = prefix.isEmpty() ? type.memberNames[i] : prefix + "." + type.memberNames[i];
             emit(child, type.memberTypes[i], base + type.memberOffsets[i]);
           }
@@ -565,6 +567,7 @@ public final class FlixelWgslLayout implements FlixelUniformLayout {
         case Type.ARRAY -> {
           int firstIndex = count;
           for (int i = 0; i < type.count && count < MAX_FIELDS; i++) {
+            // jlint:ignore hot-path-allocation -- field names are built once when the shader layout is read
             emit(prefix + "[" + i + "]", type.element, base + i * type.stride);
           }
           if (count > firstIndex && !lookup.containsKey(prefix)) {

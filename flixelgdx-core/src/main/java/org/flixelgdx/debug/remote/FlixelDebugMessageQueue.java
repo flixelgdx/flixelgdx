@@ -74,6 +74,7 @@ public final class FlixelDebugMessageQueue {
     slots = new byte[capacity][];
     lengths = new int[capacity];
     for (int i = 0; i < capacity; i++) {
+      // jlint:ignore hot-path-allocation -- the slots are created once with the queue
       slots[i] = new byte[Math.max(1, initialSlotBytes)];
     }
   }

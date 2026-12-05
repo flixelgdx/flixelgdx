@@ -133,6 +133,7 @@ public class FlixelDesktopLogFileSink implements FlixelLogFileSink {
     this.capacity = Math.max(1, capacity);
     slots = new FlixelString[this.capacity];
     for (int i = 0; i < this.capacity; i++) {
+      // jlint:ignore hot-path-allocation -- the reusable line buffers are created once with the sink
       slots[i] = new FlixelString(SLOT_CHARS);
     }
     dropsBefore = new int[this.capacity];

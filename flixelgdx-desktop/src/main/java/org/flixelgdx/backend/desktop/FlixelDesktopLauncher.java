@@ -190,6 +190,7 @@ public final class FlixelDesktopLauncher {
     }
     if (icons != null) {
       for (String path : icons) {
+        // jlint:ignore hot-path-allocation -- the icon paths are checked once at startup
         if (FlixelDesktopLauncher.class.getResource("/" + path) == null) {
           throw new RuntimeException("Icon not found in resources: " + path);
         }

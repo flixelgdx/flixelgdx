@@ -549,6 +549,7 @@ public class FlixelDebugSave extends FlixelDebugFeedBase {
 
   private FlixelArray<Object> keysOf(FlixelMap<?, ?> map, int depth) {
     while (keyScratch.getSize() <= depth) {
+      // jlint:ignore hot-path-allocation -- a scratch list is only added the first time a nesting depth is reached
       keyScratch.add(new FlixelArray<>());
     }
     FlixelArray<Object> keys = keyScratch.get(depth);

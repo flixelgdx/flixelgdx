@@ -590,16 +590,19 @@ public class FlixelDesktopRunner implements FlixelGameRunner {
           float refreshRate = mode != null ? mode.refresh_rate() : 0.0f;
 
           // Obtain the display modes of each monitor.
+          // jlint:ignore hot-path-allocation -- the monitor list is only built when it is asked for
           FlixelArray<FlixelDisplayMode> displayModes = new FlixelArray<>();
           PointerBuffer modesBuf = SDLVideo.SDL_GetFullscreenDisplayModes(displayId);
           if (modesBuf != null) {
             for (int j = 0; j < modesBuf.limit(); j++) {
               SDL_DisplayMode sdlMode = SDL_DisplayMode.create(modesBuf.get(j));
               int bpp = (sdlMode.format() >> 8) & 0xFF;
+              // jlint:ignore hot-path-allocation -- the monitor list is only built when it is asked for
               displayModes.add(new FlixelDisplayMode(sdlMode.w(), sdlMode.h(), (int) sdlMode.refresh_rate(), bpp));
             }
           }
 
+          // jlint:ignore hot-path-allocation -- the monitor list is only built when it is asked for
           FlixelSdlMonitor monitor = new FlixelSdlMonitor(name != null ? name : "Unknown", displayModes,
               bounds.x(), bounds.y(), bounds.w(), bounds.h(), refreshRate, isPrimary);
           host.monitors.add(monitor);

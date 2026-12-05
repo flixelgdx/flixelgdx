@@ -281,6 +281,7 @@ public class FlixelDebugTextures extends FlixelDebugFeedBase {
       if (count < rows.getSize()) {
         row = rows.get(count);
       } else {
+        // jlint:ignore hot-path-allocation -- the row pool only grows when more textures are shown than ever before
         row = new Row();
         rows.add(row);
       }

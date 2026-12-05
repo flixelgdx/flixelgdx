@@ -148,6 +148,7 @@ public class FlixelLogcatSink implements FlixelLogSink {
         }
       }
       if (end > start) {
+        // jlint:ignore hot-path-allocation -- Log.println() needs a String, and only overlong lines get here
         Log.println(priority, tag, new String(chars, start, end - start));
       }
       start = next;

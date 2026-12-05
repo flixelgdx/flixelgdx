@@ -139,6 +139,7 @@ public class FlixelDebugPerformancePanel extends FlixelDebugPanel {
   private static String[] buildRateTexts() {
     String[] texts = new String[FlixelDebugControls.MAX_RATE + 1];
     for (int i = 0; i < texts.length; i++) {
+      // jlint:ignore hot-path-allocation -- the labels are built once and reused
       texts[i] = i + " Hz";
     }
     return texts;

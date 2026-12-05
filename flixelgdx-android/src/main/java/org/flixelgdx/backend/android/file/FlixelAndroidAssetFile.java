@@ -202,6 +202,7 @@ public class FlixelAndroidAssetFile implements FlixelFile {
     int idx = 0;
     for (String child : children) {
       if (suffix == null || child.endsWith(suffix)) {
+        // jlint:ignore hot-path-allocation -- each child becomes a file object that the caller keeps
         out[idx++] = new FlixelAndroidAssetFile(assets, childPath(child));
       }
     }

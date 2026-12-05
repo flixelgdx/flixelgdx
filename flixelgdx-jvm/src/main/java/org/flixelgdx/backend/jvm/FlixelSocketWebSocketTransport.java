@@ -409,6 +409,7 @@ public class FlixelSocketWebSocketTransport implements FlixelDebugTransport {
           }
           length = outbound.peekLength();
           if (tx.length < length) {
+            // jlint:ignore hot-path-allocation -- the buffer only grows, so this runs a handful of times at most
             tx = new byte[Math.max(length, tx.length * 2)];
           }
           outbound.poll(tx, 0);
@@ -497,6 +498,7 @@ public class FlixelSocketWebSocketTransport implements FlixelDebugTransport {
       }
       int size = (int) length;
       if (rx.length < base + size) {
+        // jlint:ignore hot-path-allocation -- the buffer only grows, so this runs a handful of times at most
         byte[] bigger = new byte[Math.min(MAX_MESSAGE_BYTES, Math.max(base + size, rx.length * 2))];
         System.arraycopy(rx, 0, bigger, 0, base);
         rx = bigger;

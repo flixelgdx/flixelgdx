@@ -412,8 +412,10 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
     int rows = Math.max(1, texture.getHeight() / Math.max(1, frameHeight));
     FlixelFrame[][] out = new FlixelFrame[rows][];
     for (int i = 0; i < rows; i++) {
+      // jlint:ignore hot-path-allocation -- the rows are created once when the sheet is cut into frames
       FlixelFrame[] rowFrames = new FlixelFrame[cols];
       for (int j = 0; j < cols; j++) {
+        // jlint:ignore hot-path-allocation -- every frame of the sheet is created once and kept by the sprite
         rowFrames[j] = new FlixelFrame(texture, j * frameWidth, i * frameHeight, frameWidth, frameHeight);
       }
       out[i] = rowFrames;

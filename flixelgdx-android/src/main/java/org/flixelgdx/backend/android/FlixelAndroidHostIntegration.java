@@ -219,6 +219,7 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
         if (filterByName && !FlixelFilePickerHelpers.matches(name, exts)) {
           continue;
         }
+        // jlint:ignore hot-path-allocation -- each picked file becomes a file object that the caller keeps
         files[count++] = new FlixelAndroidUriFile(resolver, uris[i], name, size);
       }
       if (count < files.length) {
