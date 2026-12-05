@@ -325,9 +325,16 @@ root folder:
 ```
 
 `jlintCheck` compiles each module first, because some rules (banned APIs, deprecated APIs, and Javadoc links) look at
-the compiled types. `./gradlew jlintFix` applies the safe automatic fixes. Findings that existed before a rule was
-adopted are recorded in `jlint-baseline.yml`; they stay quiet, and any new finding fails or warns. CI runs `jlintCheck`
-on every pull request.
+the compiled types. `./gradlew jlintFix` applies the safe automatic fixes. There is no baseline file, so every finding
+shows up. When a finding is a deliberate choice, such as an allocation inside a loop that only runs while something
+loads, suppress that one spot with a reason instead of changing the rule:
+
+```java
+// jlint:ignore hot-path-allocation -- each glyph is created once while the font loads
+FlixelGlyph glyph = new FlixelGlyph();
+```
+
+CI runs `jlintCheck` on every pull request.
 
 ## How to run unit tests
 

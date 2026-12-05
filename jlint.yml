@@ -228,14 +228,6 @@ overrides:
       hot-path-allocation: off
       iterator-in-hot-path: off
 
-# Findings that already existed when each rule was adopted. A recorded finding no longer warns, but a new one does.
-# The file holds:
-#   - field-layout: the registries that must be declared before the constants that register in them
-#   - member-order and overload-order: members that are not in the order AGENTS.md describes
-#   - hot-path-allocation and iterator-in-hot-path: allocations and iterators inside loops of setup and loading code
-# Fix an entry and run `./gradlew jlintBaseline` to shrink the file.
-baseline: jlint-baseline.yml
-
 # Framework terms and names that the spelling rule would otherwise report.
 grammar:
   words:
