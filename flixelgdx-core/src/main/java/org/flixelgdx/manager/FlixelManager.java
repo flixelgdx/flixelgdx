@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx.managers;
+package org.flixelgdx.manager;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
@@ -137,18 +137,6 @@ public interface FlixelManager extends FlixelCreatable, FlixelUpdatable, FlixelD
   int ORDER_DEFAULT = 0;
 
   /**
-   * Returns where this manager runs compared to the others. Lower orders run first, and managers
-   * with the same order run in the order they were added.
-   *
-   * <p>{@link FlixelManagers#add(FlixelManager)} reads this once, when the manager is added.
-   *
-   * @return The order of this manager. The default is {@link #ORDER_DEFAULT}.
-   */
-  default int getOrder() {
-    return ORDER_DEFAULT;
-  }
-
-  /**
    * Returns whether the update hooks of this manager stop while the game is paused.
    *
    * <p>Return {@code false} for work that must keep going while the game is paused, such as
@@ -158,6 +146,18 @@ public interface FlixelManager extends FlixelCreatable, FlixelUpdatable, FlixelD
    */
   default boolean isPausable() {
     return true;
+  }
+
+  /**
+   * Returns where this manager runs compared to the others. Lower orders run first, and managers
+   * with the same order run in the order they were added.
+   *
+   * <p>{@link FlixelManagers#add(FlixelManager)} reads this once, when the manager is added.
+   *
+   * @return The order of this manager. The default is {@link #ORDER_DEFAULT}.
+   */
+  default int getOrder() {
+    return ORDER_DEFAULT;
   }
 
   /**

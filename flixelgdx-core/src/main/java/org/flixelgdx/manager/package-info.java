@@ -11,10 +11,10 @@
  * <p>The package has two types:
  *
  * <ul>
- *   <li>{@link org.flixelgdx.managers.FlixelManager FlixelManager}, the interface a manager
+ *   <li>{@link org.flixelgdx.manager.FlixelManager FlixelManager}, the interface a manager
  *       implements. Every hook has an empty default, so a manager only overrides the ones it
  *       needs.</li>
- *   <li>{@link org.flixelgdx.managers.FlixelManagers FlixelManagers}, the registry that holds every
+ *   <li>{@link org.flixelgdx.manager.FlixelManagers FlixelManagers}, the registry that holds every
  *       manager and calls its hooks in order. The game owns one, reached through
  *       {@link org.flixelgdx.Flixel#managers Flixel.managers}.</li>
  * </ul>
@@ -24,7 +24,7 @@
  * Your managers run through the exact same lifecycle as they do.
  *
  * <h2>Writing a manager</h2>
- * <p>Implement {@link org.flixelgdx.managers.FlixelManager FlixelManager} and override only the
+ * <p>Implement {@link org.flixelgdx.manager.FlixelManager FlixelManager} and override only the
  * hooks you need. For example, a manager that counts how long the game has been running:
  *
  * <pre>{@code
@@ -51,7 +51,7 @@
  *
  * <h2>Registering a manager</h2>
  * <p>Add the manager with
- * {@link org.flixelgdx.managers.FlixelManagers#add(FlixelManager) FlixelManagers.add(...)}. The
+ * {@link org.flixelgdx.manager.FlixelManagers#add(FlixelManager) FlixelManagers.add(...)}. The
  * best place to do it is a boot callback, so the manager is created along with the rest of the
  * game:
  *
@@ -60,13 +60,13 @@
  * }</pre>
  *
  * <p>A manager added while the game is already running is created right away, and a manager
- * removed with {@link org.flixelgdx.managers.FlixelManagers#remove(FlixelManager)
+ * removed with {@link org.flixelgdx.manager.FlixelManagers#remove(FlixelManager)
  * FlixelManagers.remove(...)} while the game is running is destroyed right away. Adding or removing
  * a manager from inside another manager's hook is safe, and never makes the registry skip or repeat
  * any other manager.
  *
  * <p>If the manager lives in a field that can be swapped out later, register a source instead with
- * {@link org.flixelgdx.managers.FlixelManagers#add(java.util.function.Supplier, int)
+ * {@link org.flixelgdx.manager.FlixelManagers#add(java.util.function.Supplier, int)
  * FlixelManagers.add(source, order)}. The registry looks the manager up from the source every time
  * a hook runs, so swapping the field never leaves a stale manager behind:
  *
@@ -75,15 +75,15 @@
  * }</pre>
  *
  * <h2>Choosing an order</h2>
- * <p>Every manager has an {@linkplain org.flixelgdx.managers.FlixelManager#getOrder() order}.
+ * <p>Every manager has an {@linkplain org.flixelgdx.manager.FlixelManager#getOrder() order}.
  * Each hook visits the managers from the lowest order to the highest, and managers with the same
  * order run in the order they were added. Destruction is the one exception: it runs from the
  * highest order to the lowest, so a manager is always destroyed before the managers it depends on.
  *
  * <p>The built-in managers use the {@code ORDER_*} constants of
- * {@link org.flixelgdx.managers.FlixelManager FlixelManager}, which are spaced apart so your
+ * {@link org.flixelgdx.manager.FlixelManager FlixelManager}, which are spaced apart so your
  * manager can slip in between two of them. The default,
- * {@link org.flixelgdx.managers.FlixelManager#ORDER_DEFAULT ORDER_DEFAULT}, runs after every
+ * {@link org.flixelgdx.manager.FlixelManager#ORDER_DEFAULT ORDER_DEFAULT}, runs after every
  * built-in manager, so it already sees this frame's input, tweens, and timers. To see this frame's
  * input before the debugger takes the input it owns, pick an order between the input actions and
  * the debugger:
@@ -114,13 +114,13 @@
  *
  * <p>The other hooks run when their event happens: {@code create()}, {@code resize(...)}, the
  * focus hooks, {@code onSuspended()}, {@code onPaused(...)}, the three state switch hooks, and
- * {@code destroy()}. See {@link org.flixelgdx.managers.FlixelManager FlixelManager} for what each
+ * {@code destroy()}. See {@link org.flixelgdx.manager.FlixelManager FlixelManager} for what each
  * one receives.
  *
  * <h2>Pausing</h2>
  * <p>While the game is paused (by the debugger, or by {@link org.flixelgdx.Flixel#autoPause
  * Flixel.autoPause} when the window loses focus), the three update hooks are skipped for every
- * manager whose {@link org.flixelgdx.managers.FlixelManager#isPausable() isPausable()} returns
+ * manager whose {@link org.flixelgdx.manager.FlixelManager#isPausable() isPausable()} returns
  * {@code true}, which is the default. Return {@code false} for work that must keep running while
  * paused, such as reading input. The draw hooks and the event hooks always run.
  *
@@ -136,8 +136,8 @@
  *       renderer, or {@code postDraw(batch)}. The batch has not been begun.</li>
  * </ul>
  *
- * @see org.flixelgdx.managers.FlixelManager
- * @see org.flixelgdx.managers.FlixelManagers
+ * @see org.flixelgdx.manager.FlixelManager
+ * @see org.flixelgdx.manager.FlixelManagers
  * @see org.flixelgdx.Flixel#managers
  */
-package org.flixelgdx.managers;
+package org.flixelgdx.manager;

@@ -27,7 +27,7 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.FlixelConfig;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.managers.FlixelManager;
+import org.flixelgdx.manager.FlixelManager;
 import org.flixelgdx.math.FlixelMatrix;
 import org.flixelgdx.util.FlixelColor;
 import org.flixelgdx.util.FlixelSpriteUtil;

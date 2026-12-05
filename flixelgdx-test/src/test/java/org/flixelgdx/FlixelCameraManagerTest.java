@@ -23,7 +23,7 @@
  */
 package org.flixelgdx;
 
-import org.flixelgdx.managers.FlixelManager;
+import org.flixelgdx.manager.FlixelManager;
 import org.flixelgdx.signal.FlixelSignalData.StateSwitchSignalData;
 import org.flixelgdx.testing.RecordingGraphics;
 import org.junit.jupiter.api.AfterEach;

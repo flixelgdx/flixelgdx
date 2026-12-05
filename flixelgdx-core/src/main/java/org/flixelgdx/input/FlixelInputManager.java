@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.input;
 
-import org.flixelgdx.managers.FlixelManager;
+import org.flixelgdx.manager.FlixelManager;
 
 /**
  * Shared per-frame contract for polled input managers (keyboard, mouse, touches, gamepads).

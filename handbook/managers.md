@@ -109,7 +109,7 @@ when the platform may stop the game:
 
 ```java
 import org.flixelgdx.Flixel;
-import org.flixelgdx.managers.FlixelManager;
+import org.flixelgdx.manager.FlixelManager;
 import org.jetbrains.annotations.NotNull;
 
 public class PlayTimeManager implements FlixelManager {
