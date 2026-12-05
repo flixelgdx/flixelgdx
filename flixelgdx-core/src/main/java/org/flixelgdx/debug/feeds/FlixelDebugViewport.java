@@ -25,7 +25,6 @@ package org.flixelgdx.debug.feeds;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
-import org.flixelgdx.FlixelCameraManager;
 import org.flixelgdx.FlixelObject;
 import org.flixelgdx.FlixelSprite;
 import org.flixelgdx.collections.FlixelArray;
@@ -422,7 +421,7 @@ public class FlixelDebugViewport extends FlixelDebugFeedBase {
   /** Returns the camera the map shows, and remembers its index: the chosen one, or the main camera instead. */
   @Nullable
   private FlixelCamera shownCamera() {
-    FlixelCameraManager cameras = Flixel.cameras;
+    FlixelCamera.Manager cameras = Flixel.cameras;
     int size = cameras.getSize();
     shownIndex = cameraIndex < size ? cameraIndex : 0;
     return size > 0 ? cameras.get(shownIndex) : null;

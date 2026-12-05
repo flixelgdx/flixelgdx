@@ -26,7 +26,6 @@ package org.flixelgdx.debug;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelBasic;
 import org.flixelgdx.FlixelCamera;
-import org.flixelgdx.FlixelCameraManager;
 import org.flixelgdx.FlixelObject;
 import org.flixelgdx.FlixelSprite;
 import org.flixelgdx.FlixelState;
@@ -116,7 +115,7 @@ public class FlixelDebugPicker {
    */
   @Nullable
   public Object pickAt(float screenX, float screenY) {
-    FlixelCameraManager cameras = Flixel.cameras;
+    FlixelCamera.Manager cameras = Flixel.cameras;
     for (int i = cameras.getSize() - 1; i >= 0; i--) {
       FlixelCamera cam = cameras.get(i);
       if (cam == null || !cam.exists) {

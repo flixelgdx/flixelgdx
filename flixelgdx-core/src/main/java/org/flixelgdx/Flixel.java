@@ -331,7 +331,7 @@ public final class Flixel {
    * <p>The framework creates a default camera at startup and puts a fresh one in place on every
    * state switch, so the list is safe to read from your state's {@code create()} onward. The
    * cameras move every frame, refit on resize, and the overlay camera lives here too. See
-   * {@link FlixelCameraManager}.
+   * {@link FlixelCamera.Manager}.
    *
    * <p>Example:
    * <pre>{@code
@@ -347,7 +347,7 @@ public final class Flixel {
    * }</pre>
    */
   @NotNull
-  public static FlixelCameraManager cameras = new FlixelCameraManager();
+  public static FlixelCamera.Manager cameras = new FlixelCamera.Manager();
 
   /**
    * The registry of every {@link FlixelManager} that follows the game's global lifecycle.

@@ -25,7 +25,6 @@ package org.flixelgdx.graphics;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
-import org.flixelgdx.FlixelCameraManager;
 import org.flixelgdx.FlixelConfig;
 import org.flixelgdx.FlixelGame;
 import org.flixelgdx.manager.FlixelManager;
@@ -137,7 +136,7 @@ public class FlixelRenderManager implements FlixelManager {
       Flixel.graphics.applyGlobalShaderChain(batch);
     }
 
-    FlixelCameraManager cameras = Flixel.cameras;
+    FlixelCamera.Manager cameras = Flixel.cameras;
     FlixelCamera overlayCamera = cameras != null ? cameras.getOverlayCamera() : null;
     FlixelOverlayManager overlay = Flixel.overlay;
     // The overlay pass is skipped entirely while the overlay is off, since nothing else draws in it.
