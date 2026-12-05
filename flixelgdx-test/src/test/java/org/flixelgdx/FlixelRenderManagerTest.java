@@ -54,8 +54,7 @@ class FlixelRenderManagerTest {
     Flixel.graphics = graphics;
     render = new FlixelRenderManager();
     log = new StringBuilder();
-    Flixel.cameras.clear();
-    Flixel.cameraManager = new FlixelCamera.Manager();
+    Flixel.cameras = new FlixelCameraManager();
     recorder = new FlixelManagersTest.Recorder("m", 0, log);
     Flixel.managers.add(recorder);
   }
@@ -106,7 +105,7 @@ class FlixelRenderManagerTest {
   @Test
   void theOverlayPassDrawsTheOverlayWithTheOverlayCamera() {
     Flixel.config = new FlixelConfig.Builder("Render").size(100, 100).build();
-    Flixel.cameraManager.create();
+    Flixel.cameras.create();
     Flixel.cameras.clear();
     Flixel.overlay = new FlixelOverlayManager();
     OverlayMember member = new OverlayMember(log);
@@ -115,7 +114,7 @@ class FlixelRenderManagerTest {
     RecordingBatch batch = new RecordingBatch();
     render.draw(batch);
     assertEquals("overlay.draw ", log.toString());
-    assertSame(Flixel.cameraManager.getOverlayCamera(), member.drawCamera);
+    assertSame(Flixel.cameras.getOverlayCamera(), member.drawCamera);
     assertEquals(1, batch.begins);
     assertEquals(1, batch.ends);
     assertNull(Flixel.getDrawCamera());
@@ -124,7 +123,7 @@ class FlixelRenderManagerTest {
   @Test
   void theOverlayPassIsSkippedWhileTheOverlayIsOff() {
     Flixel.config = new FlixelConfig.Builder("Render").size(100, 100).build();
-    Flixel.cameraManager.create();
+    Flixel.cameras.create();
     Flixel.cameras.clear();
     Flixel.overlay = new FlixelOverlayManager();
     Flixel.overlay.add(new OverlayMember(log));
