@@ -83,7 +83,7 @@ These are the framework's own managers, from first to last. Each has an **order*
 | `ORDER_ASSETS`   | -2000 | `Flixel.assets`                                 | Created first and destroyed last, since everything loads through it. |
 | `ORDER_FONTS`    | -1900 | `FlixelFontRegistry.MANAGER`                    | Disposes baked fonts before the assets go away.          |
 | `ORDER_RENDER`   | -1800 | `Flixel.render` (`FlixelRenderManager`)         | Render settings, the background color, and drawing every frame. |
-| `ORDER_CAMERAS`  | -1700 | `Flixel.cameraManager` (`FlixelCamera.Manager`) | Creates, moves, refits, and resets the cameras.          |
+| `ORDER_CAMERAS`  | -1700 | `Flixel.cameras` (`FlixelCameraManager`)        | Creates, moves, refits, and resets the cameras.          |
 | `ORDER_OVERLAY`  | -1600 | `Flixel.overlay` (`FlixelOverlayManager`)       | The global overlay drawn on top of every camera.         |
 | `ORDER_KEYS`     | -1000 | `Flixel.keys`                                   | Reads the keyboard first, finishes the frame last.       |
 | `ORDER_MOUSE`    | -900  | `Flixel.mouse`                                  | The mouse.                                               |

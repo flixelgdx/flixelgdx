@@ -188,7 +188,7 @@ reverse, so a manager is always destroyed before the managers it depends on.
 | `ORDER_ASSETS`   | -2000 | `Flixel.assets`                           | Created first and destroyed last, since everything loads through it. |
 | `ORDER_FONTS`    | -1900 | `FlixelFontRegistry.MANAGER`              | Disposes baked fonts before the assets go away.          |
 | `ORDER_RENDER`   | -1800 | `Flixel.render` (`FlixelRenderManager`)   | Render settings, the background color, and drawing every frame. |
-| `ORDER_CAMERAS`  | -1700 | `Flixel.cameraManager` (`FlixelCamera.Manager`) | Creates, moves, refits, and resets the cameras.    |
+| `ORDER_CAMERAS`  | -1700 | `Flixel.cameras` (`FlixelCameraManager`) | Creates, moves, refits, and resets the cameras.    |
 | `ORDER_OVERLAY`  | -1600 | `Flixel.overlay` (`FlixelOverlayManager`) | The global overlay drawn on top of every camera.         |
 | `ORDER_KEYS` to `ORDER_GAMEPADS` | -1000 to -700 | `Flixel.keys`, `mouse`, `touches`, `gamepads` | Read the hardware first, finish the frame last. |
 | `ORDER_ACTIONS`  | -600  | `FlixelActionSets.MANAGER`                | Input actions, right after the devices.                  |

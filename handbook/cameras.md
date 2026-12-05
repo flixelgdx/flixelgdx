@@ -275,6 +275,20 @@ A camera shader renders the camera's picture to an off-screen image first, then 
 for effects on one camera only (an underwater wobble on the world but not the HUD). For an effect on the entire screen,
 use a global shader instead. See [Graphics and Shaders](graphics-and-shaders.md).
 
+## Managing the camera list
+
+`Flixel.cameras` is a `FlixelCameraManager`: the list of cameras and the manager that moves, refits, and resets them,
+all in one place. Besides `first()`, `get(index)`, and `getSize()`, it has a few methods for changing the list:
+
+```java
+FlixelCamera minimap = Flixel.cameras.add(new FlixelCamera(160, 90)); // add() returns the camera.
+Flixel.cameras.insert(0, background);  // Draws below every other camera.
+Flixel.cameras.remove(minimap, true);  // Takes it out and destroys it.
+Flixel.cameras.reset();                // Back to one default camera.
+```
+
+`remove(camera)` without the second argument only takes the camera out, so you can add it back later.
+
 ## Cameras and state switches
 
 **Every state switch resets the camera list** to a single fresh default camera. That is deliberate: one level's
