@@ -277,7 +277,7 @@ use a global shader instead. See [Graphics and Shaders](graphics-and-shaders.md)
 
 ## Managing the camera list
 
-`Flixel.cameras` is a `FlixelCameraManager`: the list of cameras and the manager that moves, refits, and resets them,
+`Flixel.cameras` is a `FlixelCamera.Manager`: the list of cameras and the manager that moves, refits, and resets them,
 all in one place. Besides `first()`, `get(index)`, and `getSize()`, it has a few methods for changing the list:
 
 ```java
