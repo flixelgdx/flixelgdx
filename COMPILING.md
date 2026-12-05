@@ -325,7 +325,9 @@ root folder:
 ```
 
 `jlintCheck` compiles each module first, because some rules (banned APIs, deprecated APIs, and Javadoc links) look at
-the compiled types. `./gradlew jlintFix` applies the safe automatic fixes. There is no baseline file, so every finding
+the compiled types. For `flixelgdx-android`, those typed rules only run when the Android module is part of the build
+(`includeAndroid=true`, which needs the Android SDK); without it, jlint prints that it skipped them. CI always lints with
+the Android module included. `./gradlew jlintFix` applies the safe automatic fixes. There is no baseline file, so every finding
 shows up. When a finding is a deliberate choice, such as an allocation inside a loop that only runs while something
 loads, suppress that one spot with a reason instead of changing the rule:
 

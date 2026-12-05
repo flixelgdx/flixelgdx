@@ -36,6 +36,21 @@ afterEvaluate {
     }
     isFailOnError = true
   }
+
+  // Copies the release compile classpath and android.jar into one folder, so the root project can lint the Android
+  // sources with types. AGP names every unpacked library classes.jar, so each copy is prefixed with a hash of its path.
+  tasks.register("jlintClasspath", Sync::class.java) {
+    description = "Collects the Android compile classpath for typed jlint analysis."
+    from(configurations.getByName("releaseCompileClasspath").incoming.artifactView {
+      attributes.attribute(Attribute.of("artifactType", String::class.java), "android-classes-jar")
+    }.files)
+    from(files(android.bootClasspath))
+    eachFile {
+      path = Integer.toHexString(file.absolutePath.hashCode()) + "-" + name
+    }
+    includeEmptyDirs = false
+    into(layout.buildDirectory.dir("jlint-classpath"))
+  }
 }
 
 val javadocJar = tasks.register("javadocJar", Jar::class.java) {
