@@ -91,7 +91,7 @@ public class FlixelAndroidWindow implements FlixelWindow {
       window.setAttributes(attrs);
     }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-      window.setDecorFitsSystemWindows(false);
+      drawBehindSystemBars(window);
     }
     contentView.getViewTreeObserver().addOnWindowFocusChangeListener(hasFocus -> {
       if (hasFocus) {
@@ -158,7 +158,6 @@ public class FlixelAndroidWindow implements FlixelWindow {
    * older versions the legacy system UI visibility flags are set, which is the only available
    * mechanism below API 30.
    */
-  @SuppressWarnings("deprecation")
   private void applyImmersiveFullscreen() {
     activity.runOnUiThread(() -> {
       try {
@@ -171,20 +170,44 @@ public class FlixelAndroidWindow implements FlixelWindow {
                 WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
           }
         } else {
-          // API 24-29: legacy system UI flags.
-          View decorView = activity.getWindow().getDecorView();
-          int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-              | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-              | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-              | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-              | View.SYSTEM_UI_FLAG_FULLSCREEN
-              | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
-          decorView.setSystemUiVisibility(flags);
+          hideSystemBarsLegacy(activity.getWindow().getDecorView());
         }
       } catch (Throwable ignored) {
         // Immersive fullscreen is best-effort; keep running even if it fails.
       }
     });
+  }
+
+  /**
+   * Lets the game draw behind the status and navigation bars on API 30 to 34.
+   *
+   * <p>{@link Window#setDecorFitsSystemWindows(boolean)} is deprecated from API 35, where apps that target it are
+   * drawn edge to edge anyway. Older versions still need the call, and they have no replacement for it.
+   *
+   * @param window The activity's window.
+   */
+  @SuppressWarnings({ "deprecation", "jlint:deprecated-usage" })
+  private static void drawBehindSystemBars(Window window) {
+    window.setDecorFitsSystemWindows(false);
+  }
+
+  /**
+   * Hides the system bars with the legacy system UI flags on API 26 to 29.
+   *
+   * <p>{@link WindowInsetsController} only exists from API 30, so older versions can only hide the bars with these
+   * deprecated flags.
+   *
+   * @param decorView The window's decor view.
+   */
+  @SuppressWarnings({ "deprecation", "jlint:deprecated-usage" })
+  private static void hideSystemBarsLegacy(View decorView) {
+    int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+        | View.SYSTEM_UI_FLAG_FULLSCREEN
+        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+    decorView.setSystemUiVisibility(flags);
   }
 
   public Activity getActivity() {

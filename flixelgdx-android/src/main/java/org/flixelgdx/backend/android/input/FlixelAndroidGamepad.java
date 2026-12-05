@@ -141,7 +141,9 @@ public class FlixelAndroidGamepad implements FlixelGamepad {
     this.productId = device.getProductId();
     String n = device.getName();
     this.name = (n != null && !n.isEmpty()) ? n : "Gamepad";
-    this.vibrator = device.getVibrator();
+    this.vibrator = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        ? device.getVibratorManager().getDefaultVibrator()
+        : legacyVibrator(device);
     this.hasHat = device.getMotionRange(MotionEvent.AXIS_HAT_X) != null;
     this.hasAnalogTriggers = device.getMotionRange(MotionEvent.AXIS_LTRIGGER) != null
         || device.getMotionRange(MotionEvent.AXIS_BRAKE) != null
@@ -322,12 +324,7 @@ public class FlixelAndroidGamepad implements FlixelGamepad {
       vibrator.cancel();
       return;
     }
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      vibrator.vibrate(VibrationEffect.createOneShot(durationMs, amplitude));
-    } else {
-      // VibrationEffect does not exist before API 26, so older devices get a full-strength buzz.
-      vibrateLegacy(durationMs);
-    }
+    vibrator.vibrate(VibrationEffect.createOneShot(durationMs, amplitude));
   }
 
   @Override
@@ -336,13 +333,17 @@ public class FlixelAndroidGamepad implements FlixelGamepad {
   }
 
   /**
-   * Starts a fixed-strength vibration through the pre-API-26 method.
+   * Returns the controller's vibrator on API 26 to 30.
    *
-   * @param durationMs How long to vibrate, in milliseconds.
+   * <p>{@link InputDevice#getVibratorManager()} only exists from API 31, so older versions have no way to reach the
+   * vibrator except the deprecated {@link InputDevice#getVibrator()}.
+   *
+   * @param device The controller to read the vibrator from.
+   * @return The controller's vibrator.
    */
-  @SuppressWarnings("deprecation")
-  private void vibrateLegacy(int durationMs) {
-    vibrator.vibrate(durationMs);
+  @SuppressWarnings({ "deprecation", "jlint:deprecated-usage" })
+  private static Vibrator legacyVibrator(InputDevice device) {
+    return device.getVibrator();
   }
 
   private static float clamp01(float v) {

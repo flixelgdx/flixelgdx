@@ -52,7 +52,6 @@ public class FlixelAndroidHaptics implements FlixelHaptics {
    *
    * @param context The Android context used to look up the vibrator service.
    */
-  @SuppressWarnings("deprecation")
   public FlixelAndroidHaptics(@NotNull Context context) {
     Vibrator v = null;
     try {
@@ -63,7 +62,7 @@ public class FlixelAndroidHaptics implements FlixelHaptics {
           v = manager.getDefaultVibrator();
         }
       } else {
-        v = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+        v = context.getSystemService(Vibrator.class);
       }
     } catch (Throwable ignored) {
       // Leave vibrator null if the service is unavailable.
@@ -72,34 +71,24 @@ public class FlixelAndroidHaptics implements FlixelHaptics {
   }
 
   @Override
-  @SuppressWarnings("deprecation")
   public void vibrate(int ms) {
     if (ms <= 0 || vibrator == null) {
       return;
     }
     try {
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        vibrator.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
-      } else {
-        vibrator.vibrate(ms);
-      }
+      vibrator.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
     } catch (Throwable ignored) {
       // Best-effort.
     }
   }
 
   @Override
-  @SuppressWarnings("deprecation")
   public void vibrate(long[] pattern, int repeat) {
     if (pattern == null || pattern.length == 0 || vibrator == null) {
       return;
     }
     try {
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        vibrator.vibrate(VibrationEffect.createWaveform(pattern, repeat));
-      } else {
-        vibrator.vibrate(pattern, repeat);
-      }
+      vibrator.vibrate(VibrationEffect.createWaveform(pattern, repeat));
     } catch (Throwable ignored) {
       // Best-effort.
     }
