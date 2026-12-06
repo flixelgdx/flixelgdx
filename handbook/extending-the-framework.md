@@ -20,9 +20,10 @@ plug each one in.
 12. [Your own class hierarchy in states and groups](#your-own-class-hierarchy-in-states-and-groups)
 13. [Debugger extensions](#debugger-extensions)
 14. [Headless runs for tests and tools](#headless-runs-for-tests-and-tools)
-15. [Writing a new backend](#writing-a-new-backend)
-16. [Contributing to FlixelGDX itself](#contributing-to-flixelgdx-itself)
-17. [Check your understanding](#check-your-understanding)
+15. [Recording your own GPU passes](#recording-your-own-gpu-passes)
+16. [Writing a new backend](#writing-a-new-backend)
+17. [Contributing to FlixelGDX itself](#contributing-to-flixelgdx-itself)
+18. [Check your understanding](#check-your-understanding)
 
 ## Extend, do not fork
 
@@ -297,6 +298,24 @@ Flixel.start(new MyGame(), FlixelGameRunner.NOOP);
 ```
 
 Keep game rules in plain classes that do not need a GPU, and these tests stay fast and simple.
+
+## Recording your own GPU passes
+
+Some rendering does not fit the sprite batch: a custom post-processing step, a video frame conversion, or anything
+that needs its own pipeline or a depth buffer. `FlixelGpuGraphics` lets your code borrow the frame's WebGPU command
+encoder, record its own render passes into it, and hand it back, all in the same frame and in draw order:
+
+```java
+FlixelGpuGraphics gpu = (FlixelGpuGraphics) Flixel.graphics;
+GpuCommandEncoder encoder = gpu.beginExternalPass(); // Flushes the batch and closes the renderer's pass.
+// Record your passes with your own attachments, for example into target.getGpuTexture().getView().
+gpu.endExternalPass(); // The renderer's next draw reopens its pass with a load, keeping what was drawn.
+```
+
+Call it while a frame is recorded: from a manager's `draw(batch)` ordered before `FlixelManager.ORDER_RENDER` (so
+cameras can sample the result in the same frame), or from an object's `draw(batch)` inside a camera. Between the two
+calls, do not draw through the batch, and end every pass you began. The `beginExternalPass()` Javadoc lists the full
+rules.
 
 ## Writing a new backend
 

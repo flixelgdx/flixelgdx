@@ -54,6 +54,8 @@ The renderer lays out the shader's uniform struct once, when the shader is creat
 
 The shader plugin reads the same preamble and the constants of `FlixelWgsl` at its own build time (nothing is copied by hand), assembles preamble plus shader exactly like `FlixelWgsl.assemble(...)`, and validates with a trial pipeline built from the framework's bind group layouts. Its task `processShaders` exposes the output directory as a resource root, so other plugins (such as the HTML5 plugin) can consume it as a task output. See the [plugin README](flixelgdx-plugins/flixelgdx-shader-plugin/README.md).
 
+A frame is recorded into a single command encoder owned by `FlixelGpuGraphics`. Code outside the renderer can record its own passes into that encoder with `beginExternalPass()` and `endExternalPass()`: begin flushes the batch, applies any pending clear and closes the renderer's pass, then returns the encoder; end makes the renderer's next draw reopen its pass with a load operation and rebind all state. While an external pass is open the renderer refuses to record (it throws) and `restartCommands()` does nothing, so the borrowed encoder is never submitted or swapped underneath the caller. `FlixelGpuRenderTarget.getGpuTexture()` is public so such a pass can draw into a render target's texture (always `RGBA8_UNORM`).
+
 ## Build System
 
 FlixelGDX uses **Gradle** with **Kotlin DSL** as its build system. 
