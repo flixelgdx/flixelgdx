@@ -149,7 +149,7 @@ The framework provides a large, abundant, and simple debugging toolset, includin
 for any situation like manipulating objects with custom properties, reading rolling graphs, trackers, and so, so much more:
 
 ```java
-// Manipulate or configure your game's tools through any panel on the remote debugger app via their feeds.
+// Manipulate the frameworks or your game's tools through any panel on the remote debugger app via their feeds.
 Flixel.debug.watch.addInt("Player X", player::getX);
 Flixel.debug.tracker.add(new PlayerDebugTracker());
 Flixel.debug.controls.setHitboxes(true);  // Remotely toggle hitboxes through code.
@@ -169,7 +169,7 @@ Flixel.debug.inspector.register(SwordItem.class, "Sword", b -> b
     .enumProp("Status", SwordItem::getStatus));  // Don't want it editable? Simple as not providing a setter and that's it. 
 ```
 
-Want the app. Get it [here](https://github.com/flixelgdx/flixelgdx-debugger/releases).
+Want the app? Get it [here](https://github.com/flixelgdx/flixelgdx-debugger/releases).
 
 ### Performant Collection System
 
