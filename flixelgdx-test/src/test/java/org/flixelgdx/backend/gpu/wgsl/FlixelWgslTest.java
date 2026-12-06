@@ -42,7 +42,8 @@ class FlixelWgslTest {
 
   @Test
   void thePreambleConstantIsTheResourceFile() throws IOException {
-    assertEquals(resource("flixel.wgsl"), FlixelWgsl.PREAMBLE);
+    assertEquals(resource("flixel.wgsl"), FlixelWgsl.PREAMBLE,
+        "FlixelWgsl.PREAMBLE and META-INF/shaders/preambles/flixel.wgsl differ; update both to the same text.");
     assertEquals(FlixelWgsl.PREAMBLE, FlixelWgsl.getPreamble());
   }
 

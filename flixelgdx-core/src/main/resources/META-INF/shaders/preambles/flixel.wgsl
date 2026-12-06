@@ -1,9 +1,10 @@
 // FlixelGDX WGSL preamble.
 //
 // The framework puts this text in front of every shader before it is compiled, so shader files never
-// declare these names themselves. This file is the single source of truth for the shader contract: the
-// renderer is built with this text, and the shader plugin checks shaders against it. The numbers the plugin
-// needs (entry points, bind groups and the vertex layout) live next to it in flixel.properties.
+// declare these names themselves. The shader plugin and libraries read this file, and the renderer uses the
+// same text from the FlixelWgsl.PREAMBLE constant; a unit test fails the build if the two ever differ. The
+// numbers the plugin needs (entry points, bind groups and the vertex layout) live next to it in
+// flixel.properties.
 //
 // Bind group 0 belongs to the framework and is bound for every draw:
 //   binding 0: FlixelGlobals uniform (matrix and texture size)
