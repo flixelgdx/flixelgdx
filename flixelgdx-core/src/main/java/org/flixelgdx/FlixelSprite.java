@@ -24,6 +24,7 @@
 package org.flixelgdx;
 
 import org.flixelgdx.animation.FlixelAnimationController;
+import org.flixelgdx.animation.FlixelAnimationTarget;
 import org.flixelgdx.animation.FlixelSpritemapJsonLoader;
 import org.flixelgdx.asset.FlixelAsset;
 import org.flixelgdx.asset.FlixelAssetManager;
@@ -91,7 +92,8 @@ import org.jetbrains.annotations.Nullable;
  * @see FlixelObject
  * @see FlixelAnimationController
  */
-public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, FlixelColorable, FlixelShaderable {
+public class FlixelSprite extends FlixelObject
+    implements FlixelAnimationTarget, FlixelAntialiasable, FlixelColorable, FlixelShaderable {
 
   /** Shared scratch rectangle for clip rect bounds; reused across all sprite draw calls. */
   @SuppressWarnings("jlint:naming")
@@ -281,6 +283,7 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
    *
    * @param frame The frame to draw, or {@code null} to leave static graphic unchanged.
    */
+  @Override
   public void setCurrentFrameForAnimation(@Nullable FlixelFrame frame) {
     currentFrame = frame;
   }
@@ -453,6 +456,7 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
    *     {@code retain()} already called.
    * @param parsedFrames Frames built from the XML (which may be empty).
    */
+  @Override
   public void applySparrowAtlas(@NotNull FlixelGraphic newGraphic, @NotNull FlixelArray<FlixelFrame> parsedFrames) {
     if (graphic != null) {
       graphic.release();
@@ -490,6 +494,7 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
    * @param newGraphic The graphic backing {@code parsedFrames}, already retained by its loader.
    * @param parsedFrames The frames to append, which may be empty.
    */
+  @Override
   public void mergeSparrowAtlas(
       @NotNull FlixelGraphic newGraphic, @NotNull FlixelArray<FlixelFrame> parsedFrames) {
     retainSecondaryGraphic(newGraphic);
@@ -801,6 +806,38 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
   }
 
   /**
+   * Fits the hitbox to the frame being shown, through {@link #updateHitbox()}.
+   *
+   * <p>{@link FlixelAnimationController} calls this when an atlas clip starts.
+   */
+  @Override
+  public void fitHitboxToFrame() {
+    updateHitbox();
+  }
+
+  /**
+   * Centers this sprite's art on its hitbox, using the untrimmed size of {@code frame}.
+   *
+   * <p>The offset centers the hitbox inside the frame's source box. With {@code adjustPosition}, the sprite also
+   * moves so its origin stays on the frame's center, like HaxeFlixel's optional position correction. Most code calls
+   * {@link FlixelAnimationController#centerOffsets(boolean)}, which passes the current frame.
+   *
+   * @param frame The frame to center on.
+   * @param adjustPosition Whether to also move the sprite so its origin stays on the frame's center.
+   */
+  @Override
+  public void centerOnFrame(@NotNull FlixelFrame frame, boolean adjustPosition) {
+    setOffset(
+        FlixelAnimationController.centeredOffset(frame.originalWidth, getWidth()),
+        FlixelAnimationController.centeredOffset(frame.originalHeight, getHeight()));
+    if (adjustPosition) {
+      setPosition(
+          getX() + getOriginX() - frame.originalWidth * 0.5f,
+          getY() + getOriginY() - frame.originalHeight * 0.5f);
+    }
+  }
+
+  /**
    * Centers {@code this} sprite on the screen.
    *
    * @return {@code this} sprite for chaining.
@@ -1051,6 +1088,7 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
    * @param x How far left to draw the graphic, in pixels.
    * @param y How far up to draw the graphic, in pixels.
    */
+  @Override
   public void setOffset(float x, float y) {
     this.offsetX = x;
     this.offsetY = y;
@@ -1287,15 +1325,18 @@ public class FlixelSprite extends FlixelObject implements FlixelAntialiasable, F
     return currentFrame != null ? currentFrame.getRegionHeight() : 0;
   }
 
-  public FlixelArray<FlixelFrame> getAtlasRegions() {
+  @Override
+  public @Nullable FlixelArray<FlixelFrame> getAtlasRegions() {
     return atlasFrames;
   }
 
+  @Override
   public @Nullable FlixelFrame getCurrentFrame() {
     return currentFrame;
   }
 
-  public FlixelFrame[][] getFrames() {
+  @Override
+  public FlixelFrame @Nullable [][] getFrames() {
     return frames;
   }
 
