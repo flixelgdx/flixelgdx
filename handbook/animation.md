@@ -264,7 +264,9 @@ public class MyAnimatedThing implements FlixelAnimationTarget {
 ```
 
 Everything in this guide (grid sheets, Sparrow atlases, offsets, signals, state machines) works the same way on your own
-target. The one exception is `centerOffsets(...)`, which needs a sprite's 2D hitbox and does nothing for other targets.
+target. `centerOffsets(...)` hands the current frame to your target's `centerOnFrame(...)`, so you decide what "centered"
+means in your own units. It does nothing until you override it; `FlixelAnimationController.centeredOffset(...)` does the
+math for one axis if you want the same result as a sprite.
 
 ## Performance notes
 
