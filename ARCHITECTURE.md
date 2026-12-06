@@ -37,7 +37,7 @@ Every plugin that generates files during a build writes them into its own folder
 
 Everything is drawn with [WebGPU](https://www.w3.org/TR/webgpu/) through [jwebgpu](https://github.com/stringdotjar/jwebgpu), the project's Java WebGPU bindings. jwebgpu comes from Maven Central (`io.github.stringdotjar:jwebgpu-*`), at the version in `gradle/libs.versions.toml`.
 
-Shaders are written in **WGSL** only. A shader is one `.wgsl` file, and the framework puts a *preamble* in front of it. The preamble is the resource file `META-INF/shaders/preambles/flixel.wgsl` in `flixelgdx-core`, the single source of truth for the contract. The `flixelgdx-gpu` build turns it into the constant `FlixelWgsl.PREAMBLE`, so no platform reads it from a classpath at run time:
+Shaders are written in **WGSL** only. A shader is one `.wgsl` file, and the framework puts a *preamble* in front of it. The renderer uses the text block constant `FlixelWgsl.PREAMBLE` in `flixelgdx-gpu`, so no platform reads it from a classpath at run time. The same text ships as the resource file `META-INF/shaders/preambles/flixel.wgsl` in `flixelgdx-core` for the shader plugin and libraries, and a unit test fails the build if the two ever differ:
 
 | What                             | Where                                      | Notes                                                                                                             |
 |----------------------------------|--------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
