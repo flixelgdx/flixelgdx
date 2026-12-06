@@ -38,9 +38,16 @@ import org.junit.jupiter.api.Test;
 
 import io.github.stringdotjar.jwebgpu.GpuBackendType;
 import io.github.stringdotjar.jwebgpu.GpuCallbackMode;
+import io.github.stringdotjar.jwebgpu.GpuCommandEncoder;
 import io.github.stringdotjar.jwebgpu.GpuErrorFilter;
 import io.github.stringdotjar.jwebgpu.GpuErrorType;
 import io.github.stringdotjar.jwebgpu.GpuInstance;
+import io.github.stringdotjar.jwebgpu.GpuLoadOp;
+import io.github.stringdotjar.jwebgpu.GpuRenderPassColorAttachment;
+import io.github.stringdotjar.jwebgpu.GpuRenderPassDescriptor;
+import io.github.stringdotjar.jwebgpu.GpuRenderPassEncoder;
+import io.github.stringdotjar.jwebgpu.GpuStoreOp;
+import io.github.stringdotjar.jwebgpu.GpuTextureFormat;
 import io.github.stringdotjar.jwebgpu.JWebGpu;
 import io.github.stringdotjar.jwebgpu.ffm.JWebGpuFfm;
 
@@ -51,6 +58,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
@@ -126,6 +134,20 @@ class FlixelGpuSmokeTest {
     }
     assertTrue(done[0], "the error scope never reported back");
     return error[0];
+  }
+
+  private static void clearInto(GpuCommandEncoder encoder, FlixelGpuRenderTarget target) {
+    GpuRenderPassDescriptor descriptor = new GpuRenderPassDescriptor(1);
+    GpuRenderPassColorAttachment color = descriptor.colorAttachments[0];
+    color.view = target.getGpuTexture().getView();
+    color.loadOp = GpuLoadOp.CLEAR;
+    color.storeOp = GpuStoreOp.STORE;
+    color.clearValue.g = 1f;
+    color.clearValue.a = 1f;
+    descriptor.colorAttachmentCount = 1;
+    GpuRenderPassEncoder pass = encoder.beginRenderPass(descriptor);
+    pass.end();
+    pass.release();
   }
 
   private static FlixelMatrix ortho() {
@@ -437,5 +459,120 @@ class FlixelGpuSmokeTest {
     ByteBuffer basis = FlixelKtx2Files.fixture("etc1s_alpha.ktx2");
     assertNull(graphics.createCompressedTexture(basis), "there is no transcoder in this test");
     assertNull(graphics.createCompressedTexture(ByteBuffer.allocateDirect(16)));
+  }
+
+  @Test
+  void anExternalPassOutsideAFrameOrWithoutABeginThrows() {
+    assertFalse(graphics.isFrameActive());
+    assertThrows(IllegalStateException.class, graphics::beginExternalPass);
+    assertThrows(IllegalStateException.class, graphics::endExternalPass);
+    graphics.beginFrame();
+    assertThrows(IllegalStateException.class, graphics::endExternalPass);
+    assertFalse(graphics.isExternalPassActive());
+    graphics.endFrame();
+  }
+
+  @Test
+  void anExternalPassCannotNestAndBlocksRendererDrawsUntilItEnds() {
+    FlixelTexture a = solid(4);
+    graphics.beginFrame();
+    assertNotNull(graphics.beginExternalPass());
+    assertTrue(graphics.isExternalPassActive());
+    assertThrows(IllegalStateException.class, graphics::beginExternalPass);
+    FlixelGpuBatch batch = (FlixelGpuBatch) graphics.getBatch();
+    batch.setProjection(ortho());
+    batch.begin();
+    batch.draw(a, 0, 0, 4, 4);
+    assertThrows(IllegalStateException.class, batch::flush);
+    graphics.endExternalPass();
+    assertFalse(graphics.isExternalPassActive());
+    batch.end();
+    graphics.endFrame();
+    assertEquals(1, graphics.getStats().draws, "the draw goes through once the external pass ended");
+    a.destroy();
+  }
+
+  @Test
+  void aPendingClearIsAppliedBeforeTheExternalPassAndTheNextDrawLoads() {
+    FlixelTexture a = solid(4);
+    FlixelGpuBatch batch = (FlixelGpuBatch) graphics.getBatch();
+    graphics.beginFrame();
+    graphics.clear(1f, 0f, 0f, 1f);
+    graphics.beginExternalPass();
+    graphics.endExternalPass();
+    graphics.endFrame();
+    assertEquals(1, graphics.getStats().passes, "the clear ran once, before the external pass");
+
+    graphics.beginFrame();
+    graphics.clear(1f, 0f, 0f, 1f);
+    graphics.beginExternalPass();
+    graphics.endExternalPass();
+    batch.setProjection(ortho());
+    batch.begin();
+    batch.draw(a, 0, 0, 4, 4);
+    batch.end();
+    graphics.endFrame();
+    assertEquals(2, graphics.getStats().passes, "a clear-only pass, then the draw reopens without clearing again");
+    a.destroy();
+  }
+
+  @Test
+  void anExternalPassInsideABegunBatchFlushesFirstAndTheBatchKeepsDrawing() {
+    FlixelTexture a = solid(4);
+    FlixelRenderTarget target = graphics.createRenderTarget(16, 16);
+    graphics.getDevice().pushErrorScope(GpuErrorFilter.VALIDATION);
+    graphics.beginFrame();
+    FlixelGpuBatch batch = (FlixelGpuBatch) graphics.getBatch();
+    batch.setProjection(ortho());
+    batch.begin();
+    batch.draw(a, 0, 0, 4, 4);
+    GpuCommandEncoder encoder = graphics.beginExternalPass();
+    clearInto(encoder, (FlixelGpuRenderTarget) target);
+    graphics.endExternalPass();
+    assertTrue(batch.isDrawing());
+    batch.draw(a, 10, 0, 4, 4);
+    batch.end();
+    graphics.endFrame();
+    assertNull(popValidationError());
+    assertEquals(2, graphics.getStats().draws, "the quad buffered before the external pass was not lost");
+    assertEquals(2, graphics.getStats().passes, "the renderer's pass was closed and reopened once");
+    target.destroy();
+    a.destroy();
+  }
+
+  @Test
+  void restartingCommandsDuringAnExternalPassKeepsTheEncoderValid() {
+    FlixelRenderTarget target = graphics.createRenderTarget(16, 16);
+    graphics.getDevice().pushErrorScope(GpuErrorFilter.VALIDATION);
+    graphics.beginFrame();
+    GpuCommandEncoder encoder = graphics.beginExternalPass();
+    graphics.restartCommands();
+    clearInto(encoder, (FlixelGpuRenderTarget) target);
+    graphics.endExternalPass();
+    graphics.endFrame();
+    assertNull(popValidationError(), "the encoder was neither finished nor replaced");
+    assertEquals(1, graphics.getStats().submits, "nothing was submitted early");
+    target.destroy();
+  }
+
+  @Test
+  void endingTheFrameInsideAnExternalPassClosesItSoTheNextFrameWorks() {
+    graphics.beginFrame();
+    graphics.beginExternalPass();
+    graphics.endFrame();
+    assertFalse(graphics.isExternalPassActive());
+    graphics.beginFrame();
+    assertNotNull(graphics.beginExternalPass());
+    graphics.endExternalPass();
+    graphics.endFrame();
+  }
+
+  @Test
+  void aRenderTargetExposesItsColorTextureInTheRenderTargetFormat() {
+    FlixelGpuRenderTarget target = (FlixelGpuRenderTarget) graphics.createRenderTarget(8, 4);
+    FlixelGpuTexture texture = target.getGpuTexture();
+    assertSame(target.getTexture(), texture);
+    assertEquals(GpuTextureFormat.RGBA8_UNORM, texture.getGpuTexture().getFormat());
+    target.destroy();
   }
 }
