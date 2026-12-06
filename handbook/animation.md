@@ -15,9 +15,10 @@ organizing complex animation rules with a state machine.
 7. [Reacting to frames and endings](#reacting-to-frames-and-endings)
 8. [Adobe Animate rigs](#adobe-animate-rigs)
 9. [Animation state machines](#animation-state-machines)
-10. [Performance notes](#performance-notes)
-11. [Common mistakes](#common-mistakes)
-12. [Check your understanding](#check-your-understanding)
+10. [Animating something that is not a sprite](#animating-something-that-is-not-a-sprite)
+11. [Performance notes](#performance-notes)
+12. [Common mistakes](#common-mistakes)
+13. [Check your understanding](#check-your-understanding)
 
 ## How sprite animation works
 
@@ -241,6 +242,29 @@ State options at a glance:
 | `delay(seconds)`           | Hold the final frame before auto-advancing.                             |
 | `onEnter(action)`          | Run code when the state is entered.                                     |
 | `onExit(action)`           | Run code when the state is left.                                        |
+
+## Animating something that is not a sprite
+
+The controller does not need a `FlixelSprite`. It works on anything that implements `FlixelAnimationTarget`: an
+object that holds frames and can show one of them. `FlixelSprite` is one, which is why `sprite.animation` just works,
+but an object that draws its frames some other way (for example a sprite placed in a 3D world) can be one too.
+
+Think of the controller as a film projector and the target as the screen. The projector picks which picture comes
+next and when; the screen decides how to show it.
+
+```java
+public class MyAnimatedThing implements FlixelAnimationTarget {
+
+  public final FlixelAnimationController animation = new FlixelAnimationController(this);
+
+  // Implement the interface's methods: hand out your frames, store the frame the controller
+  // picks in setCurrentFrameForAnimation(...), and draw that frame however you like.
+  // Then call animation.update(elapsed) every frame.
+}
+```
+
+Everything in this guide (grid sheets, Sparrow atlases, offsets, signals, state machines) works the same way on your own
+target. The one exception is `centerOffsets(...)`, which needs a sprite's 2D hitbox and does nothing for other targets.
 
 ## Performance notes
 
