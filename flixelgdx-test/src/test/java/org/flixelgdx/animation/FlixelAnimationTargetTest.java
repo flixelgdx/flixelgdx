@@ -37,6 +37,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FlixelAnimationTargetTest {
 
@@ -81,7 +82,51 @@ class FlixelAnimationTargetTest {
   }
 
   @Test
-  void centerOffsetsLeavesACustomTargetAlone() {
+  void centerOffsetsHandsTheCurrentFrameToTheTarget() {
+    TestTarget target = atlasTarget("idle0000");
+    target.centers = true;
+    target.animation.addByPrefix("idle", "idle", 10, true);
+    target.animation.play("idle");
+
+    target.animation.centerOffsets(true);
+
+    assertSame(target.atlas.get(0), target.centeredFrame);
+    assertTrue(target.centeredWithPosition);
+  }
+
+  @Test
+  void centerOffsetsSkipsATargetShowingNoFrame() {
+    TestTarget target = new TestTarget();
+    target.centers = true;
+
+    target.animation.centerOffsets();
+
+    assertNull(target.centeredFrame);
+  }
+
+  @Test
+  void spriteCentersItsArtOnItsHitbox() {
+    FlixelTexture texture = new FlixelNoopTexture(64, 64);
+    FlixelArray<FlixelFrame> frames = new FlixelArray<>();
+    FlixelFrame frame = new FlixelFrame(texture, 0, 0, 8, 8);
+    frame.name = "idle0000";
+    frame.originalWidth = 20;
+    frame.originalHeight = 12;
+    frames.add(frame);
+    FlixelSprite sprite = new FlixelSprite();
+    sprite.ensureAnimation();
+    sprite.applySparrowAtlas(graphic(texture), frames);
+    sprite.setSize(10f, 4f);
+    sprite.setCurrentFrameForAnimation(frame);
+
+    sprite.animation.centerOffsets();
+
+    assertEquals(5f, sprite.getOffsetX(), 0f);
+    assertEquals(4f, sprite.getOffsetY(), 0f);
+  }
+
+  @Test
+  void centerOffsetsLeavesATargetWithoutTheHookAlone() {
     TestTarget target = atlasTarget("idle0000");
     target.animation.addByPrefix("idle", "idle", 10, true);
     target.animation.play("idle");
@@ -136,6 +181,9 @@ class FlixelAnimationTargetTest {
     float offsetX;
     float offsetY;
     int hitboxFits;
+    boolean centers;
+    FlixelFrame centeredFrame;
+    boolean centeredWithPosition;
 
     @Override
     public @Nullable FlixelArray<FlixelFrame> getAtlasRegions() {
@@ -177,6 +225,16 @@ class FlixelAnimationTargetTest {
     @Override
     public void fitHitboxToFrame() {
       hitboxFits++;
+    }
+
+    @Override
+    public void centerOnFrame(@NotNull FlixelFrame frame, boolean adjustPosition) {
+      if (!centers) {
+        FlixelAnimationTarget.super.centerOnFrame(frame, adjustPosition);
+        return;
+      }
+      centeredFrame = frame;
+      centeredWithPosition = adjustPosition;
     }
   }
 }
