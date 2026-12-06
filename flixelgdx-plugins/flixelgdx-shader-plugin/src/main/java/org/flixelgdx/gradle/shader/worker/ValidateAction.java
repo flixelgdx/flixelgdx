@@ -31,14 +31,16 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The unit of work that runs in the forked validator process.
  *
- * <p>It brings up one Dawn device, checks every shader with it, and writes the findings to the report file. It
- * only throws when the validator itself cannot run (for example because the Dawn library is missing); mistakes in
- * a shader are findings, not exceptions.
+ * <p>It brings up one Dawn device, checks every shader with it against the preamble its folder picks (see
+ * {@link Contract#select}), and writes the findings to the report file. It only throws when the validator itself
+ * cannot run (for example because the Dawn library is missing); mistakes in a shader are findings, not exceptions.
  */
 public abstract class ValidateAction implements WorkAction<ValidateParameters> {
 
@@ -47,11 +49,19 @@ public abstract class ValidateAction implements WorkAction<ValidateParameters> {
     ValidateParameters p = getParameters();
     Path root = p.getSourceDir().get().getAsFile().toPath();
     List<Diagnostic> findings = new ArrayList<>();
-    try (ShaderValidator validator = new ShaderValidator(Contract.fromMap(p.getContract().get()))) {
+    Map<String, String> preambles = p.getPreambles().get();
+    Map<String, String> properties = p.getContracts().get();
+    Map<String, Contract> contracts = new HashMap<>();
+    for (Map.Entry<String, String> entry : preambles.entrySet()) {
+      String name = entry.getKey();
+      contracts.put(name, Contract.parse(name, entry.getValue(), properties.get(name)));
+    }
+    try (ShaderValidator validator = new ShaderValidator()) {
       for (String name : p.getNames().get()) {
         Path file = root.resolve(name);
         String source = Files.readString(file, StandardCharsets.UTF_8);
-        validator.validate(file.toAbsolutePath().toString(), source, findings);
+        Contract contract = contracts.get(Contract.select(name, contracts.keySet()));
+        validator.validate(contract, file.toAbsolutePath().toString(), source, findings);
       }
       DiagnosticReport.write(findings, p.getReport().get().getAsFile().toPath());
     } catch (IOException e) {

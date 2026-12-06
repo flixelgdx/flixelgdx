@@ -63,7 +63,10 @@ import io.github.stringdotjar.jwebgpu.GpuVertexStepMode;
 import io.github.stringdotjar.jwebgpu.JWebGpu;
 import io.github.stringdotjar.jwebgpu.ffm.JWebGpuFfm;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 /**
@@ -79,42 +82,33 @@ import java.util.function.BooleanSupplier;
  *   <li>The preamble and the file are joined exactly like the framework joins them, compiled as one module inside a
  *       validation error scope, and the compiler's messages are read. Every message is mapped back to the user's
  *       file by subtracting the preamble's lines.</li>
- *   <li>A trial render pipeline is built with the framework's explicit bind group layouts (group 0: the globals
- *       uniform, the texture and the sampler; group 1: the shader's own uniform buffer), the framework's vertex
- *       layout and the entry points {@code fs_main} and {@code vs_main} (or the preamble's {@code flixel_vs}). This
- *       catches what compiling alone cannot: a missing entry point, or a binding that does not match the layout.</li>
+ *   <li>A trial render pipeline is built with the preamble's explicit bind group layouts (its framework group and
+ *       the group of the shader's own uniform buffer), its vertex layout and its entry points (for the framework's
+ *       preamble: {@code fs_main} and {@code vs_main}, or the preamble's {@code flixel_vs}). This catches what
+ *       compiling alone cannot: a missing entry point, or a binding that does not match the layout.</li>
  * </ol>
  *
- * <p>The layouts are built from the same numbers the renderer uses (read from the contract), and the vertex layout
- * follows the {@code FlixelVertexInput} struct of the preamble: a {@code vec2f} position, a {@code vec2f} texture
- * coordinate and a {@code unorm8x4} color, packed into 20 bytes.
+ * <p>Every layout comes from the {@link Contract} of the shader's preamble, so one run can check shaders written
+ * against several preambles. The layouts of each preamble are built once, the first time a shader needs them.
  */
 final class ShaderValidator implements AutoCloseable {
 
   private static final long TIMEOUT_NANOS = 20_000_000_000L;
-  private static final int VERTEX_STRIDE = 20;
 
-  private final Contract contract;
   private final GpuInstance instance;
   private final GpuAdapter adapter;
   private final GpuDevice device;
-  private final GpuBindGroupLayout[] groupLayouts;
-  private final GpuPipelineLayout pipelineLayout;
+  private final Map<String, Setup> setups = new HashMap<>();
 
   private final GpuShaderSourceWGSL wgsl = new GpuShaderSourceWGSL();
   private final GpuShaderModuleDescriptor moduleDescriptor = new GpuShaderModuleDescriptor();
-  private final GpuRenderPipelineDescriptor pipelineDescriptor = new GpuRenderPipelineDescriptor();
-  private final GpuFragmentState fragment = new GpuFragmentState(0, 1);
-  private final GpuVertexBufferLayout vertexLayout = new GpuVertexBufferLayout(3);
 
   /**
-   * Brings up the Dawn device and the shared layouts.
+   * Brings up the Dawn device.
    *
-   * @param contract The shader contract to validate against.
    * @throws IllegalStateException if Dawn cannot be loaded or the device cannot be created.
    */
-  ShaderValidator(Contract contract) {
-    this.contract = contract;
+  ShaderValidator() {
     try {
       JWebGpuFfm.install();
     } catch (IllegalStateException | UnsatisfiedLinkError e) {
@@ -123,33 +117,32 @@ final class ShaderValidator implements AutoCloseable {
     instance = JWebGpu.createInstance();
     adapter = requestAdapter();
     device = requestDevice();
-    groupLayouts = createGroupLayouts();
-    pipelineLayout = createPipelineLayout();
-    fillPipelineDescriptor();
   }
 
   /**
-   * Checks one shader and appends what it finds.
+   * Checks one shader against a preamble and appends what it finds.
    *
+   * @param contract The preamble the shader is written for.
    * @param path The path to show in messages (the user's file).
    * @param source The text of the user's file.
    * @param out The list that receives the findings.
    */
-  void validate(String path, String source, List<Diagnostic> out) {
-    boolean ok = compile(path, source, out);
+  void validate(Contract contract, String path, String source, List<Diagnostic> out) {
+    boolean ok = compile(contract, path, source, out);
     if (!ok) {
       return;
     }
+    Setup setup = setups.computeIfAbsent(contract.name, n -> new Setup(contract));
     // A fresh module is built for the pipeline check; the first one only existed to read its messages.
     device.pushErrorScope(GpuErrorFilter.VALIDATION);
     GpuShaderModule module = createModule(contract.assemble(source), path);
     String vertexEntry = SourceText.definesFunction(source, contract.vertexEntry)
         ? contract.vertexEntry : contract.defaultVertexEntry;
-    pipelineDescriptor.label = path;
-    pipelineDescriptor.vertex.module = module;
-    pipelineDescriptor.vertex.entryPoint = vertexEntry;
-    fragment.module = module;
-    GpuRenderPipeline pipeline = device.createRenderPipeline(pipelineDescriptor);
+    setup.pipelineDescriptor.label = path;
+    setup.pipelineDescriptor.vertex.module = module;
+    setup.pipelineDescriptor.vertex.entryPoint = vertexEntry;
+    setup.fragment.module = module;
+    GpuRenderPipeline pipeline = device.createRenderPipeline(setup.pipelineDescriptor);
     String problem = popScope();
     if (problem != null) {
       out.add(new Diagnostic(true, SourceText.format(path, 0, 0, "error", clean(problem), source)));
@@ -160,23 +153,22 @@ final class ShaderValidator implements AutoCloseable {
 
   @Override
   public void close() {
-    pipelineLayout.release();
-    for (GpuBindGroupLayout layout : groupLayouts) {
-      layout.release();
+    for (Setup setup : setups.values()) {
+      setup.release();
     }
     device.release();
     adapter.release();
     instance.release();
   }
 
-  private boolean compile(String path, String source, List<Diagnostic> out) {
+  private boolean compile(Contract contract, String path, String source, List<Diagnostic> out) {
     device.pushErrorScope(GpuErrorFilter.VALIDATION);
     GpuShaderModule module = createModule(contract.assemble(source), path);
     boolean[] done = new boolean[1];
     int before = out.size();
     module.getCompilationInfo(GpuCallbackMode.ALLOW_PROCESS_EVENTS, (status, info) -> {
       for (int i = 0; i < info.messageCount; i++) {
-        report(path, source, info.messages[i], out);
+        report(contract, path, source, info.messages[i], out);
       }
       done[0] = true;
     });
@@ -196,7 +188,8 @@ final class ShaderValidator implements AutoCloseable {
     return !failed;
   }
 
-  private void report(String path, String source, GpuCompilationMessage message, List<Diagnostic> out) {
+  private void report(Contract contract, String path, String source, GpuCompilationMessage message,
+      List<Diagnostic> out) {
     GpuCompilationMessageType type = message.type;
     boolean error = type == GpuCompilationMessageType.ERROR || type == null;
     String severity = error ? "error" : type == GpuCompilationMessageType.WARNING ? "warning" : "note";
@@ -206,9 +199,9 @@ final class ShaderValidator implements AutoCloseable {
     if (assembledLine <= 0) {
       out.add(new Diagnostic(error, SourceText.format(path, 0, 0, severity, text, source)));
     } else if (line < 1) {
-      // The message points into the framework's preamble, usually a note attached to a clash with its names.
-      out.add(new Diagnostic(error, path + ": " + severity + ": " + text + " (in the framework preamble, line "
-          + assembledLine + ":" + message.linePos + ")"));
+      // The message points into the preamble, usually a note attached to a clash with its names.
+      out.add(new Diagnostic(error, path + ": " + severity + ": " + text + " (in the " + contract.name
+          + " preamble, line " + assembledLine + ":" + message.linePos + ")"));
     } else {
       int column = SourceText.charColumn(SourceText.lineOf(source, line), message.linePos);
       out.add(new Diagnostic(error, SourceText.format(path, line, column, severity, text, source)));
@@ -293,84 +286,6 @@ final class ShaderValidator implements AutoCloseable {
     return result[0];
   }
 
-  private GpuBindGroupLayout[] createGroupLayouts() {
-    GpuBindGroupLayout[] layouts = new GpuBindGroupLayout[Math.max(contract.frameworkGroup, contract.shaderGroup) + 1];
-    GpuBindGroupLayoutDescriptor descriptor = new GpuBindGroupLayoutDescriptor();
-
-    descriptor.label = "flixel globals";
-    descriptor.entryCount = 3;
-    GpuBindGroupLayoutEntry[] e = descriptor.entries;
-    e[0].reset();
-    e[0].binding = 0;
-    e[0].visibility = GpuShaderStage.VERTEX | GpuShaderStage.FRAGMENT;
-    e[0].buffer.type = GpuBufferBindingType.UNIFORM;
-    e[0].buffer.hasDynamicOffset = true;
-    e[0].buffer.minBindingSize = contract.globalsSize;
-    e[1].reset();
-    e[1].binding = 1;
-    e[1].visibility = GpuShaderStage.FRAGMENT;
-    e[1].texture.sampleType = GpuTextureSampleType.FLOAT;
-    e[1].texture.viewDimension = GpuTextureViewDimension.D2;
-    e[2].reset();
-    e[2].binding = 2;
-    e[2].visibility = GpuShaderStage.FRAGMENT;
-    e[2].sampler.type = GpuSamplerBindingType.FILTERING;
-    layouts[contract.frameworkGroup] = device.createBindGroupLayout(descriptor);
-
-    // The renderer sizes this entry from the shader's own struct. The validator leaves the minimum open, so the
-    // layout accepts any size and the shader's own struct decides.
-    descriptor.reset();
-    descriptor.label = "flixel shader uniforms";
-    descriptor.entryCount = 1;
-    descriptor.entries[0].reset();
-    descriptor.entries[0].binding = contract.shaderBinding;
-    descriptor.entries[0].visibility = GpuShaderStage.VERTEX | GpuShaderStage.FRAGMENT;
-    descriptor.entries[0].buffer.type = GpuBufferBindingType.UNIFORM;
-    descriptor.entries[0].buffer.hasDynamicOffset = true;
-    layouts[contract.shaderGroup] = device.createBindGroupLayout(descriptor);
-    return layouts;
-  }
-
-  private GpuPipelineLayout createPipelineLayout() {
-    GpuPipelineLayoutDescriptor descriptor = new GpuPipelineLayoutDescriptor();
-    descriptor.label = "flixel shader layout";
-    descriptor.bindGroupLayoutCount = groupLayouts.length;
-    for (int i = 0; i < groupLayouts.length; i++) {
-      descriptor.bindGroupLayouts[i] = groupLayouts[i];
-    }
-    return device.createPipelineLayout(descriptor);
-  }
-
-  private void fillPipelineDescriptor() {
-    GpuVertexAttribute position = vertexLayout.attributes[0];
-    position.format = GpuVertexFormat.FLOAT32X2;
-    position.offset = 0L;
-    position.shaderLocation = 0;
-    GpuVertexAttribute uv = vertexLayout.attributes[1];
-    uv.format = GpuVertexFormat.FLOAT32X2;
-    uv.offset = 8L;
-    uv.shaderLocation = 1;
-    GpuVertexAttribute color = vertexLayout.attributes[2];
-    color.format = GpuVertexFormat.UNORM8X4;
-    color.offset = 16L;
-    color.shaderLocation = 2;
-    vertexLayout.attributeCount = 3;
-    vertexLayout.arrayStride = VERTEX_STRIDE;
-    vertexLayout.stepMode = GpuVertexStepMode.VERTEX;
-
-    pipelineDescriptor.layout = pipelineLayout;
-    pipelineDescriptor.vertex.bufferCount = 1;
-    pipelineDescriptor.vertex.buffers[0] = vertexLayout;
-    pipelineDescriptor.primitive.topology = GpuPrimitiveTopology.TRIANGLE_LIST;
-    pipelineDescriptor.primitive.frontFace = GpuFrontFace.CCW;
-    pipelineDescriptor.primitive.cullMode = GpuCullMode.NONE;
-    fragment.entryPoint = contract.fragmentEntry;
-    fragment.targetCount = 1;
-    fragment.targets[0].format = GpuTextureFormat.RGBA8_UNORM;
-    fragment.targets[0].writeMask = GpuColorWriteMask.ALL;
-    pipelineDescriptor.fragment = fragment;
-  }
-
   private void await(BooleanSupplier done) {
     long deadline = System.nanoTime() + TIMEOUT_NANOS;
     while (!done.getAsBoolean()) {
@@ -384,6 +299,116 @@ final class ShaderValidator implements AutoCloseable {
         Thread.currentThread().interrupt();
         throw new IllegalStateException("Interrupted while waiting for Dawn.", e);
       }
+    }
+  }
+
+  /** The layouts and the reusable pipeline descriptor of one preamble. */
+  private final class Setup {
+
+    private final GpuBindGroupLayout[] groupLayouts;
+    private final GpuPipelineLayout pipelineLayout;
+    private final GpuRenderPipelineDescriptor pipelineDescriptor = new GpuRenderPipelineDescriptor();
+    private final GpuFragmentState fragment = new GpuFragmentState(0, 1);
+
+    Setup(Contract contract) {
+      groupLayouts = new GpuBindGroupLayout[Math.max(contract.frameworkGroup, contract.shaderGroup) + 1];
+      groupLayouts[contract.frameworkGroup] = frameworkLayout(contract);
+      groupLayouts[contract.shaderGroup] = shaderLayout(contract);
+
+      GpuPipelineLayoutDescriptor layout = new GpuPipelineLayoutDescriptor(groupLayouts.length);
+      layout.label = contract.name + " shader layout";
+      layout.bindGroupLayoutCount = groupLayouts.length;
+      for (int i = 0; i < groupLayouts.length; i++) {
+        layout.bindGroupLayouts[i] = groupLayouts[i];
+      }
+      pipelineLayout = device.createPipelineLayout(layout);
+
+      int count = contract.attributeFormats.length;
+      GpuVertexBufferLayout vertexLayout = new GpuVertexBufferLayout(Math.max(count, 1));
+      for (int i = 0; i < count; i++) {
+        GpuVertexAttribute attribute = vertexLayout.attributes[i];
+        attribute.format = GpuVertexFormat.valueOf(contract.attributeFormats[i].toUpperCase(Locale.ROOT));
+        attribute.offset = contract.attributeOffsets[i];
+        attribute.shaderLocation = i;
+      }
+      vertexLayout.attributeCount = count;
+      vertexLayout.arrayStride = contract.vertexStride;
+      vertexLayout.stepMode = GpuVertexStepMode.VERTEX;
+
+      pipelineDescriptor.layout = pipelineLayout;
+      pipelineDescriptor.vertex.bufferCount = count == 0 ? 0 : 1;
+      pipelineDescriptor.vertex.buffers[0] = vertexLayout;
+      pipelineDescriptor.primitive.topology = GpuPrimitiveTopology.TRIANGLE_LIST;
+      pipelineDescriptor.primitive.frontFace = GpuFrontFace.CCW;
+      pipelineDescriptor.primitive.cullMode = GpuCullMode.NONE;
+      fragment.entryPoint = contract.fragmentEntry;
+      fragment.targetCount = 1;
+      fragment.targets[0].format = GpuTextureFormat.RGBA8_UNORM;
+      fragment.targets[0].writeMask = GpuColorWriteMask.ALL;
+      pipelineDescriptor.fragment = fragment;
+    }
+
+    void release() {
+      pipelineLayout.release();
+      for (GpuBindGroupLayout layout : groupLayouts) {
+        if (layout != null) {
+          layout.release();
+        }
+      }
+    }
+
+    private GpuBindGroupLayout frameworkLayout(Contract contract) {
+      Contract.Binding[] bindings = contract.frameworkBindings;
+      GpuBindGroupLayoutDescriptor descriptor = new GpuBindGroupLayoutDescriptor(Math.max(bindings.length, 1));
+      descriptor.label = contract.name + " framework group";
+      descriptor.entryCount = bindings.length;
+      for (int i = 0; i < bindings.length; i++) {
+        Contract.Binding b = bindings[i];
+        GpuBindGroupLayoutEntry e = descriptor.entries[i];
+        e.reset();
+        e.binding = b.binding();
+        e.visibility = ((b.stages() & Contract.VERTEX) != 0 ? GpuShaderStage.VERTEX : 0)
+            | ((b.stages() & Contract.FRAGMENT) != 0 ? GpuShaderStage.FRAGMENT : 0);
+        switch (b.kind()) {
+          case "uniform" -> buffer(e, GpuBufferBindingType.UNIFORM, b.minSize());
+          case "storage" -> buffer(e, GpuBufferBindingType.STORAGE, b.minSize());
+          case "read_only_storage" -> buffer(e, GpuBufferBindingType.READ_ONLY_STORAGE, b.minSize());
+          case "texture_2d" -> texture(e, GpuTextureSampleType.FLOAT, GpuTextureViewDimension.D2);
+          case "texture_2d_array" -> texture(e, GpuTextureSampleType.FLOAT, GpuTextureViewDimension.D2_ARRAY);
+          case "texture_cube" -> texture(e, GpuTextureSampleType.FLOAT, GpuTextureViewDimension.CUBE);
+          case "texture_3d" -> texture(e, GpuTextureSampleType.FLOAT, GpuTextureViewDimension.D3);
+          case "texture_depth_2d" -> texture(e, GpuTextureSampleType.DEPTH, GpuTextureViewDimension.D2);
+          case "sampler_non_filtering" -> e.sampler.type = GpuSamplerBindingType.NON_FILTERING;
+          case "sampler_comparison" -> e.sampler.type = GpuSamplerBindingType.COMPARISON;
+          default -> e.sampler.type = GpuSamplerBindingType.FILTERING;
+        }
+      }
+      return device.createBindGroupLayout(descriptor);
+    }
+
+    // The renderer sizes this entry from the shader's own struct. The validator leaves the minimum open, so the
+    // layout accepts any size and the shader's own struct decides.
+    private GpuBindGroupLayout shaderLayout(Contract contract) {
+      GpuBindGroupLayoutDescriptor descriptor = new GpuBindGroupLayoutDescriptor(1);
+      descriptor.label = contract.name + " shader uniforms";
+      descriptor.entryCount = 1;
+      descriptor.entries[0].reset();
+      descriptor.entries[0].binding = contract.shaderBinding;
+      descriptor.entries[0].visibility = GpuShaderStage.VERTEX | GpuShaderStage.FRAGMENT;
+      buffer(descriptor.entries[0], GpuBufferBindingType.UNIFORM, 0);
+      return device.createBindGroupLayout(descriptor);
+    }
+
+    private static void buffer(GpuBindGroupLayoutEntry e, GpuBufferBindingType type, int minSize) {
+      e.buffer.type = type;
+      e.buffer.hasDynamicOffset = type == GpuBufferBindingType.UNIFORM;
+      e.buffer.minBindingSize = minSize;
+    }
+
+    private static void texture(GpuBindGroupLayoutEntry e, GpuTextureSampleType type,
+        GpuTextureViewDimension dimension) {
+      e.texture.sampleType = type;
+      e.texture.viewDimension = dimension;
     }
   }
 }
