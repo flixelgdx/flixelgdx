@@ -240,11 +240,6 @@ already got you covered. You can get started right way with the following links:
 - [📚 Official Handbook](handbook/README.md), with 30+ comprehensible and detailed guides for how to use the engine's API.
 - [🧩 IntelliJ IDEA plugin](https://github.com/flixelgdx/flixelgdx-intellij), the recommended way to start. It adds a project wizard (New Project > FlixelGDX), a one-click debugger installer, platform module configuration, and WGSL shader templates and linting. See [Getting Started](handbook/getting-started.md) for the full steps.
 
-> [!IMPORTANT]
-> The plugin is **not published on the JetBrains Marketplace yet**, so for now it must be compiled from source. Clone the [plugin repository](https://github.com/flixelgdx/flixelgdx-intellij), run `./gradlew buildPlugin`, then install `build/distributions/flixelgdx-intellij-<version>.zip` with **Settings > Plugins > gear icon > Install Plugin from Disk...**. The plugin's [COMPILING.md](https://github.com/flixelgdx/flixelgdx-intellij/blob/master/COMPILING.md) has the details. It needs IntelliJ IDEA 2025.3 or newer.
->
-> Once it is published, open **Settings > Plugins > Marketplace**, search `flixelgdx`, install **FlixelGDX**, restart the IDE, and choose **New Project > FlixelGDX**.
-
 ---
 
 ## Project navigation
