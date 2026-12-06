@@ -46,6 +46,10 @@ import java.util.Comparator;
  * {@link FlixelSprite#ensureAnimation()} (or assign one directly), then call {@code sprite.ensureAnimation().addSparrowFrames(...)},
  * {@code .play(...)}, etc. Decouples animation timing from rendering and physics.
  *
+ * <p>The controller works on any {@link FlixelAnimationTarget}, not only a {@link FlixelSprite}. An object that shows
+ * frames some other way implements that interface and creates its own controller with
+ * {@link #FlixelAnimationController(FlixelAnimationTarget)}.
+ *
  * <p>Optionally link a {@link FlixelAnimationStateMachine} via {@link #setStateMachine} so the
  * machine is ticked automatically inside {@link #update(float)}: no separate machine update call
  * would be needed in your game loop.
@@ -65,9 +69,9 @@ public class FlixelAnimationController implements FlixelUpdatable {
   @NotNull
   public final FlixelSignal<FlixelAnimationFrameSignalData> onAnimationFinished = new FlixelSignal<>();
 
-  /** The sprite that owns {@code this} animation controller. */
+  /** The target that owns {@code this} animation controller, usually a {@link FlixelSprite}. */
   @NotNull
-  private final FlixelSprite owner;
+  private final FlixelAnimationTarget owner;
 
   /** A map of animation names to their respective {@link FlixelAnimation} instances. */
   @NotNull
@@ -116,21 +120,21 @@ public class FlixelAnimationController implements FlixelUpdatable {
   private boolean lastFinished = true;
 
   /**
-   * Creates a new animation controller for the given sprite.
+   * Creates a new animation controller for the given target.
    *
-   * @param owner The sprite that owns {@code this} animation controller.
+   * @param owner The target that owns {@code this} animation controller, usually a {@link FlixelSprite}.
    */
-  public FlixelAnimationController(@NotNull FlixelSprite owner) {
+  public FlixelAnimationController(@NotNull FlixelAnimationTarget owner) {
     this.owner = owner;
   }
 
   /**
-   * The sprite that owns this controller. Package use includes spritemap loading helpers.
+   * The target that owns this controller. Package use includes spritemap loading helpers.
    *
-   * @return The sprite that created and owns this controller; never {@code null}.
+   * @return The target that created and owns this controller, usually a {@link FlixelSprite}; never {@code null}.
    */
   @NotNull
-  public FlixelSprite getOwner() {
+  public FlixelAnimationTarget getOwner() {
     return owner;
   }
 
@@ -140,10 +144,10 @@ public class FlixelAnimationController implements FlixelUpdatable {
    * @param textureFile Handle to the already-enqueued spritemap PNG.
    * @param spritemapJsonFile Handle to the spritemap JSON.
    * @param animationJsonFile Handle to the JSON with an {@code animations} object.
-   * @return The owning sprite for chaining.
+   * @return The owning target for chaining.
    */
   @NotNull
-  public FlixelSprite loadSpritemapFromJson(
+  public FlixelAnimationTarget loadSpritemapFromJson(
       @NotNull FlixelFile textureFile,
       @NotNull FlixelFile spritemapJsonFile,
       @NotNull FlixelFile animationJsonFile) {
@@ -172,11 +176,11 @@ public class FlixelAnimationController implements FlixelUpdatable {
    * }</pre>
    *
    * @param path Handle to the base path, without a file extension, shared by the PNG and XML pair.
-   * @return The owning sprite for chaining.
+   * @return The owning target for chaining.
    * @see #addSparrowFrames(FlixelFile, FlixelFile)
    */
   @NotNull
-  public FlixelSprite addSparrowFrames(@NotNull FlixelFile path) {
+  public FlixelAnimationTarget addSparrowFrames(@NotNull FlixelFile path) {
     String basePath = path.getPath();
     return addSparrowFrames(
         Flixel.files.internal(basePath + ".png"),
@@ -189,11 +193,11 @@ public class FlixelAnimationController implements FlixelUpdatable {
    *
    * @param textureFile Handle to the Sparrow PNG. Must not be {@code null}.
    * @param xmlFile Handle to the Sparrow XML file. Must not be {@code null}.
-   * @return The owning sprite for chaining.
+   * @return The owning target for chaining.
    * @throws IllegalArgumentException If either file is missing or malformed.
    */
   @NotNull
-  public FlixelSprite addSparrowFrames(@NotNull FlixelFile textureFile, @NotNull FlixelFile xmlFile) {
+  public FlixelAnimationTarget addSparrowFrames(@NotNull FlixelFile textureFile, @NotNull FlixelFile xmlFile) {
     String text = FlixelSpritemapJsonLoader.readUtf8Text(xmlFile);
     return addSparrowFrames(textureFile, FlixelXml.parse(text));
   }
@@ -203,10 +207,10 @@ public class FlixelAnimationController implements FlixelUpdatable {
    *
    * @param textureFile Handle to the Sparrow PNG. Must not be {@code null}.
    * @param xmlRoot The root {@code TextureAtlas} element of a Sparrow XML. Must not be {@code null}.
-   * @return The owning sprite for chaining.
+   * @return The owning target for chaining.
    */
   @NotNull
-  public FlixelSprite addSparrowFrames(@NotNull FlixelFile textureFile, @NotNull FlixelXmlElement xmlRoot) {
+  public FlixelAnimationTarget addSparrowFrames(@NotNull FlixelFile textureFile, @NotNull FlixelXmlElement xmlRoot) {
     FlixelGraphic g = Flixel.assets.<FlixelGraphic>get(textureFile.getPath()).retain().get();
     FlixelTexture texture = g.getTexture();
 
@@ -381,6 +385,9 @@ public class FlixelAnimationController implements FlixelUpdatable {
   /**
    * Centers the owning sprite's hitbox within its current frame's untrimmed source box.
    *
+   * <p>This only applies when the owner is a {@link FlixelSprite}; for any other {@link FlixelAnimationTarget} it
+   * does nothing.
+   *
    * <p>This is useful when a trimmed Sparrow frame draws smaller than the hitbox set by
    * {@link FlixelSprite#updateHitbox(float, float)} (or vice versa), since the art would otherwise sit
    * off-center inside the box.
@@ -394,17 +401,21 @@ public class FlixelAnimationController implements FlixelUpdatable {
    *     to the frame's center, matching HaxeFlixel's optional position correction.
    */
   public void centerOffsets(boolean adjustPosition) {
-    FlixelFrame frame = owner.getCurrentFrame();
+    // Centering needs a 2D hitbox and origin, which only a sprite has.
+    if (!(owner instanceof FlixelSprite sprite)) {
+      return;
+    }
+    FlixelFrame frame = sprite.getCurrentFrame();
     if (frame == null) {
       return;
     }
-    owner.setOffset(
-        centeredOffset(frame.originalWidth, owner.getWidth()),
-        centeredOffset(frame.originalHeight, owner.getHeight()));
+    sprite.setOffset(
+        centeredOffset(frame.originalWidth, sprite.getWidth()),
+        centeredOffset(frame.originalHeight, sprite.getHeight()));
     if (adjustPosition) {
-      owner.setPosition(
-          owner.getX() + owner.getOriginX() - frame.originalWidth * 0.5f,
-          owner.getY() + owner.getOriginY() - frame.originalHeight * 0.5f);
+      sprite.setPosition(
+          sprite.getX() + sprite.getOriginX() - frame.originalWidth * 0.5f,
+          sprite.getY() + sprite.getOriginY() - frame.originalHeight * 0.5f);
     }
   }
 
@@ -803,7 +814,7 @@ public class FlixelAnimationController implements FlixelUpdatable {
       // and collision bounds frame whichever animation is playing. Grid-frame sprites keep their
       // hitbox untouched, since it may be a deliberately customized collision box.
       if (owner.getAtlasRegions() != null) {
-        owner.updateHitbox();
+        owner.fitHitboxToFrame();
       }
     }
     applyOffset(name);
