@@ -84,12 +84,18 @@ public class FlixelGpuRenderTarget implements FlixelRenderTarget {
   }
 
   /**
-   * Returns the GPU-backed texture, for the renderer.
+   * Returns the GPU-backed texture that this target draws into.
+   *
+   * <p>Its {@link FlixelGpuTexture#getView()} can be used as a color attachment by a pass recorded between
+   * {@link FlixelGpuGraphics#beginExternalPass()} and {@link FlixelGpuGraphics#endExternalPass()}. A render target
+   * is always stored as {@code GpuTextureFormat.RGBA8_UNORM}, so that is the color format a pipeline must use to
+   * draw into it. Fetch the view each frame instead of keeping it, since the texture can be recreated. Do not
+   * destroy the texture directly; call {@link #destroy()} on the target instead.
    *
    * @return The texture.
    */
   @NotNull
-  FlixelGpuTexture getGpuTexture() {
+  public FlixelGpuTexture getGpuTexture() {
     return texture;
   }
 }
