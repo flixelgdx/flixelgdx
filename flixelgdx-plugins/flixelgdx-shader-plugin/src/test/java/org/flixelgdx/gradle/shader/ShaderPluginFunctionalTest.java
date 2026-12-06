@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.gradle.shader;
 
+import org.flixelgdx.gradle.shader.worker.Contract;
 import org.gradle.testkit.runner.BuildResult;
 import org.gradle.testkit.runner.GradleRunner;
 import org.gradle.testkit.runner.TaskOutcome;
@@ -35,6 +36,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -53,6 +56,67 @@ class ShaderPluginFunctionalTest {
       fn fs_main(in: FlixelVertexOutput) -> @location(0) vec4f {
         let c = textureSample(flixelTexture, flixelSampler, in.uv) * in.color;
         return vec4f(mix(c.rgb, params.tint.rgb, params.amount), c.a);
+      }
+      """;
+
+  private static final String LIT_PREAMBLE = """
+      struct LitGlobals {
+        viewProj: mat4x4f,
+      }
+      @group(0) @binding(0) var<uniform> lit: LitGlobals;
+      @group(0) @binding(1) var litTexture: texture_2d<f32>;
+      @group(0) @binding(2) var litSampler: sampler;
+
+      struct LitVertexInput {
+        @location(0) position: vec3f,
+        @location(1) normal: vec3f,
+        @location(2) uv: vec2f,
+        @location(3) id: u32,
+      }
+
+      struct LitVertexOutput {
+        @builtin(position) position: vec4f,
+        @location(0) normal: vec3f,
+        @location(1) uv: vec2f,
+      }
+
+      @vertex
+      fn lit_vs(in: LitVertexInput) -> LitVertexOutput {
+        var out: LitVertexOutput;
+        out.position = lit.viewProj * vec4f(in.position, 1.0);
+        out.normal = in.normal;
+        out.uv = in.uv;
+        return out;
+      }
+      """;
+
+  private static final String LIT_PROPERTIES = """
+      entry.fragment=fs_main
+      entry.vertex=vs_main
+      entry.defaultVertex=lit_vs
+      framework.group=0
+      framework.binding.0=uniform 64 vertex fragment
+      framework.binding.1=texture_2d fragment
+      framework.binding.2=sampler fragment
+      shader.group=1
+      shader.binding=0
+      vertex.attributes=position:float32x3,normal:float32x3,uv:float32x2,id:uint32
+      """;
+
+  private static final String LIT_SHADER = """
+      @vertex
+      fn vs_main(in: LitVertexInput) -> LitVertexOutput {
+        var out: LitVertexOutput;
+        out.position = lit.viewProj * vec4f(in.position * 2.0, 1.0);
+        out.normal = in.normal;
+        out.uv = in.uv + vec2f(f32(in.id));
+        return out;
+      }
+
+      @fragment
+      fn fs_main(in: LitVertexOutput) -> @location(0) vec4f {
+        let light = max(dot(normalize(in.normal), vec3f(0.0, 0.0, 1.0)), 0.0);
+        return textureSample(litTexture, litSampler, in.uv) * light;
       }
       """;
 
@@ -220,6 +284,118 @@ class ShaderPluginFunctionalTest {
     runner("processShaders").build();
 
     assertTrue(Files.isRegularFile(dir.resolve("build/generated/flixelgdx/shaders/shaders/tint.wgsl")));
+  }
+
+  @Test
+  void aPreambleFromALibraryJarChecksTheShadersInItsFolder() throws IOException {
+    jar("libs/lit.jar", "lit", LIT_PREAMBLE, LIT_PROPERTIES);
+    write("src/main/shaders/lit/ball.wgsl", LIT_SHADER);
+    write("src/main/shaders/tint.wgsl", TINT);
+    write("src/main/shaders/fx/tint.wgsl", TINT);
+    setUp("dependencies { implementation files('libs/lit.jar') }");
+
+    BuildResult result = runner("processShaders").build();
+
+    assertEquals(TaskOutcome.SUCCESS, result.task(":processShaders").getOutcome());
+    Path out = dir.resolve("build/generated/flixelgdx/shaders/shaders");
+    assertEquals(LIT_SHADER, Files.readString(out.resolve("lit/ball.wgsl")));
+    assertTrue(Files.isRegularFile(out.resolve("tint.wgsl")));
+    assertTrue(Files.isRegularFile(out.resolve("fx/tint.wgsl")));
+  }
+
+  @Test
+  void aShaderForTheDefaultPreambleFailsInAnotherPreamblesFolder() throws IOException {
+    write("src/main/resources/META-INF/shaders/preambles/lit.wgsl", LIT_PREAMBLE);
+    write("src/main/resources/META-INF/shaders/preambles/lit.properties", LIT_PROPERTIES);
+    write("src/main/shaders/lit/tint.wgsl", TINT);
+    setUp();
+
+    BuildResult result = runner("processShaders").buildAndFail();
+
+    String output = result.getOutput();
+    Path file = dir.resolve("src/main/shaders/lit/tint.wgsl").toRealPath();
+    assertTrue(output.contains(file + ":8:"), output);
+    assertTrue(output.contains("FlixelVertexOutput"), output);
+  }
+
+  @Test
+  void theVertexLayoutComesFromThePreamble() throws IOException {
+    write("src/main/resources/META-INF/shaders/preambles/lit.wgsl", LIT_PREAMBLE);
+    write("src/main/resources/META-INF/shaders/preambles/lit.properties", LIT_PROPERTIES);
+    write("src/main/shaders/lit/ball.wgsl", LIT_SHADER);
+    write("src/main/shaders/lit/flat.wgsl", """
+        struct FlatInput {
+          @location(0) position: vec2f,
+          @location(1) uv: vec2f,
+          @location(2) color: vec4u,
+        }
+
+        @vertex
+        fn vs_main(in: FlatInput) -> LitVertexOutput {
+          var out: LitVertexOutput;
+          out.position = vec4f(in.position, 0.0, 1.0);
+          out.normal = vec3f(f32(in.color.x));
+          out.uv = in.uv;
+          return out;
+        }
+
+        @fragment
+        fn fs_main(in: LitVertexOutput) -> @location(0) vec4f {
+          return vec4f(in.normal, 1.0);
+        }
+        """);
+    setUp();
+
+    BuildResult result = runner("processShaders").buildAndFail();
+
+    assertTrue(result.getOutput().contains("flat.wgsl"), result.getOutput());
+    assertTrue(result.getOutput().contains("Found 1 shader error"), result.getOutput());
+  }
+
+  @Test
+  void aFlixelPreambleOnTheClassPathReplacesTheBundledOne() throws IOException {
+    String preamble = Contract.readBuiltIn("wgsl") + "\nfn flixel_extra() -> f32 {\n  return 0.5;\n}\n";
+    jar("libs/flixel.jar", "flixel", preamble, Contract.readBuiltIn("properties"));
+    write("src/main/shaders/extra.wgsl", """
+        @fragment
+        fn fs_main(in: FlixelVertexOutput) -> @location(0) vec4f {
+          return in.color * flixel_extra();
+        }
+        """);
+    setUp();
+
+    assertTrue(runner("processShaders").buildAndFail().getOutput().contains("flixel_extra"));
+
+    setUp("dependencies { implementation files('libs/flixel.jar') }");
+
+    assertEquals(TaskOutcome.SUCCESS, runner("processShaders").build().task(":processShaders").getOutcome());
+  }
+
+  @Test
+  void aPreambleWithBadPropertiesFailsTheBuild() throws IOException {
+    write("src/main/resources/META-INF/shaders/preambles/lit.wgsl", LIT_PREAMBLE);
+    write("src/main/resources/META-INF/shaders/preambles/lit.properties",
+        LIT_PROPERTIES.replace("shader.group=1", "shader.group=0"));
+    write("src/main/shaders/tint.wgsl", TINT);
+    setUp();
+
+    BuildResult result = runner("processShaders").buildAndFail();
+
+    assertTrue(result.getOutput().contains("The lit preamble uses bind group 0"), result.getOutput());
+    assertTrue(result.getOutput().contains("lit.wgsl"), result.getOutput());
+  }
+
+  private void jar(String relative, String name, String preamble, String properties) throws IOException {
+    Path file = dir.resolve(relative);
+    Files.createDirectories(file.getParent());
+    try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(file))) {
+      zip.putNextEntry(new ZipEntry("META-INF/shaders/preambles/" + name + ".wgsl"));
+      zip.write(preamble.getBytes(StandardCharsets.UTF_8));
+      zip.closeEntry();
+      zip.putNextEntry(new ZipEntry("META-INF/shaders/preambles/" + name + ".properties"));
+      zip.write(properties.getBytes(StandardCharsets.UTF_8));
+      zip.closeEntry();
+    }
   }
 
   private void setUp() throws IOException {

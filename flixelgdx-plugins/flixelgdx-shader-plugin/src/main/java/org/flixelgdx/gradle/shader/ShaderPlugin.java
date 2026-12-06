@@ -29,14 +29,18 @@ import org.gradle.api.Project;
 import org.gradle.api.artifacts.Configuration;
 import org.gradle.api.file.Directory;
 import org.gradle.api.provider.Provider;
+import org.gradle.api.tasks.SourceSet;
 import org.gradle.api.tasks.SourceSetContainer;
 import org.gradle.api.tasks.TaskProvider;
 import org.gradle.jvm.toolchain.JavaLanguageVersion;
 import org.gradle.jvm.toolchain.JavaLauncher;
 import org.gradle.jvm.toolchain.JavaToolchainService;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Properties;
 
 /**
@@ -62,6 +66,12 @@ import java.util.Properties;
  * <pre>{@code
  * FlixelShader wave = FlixelShader.load("wave");
  * }</pre>
+ *
+ * <h2>Preambles</h2>
+ *
+ * <p>Each shader is checked against a preamble, the WGSL text the framework puts in front of it. Libraries can ship
+ * their own preamble in {@code META-INF/shaders/preambles/}, and shaders in a source subfolder with the same name
+ * are checked against it. See {@link ProcessShadersTask} for the details.
  *
  * <h2>How validation runs</h2>
  *
@@ -125,8 +135,27 @@ public class ShaderPlugin implements Plugin<Project> {
     // directory is registered as a provider of the task, so building the resources runs the task first.
     project.getPlugins().withId("java", plugin -> {
       SourceSetContainer sourceSets = project.getExtensions().getByType(SourceSetContainer.class);
+      SourceSet main = sourceSets.getByName(SourceSet.MAIN_SOURCE_SET_NAME);
       Provider<Directory> out = process.flatMap(ProcessShadersTask::getOutputDir);
-      sourceSets.getByName("main").getResources().srcDir(out);
+      main.getResources().srcDir(out);
+
+      // Preambles come from the module's own resource folders (minus the shader output, which would be a cycle)
+      // and then from its runtime dependencies, the same order the game's class path has. The configuration is
+      // added as it is, so Gradle builds the jars of project dependencies before the task runs.
+      Configuration runtime = project.getConfigurations().getByName(main.getRuntimeClasspathConfigurationName());
+      process.configure(task -> {
+        task.getPreamblePath().from(project.provider(() -> {
+          File skip = task.getOutputDir().get().getAsFile();
+          List<File> folders = new ArrayList<>();
+          for (File folder : main.getResources().getSrcDirs()) {
+            if (!folder.equals(skip)) {
+              folders.add(folder);
+            }
+          }
+          return folders;
+        }));
+        task.getPreamblePath().from(runtime);
+      });
     });
   }
 

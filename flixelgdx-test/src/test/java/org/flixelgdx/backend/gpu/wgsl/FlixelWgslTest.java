@@ -25,11 +25,49 @@ package org.flixelgdx.backend.gpu.wgsl;
 
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Properties;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FlixelWgslTest {
+
+  private static final String PREAMBLES = "/META-INF/shaders/preambles/";
+
+  @Test
+  void thePreambleConstantIsTheResourceFile() throws IOException {
+    assertEquals(resource("flixel.wgsl"), FlixelWgsl.PREAMBLE,
+        "FlixelWgsl.PREAMBLE and META-INF/shaders/preambles/flixel.wgsl differ; update both to the same text.");
+    assertEquals(FlixelWgsl.PREAMBLE, FlixelWgsl.getPreamble());
+  }
+
+  @Test
+  void theContractPropertiesMatchTheConstants() throws IOException {
+    Properties p = new Properties();
+    p.load(new StringReader(resource("flixel.properties")));
+    assertEquals(FlixelWgsl.FRAGMENT_ENTRY, p.getProperty("entry.fragment"));
+    assertEquals(FlixelWgsl.VERTEX_ENTRY, p.getProperty("entry.vertex"));
+    assertEquals(FlixelWgsl.DEFAULT_VERTEX_ENTRY, p.getProperty("entry.defaultVertex"));
+    assertEquals(FlixelWgsl.FRAMEWORK_GROUP, Integer.parseInt(p.getProperty("framework.group")));
+    assertEquals(FlixelWgsl.SHADER_GROUP, Integer.parseInt(p.getProperty("shader.group")));
+    assertEquals(FlixelWgsl.SHADER_BINDING, Integer.parseInt(p.getProperty("shader.binding")));
+    assertEquals("uniform " + FlixelWgsl.GLOBALS_SIZE + " vertex fragment", p.getProperty("framework.binding.0"));
+    assertEquals("position:float32x2,uv:float32x2,color:unorm8x4", p.getProperty("vertex.attributes"));
+    assertEquals("20", p.getProperty("vertex.stride"));
+  }
+
+  private static String resource(String name) throws IOException {
+    try (InputStream in = FlixelWgslTest.class.getResourceAsStream(PREAMBLES + name)) {
+      assertNotNull(in, name);
+      return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+    }
+  }
 
   @Test
   void thePreambleIsOnTheClasspathAndDeclaresTheContract() {

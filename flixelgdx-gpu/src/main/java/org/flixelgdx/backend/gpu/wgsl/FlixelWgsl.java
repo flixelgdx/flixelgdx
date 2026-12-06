@@ -31,8 +31,8 @@ import org.jetbrains.annotations.Nullable;
  * The shader contract every FlixelGDX renderer shares: how a user's WGSL file becomes a full shader module.
  *
  * <p>A FlixelGDX shader is one {@code .wgsl} file. It does not declare the camera matrix, the texture or the
- * sampler. The framework puts a <em>preamble</em> ({@link #PREAMBLE}, the single source of truth) in front of it, so
- * every shader sees the same names:
+ * sampler. The framework puts a <em>preamble</em> ({@link #PREAMBLE}) in front of it, so every shader sees the
+ * same names:
  *
  * <ul>
  *   <li>{@code FlixelVertexInput} and {@code FlixelVertexOutput}, the structs that carry a vertex through the
@@ -67,8 +67,9 @@ import org.jetbrains.annotations.Nullable;
  * <p>Think of the preamble as the stage and the shader file as the act: the stage (lights, floor, curtains) is
  * always built the same way, and each act only describes what happens on it.
  *
- * <p>The preamble is a constant rather than a file, so it is part of the program on every platform and nothing
- * has to read it from a classpath at run time (a browser has none).
+ * <p>The preamble is the constant {@link #PREAMBLE}, so it is part of the program on every platform and nothing has
+ * to read it from a classpath at run time (a browser has none). The same text ships as the resource
+ * {@code META-INF/shaders/preambles/flixel.wgsl} for the shader plugin and for libraries.
  *
  * <h2>Straight in, premultiplied out</h2>
  *
@@ -92,16 +93,19 @@ public final class FlixelWgsl {
   /**
    * The WGSL text the framework puts in front of every shader file.
    *
-   * <p>It declares the vertex structs, bind group 0 and the default vertex entry point. The shader plugin's build
-   * copies this text out of this file to validate shaders against the same contract, so it must stay a plain text
-   * block: no backslash escapes, and the closing quotes aligned with the text.
+   * <p>It declares the vertex structs, bind group 0 and the default vertex entry point. The same text is also the
+   * resource {@code META-INF/shaders/preambles/flixel.wgsl} of the core module, which the shader plugin and libraries
+   * read. If you change one, change the other: a unit test fails the build when they differ. It must stay a plain
+   * text block (no backslash escapes) so it reads exactly like the file.
    */
   public static final String PREAMBLE = """
       // FlixelGDX WGSL preamble.
       //
       // The framework puts this text in front of every shader before it is compiled, so shader files never
-      // declare these names themselves. It is the single source of truth for the shader contract: the renderer
-      // uses this text, and the shader plugin's build copies it out of FlixelWgsl.java.
+      // declare these names themselves. The shader plugin and libraries read this file, and the renderer uses the
+      // same text from the FlixelWgsl.PREAMBLE constant; a unit test fails the build if the two ever differ. The
+      // numbers the plugin needs (entry points, bind groups and the vertex layout) live next to it in
+      // flixel.properties.
       //
       // Bind group 0 belongs to the framework and is bound for every draw:
       //   binding 0: FlixelGlobals uniform (matrix and texture size)

@@ -322,6 +322,10 @@ FlixelShader tint = FlixelShader.load("tint");    // src/main/shaders/tint.wgsl
 FlixelShader wave = FlixelShader.load("fx/wave"); // src/main/shaders/fx/wave.wgsl
 ```
 
+A library you depend on can bring its own preamble (its own set of predefined names). If it does, put the shaders
+written for it in a folder with the preamble's name, such as `src/main/shaders/<name>/`, and the plugin checks them
+against that preamble instead. The library's documentation tells you the name. Every other folder works as before.
+
 See [Building and Shipping](building-and-shipping.md).
 
 ## Which GPU API is running?

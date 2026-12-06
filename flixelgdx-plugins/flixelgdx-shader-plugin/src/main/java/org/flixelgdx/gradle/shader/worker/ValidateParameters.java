@@ -47,11 +47,18 @@ public interface ValidateParameters extends WorkParameters {
   ListProperty<String> getNames();
 
   /**
-   * The shader contract, as made by {@link Contract#toMap()}.
+   * The text of every known preamble, by name.
    *
-   * @return The contract values.
+   * @return The {@code <name>.wgsl} texts.
    */
-  MapProperty<String, String> getContract();
+  MapProperty<String, String> getPreambles();
+
+  /**
+   * The contract of every known preamble, by name, as read by {@link Contract#parse(String, String, String)}.
+   *
+   * @return The {@code <name>.properties} texts.
+   */
+  MapProperty<String, String> getContracts();
 
   /**
    * The file the findings are written to.

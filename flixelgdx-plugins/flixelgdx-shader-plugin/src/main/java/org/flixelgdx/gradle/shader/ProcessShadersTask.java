@@ -56,7 +56,9 @@ import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.inject.Inject;
 
@@ -73,8 +75,17 @@ import javax.inject.Inject;
  * (such as the HTML5 plugin, which serves them to the browser) should consume {@code outputDir} as a task output
  * instead of guessing a path.
  *
- * <p>The task is cacheable. It is up to date while the shaders, the settings and the plugin itself are unchanged,
- * and a failed validation never leaves stale shaders behind in the output folder.
+ * <p><strong>Preambles.</strong> Every shader is checked against a preamble, the WGSL text put in front of it at run
+ * time. The framework's preamble, {@value Contract#BUILT_IN}, ships inside the plugin. Libraries can ship more:
+ * any jar or resource folder in {@link #getPreamblePath()} that holds {@code META-INF/shaders/preambles/<name>.wgsl}
+ * and {@code <name>.properties} adds the preamble {@code <name>}. A shader in the folder {@code <sourceDir>/<name>/}
+ * is checked against that preamble; every other shader, including one in a folder that matches no preamble, uses
+ * {@value Contract#BUILT_IN}. A {@value Contract#BUILT_IN} preamble on the class path replaces the bundled copy,
+ * because it is the one of the framework version the game really uses. The output paths do not depend on any of
+ * this.
+ *
+ * <p>The task is cacheable. It is up to date while the shaders, the preambles, the settings and the plugin itself are
+ * unchanged, and a failed validation never leaves stale shaders behind in the output folder.
  */
 @CacheableTask
 public abstract class ProcessShadersTask extends DefaultTask {
@@ -126,10 +137,27 @@ public abstract class ProcessShadersTask extends DefaultTask {
       spec.getForkOptions().setExecutable(launcher.getExecutablePath().getAsFile().getAbsolutePath());
       spec.getForkOptions().jvmArgs(JAVA_ARGUMENT);
     });
+    Map<String, String> preambles = new LinkedHashMap<>();
+    Map<String, String> contracts = new LinkedHashMap<>();
+    preambles.put(Contract.BUILT_IN, Contract.readBuiltIn("wgsl"));
+    contracts.put(Contract.BUILT_IN, Contract.readBuiltIn("properties"));
+    for (Map.Entry<String, PreambleScanner.Found> entry : PreambleScanner.scan(getPreamblePath()).entrySet()) {
+      String name = entry.getKey();
+      PreambleScanner.Found found = entry.getValue();
+      try {
+        Contract.parse(name, found.wgsl(), found.properties());
+      } catch (IllegalArgumentException e) {
+        throw new GradleException(e.getMessage() + " It was found at " + found.origin() + ".", e);
+      }
+      preambles.put(name, found.wgsl());
+      contracts.put(name, found.properties());
+    }
+
     queue.submit(ValidateAction.class, params -> {
       params.getSourceDir().set(sourceDir);
       params.getNames().set(names);
-      params.getContract().set(Contract.load().toMap());
+      params.getPreambles().set(preambles);
+      params.getContracts().set(contracts);
       params.getReport().set(report);
     });
     try {
@@ -212,6 +240,17 @@ public abstract class ProcessShadersTask extends DefaultTask {
    */
   @Classpath
   public abstract ConfigurableFileCollection getValidatorClasspath();
+
+  /**
+   * Returns the jars and folders searched for preambles, in class path order.
+   *
+   * <p>The plugin fills it with the module's own resource folders followed by its runtime class path, so a library
+   * on the class path brings its preambles along. See the class description for how a shader picks one.
+   *
+   * @return The search path. It is only read when validation is switched on.
+   */
+  @Classpath
+  public abstract ConfigurableFileCollection getPreamblePath();
 
   /**
    * Returns the Java 25 launcher the validator process is started with.
