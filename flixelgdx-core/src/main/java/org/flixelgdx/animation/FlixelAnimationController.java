@@ -383,10 +383,11 @@ public class FlixelAnimationController implements FlixelUpdatable {
   }
 
   /**
-   * Centers the owning sprite's hitbox within its current frame's untrimmed source box.
+   * Centers the owner's hitbox within its current frame's untrimmed source box.
    *
-   * <p>This only applies when the owner is a {@link FlixelSprite}; for any other {@link FlixelAnimationTarget} it
-   * does nothing.
+   * <p>The controller passes the current frame to {@link FlixelAnimationTarget#centerOnFrame(FlixelFrame, boolean)},
+   * so each target centers itself in its own units. {@link FlixelSprite} works in pixels; a target that does not
+   * override the hook is left unchanged.
    *
    * <p>This is useful when a trimmed Sparrow frame draws smaller than the hitbox set by
    * {@link FlixelSprite#updateHitbox(float, float)} (or vice versa), since the art would otherwise sit
@@ -397,25 +398,13 @@ public class FlixelAnimationController implements FlixelUpdatable {
    * {@link #animationOffsets}. Calling it after a clip with a registered offset will overwrite that
    * offset until the next {@link #play} call reapplies it.
    *
-   * @param adjustPosition Whether to also shift the sprite's position so its origin stays anchored
+   * @param adjustPosition Whether to also shift the owner's position so its origin stays anchored
    *     to the frame's center, matching HaxeFlixel's optional position correction.
    */
   public void centerOffsets(boolean adjustPosition) {
-    // Centering needs a 2D hitbox and origin, which only a sprite has.
-    if (!(owner instanceof FlixelSprite sprite)) {
-      return;
-    }
-    FlixelFrame frame = sprite.getCurrentFrame();
-    if (frame == null) {
-      return;
-    }
-    sprite.setOffset(
-        centeredOffset(frame.originalWidth, sprite.getWidth()),
-        centeredOffset(frame.originalHeight, sprite.getHeight()));
-    if (adjustPosition) {
-      sprite.setPosition(
-          sprite.getX() + sprite.getOriginX() - frame.originalWidth * 0.5f,
-          sprite.getY() + sprite.getOriginY() - frame.originalHeight * 0.5f);
+    FlixelFrame frame = owner.getCurrentFrame();
+    if (frame != null) {
+      owner.centerOnFrame(frame, adjustPosition);
     }
   }
 
