@@ -816,6 +816,28 @@ public class FlixelSprite extends FlixelObject
   }
 
   /**
+   * Centers this sprite's art on its hitbox, using the untrimmed size of {@code frame}.
+   *
+   * <p>The offset centers the hitbox inside the frame's source box. With {@code adjustPosition}, the sprite also
+   * moves so its origin stays on the frame's center, like HaxeFlixel's optional position correction. Most code calls
+   * {@link FlixelAnimationController#centerOffsets(boolean)}, which passes the current frame.
+   *
+   * @param frame The frame to center on.
+   * @param adjustPosition Whether to also move the sprite so its origin stays on the frame's center.
+   */
+  @Override
+  public void centerOnFrame(@NotNull FlixelFrame frame, boolean adjustPosition) {
+    setOffset(
+        FlixelAnimationController.centeredOffset(frame.originalWidth, getWidth()),
+        FlixelAnimationController.centeredOffset(frame.originalHeight, getHeight()));
+    if (adjustPosition) {
+      setPosition(
+          getX() + getOriginX() - frame.originalWidth * 0.5f,
+          getY() + getOriginY() - frame.originalHeight * 0.5f);
+    }
+  }
+
+  /**
    * Centers {@code this} sprite on the screen.
    *
    * @return {@code this} sprite for chaining.
