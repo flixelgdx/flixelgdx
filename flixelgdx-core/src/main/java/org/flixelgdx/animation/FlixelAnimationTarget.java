@@ -119,4 +119,27 @@ public interface FlixelAnimationTarget {
    * A target without a hitbox can leave this empty.
    */
   void fitHitboxToFrame();
+
+  /**
+   * Centers the target's art on its hitbox, using the frame it is showing.
+   *
+   * <p>{@link FlixelAnimationController#centerOffsets(boolean)} calls this with the current frame. It is useful when a
+   * trimmed atlas frame draws smaller than the hitbox (or the other way around), so the art would otherwise sit off
+   * center. {@link FlixelAnimationController#centeredOffset(float, float)} does the math for one axis.
+   *
+   * <p>It does nothing by default. A target with a hitbox should override it; {@link FlixelSprite} does, in pixels:
+   *
+   * <pre>{@code
+   * @Override
+   * public void centerOnFrame(FlixelFrame frame, boolean adjustPosition) {
+   *   setOffset(
+   *       FlixelAnimationController.centeredOffset(frame.originalWidth, getWidth()),
+   *       FlixelAnimationController.centeredOffset(frame.originalHeight, getHeight()));
+   * }
+   * }</pre>
+   *
+   * @param frame The frame the target is showing; never {@code null}.
+   * @param adjustPosition Whether to also move the target so its origin stays on the frame's center.
+   */
+  default void centerOnFrame(@NotNull FlixelFrame frame, boolean adjustPosition) {}
 }
