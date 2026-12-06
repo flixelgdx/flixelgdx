@@ -150,5 +150,6 @@ final class PreambleScanner {
    * @param properties The text of {@code <name>.properties}.
    * @param origin Where the preamble was found, for messages.
    */
-  record Found(String wgsl, String properties, String origin) {}
+  record Found(String wgsl, String properties, String origin) {
+  }
 }

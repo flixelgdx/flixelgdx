@@ -321,5 +321,6 @@ public final class Contract {
    * @param minSize The smallest buffer size in bytes, or {@code 0} for none.
    * @param stages The stages that see it, a mix of {@link #VERTEX} and {@link #FRAGMENT}.
    */
-  record Binding(int binding, String kind, int minSize, int stages) {}
+  record Binding(int binding, String kind, int minSize, int stages) {
+  }
 }

@@ -61,8 +61,8 @@ class ContractTest {
     assertEquals(1, c.shaderGroup);
     assertEquals(0, c.shaderBinding);
     assertEquals(20, c.vertexStride);
-    assertArrayEquals(new String[] {"float32x2", "float32x2", "unorm8x4"}, c.attributeFormats);
-    assertArrayEquals(new int[] {0, 8, 16}, c.attributeOffsets);
+    assertArrayEquals(new String[] { "float32x2", "float32x2", "unorm8x4" }, c.attributeFormats);
+    assertArrayEquals(new int[] { 0, 8, 16 }, c.attributeOffsets);
     assertEquals(new Contract.Binding(0, "uniform", 80, Contract.VERTEX | Contract.FRAGMENT), c.frameworkBindings[0]);
     assertEquals(new Contract.Binding(1, "texture_2d", 0, Contract.FRAGMENT), c.frameworkBindings[1]);
     assertEquals(new Contract.Binding(2, "sampler", 0, Contract.FRAGMENT), c.frameworkBindings[2]);
@@ -74,8 +74,8 @@ class ContractTest {
     Contract c = Contract.parse("custom", "// one\n// two\n", CUSTOM);
 
     assertEquals("base_vs", c.defaultVertexEntry);
-    assertArrayEquals(new String[] {"float32x3", "float32x3", "float32x2"}, c.attributeFormats);
-    assertArrayEquals(new int[] {0, 12, 24}, c.attributeOffsets);
+    assertArrayEquals(new String[] { "float32x3", "float32x3", "float32x2" }, c.attributeFormats);
+    assertArrayEquals(new int[] { 0, 12, 24 }, c.attributeOffsets);
     assertEquals(32, c.vertexStride);
     assertEquals(0, c.frameworkBindings[0].binding());
     assertEquals(64, c.frameworkBindings[0].minSize());
