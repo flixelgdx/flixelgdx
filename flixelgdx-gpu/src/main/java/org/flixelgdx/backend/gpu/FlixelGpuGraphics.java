@@ -259,6 +259,7 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
   private boolean surfaceDetached;
   private boolean frameActive;
   private boolean passOpen;
+  private boolean externalPass;
   private boolean stateDirty;
   private boolean renderResolutionEnabled;
   private boolean windowedRenderResolution;
@@ -539,6 +540,7 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
     }
     frameActive = false;
     passOpen = false;
+    externalPass = false;
     if (surfaceView != null) {
       surfaceView.release();
       surfaceView = null;
@@ -640,6 +642,7 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
     ringEpoch++;
     encoder = encoder == null ? device.createCommandEncoder(null) : device.createCommandEncoder(null, encoder);
     passOpen = false;
+    externalPass = false;
     sceneActive = false;
     sceneDrawn = false;
     depth = 1;
@@ -677,6 +680,10 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
   public void endFrame() {
     if (!frameActive) {
       return;
+    }
+    if (externalPass) {
+      LOG.warn("The frame ended inside an external pass; call endExternalPass() before the frame ends.");
+      externalPass = false;
     }
     while (depth > 1) {
       popTarget();
@@ -766,6 +773,7 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
     if (passOpen) {
       return;
     }
+    requireNoExternalPass();
     int level = depth - 1;
     GpuRenderPassColorAttachment color = passDescriptor.colorAttachments[0];
     color.view = levelView[level];
@@ -820,9 +828,12 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
    *
    * <p>The queue runs writes and submits in order, so the new frame data cannot overwrite data the submitted
    * commands still read. The render pass, if one was open, is reopened with a load operation on the next draw.
+   *
+   * <p>While an external pass is open (between {@link #beginExternalPass()} and {@link #endExternalPass()}) this
+   * method does nothing, so the command encoder handed to the caller stays valid until the external pass ends.
    */
   public void restartCommands() {
-    if (!frameActive) {
+    if (!frameActive || externalPass) {
       return;
     }
     endPass();
@@ -831,6 +842,120 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
     vertexRing.reset();
     uniformRing.reset();
     ringEpoch++;
+  }
+
+  /**
+   * Hands the frame's command encoder to your own code so it can record its own render passes in the middle of
+   * the frame.
+   *
+   * <p>Think of the frame as one long recording. The renderer normally holds the pen the whole time; this method
+   * makes it finish its current sentence (any quads still waiting in the batch are drawn first, so nothing changes
+   * order), put the pen down, and pass it to you. You record whatever passes you like with your own pipelines and
+   * your own color and depth attachments, then give the pen back with {@link #endExternalPass()}. The renderer
+   * picks up where it left off: its next draw reopens a pass on the same target with a load operation, so
+   * everything drawn before is kept.
+   *
+   * <p>This is meant for work the sprite batch cannot express, such as a custom post-processing step, a
+   * video frame conversion, or any pass that needs its own pipeline layout or a depth buffer. A common pattern is
+   * to render into the texture of a render target from {@link #createRenderTarget(int, int)} (see
+   * {@link FlixelGpuRenderTarget#getGpuTexture()}) and then draw that texture with the batch like any other.
+   *
+   * <h4>Where it may be called</h4>
+   *
+   * <p>Only while a frame is being recorded, which is whenever {@link #isFrameActive()} returns {@code true}. Every
+   * platform runner begins the renderer's frame before the game's own frame starts and ends it after the game's
+   * frame ends, so the frame is active during every manager hook of the frame, including the update and all of
+   * the draw hooks. Two places work best:
+   *
+   * <ul>
+   *   <li>A manager's draw hook ordered before the render manager (whose order is
+   *       {@code FlixelManager.ORDER_RENDER}), or its pre-draw hook. Work recorded there runs before any camera
+   *       draws, so the cameras can sample what it produced in the same frame.</li>
+   *   <li>An object's {@code draw(batch)}. That runs inside a camera pass while the batch is begun. This method
+   *       flushes the batch's pending quads itself, and the batch stays begun, so the object can keep drawing
+   *       through the batch after {@link #endExternalPass()}.</li>
+   * </ul>
+   *
+   * <p>The current framework target (the screen, a camera's surface, or an active render target) is not handed
+   * to you directly; render into textures you own or into a render target you are not drawing into with the
+   * batch right now. A clear that was requested on the current target but not yet applied is applied before this
+   * method returns, so it can never land on top of your work later.
+   *
+   * <h4>Rules while the external pass is open</h4>
+   *
+   * <ul>
+   *   <li>End every pass you begin on the encoder before calling {@link #endExternalPass()}.</li>
+   *   <li>Do not draw through the batch, end a render target, or otherwise make the renderer record commands.
+   *       Anything that would open a renderer pass throws an {@link IllegalStateException} instead of corrupting
+   *       the frame.</li>
+   *   <li>Do not finish or release the encoder. The renderer submits it when the frame ends.</li>
+   *   <li>The encoder stays valid until {@link #endExternalPass()}: {@link #restartCommands()} does nothing while
+   *       the external pass is open, so it is never swapped underneath you. After the external pass ends, do not
+   *       keep using the encoder, because the renderer may replace it when its buffers run full.</li>
+   * </ul>
+   *
+   * <p>Example:
+   *
+   * <pre>{@code
+   * FlixelGpuGraphics gpu = (FlixelGpuGraphics) Flixel.graphics;
+   * GpuCommandEncoder encoder = gpu.beginExternalPass();
+   *
+   * // Fields set up once, reused every frame so nothing is allocated here.
+   * passDescriptor.colorAttachments[0].view = target.getGpuTexture().getView();
+   * passDescriptor.colorAttachments[0].loadOp = GpuLoadOp.CLEAR;
+   * passDescriptor.colorAttachments[0].storeOp = GpuStoreOp.STORE;
+   * passDescriptor.depthStencilAttachment = myDepthAttachment;
+   * myPass = myPass == null ? encoder.beginRenderPass(passDescriptor)
+   *     : encoder.beginRenderPass(passDescriptor, myPass);
+   * myPass.setPipeline(myPipeline);
+   * myPass.draw(3, 1, 0, 0);
+   * myPass.end();
+   *
+   * gpu.endExternalPass();
+   * }</pre>
+   *
+   * @return The frame's command encoder, valid until {@link #endExternalPass()}.
+   * @throws IllegalStateException If no frame is being recorded, or an external pass is already open.
+   */
+  @NotNull
+  public GpuCommandEncoder beginExternalPass() {
+    if (!frameActive) {
+      throw new IllegalStateException("An external pass can only begin while a frame is being recorded.");
+    }
+    if (externalPass) {
+      throw new IllegalStateException("An external pass is already open; call endExternalPass() first.");
+    }
+    batch.flush();
+    finishLevel(depth - 1);
+    endPass();
+    externalPass = true;
+    return encoder;
+  }
+
+  /**
+   * Gives the command encoder back to the renderer after {@link #beginExternalPass()}.
+   *
+   * <p>Every pass recorded on the encoder must already be ended. The renderer's next draw opens a new pass on the
+   * current target with a load operation, so the target keeps what was drawn on it before, and the viewport,
+   * scissor, pipeline and bindings are set again from scratch, because the external passes may have changed them.
+   * A clear requested after this call still applies to that next pass as usual.
+   *
+   * @throws IllegalStateException If no external pass is open.
+   */
+  public void endExternalPass() {
+    if (!externalPass) {
+      throw new IllegalStateException("No external pass is open; call beginExternalPass() first.");
+    }
+    externalPass = false;
+    stateDirty = true;
+    lastPipeline = null;
+  }
+
+  private void requireNoExternalPass() {
+    if (externalPass) {
+      throw new IllegalStateException("The renderer cannot draw while an external pass is open; call "
+          + "endExternalPass() first.");
+    }
   }
 
   @NotNull
@@ -1562,6 +1687,7 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
     if (!frameActive || texture == null || texture.isDestroyed() || quadCount <= 0) {
       return;
     }
+    requireNoExternalPass();
     FlixelGpuShaderProgram program = resolveProgram(shader);
     int level = depth - 1;
     GpuRenderPipeline gpuPipeline;
@@ -1787,6 +1913,7 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
       return;
     }
     frameActive = false;
+    externalPass = false;
     pipeline.dispose();
     disposeSceneTarget();
     if (opaqueTexture != null) {
@@ -1889,6 +2016,15 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
    */
   public boolean isFrameActive() {
     return frameActive;
+  }
+
+  /**
+   * Returns whether code outside the renderer currently holds the frame's command encoder.
+   *
+   * @return {@code true} between {@link #beginExternalPass()} and {@link #endExternalPass()}.
+   */
+  public boolean isExternalPassActive() {
+    return externalPass;
   }
 
   /**
