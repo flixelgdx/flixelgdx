@@ -420,8 +420,11 @@ public class FlixelAnimationController implements FlixelUpdatable {
   }
 
   /**
-   * Pure offset math for {@link #centerOffsets(boolean)}, split out so it can be unit tested without
-   * a GPU-backed {@link FlixelFrame}.
+   * Returns the offset that centers a hitbox inside a frame's untrimmed source box on one axis.
+   *
+   * <p>This is the math behind {@link #centerOffsets(boolean)}. It is public so every
+   * {@link FlixelAnimationTarget} can center its art the same way in
+   * {@link FlixelAnimationTarget#centerOnFrame(FlixelFrame, boolean)}.
    *
    * @param sourceSize The frame's untrimmed source size on this axis ({@code originalWidth} or
    *     {@code originalHeight}).
@@ -429,7 +432,7 @@ public class FlixelAnimationController implements FlixelUpdatable {
    *     {@link FlixelSprite#getHeight()}).
    * @return The offset that centers {@code hitboxSize} within {@code sourceSize}.
    */
-  static float centeredOffset(float sourceSize, float hitboxSize) {
+  public static float centeredOffset(float sourceSize, float hitboxSize) {
     return (sourceSize - hitboxSize) * 0.5f;
   }
 
