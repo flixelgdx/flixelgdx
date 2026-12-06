@@ -30,9 +30,9 @@ shader. Run `./gradlew processShaders` to check shaders on their own.
 ## The WGSL contract
 
 A shader file does not declare the camera matrix, the texture or the sampler. The framework puts a *preamble* in
-front of every shader before compiling it. The preamble is
-the `PREAMBLE` text block of `FlixelWgsl` in `flixelgdx-core` (the single source of truth, which the plugin copies out at
-its own build time), so these names are always available:
+front of every shader before compiling it. The preamble is the file `META-INF/shaders/preambles/flixel.wgsl` in
+`flixelgdx-core` (the single source of truth, which the plugin bundles at its own build time), so these names are
+always available:
 
 | What | Where | Notes |
 |------|-------|-------|
@@ -76,8 +76,8 @@ sprite.setShader(tint);
 For every shader the plugin does what the renderer does when it creates a shader:
 
 1. Joins the preamble and your file exactly like the framework does, and compiles the result as one module.
-2. Builds a trial render pipeline with the framework's own bind group layouts (group 0: globals, texture and
-   sampler; group 1: one uniform buffer), the framework's vertex layout and the entry points `fs_main` and
+2. Builds a trial render pipeline with the preamble's bind group layouts (for the framework's preamble, group 0:
+   globals, texture and sampler; group 1: one uniform buffer), its vertex layout and the entry points `fs_main` and
    `vs_main` (or `flixel_vs`). This catches what compiling alone cannot: a missing `fs_main`, or a group 1 binding
    that is not a uniform buffer.
 
@@ -98,6 +98,47 @@ Execution failed for task ':processShaders'.
 Findings about a whole shader (such as a missing entry point) have no line and read
 `<file>: error: <message>`. Warnings are printed and do not fail the build. The uniform struct's members are not
 type-checked against `setUniform(...)` calls here; the renderer lays the struct out when the shader is created.
+
+## More preambles
+
+A library built on the framework can ship its own preamble, for shaders that need other names or another vertex
+layout. It is a pair of resource files in the library's jar:
+
+```
+META-INF/shaders/preambles/<name>.wgsl        the WGSL text put in front of the shader
+META-INF/shaders/preambles/<name>.properties  what the plugin needs to build the matching pipeline
+```
+
+The properties file describes the entry points, the library's bind group and the vertex layout. The framework's own
+`flixel.properties` is a complete, commented example:
+
+```properties
+entry.fragment=fs_main
+entry.vertex=vs_main
+entry.defaultVertex=flixel_vs
+framework.group=0
+framework.binding.0=uniform 80 vertex fragment
+framework.binding.1=texture_2d fragment
+framework.binding.2=sampler fragment
+shader.group=1
+shader.binding=0
+vertex.attributes=position:float32x2,uv:float32x2,color:unorm8x4
+vertex.stride=20
+```
+
+- A binding is `<kind> [min size] [stages]`. The kind is `uniform`, `storage`, `read_only_storage`, `texture_2d`,
+  `texture_2d_array`, `texture_cube`, `texture_3d`, `texture_depth_2d`, `sampler`, `sampler_non_filtering` or
+  `sampler_comparison`. The number is the smallest buffer size in bytes, and the stages are `vertex` and/or
+  `fragment` (both when none is given).
+- Vertex attributes are `<name>:<format>` in shader location order (location 0 first), packed one after another in
+  one vertex buffer. `vertex.stride` is optional and defaults to the packed size.
+
+The plugin looks for preambles in the module's own resource folders and then on its runtime class path, so adding
+the library as a dependency is enough. A shader in `<sourceDir>/<name>/` is checked against the preamble `<name>`.
+Every other shader uses the framework's preamble, `flixel`, including shaders in a folder that matches no preamble,
+so existing folders keep working. The output paths are the same either way. When two jars ship a preamble with the
+same name, the first one on the class path wins. A `flixel` preamble on the class path (the framework's own core jar
+has one) replaces the copy bundled with the plugin, because it belongs to the framework version the game really uses.
 
 ## How validation runs
 
@@ -137,17 +178,15 @@ Other plugins may rely on this.
 - To serve the shaders as files (for example the web build), take the task's `outputDir` (or the files under its
   `shaders` folder) as an input of your task instead of hard-coding the path. That also wires the task dependency.
 - The output only ever holds shaders that passed validation: it is emptied at the start of each run.
-- The task is cacheable and incremental: it is up to date while the shaders, the settings and the plugin are
-  unchanged, and skipped (`NO-SOURCE`) when there are no `.wgsl` files.
+- The task is cacheable and incremental: it is up to date while the shaders, the preambles, the settings and the
+  plugin are unchanged, and skipped (`NO-SOURCE`) when there are no `.wgsl` files.
 
 ## Developing the plugin
 
-The plugin's build copies the `FlixelWgsl.PREAMBLE` text block into `flixel_preamble.wgsl` and turns the other
-constants of `FlixelWgsl` (entry point names, bind group numbers, the globals size) into a small properties file, both
-bundled as plugin resources. The text block must not use backslash escapes, and its closing quotes must line up with
-the text, so the copy matches the Java string exactly; the task fails if either rule is broken. This keeps one source
-of truth: change the contract in `flixelgdx-core` and the plugin follows on its next build. If a constant is renamed
-there, the plugin's `generateShaderContract` task fails and says so.
+The plugin's `generateShaderContract` task bundles `flixel.wgsl` and `flixel.properties` from
+`flixelgdx-core/src/main/resources/META-INF/shaders/preambles/` as the plugin's built-in preamble. This keeps one
+source of truth: change the contract in `flixelgdx-core` and the plugin follows on its next build. A unit test in
+`flixelgdx-test` checks that `flixel.properties` agrees with the constants of `FlixelWgsl`.
 
 `./gradlew :flixelgdx-plugins:flixelgdx-shader-plugin:test` runs the helper tests and the Gradle TestKit builds. The
 TestKit builds download jwebgpu from Maven Central; they are skipped on a machine jwebgpu has no Dawn library for.

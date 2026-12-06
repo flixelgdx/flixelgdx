@@ -51,6 +51,8 @@ public interface ShaderExtension {
    * The directory scanned for {@code .wgsl} files, including its subfolders.
    *
    * <p>A file at {@code <sourceDir>/fx/wave.wgsl} is loaded in the game as {@code FlixelShader.load("fx/wave")}.
+   * A first-level folder named after a preamble a library ships picks that preamble for validation; see
+   * {@link ProcessShadersTask}.
    *
    * @return The source directory property, defaulting to {@value #DEFAULT_SOURCE_DIR}.
    */
