@@ -22,7 +22,8 @@ each folder is for, and writing a tiny game where you move a square with the arr
   distribution. You usually do not need to install it yourself: the new project asks Gradle to download a
   matching JDK the first time you build.
 - **An IDE.** IntelliJ IDEA, Eclipse, or VS Code with the Java extensions. Anything that understands Gradle projects
-  works.
+  works. For the more effortless setup, download [**IntelliJ IDEA**](https://www.jetbrains.com/idea/) to use the 
+  official plugin.
 - **(Optional) The Android SDK**, only if you want to build for Android.
 
 You do not need to install Gradle. Every project ships with the Gradle wrapper (`gradlew`), which downloads the right
@@ -32,8 +33,8 @@ version of Gradle by itself.
 
 The recommended way to start is the [FlixelGDX plugin for IntelliJ IDEA](https://plugins.jetbrains.com/plugin/36566-flixelgdx),
 published on the JetBrains Marketplace ([source code](https://github.com/flixelgdx/flixelgdx-intellij)).
-Think of it as a cake mix: all the boring ingredients (Gradle files, launchers, platform settings) are measured out
-for you, and you only add the fun part. The plugin offers:
+
+The plugin offers:
 
 - A project wizard with many settings, so a new game is ready to run in moments.
 - A one-click installer that downloads and configures the framework's debugger app.
@@ -122,10 +123,6 @@ flixelgdx-ui = { module = "org.flixelgdx:flixelgdx-ui", version = "0.7.2" }
 core = ["flixelgdx-core", "flixelgdx-ui"]
 ```
 
-In IntelliJ IDEA, the plugin's **Tools > FlixelGDX** menu cannot add libraries for you, but it can add or remove a
-platform (**Add Platform...** and **Remove Platform...**) and upgrade the framework to its latest release
-(**Upgrade...**).
-
 ### The launchers
 
 Each platform has a one-line launcher. It installs everything that platform needs (window, graphics, audio, input,
@@ -174,7 +171,7 @@ What actually happens inside that one line is described in [The Boot Sequence](b
 
 ## Running the game
 
-Open a terminal in the project folder and run one of these:
+Open a terminal in the project folder (or use the Gradle window in your editor) and run one of these:
 
 ```bash
 ./gradlew :desktop:run
@@ -246,7 +243,9 @@ name, so most real games use the builder.
 ### Step 2: the first state
 
 Subclass `FlixelState`. Build your scene in `create()` and run your game logic in `update(float)`. If your project
-was created with the IntelliJ plugin, `PlayState` is automatically made for you.
+was created with the IntelliJ plugin, `PlayState` is automatically made for you. Don't worry too much about what
+everything does for now, you'll learn more about sprites and input later. See 
+[Basics, Objects, and Sprites](sprites-and-objects.md) and [Input](input.md).
 
 ```java
 package com.example.mygame;

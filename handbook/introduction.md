@@ -107,11 +107,17 @@ public class PlayTimeManager implements FlixelManager {
   public float seconds;
 
   @Override
-  public void update(float elapsed) { // Every frame, on every screen.
+  public void update(float elapsed) {  // Every frame, on every screen.
     seconds += elapsed;
+  }
+  
+  @Override
+  public void onSuspended() {
+    // Game might close, so save total playtime here!
   }
 }
 
+// 
 Flixel.boot.afterStart(() -> Flixel.managers.add(new PlayTimeManager()));
 ```
 
