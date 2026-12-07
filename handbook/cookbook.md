@@ -216,10 +216,10 @@ A HUD camera with `defaultDrawTarget = false`, or `setScrollFactor(0f, 0f)` for 
 `Flixel.sound.playMusic(Flixel.files.internal("music/theme.ogg"));`
 
 **...keep music playing across states?**
-`Flixel.sound.music.setPersist(true);`
+`Flixel.sound.getMusic().setPersist(true);`
 
 **...fade music out?**
-`Flixel.sound.music.fadeOut(1f);`
+`Flixel.sound.getMusic().fadeOut(1f);`
 
 **...offer separate music and effects volume?**
 Two sound groups, one per slider. ([Audio](audio.md#sound-groups-for-options-menus))

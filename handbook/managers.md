@@ -324,11 +324,12 @@ public void drawCamera(@NotNull FlixelCamera camera, @NotNull FlixelBatch batch)
 ## Replacing a built-in manager
 
 The built-in managers live in fields such as `Flixel.sound`, and the registry reads the field every time a hook runs.
-To swap one for your own subclass, assign the field (usually in an `afterStart(...)` callback); the new object gets
-every hook from then on:
+To swap one, assign the field (usually in an `afterStart(...)` callback); the new object gets every hook from then on.
+`Flixel.sound` is typed as the `FlixelSoundManager` interface, so you can extend the standard
+`FlixelDefaultSoundManager` to change a few things, or implement the interface yourself to replace it completely:
 
 ```java
-Flixel.boot.afterStart(() -> Flixel.sound = new MySoundManager(FlixelSoundManager.defaultFactory));
+Flixel.boot.afterStart(() -> Flixel.sound = new MySoundManager(FlixelDefaultSoundManager.defaultFactory));
 ```
 
 See [Extending the Framework](extending-the-framework.md#replacing-a-built-in-manager) for more on replacing services.
