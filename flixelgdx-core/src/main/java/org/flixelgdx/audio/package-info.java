@@ -3,7 +3,10 @@
  *
  * <p>Game code almost always goes through {@link org.flixelgdx.Flixel#sound Flixel.sound}, the
  * central {@link org.flixelgdx.audio.FlixelSoundManager FlixelSoundManager} that controls
- * global volume, pausing, and muting. Individual sounds are represented by
+ * global volume, pausing, and muting. The game installs a
+ * {@link org.flixelgdx.audio.FlixelDefaultSoundManager FlixelDefaultSoundManager} when it starts;
+ * before that, {@link org.flixelgdx.audio.FlixelNoopSoundManager FlixelNoopSoundManager} plays nothing
+ * but still hands out silent sounds. Individual sounds are represented by
  * {@link org.flixelgdx.audio.FlixelSound FlixelSound} objects that carry their own volume, pan,
  * pitch, looping, and completion signals. The raw audio data they play from is managed by
  * {@link org.flixelgdx.audio.FlixelSoundSource FlixelSoundSource}, which is loaded once and

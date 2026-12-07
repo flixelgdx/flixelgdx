@@ -37,7 +37,7 @@ package org.flixelgdx.backend.miniaudio;
  * <p>Example usage:
  * <pre>{@code
  * FlixelMiniAudio.setLoader(() -> System.loadLibrary("flixel_miniaudio"));
- * FlixelSoundManager.defaultFactory = FlixelMiniAudioFactory.create();
+ * FlixelDefaultSoundManager.defaultFactory = FlixelMiniAudioFactory.create();
  * }</pre>
  */
 @FunctionalInterface

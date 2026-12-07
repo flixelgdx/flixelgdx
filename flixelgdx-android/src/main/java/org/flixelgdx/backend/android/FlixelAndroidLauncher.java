@@ -27,7 +27,7 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.FlixelConfig;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.audio.FlixelSoundManager;
+import org.flixelgdx.audio.FlixelDefaultSoundManager;
 import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.flixelgdx.backend.android.asset.FlixelAndroidAssetManager;
 import org.flixelgdx.backend.android.file.FlixelAndroidFiles;
@@ -163,7 +163,7 @@ public final class FlixelAndroidLauncher {
     FlixelCamera.viewportFactory = (w, h) -> new FlixelViewport(w, h, FlixelViewport.Scaling.EXTEND);
 
     FlixelMiniAudio.setLoader(() -> System.loadLibrary("flixel_miniaudio"));
-    FlixelSoundManager.defaultFactory = FlixelMiniAudioFactory.create();
+    FlixelDefaultSoundManager.defaultFactory = FlixelMiniAudioFactory.create();
 
     FlixelAndroidInputDevice input = new FlixelAndroidInputDevice();
     Flixel.input = input;
