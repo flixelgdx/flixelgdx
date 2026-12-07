@@ -56,6 +56,10 @@ if (score > best) {
 Saving requires a company name in your `FlixelConfig` (`.company("My Studio")`), because it decides the folder on disk.
 Without one, `bind(...)` logs an error and returns `false`.
 
+Bind in a state's `create()` or later, not in a static initializer or your `FlixelGame` constructor. Until the game
+starts, `Flixel.save` is a stand-in that uses `FlixelNoopSaveHandler`, so it reads and stores nothing, and the game
+replaces it with the real save when it starts.
+
 ## What you can store
 
 | Type                                   | Notes                                               |
