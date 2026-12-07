@@ -119,6 +119,7 @@ The core managers work the same way until `Flixel.start(...)` creates the real o
 - `Flixel.sound` starts as `FlixelNoopSoundManager`, which plays nothing but still returns silent sounds.
 - `Flixel.debug` is the exception: it is the real debugger from the start. It stays idle until the game runs in debug
   mode, and anything registered on it early is kept.
+- `Flixel.save` starts as a save that uses `FlixelNoopSaveHandler`, so it stores nothing.
 
 ## What each backend installs
 
