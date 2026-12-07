@@ -35,7 +35,8 @@ import org.flixelgdx.input.keyboard.FlixelNoopKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
 import org.flixelgdx.input.mouse.FlixelNoopMouseInputManager;
-import org.flixelgdx.input.touch.FlixelTouchManager;
+import org.flixelgdx.input.touch.FlixelDefaultTouchManager;
+import org.flixelgdx.input.touch.FlixelNoopTouchManager;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -48,7 +49,7 @@ class FlixelDigitalBindingTest {
     Flixel.keys = FlixelNoopKeyInputManager.INSTANCE;
     Flixel.mouse = FlixelNoopMouseInputManager.INSTANCE;
     Flixel.gamepads = null;
-    Flixel.touches = null;
+    Flixel.touches = FlixelNoopTouchManager.INSTANCE;
     assertFalse(FlixelDigitalBinding.key(FlixelKey.A).evaluate());
     assertFalse(FlixelDigitalBinding.mouseButton(FlixelMouseButton.LEFT).evaluate());
     assertFalse(FlixelDigitalBinding.gamepadButton(0, FlixelGamepadButton.A).evaluate());
@@ -66,7 +67,7 @@ class FlixelDigitalBindingTest {
     Flixel.mouse.setEnabled(false);
     Flixel.gamepads = new FlixelGamepadInputManager();
     Flixel.gamepads.enabled = false;
-    Flixel.touches = new FlixelTouchManager();
+    Flixel.touches = new FlixelDefaultTouchManager();
     assertFalse(FlixelDigitalBinding.key(FlixelKey.A).evaluate());
     assertFalse(FlixelDigitalBinding.mouseButton(FlixelMouseButton.LEFT).evaluate());
     assertFalse(FlixelDigitalBinding.gamepadButton(FlixelDigitalBinding.GAMEPAD_SLOT_ANY, FlixelGamepadButton.A)
@@ -96,8 +97,8 @@ class FlixelDigitalBindingTest {
 
   @Test
   void touchBindingsCheckPointersAndRegions() {
-    Flixel.touches = new FlixelTouchManager(3);
-    Flixel.touches.enabled = true;
+    Flixel.touches = new FlixelDefaultTouchManager(3);
+    Flixel.touches.setEnabled(true);
     Flixel.graphics = new Screen(0, 0);
     Flixel.touches.injectTouched(1, 30, 40);
     Flixel.touches.update();

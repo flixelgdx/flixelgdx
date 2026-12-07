@@ -45,14 +45,14 @@ class FlixelTouchManagerTest {
 
   @BeforeEach
   void setUp() {
-    touches = new FlixelTouchManager(4);
-    touches.enabled = true;
+    touches = new FlixelDefaultTouchManager(4);
+    touches.setEnabled(true);
   }
 
   @Test
   void aTouchGoesThroughPressDragAndRelease() {
     touches.touched(0, 10, 20);
-    FlixelTouch t = touches.list[0];
+    FlixelTouch t = touches.getList()[0];
     assertTrue(t.pressed());
     assertTrue(t.justPressed());
     assertTrue(touches.pressed(0));
@@ -84,7 +84,7 @@ class FlixelTouchManagerTest {
     touches.touched(1, 0, 0);
     touches.touchDragged(1, 1, 1);
     touches.touchCancelled(1, 1, 1);
-    FlixelTouch t = touches.list[1];
+    FlixelTouch t = touches.getList()[1];
     assertFalse(t.pressed());
     assertTrue(t.justCancelled());
     assertFalse(t.justReleased());
@@ -109,9 +109,17 @@ class FlixelTouchManagerTest {
   }
 
   @Test
+  void aNewManagerStartsDisabled() {
+    FlixelTouchManager fresh = new FlixelDefaultTouchManager();
+    assertFalse(fresh.isEnabled());
+    fresh.setEnabled(true);
+    assertTrue(fresh.isEnabled());
+  }
+
+  @Test
   void aDisabledManagerReportsNothing() {
     touches.touched(0, 5, 5);
-    touches.enabled = false;
+    touches.setEnabled(false);
     touches.update();
     assertFalse(touches.pressed(0));
     assertFalse(touches.justPressed(0));
@@ -130,7 +138,7 @@ class FlixelTouchManagerTest {
     touches.injectTouched(0, 50, 60);
     touches.touched(1, 500, 500);
     touches.update();
-    FlixelTouch t = touches.list[0];
+    FlixelTouch t = touches.getList()[0];
     assertEquals(50f, t.worldX, "without a camera world and screen are the same");
     assertTrue(touches.touchingScreen(40f, 50f, 20f, 20f));
     assertTrue(touches.touchingWorld(40f, 50f, 20f, 20f));
@@ -142,7 +150,7 @@ class FlixelTouchManagerTest {
     assertFalse(touches.justTouchedWorld(100f, 100f, 10f, 10f));
     assertFalse(touches.touchingScreen(55f, 0f, 10f, 10f));
     assertFalse(touches.touchingWorld(55f, 70f, 10f, 10f));
-    assertEquals(0, touches.list[1].screenX, "a real touch reads its position from the input device");
+    assertEquals(0, touches.getList()[1].screenX, "a real touch reads its position from the input device");
   }
 
   @Test
@@ -152,7 +160,7 @@ class FlixelTouchManagerTest {
     assertSame(cam, touches.getWorldCamera());
     touches.injectTouched(0, 10, 10);
     touches.update();
-    FlixelTouch t = touches.list[0];
+    FlixelTouch t = touches.getList()[0];
     assertEquals(t.getWorldX(cam), t.worldX, 1e-3f);
     assertEquals(t.getWorldY(cam), t.worldY, 1e-3f);
     touches.setWorldCamera(null);
@@ -195,16 +203,16 @@ class FlixelTouchManagerTest {
 
   @Test
   void maxPointersCanGrowAndShrink() {
-    FlixelTouchManager plain = new FlixelTouchManager();
+    FlixelTouchManager plain = new FlixelDefaultTouchManager();
     assertEquals(FlixelTouchManager.DEFAULT_MAX_POINTERS, plain.getMaxPointers());
     touches.touched(1, 5, 5);
     touches.setMaxPointers(4);
     touches.setMaxPointers(6);
     assertEquals(6, touches.getMaxPointers());
     assertTrue(touches.pressed(1), "existing touches are kept");
-    assertEquals(5, touches.list[5].pointer);
+    assertEquals(5, touches.getList()[5].pointer);
     touches.setMaxPointers(2);
-    assertEquals(2, touches.list.length);
+    assertEquals(2, touches.getList().length);
     assertThrows(IllegalArgumentException.class, () -> touches.setMaxPointers(0));
   }
 
@@ -213,7 +221,7 @@ class FlixelTouchManagerTest {
     touches.injectTouched(0, 5, 5);
     touches.update();
     touches.reset();
-    FlixelTouch t = touches.list[0];
+    FlixelTouch t = touches.getList()[0];
     assertFalse(t.pressed());
     assertEquals(0, t.screenX);
     assertEquals(0f, t.worldX);

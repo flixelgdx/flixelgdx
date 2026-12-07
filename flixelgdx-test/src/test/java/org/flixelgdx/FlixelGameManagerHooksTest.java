@@ -30,7 +30,7 @@ import org.flixelgdx.graphics.FlixelBatch;
 import org.flixelgdx.input.gamepad.FlixelGamepadInputManager;
 import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager;
-import org.flixelgdx.input.touch.FlixelTouchManager;
+import org.flixelgdx.input.touch.FlixelDefaultTouchManager;
 import org.flixelgdx.manager.FlixelManagersTest;
 import org.flixelgdx.testing.RecordingBatch;
 import org.junit.jupiter.api.AfterEach;
@@ -56,7 +56,7 @@ class FlixelGameManagerHooksTest {
     Flixel.state = new LoggingState(log);
     Flixel.keys = new FlixelDefaultKeyInputManager();
     Flixel.mouse = new FlixelDefaultMouseInputManager();
-    Flixel.touches = new FlixelTouchManager();
+    Flixel.touches = new FlixelDefaultTouchManager();
     Flixel.gamepads = new FlixelGamepadInputManager();
     Flixel.sound = new FlixelSoundManager(FlixelSoundManager.defaultFactory);
     Flixel.debug = new FlixelDebugManager();
