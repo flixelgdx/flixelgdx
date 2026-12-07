@@ -79,7 +79,7 @@ public interface FlixelDigitalBinding {
    * @return Binding that fires while the button is held.
    */
   static FlixelDigitalBinding mouseButton(int button) {
-    return () -> Flixel.mouse != null && Flixel.mouse.enabled && Flixel.mouse.pressed(button);
+    return () -> Flixel.mouse.isEnabled() && Flixel.mouse.pressed(button);
   }
 
   /**

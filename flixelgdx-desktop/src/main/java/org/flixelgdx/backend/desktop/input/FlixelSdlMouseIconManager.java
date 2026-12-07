@@ -42,8 +42,8 @@ import org.lwjgl.sdl.SDLMouse;
  * <p>Example:
  *
  * <pre>{@code
- * Flixel.mouse.icons.setCursor(FlixelMouseCursor.IBEAM);
- * Flixel.mouse.icons.resetCursor();
+ * Flixel.mouse.getIcons().setCursor(FlixelMouseCursor.IBEAM);
+ * Flixel.mouse.getIcons().resetCursor();
  * }</pre>
  */
 public class FlixelSdlMouseIconManager implements FlixelMouseIconManager {
