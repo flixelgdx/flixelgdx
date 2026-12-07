@@ -87,6 +87,7 @@ import org.flixelgdx.manager.FlixelManager;
 import org.flixelgdx.manager.FlixelManagers;
 import org.flixelgdx.math.FlixelRandom;
 import org.flixelgdx.physics.FlixelCollisionGrid;
+import org.flixelgdx.save.FlixelNoopSaveHandler;
 import org.flixelgdx.save.FlixelSave;
 import org.flixelgdx.signal.FlixelSignal;
 import org.flixelgdx.signal.FlixelSignalData.GamePausedSignalData;
@@ -629,9 +630,14 @@ public final class Flixel {
    *   Flixel.save.flush();
    * }
    * }</pre>
+   *
+   * <p>Before {@link #start(FlixelGame, FlixelGameRunner)} runs, this holds a save that uses
+   * {@link FlixelNoopSaveHandler}, so it never reads or writes storage and early calls are always safe.
+   * Starting the game replaces it with a save that uses {@link FlixelSave#defaultHandler}, so anything
+   * written to the early save is not kept.
    */
   @NotNull
-  public static FlixelSave save;
+  public static FlixelSave save = new FlixelSave(FlixelNoopSaveHandler.INSTANCE);
 
   /**
    * The translation table for the game's text, used to show menus, dialogue, and HUD labels in the
