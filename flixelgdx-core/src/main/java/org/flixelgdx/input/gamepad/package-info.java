@@ -6,7 +6,12 @@
  *
  * <ul>
  *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadInputManager FlixelGamepadInputManager}:
- *       the main manager, on {@link org.flixelgdx.Flixel#gamepads Flixel.gamepads}.</li>
+ *       the main manager interface, on {@link org.flixelgdx.Flixel#gamepads Flixel.gamepads}.</li>
+ *   <li>{@link org.flixelgdx.input.gamepad.FlixelDefaultGamepadInputManager FlixelDefaultGamepadInputManager}:
+ *       the implementation installed when the game starts.</li>
+ *   <li>{@link org.flixelgdx.input.gamepad.FlixelNoopGamepadInputManager FlixelNoopGamepadInputManager}:
+ *       the safe stand-in that {@code Flixel.gamepads} holds before the game starts, which never sees a
+ *       gamepad.</li>
  *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadButton FlixelGamepadButton}: logical
  *       button tokens (A, B, X, Y, L1, L2, etc.).</li>
  *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadAxis FlixelGamepadAxis}: logical axis
@@ -108,17 +113,18 @@
  * <h2>Connection and disconnection events</h2>
  *
  * <p>Subscribe to
- * {@link org.flixelgdx.input.gamepad.FlixelGamepadInputManager#deviceConnected deviceConnected}
+ * {@link org.flixelgdx.input.gamepad.FlixelGamepadInputManager#getDeviceConnected() getDeviceConnected()}
  * and
- * {@link org.flixelgdx.input.gamepad.FlixelGamepadInputManager#deviceDisconnected deviceDisconnected}
+ * {@link org.flixelgdx.input.gamepad.FlixelGamepadInputManager#getDeviceDisconnected() getDeviceDisconnected()}
  * signals to react when controllers are plugged or unplugged at runtime. The payload objects are
- * reused across calls; do not retain them past the callback:
+ * reused across calls; do not retain them past the callback. Subscribe once the game has started,
+ * because the stand-in manager used before then never dispatches:
  *
  * <pre>{@code
- * Flixel.gamepads.deviceConnected.add(event -> {
+ * Flixel.gamepads.getDeviceConnected().add(event -> {
  *   Flixel.info("Controller " + event.gamepadId() + " connected: " + event.model());
  * });
- * Flixel.gamepads.deviceDisconnected.subscribe(event -> {
+ * Flixel.gamepads.getDeviceDisconnected().add(event -> {
  *   Flixel.info("Controller " + event.gamepadId() + " disconnected.");
  * });
  * }</pre>
@@ -158,12 +164,12 @@
  *
  * <h2>Dead zones</h2>
  *
- * <p>Analog sticks rarely return exactly zero at rest. Set
- * {@link org.flixelgdx.input.gamepad.FlixelGamepadInputManager#globalDeadZone globalDeadZone} to
+ * <p>Analog sticks rarely return exactly zero at rest. Use
+ * {@link org.flixelgdx.input.gamepad.FlixelGamepadInputManager#setGlobalDeadZone(Float) setGlobalDeadZone(Float)} to
  * filter out small resting values across all axes and slots:
  *
  * <pre>{@code
- * Flixel.gamepads.globalDeadZone = 0.15f; // Ignore values below 15% of full deflection.
+ * Flixel.gamepads.setGlobalDeadZone(0.15f); // Ignore values below 15% of full deflection.
  * }</pre>
  *
  * <p>Raw axis values (before dead zone) are accessible via the gamepad slot's
@@ -172,11 +178,11 @@
  *
  * <h2>Disabling the system</h2>
  *
- * <p>Set {@link org.flixelgdx.input.gamepad.FlixelGamepadInputManager#enabled enabled} to
+ * <p>Call {@link org.flixelgdx.input.gamepad.FlixelGamepadInputManager#setEnabled(boolean) setEnabled(boolean)} with
  * {@code false} to skip all controller polling entirely for games that never use gamepads:
  *
  * <pre>{@code
- * Flixel.gamepads.enabled = false;
+ * Flixel.gamepads.setEnabled(false);
  * }</pre>
  */
 package org.flixelgdx.input.gamepad;
