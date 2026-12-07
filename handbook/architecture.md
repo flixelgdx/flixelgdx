@@ -86,7 +86,7 @@ like the standard socket in a wall. These are the main seams:
 | `FlixelInputDevice`                     | `Flixel.input`                              | Raw keyboard, mouse, and touch events.               |
 | `FlixelGamepadProvider`                 | `Flixel.gamepads.setGamepadProvider(...)`   | Controller hardware.                                 |
 | `FlixelMouseIconManager`                | `Flixel.mouse.setMouseIconManager(...)`     | The system cursor.                                   |
-| `FlixelSoundFactory`                    | `FlixelSoundManager.defaultFactory`         | The audio engine.                                    |
+| `FlixelSoundFactory`                    | `FlixelDefaultSoundManager.defaultFactory`  | The audio engine.                                    |
 | `FlixelFiles`                           | `Flixel.files`                              | File roots and reading.                              |
 | `FlixelAssetManager`                    | `Flixel.assets`                             | Loading and caching (threaded where possible).       |
 | `FlixelSaveHandler`                     | `FlixelSave.defaultHandler`                 | Where saves are stored.                              |
@@ -107,6 +107,11 @@ two benefits:
 
 - `Flixel.graphics`, `Flixel.window`, and friends are never `null`, so early code and missing platform features never
   crash. A backend that does not support haptics simply leaves the no-op in place.
+- The core managers work the same way until `Flixel.start(...)` creates the real ones: `Flixel.keys`, `Flixel.mouse`,
+  `Flixel.touches`, `Flixel.gamepads`, and `Flixel.sound` start as `FlixelNoopKeyInputManager`,
+  `FlixelNoopMouseInputManager`, `FlixelNoopTouchManager`, `FlixelNoopGamepadInputManager`, and
+  `FlixelNoopSoundManager`, and `Flixel.save` starts as a save that uses `FlixelNoopSaveHandler`. `Flixel.debug` is
+  created right away and simply stays idle until the game runs in debug mode.
 - Unit tests can run the framework headless (`FlixelGameRunner.NOOP`), with no window or GPU.
 
 ## What each backend installs

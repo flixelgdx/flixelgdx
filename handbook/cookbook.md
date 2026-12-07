@@ -156,10 +156,10 @@ Define a `FlixelActionSet` with bindings for both. ([Input Actions](input-action
 `Flixel.mouse.overlap(sprite) && Flixel.mouse.justPressed(FlixelMouseButton.LEFT)`
 
 **...support touch on desktop?**
-`Flixel.touches.enabled = true;`
+`Flixel.touches.setEnabled(true);`
 
 **...read a gamepad stick?**
-`Flixel.gamepads.getAxis(0, FlixelGamepadAxis.LEFT_X)`, with `Flixel.gamepads.globalDeadZone = 0.15f;`
+`Flixel.gamepads.getAxis(0, FlixelGamepadAxis.LEFT_X)`, with `Flixel.gamepads.setGlobalDeadZone(0.15f);`
 
 **...make a controller rumble?**
 `Flixel.gamepads.vibrate(0, 0.3f);`
@@ -216,10 +216,10 @@ A HUD camera with `defaultDrawTarget = false`, or `setScrollFactor(0f, 0f)` for 
 `Flixel.sound.playMusic(Flixel.files.internal("music/theme.ogg"));`
 
 **...keep music playing across states?**
-`Flixel.sound.music.setPersist(true);`
+`Flixel.sound.getMusic().setPersist(true);`
 
 **...fade music out?**
-`Flixel.sound.music.fadeOut(1f);`
+`Flixel.sound.getMusic().fadeOut(1f);`
 
 **...offer separate music and effects volume?**
 Two sound groups, one per slider. ([Audio](audio.md#sound-groups-for-options-menus))

@@ -187,8 +187,10 @@ Listeners on global signals stay registered across state switches until you remo
 
 1. **They are ready once your first state is created.** Use them from `create()`, `update(...)`, and later. Do not use
    them in a static initializer or in your `FlixelGame` constructor, because the platform has not installed them yet.
-   Before then, most services are safe "no-op" stand-ins that do nothing, so early calls are silently lost rather
-   than crashing.
+   Before then, every service is a safe "no-op" stand-in that is never `null`: the keyboard, mouse, touches and
+   gamepads report no input, sounds stay silent, and the save stores nothing. Early calls are silently lost rather
+   than crashing. `Flixel.debug` is the one exception: it is the real debugger from the start, so console commands,
+   watches and panels you register early are kept.
 2. **Use them from the main thread.** Unless a method's documentation says otherwise, call framework APIs from your
    game code (your states and managers), not from your own background threads. If you must hand work back to the game
    thread, queue it with `Flixel.runtime.queueMainThread(() -> ...)`.

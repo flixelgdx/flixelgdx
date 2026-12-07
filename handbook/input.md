@@ -138,12 +138,12 @@ not allow this, so the calls do nothing there; check `supportsSetPosition()` fir
 
 ### Changing the cursor
 
-`Flixel.mouse.icons` changes the operating system's cursor:
+`Flixel.mouse.getIcons()` changes the operating system's cursor:
 
 ```java
-Flixel.mouse.icons.setCursor(FlixelMouseCursor.HAND);   // Hovering a button.
-Flixel.mouse.icons.setCursor(FlixelMouseCursor.IBEAM);  // Hovering a text field.
-Flixel.mouse.icons.resetCursor();                       // Back to the arrow.
+Flixel.mouse.getIcons().setCursor(FlixelMouseCursor.HAND);  // Hovering a button.
+Flixel.mouse.getIcons().setCursor(FlixelMouseCursor.IBEAM); // Hovering a text field.
+Flixel.mouse.getIcons().resetCursor();                      // Back to the arrow.
 ```
 
 The presets are `ARROW`, `IBEAM`, `WAIT`, `CROSSHAIR`, `HAND`, `GRAB`, `GRABBING`, `HORIZONTAL_RESIZE`,
@@ -157,9 +157,9 @@ You can give any preset your own image with `setCustomCursor(...)`. The preset s
 FlixelFile pointer = Flixel.files.internal("images/pointer.png");
 FlixelFile caret = Flixel.files.internal("images/caret.png");
 
-Flixel.mouse.icons.setCustomCursor(FlixelMouseCursor.ARROW, pointer);       // Hotspot at the top-left.
-Flixel.mouse.icons.setCustomCursor(FlixelMouseCursor.IBEAM, caret, 4, 8);  // Hotspot at (4, 8).
-Flixel.mouse.icons.clearCustomCursor(FlixelMouseCursor.IBEAM);             // Back to the system caret.
+Flixel.mouse.getIcons().setCustomCursor(FlixelMouseCursor.ARROW, pointer);      // Hotspot at the top-left.
+Flixel.mouse.getIcons().setCustomCursor(FlixelMouseCursor.IBEAM, caret, 4, 8); // Hotspot at (4, 8).
+Flixel.mouse.getIcons().clearCustomCursor(FlixelMouseCursor.IBEAM);            // Back to the system caret.
 ```
 
 If you already loaded the image as a `FlixelGraphic`, you can pass that instead of a file; the cursor is built from the
@@ -205,7 +205,7 @@ Touch lives on `Flixel.touches`. It is switched on automatically on Android. On 
 off; turn it on if your game supports touchscreen monitors:
 
 ```java
-Flixel.touches.enabled = true;
+Flixel.touches.setEnabled(true);
 ```
 
 ### Any finger
@@ -221,11 +221,11 @@ int fingers = Flixel.touches.count(); // How many fingers are down right now.
 
 ### Specific fingers
 
-Each finger is a `FlixelTouch` in the pre-allocated `Flixel.touches.list` array. Slot `0` is the first finger of the
+Each finger is a `FlixelTouch` in the pre-allocated `Flixel.touches.getList()` array. Slot `0` is the first finger of the
 current gesture, slot `1` the second, and so on. Reading the fields directly is the fastest way to get at them:
 
 ```java
-FlixelTouch first = Flixel.touches.list[0];
+FlixelTouch first = Flixel.touches.getList()[0];
 if (first.justPressed()) {
   spawnEffect(first.worldX, first.worldY);
 }
@@ -314,7 +314,7 @@ Analog sticks rarely rest at exactly zero, so a character can drift slowly with 
 ignores small values:
 
 ```java
-Flixel.gamepads.globalDeadZone = 0.15f; // Ignore anything below 15% of a full push.
+Flixel.gamepads.setGlobalDeadZone(0.15f); // Ignore anything below 15% of a full push.
 ```
 
 ### Which controller is it?
@@ -329,11 +329,13 @@ FlixelGamepadModel model = Flixel.gamepads.getModel(0);
 ### Plugging in and unplugging
 
 ```java
-Flixel.gamepads.deviceConnected.add(event -> Flixel.info("Controller {} connected: {}", event.gamepadId(), event.model()));
-Flixel.gamepads.deviceDisconnected.add(event -> openSubState(new ControllerLostSubState()));
+Flixel.gamepads.getDeviceConnected().add(event -> Flixel.info("Controller {} connected: {}", event.gamepadId(), event.model()));
+Flixel.gamepads.getDeviceDisconnected().add(event -> openSubState(new ControllerLostSubState()));
 ```
 
-The event objects are reused, so read what you need inside the callback and do not keep them.
+The event objects are reused, so read what you need inside the callback and do not keep them. Add these listeners once
+the game has started (in a state's `create()` or a `Flixel.boot.afterStart(...)` callback): before then,
+`Flixel.gamepads` is a stand-in that never sees a controller, and its signals are not carried over.
 
 ### Rumble
 
@@ -373,7 +375,7 @@ Flixel.gamepads.addMappingResolver(gamepad -> {
 If your game never uses controllers, skip polling them entirely:
 
 ```java
-Flixel.gamepads.enabled = false;
+Flixel.gamepads.setEnabled(false);
 ```
 
 ## Typed text and the raw input layer
@@ -435,7 +437,7 @@ and touch areas, and then only ask about "jump." It also makes rebindable contro
 
 - **Using `pressed(...)` for one-shot actions.** The jump fires every frame the key is held. Use `justPressed(...)`.
 - **Using screen coordinates for world objects.** The click lands in the wrong place as soon as the camera scrolls.
-- **Forgetting touch is off on desktop.** Set `Flixel.touches.enabled = true` if you test touch on a touchscreen laptop.
+- **Forgetting touch is off on desktop.** Call `Flixel.touches.setEnabled(true)` if you test touch on a touchscreen laptop.
 - **Keeping gamepad event objects.** They are reused; copy the values you need.
 - **Reading input in a background thread.** Input is only valid on the main thread, during the frame.
 

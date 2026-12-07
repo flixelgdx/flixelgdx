@@ -75,7 +75,7 @@ desktop, `FlixelDesktopLauncher.launch(game)`:
    WebGPU graphics manager (with an image decoder, needed early for window icons), the gamepad provider, and the
    cursor manager.
 6. **Assigns them to the seams:** `Flixel.alert`, `window`, `host`, `files`, `input`, `graphics`, `assets`,
-   `FlixelSave.defaultHandler`, `FlixelSoundManager.defaultFactory`, and the font rasterizer.
+   `FlixelSave.defaultHandler`, `FlixelDefaultSoundManager.defaultFactory`, and the font rasterizer.
 7. **Registers an after-start callback** that hands the gamepad provider and cursor manager to the input managers,
    because those managers do not exist until the next step.
 8. **Sets the runtime mode**, and in debug mode installs the debugger connection.
@@ -89,8 +89,9 @@ desktop, `FlixelDesktopLauncher.launch(game)`:
 2. **Installs the crash handler**, so any uncaught error from here on is reported (see below).
 3. **Runs the `beforeStart` boot callbacks.**
 4. **Stores the game** in `Flixel.game`.
-5. **Creates the core managers:** `Flixel.keys`, `Flixel.debug`, `Flixel.save`, `Flixel.mouse`, `Flixel.touches`,
-   `Flixel.gamepads`, and `Flixel.sound` (built from the platform's sound factory).
+5. **Creates the core managers:** `Flixel.keys`, `Flixel.save`, `Flixel.mouse`, `Flixel.touches`, `Flixel.gamepads`,
+   and `Flixel.sound` (built from the platform's sound factory) replace the no-op stand-ins they held until now.
+   `Flixel.debug` already exists, so it is kept as it is, with anything registered on it early.
 6. **Registers every tween type** with the tween pools.
 7. **Marks the framework as initialized.** From now on, boot callbacks can no longer be added.
 8. **Runs the `afterStart` boot callbacks.** This is the place to replace a service before anything uses it.
@@ -215,7 +216,7 @@ public class MyGame extends FlixelGame {
     Flixel.boot.afterStart(() -> {
       Flixel.log.addSink(new MyCrashReporterSink());
       Flixel.debug.console.register("unlockAll", args -> Progress.unlockAll());
-      Flixel.gamepads.globalDeadZone = 0.15f;
+      Flixel.gamepads.setGlobalDeadZone(0.15f);
     });
   }
 }
