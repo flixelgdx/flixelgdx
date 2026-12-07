@@ -34,7 +34,8 @@ import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelNoopKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager;
 import org.flixelgdx.input.mouse.FlixelNoopMouseInputManager;
-import org.flixelgdx.input.touch.FlixelTouchManager;
+import org.flixelgdx.input.touch.FlixelDefaultTouchManager;
+import org.flixelgdx.input.touch.FlixelNoopTouchManager;
 import org.flixelgdx.logging.FlixelDefaultLogger;
 import org.flixelgdx.manager.FlixelManager;
 import org.flixelgdx.manager.FlixelManagersTest;
@@ -81,7 +82,7 @@ class FlixelBuiltInManagersTest {
   void everyBuiltInManagerReportsItsOwnOrder() {
     assertEquals(FlixelManager.ORDER_KEYS, new FlixelDefaultKeyInputManager().getOrder());
     assertEquals(FlixelManager.ORDER_MOUSE, new FlixelDefaultMouseInputManager().getOrder());
-    assertEquals(FlixelManager.ORDER_TOUCHES, new FlixelTouchManager().getOrder());
+    assertEquals(FlixelManager.ORDER_TOUCHES, new FlixelDefaultTouchManager().getOrder());
     assertEquals(FlixelManager.ORDER_GAMEPADS, new FlixelGamepadInputManager().getOrder());
     assertEquals(FlixelManager.ORDER_ACTIONS, FlixelActionSets.MANAGER.getOrder());
     assertEquals(FlixelManager.ORDER_FONTS, FlixelFontRegistry.MANAGER.getOrder());
@@ -123,7 +124,7 @@ class FlixelBuiltInManagersTest {
   void emptyBuiltInFieldsAreSkipped() {
     Flixel.keys = FlixelNoopKeyInputManager.INSTANCE;
     Flixel.mouse = FlixelNoopMouseInputManager.INSTANCE;
-    Flixel.touches = null;
+    Flixel.touches = FlixelNoopTouchManager.INSTANCE;
     Flixel.gamepads = null;
     Flixel.sound = null;
     Flixel.debug = null;
