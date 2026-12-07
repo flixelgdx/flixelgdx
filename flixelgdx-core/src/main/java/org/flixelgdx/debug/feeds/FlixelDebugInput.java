@@ -321,9 +321,7 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
     FlixelKeyInputManager keys = Flixel.keys;
     keys.releaseInjected();
     FlixelMouseInputManager mouse = Flixel.mouse;
-    if (mouse != null) {
-      mouse.releaseInjected();
-    }
+    mouse.releaseInjected();
     FlixelTouchManager touches = Flixel.touches;
     if (touches != null && touches.isInjected(0)) {
       touches.injectTouchReleased(0, pointerX, pointerY);
@@ -349,9 +347,7 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
       }
       case EVENT_SCROLL -> {
         FlixelMouseInputManager mouse = Flixel.mouse;
-        if (mouse != null) {
-          mouse.injectScroll(0f, xs[i]);
-        }
+        mouse.injectScroll(0f, xs[i]);
         pop();
         return false;
       }
@@ -434,9 +430,7 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
     pointerX = x;
     pointerY = y;
     FlixelMouseInputManager mouse = Flixel.mouse;
-    if (mouse != null) {
-      mouse.injectPosition(x, y);
-    }
+    mouse.injectPosition(x, y);
     FlixelTouchManager touches = Flixel.touches;
     if (touches != null && touches.isInjected(0)) {
       touches.injectTouchDragged(0, x, y);
@@ -445,9 +439,7 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
 
   private void press(int button, boolean down) {
     FlixelMouseInputManager mouse = Flixel.mouse;
-    if (mouse != null) {
-      mouse.injectButton(button, down);
-    }
+    mouse.injectButton(button, down);
     FlixelTouchManager touches = Flixel.touches;
     if (touches == null || button != FlixelMouseButton.LEFT) {
       return;

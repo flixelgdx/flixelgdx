@@ -6,12 +6,16 @@
  *
  * <ul>
  *   <li>{@link org.flixelgdx.input.mouse.FlixelMouseInputManager FlixelMouseInputManager}: the
- *       main manager, on {@link org.flixelgdx.Flixel#mouse Flixel.mouse}.</li>
+ *       main manager interface, on {@link org.flixelgdx.Flixel#mouse Flixel.mouse}.</li>
+ *   <li>{@link org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager FlixelDefaultMouseInputManager}:
+ *       the implementation installed when the game starts.</li>
+ *   <li>{@link org.flixelgdx.input.mouse.FlixelNoopMouseInputManager FlixelNoopMouseInputManager}:
+ *       the safe stand-in that {@code Flixel.mouse} holds before the game starts.</li>
  *   <li>{@link org.flixelgdx.input.mouse.FlixelMouseButton FlixelMouseButton}: integer constants
  *       for the five standard mouse buttons.</li>
  *   <li>{@link org.flixelgdx.input.mouse.FlixelMouseIconManager FlixelMouseIconManager}: interface
  *       for changing the OS cursor at runtime, reachable via
- *       {@link org.flixelgdx.input.mouse.FlixelMouseInputManager#icons Flixel.mouse.icons}.</li>
+ *       {@link org.flixelgdx.input.mouse.FlixelMouseInputManager#getIcons() Flixel.mouse.getIcons()}.</li>
  *   <li>{@link org.flixelgdx.input.mouse.FlixelMouseCursor FlixelMouseCursor}: enumeration of
  *       preset system cursor shapes.</li>
  *   <li>{@link org.flixelgdx.input.mouse.FlixelNoopMouseIconManager FlixelNoopMouseIconManager}:
@@ -120,7 +124,7 @@
  * <h2>Cursor styling</h2>
  *
  * <p>Games that want to change the OS cursor at runtime use
- * {@link org.flixelgdx.input.mouse.FlixelMouseInputManager#icons Flixel.mouse.icons}, which holds
+ * {@link org.flixelgdx.input.mouse.FlixelMouseInputManager#getIcons() Flixel.mouse.getIcons()}, which holds
  * the active {@link org.flixelgdx.input.mouse.FlixelMouseIconManager FlixelMouseIconManager}. Each
  * backend installs its own implementation at startup. Before any backend is installed,
  * {@link org.flixelgdx.input.mouse.FlixelNoopMouseIconManager FlixelNoopMouseIconManager} is
@@ -128,14 +132,14 @@
  *
  * <pre>{@code
  * // Show a text-cursor when the user hovers over an input field.
- * Flixel.mouse.icons.setCursor(FlixelMouseCursor.IBEAM);
+ * Flixel.mouse.getIcons().setCursor(FlixelMouseCursor.IBEAM);
  *
  * // Restore the default arrow when the user leaves.
- * Flixel.mouse.icons.resetCursor();
+ * Flixel.mouse.getIcons().resetCursor();
  *
  * // Give the arrow a game-themed image where supportsCustomCursors() returns true.
  * // setCursor(ARROW) and resetCursor() now show this image instead of the system arrow.
- * Flixel.mouse.icons.setCustomCursor(FlixelMouseCursor.ARROW, Flixel.files.internal("images/cursor.png"));
+ * Flixel.mouse.getIcons().setCustomCursor(FlixelMouseCursor.ARROW, Flixel.files.internal("images/cursor.png"));
  * }</pre>
  *
  * <p>{@link org.flixelgdx.input.mouse.FlixelMouseCursor FlixelMouseCursor} lists all available

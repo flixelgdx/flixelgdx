@@ -63,9 +63,9 @@ import org.teavm.jso.dom.html.HTMLCanvasElement;
  * <p>Example:
  *
  * <pre>{@code
- * Flixel.mouse.icons.setCustomCursor(FlixelMouseCursor.ARROW, Flixel.files.internal("images/pointer.png"));
- * Flixel.mouse.icons.setCursor(FlixelMouseCursor.HAND);
- * Flixel.mouse.icons.resetCursor(); // Shows pointer.png again.
+ * Flixel.mouse.getIcons().setCustomCursor(FlixelMouseCursor.ARROW, Flixel.files.internal("images/pointer.png"));
+ * Flixel.mouse.getIcons().setCursor(FlixelMouseCursor.HAND);
+ * Flixel.mouse.getIcons().resetCursor(); // Shows pointer.png again.
  * }</pre>
  */
 public class FlixelHtml5MouseIconManager implements FlixelMouseIconManager {

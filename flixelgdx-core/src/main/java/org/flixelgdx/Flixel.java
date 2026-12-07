@@ -67,8 +67,10 @@ import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelNoopKeyInputManager;
+import org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
 import org.flixelgdx.input.mouse.FlixelMouseInputManager;
+import org.flixelgdx.input.mouse.FlixelNoopMouseInputManager;
 import org.flixelgdx.input.touch.FlixelTouch;
 import org.flixelgdx.input.touch.FlixelTouchManager;
 import org.flixelgdx.locale.FlixelLocalization;
@@ -639,6 +641,11 @@ public final class Flixel {
   /**
    * The mouse and pointer input manager for the game.
    *
+   * <p>Before {@link #start(FlixelGame, FlixelGameRunner)} runs, this holds
+   * {@link FlixelNoopMouseInputManager}, which reports every button as released and the pointer at
+   * {@code (0, 0)}, so reading it early is always safe. Starting the game replaces it with a
+   * {@link FlixelDefaultMouseInputManager}.
+   *
    * <p>Poll button states and screen-space coordinates every frame. Like {@link #keys}, this
    * manager distinguishes between buttons that are currently held, just pressed this frame, and
    * just released this frame, so your code can react precisely to each event. Button constants are
@@ -660,7 +667,7 @@ public final class Flixel {
    * @see FlixelMouseButton
    */
   @NotNull
-  public static FlixelMouseInputManager mouse;
+  public static FlixelMouseInputManager mouse = FlixelNoopMouseInputManager.INSTANCE;
 
   /**
    * The multitouch input manager for the game.
@@ -1080,7 +1087,7 @@ public final class Flixel {
     keys = new FlixelDefaultKeyInputManager();
     debug = new FlixelDebugManager();
     save = new FlixelSave();
-    mouse = new FlixelMouseInputManager();
+    mouse = new FlixelDefaultMouseInputManager();
     touches = new FlixelTouchManager();
     gamepads = new FlixelGamepadInputManager();
     sound = new FlixelSoundManager(FlixelSoundManager.defaultFactory);
