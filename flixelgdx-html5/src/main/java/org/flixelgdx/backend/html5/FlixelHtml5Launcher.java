@@ -26,7 +26,7 @@ package org.flixelgdx.backend.html5;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelConfig;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.audio.FlixelSoundManager;
+import org.flixelgdx.audio.FlixelDefaultSoundManager;
 import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.flixelgdx.backend.gpu.FlixelGpuGraphics;
 import org.flixelgdx.backend.html5.asset.FlixelHtml5AssetManager;
@@ -129,7 +129,7 @@ public final class FlixelHtml5Launcher {
     Flixel.graphics = graphics;
     Flixel.assets = new FlixelHtml5AssetManager();
     FlixelSave.defaultHandler = new FlixelHtml5SaveHandler();
-    FlixelSoundManager.defaultFactory = FlixelWebAudioFactory.create();
+    FlixelDefaultSoundManager.defaultFactory = FlixelWebAudioFactory.create();
     FlixelFontRegistry.setRasterizer(new FlixelHtml5FontRasterizer());
 
     gamepads.attach();

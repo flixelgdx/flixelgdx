@@ -25,6 +25,8 @@ package org.flixelgdx;
 
 import org.flixelgdx.asset.FlixelAssetManager;
 import org.flixelgdx.asset.FlixelNoopAssetManager;
+import org.flixelgdx.audio.FlixelDefaultSoundManager;
+import org.flixelgdx.audio.FlixelNoopSoundManager;
 import org.flixelgdx.audio.FlixelSoundManager;
 import org.flixelgdx.backend.FlixelAlerter;
 import org.flixelgdx.backend.FlixelBootManager;
@@ -416,7 +418,7 @@ public final class Flixel {
    *
    * <p>Example:
    * <pre>{@code
-   * Flixel.boot.beforeStart(() -> FlixelSoundManager.defaultFactory = myFactory);
+   * Flixel.boot.beforeStart(() -> FlixelDefaultSoundManager.defaultFactory = myFactory);
    * Flixel.boot.afterStart(() -> Flixel.debug.console.register("reload", args -> reload()));
    * }</pre>
    */
@@ -515,20 +517,25 @@ public final class Flixel {
    * {@link #start(FlixelGame, FlixelGameRunner)}. On all platforms, it's typically powered by miniaudio,
    * and for web (TeaVM) it utilizes the Web Audio API.
    *
+   * <p>Before {@link #start(FlixelGame, FlixelGameRunner)} runs, this holds
+   * {@link FlixelNoopSoundManager}, which plays nothing but still returns silent sounds, so audio
+   * calls made early are always safe. Starting the game replaces it with a
+   * {@link FlixelDefaultSoundManager}.
+   *
    * <p>Example:
    * <pre>{@code
    * // Play a one-shot sound effect.
-   * Flixel.sound.play("hit.wav");
+   * Flixel.sound.play(Flixel.files.internal("hit.wav"));
    *
    * // Start looping background music at half volume.
-   * Flixel.sound.playMusic("theme.ogg", 0.5f, true);
+   * Flixel.sound.playMusic(Flixel.files.internal("theme.ogg"), 0.5f, true);
    *
    * // Mute all audio.
    * Flixel.sound.setMasterVolume(0f);
    * }</pre>
    */
   @NotNull
-  public static FlixelSoundManager sound;
+  public static FlixelSoundManager sound = FlixelNoopSoundManager.INSTANCE;
 
   /**
    * The central asset manager for the game.
@@ -1103,7 +1110,7 @@ public final class Flixel {
     mouse = new FlixelDefaultMouseInputManager();
     touches = new FlixelDefaultTouchManager();
     gamepads = new FlixelDefaultGamepadInputManager();
-    sound = new FlixelSoundManager(FlixelSoundManager.defaultFactory);
+    sound = new FlixelDefaultSoundManager(FlixelDefaultSoundManager.defaultFactory);
 
     FlixelTween.registerTweenType(FlixelGoalTween.class, () -> new FlixelGoalTween(null))
         .registerTweenType(FlixelNumTween.class, () -> new FlixelNumTween(0, 0, null, null))

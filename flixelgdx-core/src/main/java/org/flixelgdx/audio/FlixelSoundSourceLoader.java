@@ -38,7 +38,7 @@ import org.jetbrains.annotations.NotNull;
  * first play has no decode lag. The wrapper handle is a {@link FlixelSoundSource}, which spawns
  * fresh {@link FlixelSound} instances on demand.
  *
- * <p>{@link FlixelSoundManager} registers this loader for the audio extensions when it is
+ * <p>{@link FlixelDefaultSoundManager} registers this loader for the audio extensions when it is
  * created; games only interact with it indirectly through {@code Flixel.assets.load(...)}.
  */
 public final class FlixelSoundSourceLoader implements FlixelAssetLoader<FlixelSoundSource> {
@@ -47,9 +47,7 @@ public final class FlixelSoundSourceLoader implements FlixelAssetLoader<FlixelSo
   @Override
   public Object loadRaw(@NotNull FlixelAssetManager assets, @NotNull String path, @NotNull FlixelFile file) {
     FlixelSoundBuffer buffer = FlixelSoundBuffer.read(path, file);
-    if (Flixel.sound != null) {
-      Flixel.sound.getFactory().prewarm(buffer);
-    }
+    Flixel.sound.getFactory().prewarm(buffer);
     return buffer;
   }
 

@@ -57,7 +57,7 @@ public enum FlixelNoopSoundFactory implements FlixelSoundFactory {
   public void destroyEngine() {}
 
   /** A sound with no voice behind it; all state is remembered, nothing is heard. */
-  private static final class NoopSound extends FlixelSound {
+  static final class NoopSound extends FlixelSound {
 
     private float volume = 1f;
     private float cursorMs;
@@ -159,7 +159,7 @@ public enum FlixelNoopSoundFactory implements FlixelSoundFactory {
   }
 
   /** A group that tracks nothing. */
-  private static final class NoopGroup implements FlixelSoundGroup {
+  static final class NoopGroup implements FlixelSoundGroup {
 
     @Override
     public void pause() {}

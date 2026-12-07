@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The audio backend's entry point: creates sounds and groups and controls the engine.
  *
- * <p>One implementation is installed on {@link FlixelSoundManager} per platform (miniaudio via
+ * <p>One implementation is installed in {@link FlixelDefaultSoundManager#defaultFactory} per platform (miniaudio via
  * JNI on desktop and Android, the Web Audio API on web) before
  * {@link Flixel#start} runs. Game code rarely touches the factory
  * directly; it plays audio through {@code Flixel.sound.play(...)} and
