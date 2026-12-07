@@ -778,6 +778,33 @@ class FlixelDebugAgentTest {
   }
 
   @Test
+  void aManagerCreatedBeforeTheLauncherRunsStillUsesItsDefaults() {
+    FlixelDebugManager early = new FlixelDebugManager();
+    assertSame(FlixelNoopDebugTransport.INSTANCE, early.getTransport());
+    FlixelDebugManager.defaultTransport = transport;
+    FlixelDebugManager.defaultEndpoint = FlixelDebugEndpoint.parse("pc.local:7001");
+    assertSame(transport, early.getTransport());
+    assertEquals(7001, early.getEndpoint().getPort());
+    early.start();
+    assertNotNull(early.getAgent());
+    assertEquals("pc.local", transport.host);
+    assertEquals(7001, transport.port);
+    early.dispose();
+  }
+
+  @Test
+  void anExplicitTransportAndEndpointWinOverTheDefaults() {
+    FlixelDebugManager manager = new FlixelDebugManager();
+    FlixelDebugEndpoint endpoint = FlixelDebugEndpoint.parse("other.local:7002");
+    manager.setTransport(transport);
+    manager.setEndpoint(endpoint);
+    FlixelDebugManager.defaultTransport = FlixelNoopDebugTransport.INSTANCE;
+    FlixelDebugManager.defaultEndpoint = FlixelDebugEndpoint.DEFAULT;
+    assertSame(transport, manager.getTransport());
+    assertSame(endpoint, manager.getEndpoint());
+  }
+
+  @Test
   void theManagerRunsTheAgentOnlyWhenATransportIsInstalled() {
     FlixelDebugManager plain = new FlixelDebugManager();
     plain.start();
