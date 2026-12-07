@@ -23,6 +23,16 @@
 > [!IMPORTANT]
 > FlixelGDX is still relatively new and currently supports desktop, browser and Android. iOS support is coming soon!
 
+## Getting Started
+
+If you want to start using the framework, you don't need to worry about configuring anything too crazy — the framework's
+already got you covered. You can get started right way with the following links:
+
+- [📚 Official Handbook](handbook/README.md), with 30+ comprehensible and detailed guides for how to use the engine's API.
+- [🧩 IntelliJ IDEA plugin](https://plugins.jetbrains.com/plugin/36566-flixelgdx) on the JetBrains Marketplace, the recommended way to start. It adds a project wizard
+  (New Project > FlixelGDX), a one-click debugger installer, platform module and framework upgrade actions,
+  framework-aware inspections, and WGSL shader templates. See [Getting Started](handbook/getting-started.md) for the full steps.
+
 ---
 
 ## Features
@@ -229,16 +239,6 @@ The framework contains many first-party plugins and extensions to automate all t
 focus on what's important: making a game. For example, one `project.toml` file names your game, sets its build number,
 holds your own constants and build profiles, and `./gradlew doctor` checks your whole setup in one go. See
 [Building and Shipping](handbook/building-and-shipping.md) for every plugin and setting.
-
----
-
-## Getting Started
-
-If you want to start using the framework, you don't need to worry about configuring anything too crazy — the framework's 
-already got you covered. You can get started right way with the following links:
-
-- [📚 Official Handbook](handbook/README.md), with 30+ comprehensible and detailed guides for how to use the engine's API.
-- [🧩 IntelliJ IDEA plugin](https://plugins.jetbrains.com/plugin/36566-flixelgdx) on the JetBrains Marketplace, the recommended way to start. It adds a project wizard (New Project > FlixelGDX), a one-click debugger installer, platform module and framework upgrade actions, framework-aware inspections, and WGSL shader templates. See [Getting Started](handbook/getting-started.md) for the full steps.
 
 ---
 
