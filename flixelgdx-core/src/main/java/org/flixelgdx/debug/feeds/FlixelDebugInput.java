@@ -195,7 +195,7 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
    */
   public boolean key(int key, boolean down) {
     FlixelKeyInputManager keys = Flixel.keys;
-    if (keys == null || !keys.isValidKeycode(key)) {
+    if (!keys.isValidKeycode(key)) {
       return false;
     }
     return push(EVENT_KEY, key, down ? 1 : 0, 0f, 0f);
@@ -319,9 +319,7 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
     size = 0;
     texts.clear();
     FlixelKeyInputManager keys = Flixel.keys;
-    if (keys != null) {
-      keys.releaseInjected();
-    }
+    keys.releaseInjected();
     FlixelMouseInputManager mouse = Flixel.mouse;
     if (mouse != null) {
       mouse.releaseInjected();
@@ -340,9 +338,7 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
     switch (kinds[i]) {
       case EVENT_KEY -> {
         FlixelKeyInputManager keys = Flixel.keys;
-        if (keys != null) {
-          keys.injectKey(first, second != 0);
-        }
+        keys.injectKey(first, second != 0);
         pop();
         return true;
       }
@@ -361,7 +357,7 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
       }
       case EVENT_TEXT -> {
         FlixelKeyInputManager keys = Flixel.keys;
-        for (int k = 0; keys != null && k < second; k++) {
+        for (int k = 0; k < second; k++) {
           keys.injectTyped(texts.charAt(first + k));
         }
         pop();

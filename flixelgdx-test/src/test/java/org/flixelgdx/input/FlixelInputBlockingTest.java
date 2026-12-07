@@ -24,6 +24,7 @@
 package org.flixelgdx.input;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
@@ -47,7 +48,7 @@ class FlixelInputBlockingTest {
 
   @Test
   void aBlockedKeyReadsAsReleasedToTheGameButNotToRawReads() {
-    FlixelKeyInputManager keys = new FlixelKeyInputManager();
+    FlixelKeyInputManager keys = new FlixelDefaultKeyInputManager();
     keys.block(FlixelKey.W);
     keys.keyDown(FlixelKey.W);
 
@@ -71,7 +72,7 @@ class FlixelInputBlockingTest {
 
   @Test
   void otherKeysStillWorkWhileOneIsBlockedAndUnblockingRestoresTheBlockedOne() {
-    FlixelKeyInputManager keys = new FlixelKeyInputManager();
+    FlixelKeyInputManager keys = new FlixelDefaultKeyInputManager();
     keys.block(FlixelKey.W);
     keys.keyDown(FlixelKey.W);
     keys.keyDown(FlixelKey.SPACE);

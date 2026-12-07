@@ -255,10 +255,10 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
         enterFreeCam();
       }
     }
-    if (freeCamActive && keys != null && mouse != null) {
+    if (freeCamActive && mouse != null) {
       runFreeCam(elapsed, keys, mouse);
     }
-    if (keys != null && mouse != null && mouse.rawJustPressed(FlixelMouseButton.LEFT)
+    if (mouse != null && mouse.rawJustPressed(FlixelMouseButton.LEFT)
         && !mouse.isInjected(FlixelMouseButton.LEFT)
         && (held(keys, FlixelKey.ALT_LEFT) || held(keys, FlixelKey.ALT_RIGHT))) {
       mouse.consume(FlixelMouseButton.LEFT);
@@ -272,16 +272,14 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
   @Override
   public void update(float elapsed) {
     FlixelKeyInputManager keys = Flixel.keys;
-    if (keys != null) {
-      if (pauseKey != FlixelKey.NONE && keys.justPressed(pauseKey)) {
-        setPaused(!isPaused());
-      }
-      if (hitboxesKey != FlixelKey.NONE && keys.justPressed(hitboxesKey)) {
-        setHitboxes(!hitboxes);
-      }
-      if (freeCamKey != FlixelKey.NONE && keys.justPressed(freeCamKey)) {
-        setFreeCam(!freeCam);
-      }
+    if (pauseKey != FlixelKey.NONE && keys.justPressed(pauseKey)) {
+      setPaused(!isPaused());
+    }
+    if (hitboxesKey != FlixelKey.NONE && keys.justPressed(hitboxesKey)) {
+      setHitboxes(!hitboxes);
+    }
+    if (freeCamKey != FlixelKey.NONE && keys.justPressed(freeCamKey)) {
+      setFreeCam(!freeCam);
     }
     boolean paused = isPaused();
     if (paused != syncedPaused || hitboxes != syncedHitboxes || freeCam != syncedFreeCam
@@ -643,10 +641,8 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
     // A free camera must be able to leave the level, so the scroll bounds are lifted until it is turned off.
     cam.setScrollBounds(Float.NaN, Float.NaN, Float.NaN, Float.NaN);
     FlixelKeyInputManager keys = Flixel.keys;
-    if (keys != null) {
-      for (int i = 0; i < FREE_CAM_KEYS.length; i++) {
-        keys.block(FREE_CAM_KEYS[i]);
-      }
+    for (int i = 0; i < FREE_CAM_KEYS.length; i++) {
+      keys.block(FREE_CAM_KEYS[i]);
     }
     FlixelMouseInputManager mouse = Flixel.mouse;
     if (mouse != null) {
@@ -664,10 +660,8 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
     freeCamCamera = null;
     dragging = false;
     FlixelKeyInputManager keys = Flixel.keys;
-    if (keys != null) {
-      for (int i = 0; i < FREE_CAM_KEYS.length; i++) {
-        keys.unblock(FREE_CAM_KEYS[i]);
-      }
+    for (int i = 0; i < FREE_CAM_KEYS.length; i++) {
+      keys.unblock(FREE_CAM_KEYS[i]);
     }
     FlixelMouseInputManager mouse = Flixel.mouse;
     if (mouse != null) {

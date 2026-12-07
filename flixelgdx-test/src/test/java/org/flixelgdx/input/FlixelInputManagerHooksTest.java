@@ -25,6 +25,7 @@ package org.flixelgdx.input;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.input.gamepad.FlixelGamepadInputManager;
+import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseInputManager;
@@ -59,7 +60,7 @@ class FlixelInputManagerHooksTest {
   void creatingTheInputManagersStartsListeningToTheDevice() {
     RecordingDevice device = new RecordingDevice();
     Flixel.input = device;
-    FlixelKeyInputManager keys = new FlixelKeyInputManager();
+    FlixelKeyInputManager keys = new FlixelDefaultKeyInputManager();
     FlixelMouseInputManager mouse = new FlixelMouseInputManager();
     FlixelTouchManager touches = new FlixelTouchManager();
     keys.create();
@@ -75,7 +76,7 @@ class FlixelInputManagerHooksTest {
     FlixelBaseInputDevice device = new FlixelBaseInputDevice() {
     };
     Flixel.input = device;
-    FlixelKeyInputManager keys = new FlixelKeyInputManager();
+    FlixelKeyInputManager keys = new FlixelDefaultKeyInputManager();
     keys.create();
     device.injectKeyDown(FlixelKey.A);
     assertTrue(keys.pressed(FlixelKey.A));

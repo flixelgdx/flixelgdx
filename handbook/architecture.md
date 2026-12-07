@@ -109,6 +109,10 @@ two benefits:
   crash. A backend that does not support haptics simply leaves the no-op in place.
 - Unit tests can run the framework headless (`FlixelGameRunner.NOOP`), with no window or GPU.
 
+The core managers work the same way until `Flixel.start(...)` creates the real ones:
+
+- `Flixel.keys` starts as `FlixelNoopKeyInputManager`, which reports every key as released.
+
 ## What each backend installs
 
 Every launcher does the same job in its own way: install a logger, create the platform pieces, assign them to the

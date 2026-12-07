@@ -5,7 +5,12 @@
  *
  * <ul>
  *   <li>{@link org.flixelgdx.input.keyboard.FlixelKeyInputManager FlixelKeyInputManager}: the
- *       manager, accessible via {@link org.flixelgdx.Flixel#keys Flixel.keys}.</li>
+ *       manager interface, accessible via {@link org.flixelgdx.Flixel#keys Flixel.keys}.</li>
+ *   <li>{@link org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager FlixelDefaultKeyInputManager}:
+ *       the implementation installed when the game starts.</li>
+ *   <li>{@link org.flixelgdx.input.keyboard.FlixelNoopKeyInputManager FlixelNoopKeyInputManager}:
+ *       the safe stand-in that {@code Flixel.keys} holds before the game starts, which reports every
+ *       key as released.</li>
  *   <li>{@link org.flixelgdx.input.keyboard.FlixelKey FlixelKey}: integer constants for every
  *       key, plus utility methods.</li>
  * </ul>
@@ -71,8 +76,8 @@
  *
  * <h2>How state is maintained</h2>
  *
- * <p>{@link org.flixelgdx.input.keyboard.FlixelKeyInputManager FlixelKeyInputManager} implements
- * {@link org.flixelgdx.input.FlixelKeyboardListener FlixelKeyboardListener} directly and is
+ * <p>{@link org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager FlixelDefaultKeyInputManager}
+ * implements {@link org.flixelgdx.input.FlixelKeyboardListener FlixelKeyboardListener} directly and is
  * registered with the active
  * {@link org.flixelgdx.input.FlixelInputDevice FlixelInputDevice} at startup.
  * Key state is updated entirely through {@code keyDown} and {@code keyUp} event callbacks.

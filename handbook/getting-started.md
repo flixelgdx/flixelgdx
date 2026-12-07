@@ -375,7 +375,7 @@ See [Building and Shipping](building-and-shipping.md) for the plugins.
 |---------------------------------------------------|--------------------------------------------------------------------------------------------------------|
 | A sprite never appears.                           | You forgot `add(sprite)`, or it is off screen. Try `sprite.screenCenter()`.                            |
 | Sprites stop moving or animating.                 | Your `update(...)` override does not call `super.update(elapsed)`.                                     |
-| `NullPointerException` on `Flixel.keys` or similar. | You used a service in a static initializer or your game's constructor. Use it in `create()` or later. |
+| A service does nothing, or throws a `NullPointerException`.| You used it in a static initializer or your game's constructor, before the game started. Use it in `create()` or later. |
 | An image loads on desktop but not on the web.     | File names are case-sensitive on the web and Android. Keep asset names lowercase and use forward slashes. |
 | Saving does nothing and logs an error.            | Set `company` in `project.toml` (or `.company(...)` in your `FlixelConfig.Builder`).                   |
 | The game is faster on one computer than another.  | You moved things by a fixed amount per frame. Multiply speeds by `elapsed`.                            |

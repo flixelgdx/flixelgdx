@@ -24,8 +24,8 @@
 package org.flixelgdx.input.action;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
-import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,7 +38,7 @@ class FlixelActionSystemTest {
 
   @BeforeEach
   void saveKeys() {
-    Flixel.keys = new FlixelKeyInputManager();
+    Flixel.keys = new FlixelDefaultKeyInputManager();
     FlixelActionSets.clearRegistryForTests();
   }
 

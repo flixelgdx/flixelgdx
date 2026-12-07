@@ -24,6 +24,7 @@
 package org.flixelgdx.input;
 
 import org.flixelgdx.collections.FlixelIntArray;
+import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.junit.jupiter.api.Test;
@@ -69,7 +70,7 @@ class FlixelKeyRepeatTest {
   @Test
   void keyRepeatedDoesNotAffectJustPressedState() {
     RecordingInputDevice device = new RecordingInputDevice();
-    FlixelKeyInputManager keys = new FlixelKeyInputManager();
+    FlixelKeyInputManager keys = new FlixelDefaultKeyInputManager();
     device.addKeyboardListener(keys);
 
     device.triggerKeyDown(FlixelKey.BACKSPACE);

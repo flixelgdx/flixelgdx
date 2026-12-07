@@ -32,6 +32,7 @@ import org.flixelgdx.debug.feeds.FlixelDebugControls;
 import org.flixelgdx.debug.remote.FlixelDebugMessageReader;
 import org.flixelgdx.debug.remote.FlixelDebugProtocol;
 import org.flixelgdx.input.FlixelInputDevice;
+import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
@@ -69,7 +70,7 @@ class FlixelDebugFreeCamTest {
     Flixel.log = log;
     device = new PointerDevice();
     Flixel.input = device;
-    keys = new FlixelKeyInputManager();
+    keys = new FlixelDefaultKeyInputManager();
     mouse = new FlixelMouseInputManager();
     Flixel.keys = keys;
     Flixel.mouse = mouse;
