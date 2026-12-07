@@ -30,14 +30,17 @@ version of Gradle by itself.
 
 ## Creating a project
 
-The recommended way to start is the [FlixelGDX plugin for IntelliJ IDEA](https://github.com/flixelgdx/flixelgdx-intellij).
+The recommended way to start is the [FlixelGDX plugin for IntelliJ IDEA](https://plugins.jetbrains.com/plugin/36566-flixelgdx),
+published on the JetBrains Marketplace ([source code](https://github.com/flixelgdx/flixelgdx-intellij)).
 Think of it as a cake mix: all the boring ingredients (Gradle files, launchers, platform settings) are measured out
 for you, and you only add the fun part. The plugin offers:
 
 - A project wizard with many settings, so a new game is ready to run in moments.
 - A one-click installer that downloads and configures the framework's debugger app.
-- One-click actions for adding or removing platform modules.
-- WGSL shader templates and linting.
+- One-click actions for adding or removing platform modules and upgrading the framework.
+- Inspections that flag allocations in per-frame code, standard Java collections, reflection, and APIs missing on
+  Android or the web, with quick fixes for the common cases.
+- WGSL shader highlighting, a new-shader template, and live templates.
 
 It needs IntelliJ IDEA 2025.3 or newer, with the bundled Gradle and TOML plugins enabled (they are on by default).
 
@@ -49,11 +52,12 @@ It needs IntelliJ IDEA 2025.3 or newer, with the bundled Gradle and TOML plugins
 
 ### Creating your project
 
-Choose **File > New > Project > FlixelGDX**. The wizard asks for the game title, company,
-version, package, window size, language (Java or Kotlin), and platforms (Desktop, Web, Android). The title, company,
-and version are required, and the package is made from the company and title unless you type your own. When you
-finish, the project opens as a Gradle project with run configurations for every platform you chose. For the template,
-choose `blank` for the sake of this guide.
+Choose **File > New > Project > FlixelGDX**. The wizard asks for the game title, company, version, package, window
+size, language (Java or Kotlin), platforms (Desktop, Web, Android), template, and framework version, and it can create a
+Git repository for you. It finds the latest framework release on Maven Central unless you type a version. The title,
+company, and version are required, and the package is made from the company and title unless you type your own. When
+you finish, the project opens as a Gradle project, and you run each platform from its Gradle task (such as
+`:desktop:run`). For the template, choose `blank` for the sake of this guide.
 
 ## A tour of the project
 
@@ -118,8 +122,9 @@ flixelgdx-ui = { module = "org.flixelgdx:flixelgdx-ui", version = "0.7.2" }
 core = ["flixelgdx-core", "flixelgdx-ui"]
 ```
 
-In IntelliJ IDEA, the plugin's **Tools > FlixelGDX** menu can do this for you, and it can also add or remove a
-platform and upgrade the framework to its latest release.
+In IntelliJ IDEA, the plugin's **Tools > FlixelGDX** menu cannot add libraries for you, but it can add or remove a
+platform (**Add Platform...** and **Remove Platform...**) and upgrade the framework to its latest release
+(**Upgrade...**).
 
 ### The launchers
 

@@ -218,16 +218,15 @@ You need a separate test project that depends on FlixelGDX.
 
 ### Creating the project
 
-Use the [FlixelGDX plugin for IntelliJ IDEA](https://github.com/flixelgdx/flixelgdx-intellij) to create a test
-project. Its **File > New > Project > FlixelGDX** wizard writes a fully wired, ready-to-run Gradle multi-module
-project.
+Use the [FlixelGDX plugin for IntelliJ IDEA](https://plugins.jetbrains.com/plugin/36566-flixelgdx) to create a test
+project. Install it from **Settings > Plugins > Marketplace** by searching `flixelgdx`, then use its
+**File > New > Project > FlixelGDX** wizard, which writes a fully wired, ready-to-run Gradle multi-module project. The
+full steps are in the handbook's [Getting Started](handbook/getting-started.md#installing-the-plugin) guide.
 
-> [!IMPORTANT]
-> The plugin is **not published on the JetBrains Marketplace yet**, so for now build it from its repository
-> (`./gradlew buildPlugin`, see its [COMPILING.md](https://github.com/flixelgdx/flixelgdx-intellij/blob/master/COMPILING.md))
-> and install the ZIP from `build/distributions/` with **Settings > Plugins > gear icon > Install Plugin from Disk...**.
-> Once it is published, install it from **Settings > Plugins > Marketplace** by searching `flixelgdx`. The full steps
-> are in the handbook's [Getting Started](handbook/getting-started.md#installing-the-plugin) guide.
+> [!TIP]
+> To skip the manual setup below, open **Advanced** in the wizard and pick the Maven local repository
+> ([Method 1](#method-1-using-mavenlocal)) or a local clone of the framework as a composite build
+> ([Method 2](#method-2-composite-build)) as the framework source.
 
 In the wizard, pick the platforms you need to test (Desktop, Web, Android) and the language (Java or Kotlin). The
 result looks like this:
@@ -251,7 +250,7 @@ Open a terminal in the new folder and verify the project boots:
 ./gradlew :desktop:run
 ```
 
-(Use `gradlew.bat :desktop:run` on Windows, or the **Desktop** run configuration the plugin created.)
+(Use `gradlew.bat :desktop:run` on Windows, or run the `:desktop:run` task from IntelliJ's Gradle tool window.)
 
 Gradle auto-downloads a matching JDK toolchain on the first build. After a brief first-time download you should see the empty game window.
 
