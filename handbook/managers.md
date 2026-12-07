@@ -70,8 +70,9 @@ its cues around the play. That is the whole loop. The exact order is in [The Gam
 | Typical examples                           | A title screen, a level, a game over screen. | Input, sound, achievements, networking, analytics. |
 
 A good rule of thumb: **if it would make sense on every screen, it is a manager. If it only makes sense on one, it
-belongs to that screen's state.** Most games need only a few managers of their own, or none. Libraries and engines
-built on FlixelGDX lean on them much more.
+belongs to that screen's state.** Managers are a core part of every FlixelGDX game, not an advanced extra: any system
+that outlives a single screen, such as achievements, progression, saving, or networking, should be one. Libraries and
+engines built on FlixelGDX are made of them too.
 
 ## The built-in managers
 

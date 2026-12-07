@@ -97,8 +97,9 @@ added to it is thrown away, and the new state starts fresh. That makes a state t
 something only matters on one screen, put it in that state and you never have to remember to delete it. The
 [States and Substates](states-and-substates.md) guide covers this in depth.
 
-Everything that must survive the switch is a manager. You rarely write one for a small game, because the built-in
-managers already cover input, sound, cameras, and drawing. When you do need one, it is a small class:
+Everything that must survive the switch is a manager. Managers are one of the two core building blocks of every
+FlixelGDX game: the built-in ones run input, sound, cameras, and drawing, and your own run every system that belongs
+to the whole game rather than one screen, such as achievements, progression, or saving. Writing one is a small class:
 
 ```java
 public class PlayTimeManager implements FlixelManager {
