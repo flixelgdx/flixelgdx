@@ -2312,7 +2312,7 @@ public class FlixelCamera extends FlixelBasic implements FlixelColorable, Flixel
     }
 
     private static boolean isFreeCamActive() {
-      return Flixel.debug != null && Flixel.debug.controls.isFreeCamActive();
+      return Flixel.debug.controls.isFreeCamActive();
     }
 
     @Override

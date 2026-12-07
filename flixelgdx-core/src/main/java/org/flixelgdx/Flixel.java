@@ -598,9 +598,13 @@ public final class Flixel {
    * // Register a custom console command.
    * Flixel.debug.console.register("god", args -> player.setInvincible(true));
    * }</pre>
+   *
+   * <p>This manager is created as soon as {@code Flixel} loads, so it is never {@code null}. It stays idle until
+   * {@link #start(FlixelGame, FlixelGameRunner)} runs the game in debug mode, and anything registered on it before
+   * then (console commands, watches, panels, and so on) is kept.
    */
   @NotNull
-  public static FlixelDebugManager debug;
+  public static FlixelDebugManager debug = new FlixelDebugManager();
 
   /**
    * The preferences-based save data helper for the game.
@@ -1105,7 +1109,6 @@ public final class Flixel {
 
     // Initialize the core systems.
     keys = new FlixelDefaultKeyInputManager();
-    debug = new FlixelDebugManager();
     save = new FlixelSave();
     mouse = new FlixelDefaultMouseInputManager();
     touches = new FlixelDefaultTouchManager();

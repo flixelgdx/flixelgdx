@@ -55,10 +55,10 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The single entry point for everything related to the FlixelGDX debugger.
  *
- * <p>An instance of this class is automatically created when
- * {@link Flixel#start(org.flixelgdx.FlixelGame, org.flixelgdx.backend.FlixelGameRunner)} runs and is
- * exposed as the static field {@link Flixel#debug}, mirroring how {@link Flixel#sound},
- * {@link Flixel#assets}, and friends work.
+ * <p>The instance in the static field {@link Flixel#debug} is created as soon as {@link Flixel} loads, so it is
+ * never {@code null}. It stays idle until
+ * {@link Flixel#start(org.flixelgdx.FlixelGame, org.flixelgdx.backend.FlixelGameRunner)} runs the game in debug
+ * mode, and anything registered on it before then (console commands, watches, panels, and so on) is kept.
  *
  * <p>The debugger is made of two layers. Think of a hospital: the <strong>feeds</strong> are the departments that do
  * the actual work (measuring, recording, changing things), and the <strong>panels</strong> are the screens in the
@@ -139,7 +139,8 @@ import org.jetbrains.annotations.Nullable;
 public class FlixelDebugManager implements FlixelManager {
 
   /**
-   * The transport new managers use to reach the debugger app. A platform launcher sets it before
+   * The transport a manager uses to reach the debugger app until {@link #setTransport} is called. A platform
+   * launcher sets it before
    * {@link Flixel#start(FlixelGame, org.flixelgdx.backend.FlixelGameRunner)} runs, the same way it installs
    * {@code FlixelSave.defaultHandler}. The default is {@link FlixelNoopDebugTransport#INSTANCE}, which means no
    * remote debugger.
@@ -147,8 +148,8 @@ public class FlixelDebugManager implements FlixelManager {
   public static FlixelDebugTransport defaultTransport = FlixelNoopDebugTransport.INSTANCE;
 
   /**
-   * The address of the debugger app that new managers connect to. Launchers fill it from their
-   * {@code flixel.debugHost} setting; see {@link FlixelDebugEndpoint}.
+   * The address of the debugger app that a manager connects to until {@link #setEndpoint} is called. Launchers
+   * fill it from their {@code flixel.debugHost} setting; see {@link FlixelDebugEndpoint}.
    */
   public static FlixelDebugEndpoint defaultEndpoint = FlixelDebugEndpoint.DEFAULT;
 
@@ -276,8 +277,13 @@ public class FlixelDebugManager implements FlixelManager {
   /** Every feed, in the order of the feed list sent to the app. */
   private final FlixelArray<FlixelDebugFeed> feeds = new FlixelArray<>();
 
-  private FlixelDebugTransport transport = defaultTransport;
-  private FlixelDebugEndpoint endpoint = defaultEndpoint;
+  /** The transport set through {@link #setTransport}, or {@code null} to use {@link #defaultTransport}. */
+  @Nullable
+  private FlixelDebugTransport transport;
+
+  /** The address set through {@link #setEndpoint}, or {@code null} to use {@link #defaultEndpoint}. */
+  @Nullable
+  private FlixelDebugEndpoint endpoint;
   private FlixelDebugAgent agent;
   private boolean started;
 
@@ -516,11 +522,13 @@ public class FlixelDebugManager implements FlixelManager {
   }
 
   private void startAgent() {
-    if (transport == FlixelNoopDebugTransport.INSTANCE || agent != null) {
+    FlixelDebugTransport active = getTransport();
+    if (active == FlixelNoopDebugTransport.INSTANCE || agent != null) {
       return;
     }
-    agent = new FlixelDebugAgent(this, transport);
-    agent.start(endpoint.getHost(), endpoint.getPort());
+    FlixelDebugEndpoint address = getEndpoint();
+    agent = new FlixelDebugAgent(this, active);
+    agent.start(address.getHost(), address.getPort());
   }
 
   private void stopAgent() {
@@ -563,21 +571,27 @@ public class FlixelDebugManager implements FlixelManager {
   /**
    * Returns the transport the agent uses.
    *
+   * <p>Until {@link #setTransport(FlixelDebugTransport)} is called, this is whatever {@link #defaultTransport} holds
+   * at the moment it is read, so a launcher can install the transport after this manager was created.
+   *
    * @return The transport, {@link FlixelNoopDebugTransport#INSTANCE} when there is none.
    */
   @NotNull
   public FlixelDebugTransport getTransport() {
-    return transport;
+    return transport != null ? transport : defaultTransport;
   }
 
   /**
    * Returns the address of the debugger app.
    *
+   * <p>Until {@link #setEndpoint(FlixelDebugEndpoint)} is called, this is whatever {@link #defaultEndpoint} holds at
+   * the moment it is read.
+   *
    * @return The address.
    */
   @NotNull
   public FlixelDebugEndpoint getEndpoint() {
-    return endpoint;
+    return endpoint != null ? endpoint : defaultEndpoint;
   }
 
   /**
