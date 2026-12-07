@@ -117,6 +117,8 @@ The core managers work the same way until `Flixel.start(...)` creates the real o
 - `Flixel.touches` starts as `FlixelNoopTouchManager`, which never reports a touch.
 - `Flixel.gamepads` starts as `FlixelNoopGamepadInputManager`, which never sees a controller.
 - `Flixel.sound` starts as `FlixelNoopSoundManager`, which plays nothing but still returns silent sounds.
+- `Flixel.debug` is the exception: it is the real debugger from the start. It stays idle until the game runs in debug
+  mode, and anything registered on it early is kept.
 
 ## What each backend installs
 
