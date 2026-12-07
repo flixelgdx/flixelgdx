@@ -43,43 +43,9 @@ It needs IntelliJ IDEA 2025.3 or newer, with the bundled Gradle and TOML plugins
 
 ### Installing the plugin
 
-> [!IMPORTANT]
-> The plugin is **not published on the JetBrains Marketplace yet**, so for now you must compile it from source and
-> install it by hand. See [Installing from source](#installing-from-source) below. The Marketplace steps are listed
-> first so you know what the process will look like once the plugin is published.
-
-Once the plugin is published:
-
 1. In IntelliJ IDEA, open **Settings > Plugins > Marketplace**.
 2. Search for `flixelgdx` and install the plugin named **FlixelGDX**.
-3. Restart the IDE when asked.
-4. Create a game with **New Project > FlixelGDX** (see [Creating your project](#creating-your-project)).
-
-#### Installing from source
-
-Until then, build the plugin yourself. This takes a few minutes the first time, because Gradle downloads an IntelliJ
-IDEA distribution to compile against.
-
-1. Install JDK 21 (the plugin is built with Java 21, not Java 25) and Git.
-2. Clone the [plugin repository](https://github.com/flixelgdx/flixelgdx-intellij):
-
-   ```bash
-   git clone https://github.com/flixelgdx/flixelgdx-intellij.git
-   cd flixelgdx-intellij
-   ```
-
-3. Build the plugin ZIP (use `gradlew.bat` on Windows):
-
-   ```bash
-   ./gradlew buildPlugin
-   ```
-
-   The ZIP is written to `build/distributions/flixelgdx-intellij-<version>.zip`.
-4. In IntelliJ IDEA, open **Settings > Plugins**, click the gear icon, choose **Install Plugin from Disk...**, and pick
-   that ZIP. Restart the IDE when asked.
-
-The plugin's [COMPILING.md](https://github.com/flixelgdx/flixelgdx-intellij/blob/master/COMPILING.md) has the full
-guide, including troubleshooting.
+3. Restart the IDE if asked.
 
 ### Creating your project
 
