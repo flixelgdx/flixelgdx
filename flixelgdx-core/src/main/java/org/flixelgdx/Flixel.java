@@ -60,9 +60,11 @@ import org.flixelgdx.input.FlixelMouseListener;
 import org.flixelgdx.input.FlixelNoopInputDevice;
 import org.flixelgdx.input.FlixelTouchListener;
 import org.flixelgdx.input.action.FlixelActionSets;
+import org.flixelgdx.input.gamepad.FlixelDefaultGamepadInputManager;
 import org.flixelgdx.input.gamepad.FlixelGamepadAxis;
 import org.flixelgdx.input.gamepad.FlixelGamepadButton;
 import org.flixelgdx.input.gamepad.FlixelGamepadInputManager;
+import org.flixelgdx.input.gamepad.FlixelNoopGamepadInputManager;
 import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
@@ -729,11 +731,15 @@ public final class Flixel {
    * player.setVelocityX(horizontal * MOVE_SPEED * elapsed);
    * }</pre>
    *
+   * <p>Before {@link #start(FlixelGame, FlixelGameRunner)} runs, this holds
+   * {@link FlixelNoopGamepadInputManager}, which never sees a gamepad, so reading it early is always
+   * safe. Starting the game replaces it with a {@link FlixelDefaultGamepadInputManager}.
+   *
    * @see FlixelGamepadButton
    * @see FlixelGamepadAxis
    */
   @NotNull
-  public static FlixelGamepadInputManager gamepads;
+  public static FlixelGamepadInputManager gamepads = FlixelNoopGamepadInputManager.INSTANCE;
 
   /**
    * Game display integration for transparency helpers, opacity control, and OS-level window tweaks.
@@ -1096,7 +1102,7 @@ public final class Flixel {
     save = new FlixelSave();
     mouse = new FlixelDefaultMouseInputManager();
     touches = new FlixelDefaultTouchManager();
-    gamepads = new FlixelGamepadInputManager();
+    gamepads = new FlixelDefaultGamepadInputManager();
     sound = new FlixelSoundManager(FlixelSoundManager.defaultFactory);
 
     FlixelTween.registerTweenType(FlixelGoalTween.class, () -> new FlixelGoalTween(null))

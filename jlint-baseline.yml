@@ -644,7 +644,7 @@ entries:
     rule: "member-order"
     message: "method 'isConnected' should come before accessor 'getId'."
     hash: "ba0d8e475bbb6e16"
-  - file: "flixelgdx-core/src/main/java/org/flixelgdx/input/gamepad/FlixelGamepadInputManager.java"
+  - file: "flixelgdx-core/src/main/java/org/flixelgdx/input/gamepad/FlixelDefaultGamepadInputManager.java"
     rule: "hot-path-allocation"
     message: "Object creation with 'new FlixelIntArray' in hot code (loop) [new]."
     hash: "77561c5ad04b6dd2"

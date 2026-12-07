@@ -108,12 +108,12 @@ class FlixelGamepadProviderTest {
     provider.gamepad = pad;
     FlixelGamepadMapping mapping = buildTestMapping();
 
-    FlixelGamepadInputManager manager = new FlixelGamepadInputManager();
+    FlixelGamepadInputManager manager = new FlixelDefaultGamepadInputManager();
     manager.setGamepadProvider(provider);
     manager.addMappingResolver(g -> mapping);
 
     manager.update();
-    assertEquals(1, manager.numActiveGamepads, "The provider's gamepad should occupy one slot.");
+    assertEquals(1, manager.getNumActiveGamepads(), "The provider's gamepad should occupy one slot.");
     assertFalse(manager.pressed(0, FlixelGamepadButton.A));
 
     pad.buttons[0] = true;
@@ -129,10 +129,10 @@ class FlixelGamepadProviderTest {
 
   @Test
   void reportsNoGamepadsWhenProviderIsEmpty() {
-    FlixelGamepadInputManager manager = new FlixelGamepadInputManager();
+    FlixelGamepadInputManager manager = new FlixelDefaultGamepadInputManager();
     manager.setGamepadProvider(new FakeProvider());
     manager.update();
-    assertEquals(0, manager.numActiveGamepads);
+    assertEquals(0, manager.getNumActiveGamepads());
     assertFalse(manager.anyPressed(FlixelGamepadButton.A));
   }
 }

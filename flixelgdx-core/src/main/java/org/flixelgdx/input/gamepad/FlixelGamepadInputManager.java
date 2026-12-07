@@ -23,27 +23,28 @@
  */
 package org.flixelgdx.input.gamepad;
 
+import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.collections.FlixelArray;
-import org.flixelgdx.collections.FlixelIntArray;
+import org.flixelgdx.backend.FlixelGameRunner;
 import org.flixelgdx.input.FlixelInputManager;
 import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Arrays;
-import java.util.Objects;
-
 /**
- * Global gamepad manager. Polls connected gamepads each frame through the active
- * {@link FlixelGamepadProvider} and mirrors the keyboard and mouse frame contract from
- * {@link FlixelGame}.
+ * Global gamepad manager, reached through {@link Flixel#gamepads Flixel.gamepads}. It polls connected
+ * gamepads each frame through the active {@link FlixelGamepadProvider} and mirrors the keyboard and mouse
+ * frame contract from {@link FlixelGame}.
  *
- * <p>The gamepad system is <strong>enabled by default</strong>. Set {@link #enabled} to
+ * <p>Until {@link Flixel#start(FlixelGame, FlixelGameRunner)} runs, {@code Flixel.gamepads} holds
+ * {@link FlixelNoopGamepadInputManager}, which never sees a gamepad, so reading it early never crashes.
+ * Starting the game replaces it with a {@link FlixelDefaultGamepadInputManager}.
+ *
+ * <p>The gamepad system is <strong>enabled by default</strong>. Call {@link #setEnabled(boolean)} with
  * {@code false} if a game never uses controllers and wants to skip polling entirely:
  *
  * <pre>{@code
- * Flixel.gamepads.enabled = false;
+ * Flixel.gamepads.setEnabled(false);
  * }</pre>
  *
  * <p>Use logical button and axis tokens from {@link FlixelGamepadButton} and {@link FlixelGamepadAxis}
@@ -61,85 +62,20 @@ import java.util.Objects;
  * framework needing to know it exists. User-added resolvers are checked first and take priority
  * over the framework's built-in resolver.
  */
-public class FlixelGamepadInputManager implements FlixelInputManager {
+public interface FlixelGamepadInputManager extends FlixelInputManager {
 
   /** Maximum supported simultaneous gamepads. */
-  public static final int MAX_GAMEPADS = 8;
+  int MAX_GAMEPADS = 8;
 
-  private static final int MAX_BUTTONS = 256;
-  private static final int MAX_AXES = 64;
-
-  // Reserved button slots for synthesized trigger state. Used when the backend reports L2/R2 as
-  // analog axes (e.g. Jamepad/SDL), leaving FlixelGamepadButton.L2/R2 unmapped as buttons.
-  private static final int SYNTHETIC_TRIGGER_L = 249;
-  private static final int SYNTHETIC_TRIGGER_R = 250;
-  private static final float TRIGGER_BUTTON_THRESHOLD = 0.5f;
-
-  /** Number of gamepads mapped to IDs {@code 0 .. numActiveGamepads-1} this frame. */
-  public int numActiveGamepads;
-
-  /**
-   * Optional analog dead zone applied to all axis reads when non-null. When {@code null}, only
-   * exact zeroing for true zero input is skipped.
-   */
-  @Nullable
-  public Float globalDeadZone;
-
-  @NotNull
-  public final FlixelSignal<GamepadConnectedEvent> deviceConnected = new FlixelSignal<>();
-
-  @NotNull
-  public final FlixelSignal<GamepadDisconnectedEvent> deviceDisconnected = new FlixelSignal<>();
-
-  private final GamepadConnectedEvent connectPayload = new GamepadConnectedEvent();
-  private final GamepadDisconnectedEvent disconnectPayload = new GamepadDisconnectedEvent();
-
-  private final FlixelGamepad[] slotGamepads = new FlixelGamepad[MAX_GAMEPADS];
-  private final FlixelGamepadMapping[] slotMappings = new FlixelGamepadMapping[MAX_GAMEPADS];
-  private final FlixelGamepadModel[] slotModel = new FlixelGamepadModel[MAX_GAMEPADS];
-
-  private final boolean[][] currentButtons = new boolean[MAX_GAMEPADS][MAX_BUTTONS];
-  private final boolean[][] previousButtons = new boolean[MAX_GAMEPADS][MAX_BUTTONS];
-
-  private final float[][] axisValues = new float[MAX_GAMEPADS][MAX_AXES];
-  private final float[] triggerL = new float[MAX_GAMEPADS];
-  private final float[] triggerR = new float[MAX_GAMEPADS];
-  private final FlixelIntArray[] pressedOrder = new FlixelIntArray[MAX_GAMEPADS];
-
-  @Nullable
-  private final FlixelGamepadDevice[] ensuredDevices = new FlixelGamepadDevice[MAX_GAMEPADS];
-
-  @NotNull
-  private FlixelGamepadProvider gamepadProvider = FlixelNoopGamepadProvider.INSTANCE;
-
-  private final FlixelArray<FlixelGamepadMappingResolver> mappingResolvers = new FlixelArray<>();
-
-  /**
-   * Whether the gamepad system is active. When {@code false}, all queries return inactive state
-   * and no hardware is polled. Defaults to {@code true}; set to {@code false} to skip controller
-   * polling entirely.
-   */
-  public boolean enabled = true;
-
-  /** Creates a new gamepad input manager with empty state for all supported gamepad slots. */
-  public FlixelGamepadInputManager() {
-    for (int i = 0; i < MAX_GAMEPADS; i++) {
-      pressedOrder[i] = new FlixelIntArray();
-    }
+  @Override
+  default int getOrder() {
+    return ORDER_GAMEPADS;
   }
 
-  /**
-   * Installs the platform's gamepad source. Each backend launcher installs one automatically at
-   * startup. Until then the manager sees no gamepads and reports zero active slots.
-   *
-   * <p>The manager enumerates the source every frame, so a newly installed provider is picked up
-   * on the next {@link #update()} without any extra wiring.
-   *
-   * @param provider Non-null gamepad source.
-   * @throws NullPointerException If {@code provider} is {@code null}.
-   */
-  public void setGamepadProvider(@NotNull FlixelGamepadProvider provider) {
-    gamepadProvider = Objects.requireNonNull(provider, "provider cannot be null.");
+  @NotNull
+  @Override
+  default String getName() {
+    return "flixel.gamepads";
   }
 
   /**
@@ -150,69 +86,14 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    *
    * @param resolver The resolver to add; must not be {@code null}.
    */
-  public void addMappingResolver(@NotNull FlixelGamepadMappingResolver resolver) {
-    Objects.requireNonNull(resolver, "resolver cannot be null.");
-    mappingResolvers.insert(0, resolver);
-  }
+  void addMappingResolver(@NotNull FlixelGamepadMappingResolver resolver);
 
   /**
    * Removes a previously added mapping resolver from the chain.
    *
    * @param resolver The resolver to remove.
    */
-  public void removeMappingResolver(@NotNull FlixelGamepadMappingResolver resolver) {
-    mappingResolvers.removeValue(resolver, true);
-  }
-
-  @Override
-  public void reset() {
-    numActiveGamepads = 0;
-    Arrays.fill(slotGamepads, null);
-    Arrays.fill(slotMappings, null);
-    Arrays.fill(slotModel, FlixelGamepadModel.UNKNOWN);
-    Arrays.fill(ensuredDevices, null);
-    Arrays.fill(triggerL, 0f);
-    Arrays.fill(triggerR, 0f);
-    for (int i = 0; i < MAX_GAMEPADS; i++) {
-      Arrays.fill(currentButtons[i], false);
-      Arrays.fill(previousButtons[i], false);
-      Arrays.fill(axisValues[i], 0f);
-      pressedOrder[i].clear();
-    }
-  }
-
-  @Override
-  public int getOrder() {
-    return ORDER_GAMEPADS;
-  }
-
-  @NotNull
-  @Override
-  public String getName() {
-    return "flixel.gamepads";
-  }
-
-  /** Forgets every connected gamepad when the game closes, so a later session starts clean. */
-  @Override
-  public void destroy() {
-    reset();
-  }
-
-  @Override
-  public void update() {
-    if (!enabled) {
-      return;
-    }
-    syncGamepads();
-    pollHardware();
-  }
-
-  @Override
-  public void endFrame() {
-    for (int s = 0; s < numActiveGamepads; s++) {
-      System.arraycopy(currentButtons[s], 0, previousButtons[s], 0, MAX_BUTTONS);
-    }
-  }
+  void removeMappingResolver(@NotNull FlixelGamepadMappingResolver resolver);
 
   /**
    * Returns the cached {@link FlixelGamepadDevice} for a slot if the game previously called
@@ -222,12 +103,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    * @return Cached device, or {@code null}.
    */
   @Nullable
-  public FlixelGamepadDevice getById(int id) {
-    if (id < 0 || id >= MAX_GAMEPADS) {
-      return null;
-    }
-    return ensuredDevices[id];
-  }
+  FlixelGamepadDevice getById(int id);
 
   /**
    * Ensures a {@link FlixelGamepadDevice} exists for the given slot. At most one instance is
@@ -235,33 +111,17 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    *
    * @param id Slot id.
    * @return Non-null device facade.
+   * @throws IllegalArgumentException If {@code id} is not between {@code 0} and {@link #MAX_GAMEPADS} - 1.
    */
   @NotNull
-  public FlixelGamepadDevice ensureDevice(int id) {
-    if (id < 0 || id >= MAX_GAMEPADS) {
-      throw new IllegalArgumentException("gamepad id out of range: " + id);
-    }
-    FlixelGamepadDevice d = ensuredDevices[id];
-    if (d == null) {
-      d = new FlixelGamepadDevice(this, id);
-      ensuredDevices[id] = d;
-    }
-    return d;
-  }
+  FlixelGamepadDevice ensureDevice(int id);
 
   /**
    * First slot with any button beyond dead zone or analog movement this frame, or {@code -1}.
    *
    * @return Active id, or {@code -1} when none.
    */
-  public int getFirstActiveGamepadId() {
-    for (int s = 0; s < numActiveGamepads; s++) {
-      if (slotHasAnalogOrButtonActivity(s)) {
-        return s;
-      }
-    }
-    return -1;
-  }
+  int getFirstActiveGamepadId();
 
   /**
    * Returns a device for {@link #getFirstActiveGamepadId()} only when that slot was already
@@ -270,13 +130,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    * @return Device, or {@code null}.
    */
   @Nullable
-  public FlixelGamepadDevice getFirstActiveGamepad() {
-    int id = getFirstActiveGamepadId();
-    if (id < 0) {
-      return null;
-    }
-    return getById(id);
-  }
+  FlixelGamepadDevice getFirstActiveGamepad();
 
   /**
    * Writes active slot ids in order to {@code reuseOut[0 .. count-1]}.
@@ -284,16 +138,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    * @param reuseOut Caller buffer; length should be at least {@link #MAX_GAMEPADS}.
    * @return Number of ids written.
    */
-  public int getActiveGamepadIds(int @Nullable [] reuseOut) {
-    if (reuseOut == null) {
-      return 0;
-    }
-    int n = Math.min(numActiveGamepads, reuseOut.length);
-    for (int i = 0; i < n; i++) {
-      reuseOut[i] = i;
-    }
-    return n;
-  }
+  int getActiveGamepadIds(int @Nullable [] reuseOut);
 
   /**
    * Fills {@code reuseOut} with {@link FlixelGamepadDevice} instances that were previously ensured
@@ -302,19 +147,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    * @param reuseOut Caller buffer.
    * @return Number of entries written.
    */
-  public int getActiveGamepads(@Nullable FlixelGamepadDevice[] reuseOut) {
-    if (reuseOut == null) {
-      return 0;
-    }
-    int w = 0;
-    for (int i = 0; i < MAX_GAMEPADS && w < reuseOut.length; i++) {
-      FlixelGamepadDevice d = ensuredDevices[i];
-      if (d != null && isSlotConnected(i)) {
-        reuseOut[w++] = d;
-      }
-    }
-    return w;
-  }
+  int getActiveGamepads(@Nullable FlixelGamepadDevice[] reuseOut);
 
   /**
    * Returns {@code true} when any active gamepad currently holds the given button.
@@ -323,17 +156,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    *     {@link FlixelGamepadButton#A}.
    * @return {@code true} when at least one gamepad is pressing the button this frame.
    */
-  public boolean anyPressed(@NotNull FlixelGamepadButton button) {
-    if (!enabled) {
-      return false;
-    }
-    for (int s = 0; s < numActiveGamepads; s++) {
-      if (pressed(s, button)) {
-        return true;
-      }
-    }
-    return false;
-  }
+  boolean anyPressed(@NotNull FlixelGamepadButton button);
 
   /**
    * Returns {@code true} when any active gamepad first pressed the given button this frame.
@@ -341,17 +164,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    * @param button A logical button token from {@link FlixelGamepadButton}.
    * @return {@code true} when at least one gamepad transitioned to pressed this frame.
    */
-  public boolean anyJustPressed(@NotNull FlixelGamepadButton button) {
-    if (!enabled) {
-      return false;
-    }
-    for (int s = 0; s < numActiveGamepads; s++) {
-      if (justPressed(s, button)) {
-        return true;
-      }
-    }
-    return false;
-  }
+  boolean anyJustPressed(@NotNull FlixelGamepadButton button);
 
   /**
    * Returns {@code true} when any active gamepad released the given button this frame.
@@ -359,17 +172,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    * @param button A logical button token from {@link FlixelGamepadButton}.
    * @return {@code true} when at least one gamepad transitioned to released this frame.
    */
-  public boolean anyJustReleased(@NotNull FlixelGamepadButton button) {
-    if (!enabled) {
-      return false;
-    }
-    for (int s = 0; s < numActiveGamepads; s++) {
-      if (justReleased(s, button)) {
-        return true;
-      }
-    }
-    return false;
-  }
+  boolean anyJustReleased(@NotNull FlixelGamepadButton button);
 
   /**
    * Returns {@code true} when any active gamepad has a button pressed or an analog input beyond
@@ -377,17 +180,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    *
    * @return {@code true} when at least one gamepad is producing input.
    */
-  public boolean anyInput() {
-    if (!enabled) {
-      return false;
-    }
-    for (int s = 0; s < numActiveGamepads; s++) {
-      if (slotHasAnalogOrButtonActivity(s)) {
-        return true;
-      }
-    }
-    return false;
-  }
+  boolean anyInput();
 
   /**
    * Returns {@code true} when any active gamepad is moving a left or right stick horizontally
@@ -395,21 +188,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    *
    * @return {@code true} when at least one gamepad has horizontal stick movement.
    */
-  public boolean anyMovedXAxis() {
-    if (!enabled) {
-      return false;
-    }
-    float dz = deadZoneValue();
-    for (int s = 0; s < numActiveGamepads; s++) {
-      if (Math.abs(getAxisRaw(s, FlixelGamepadAxis.LEFT_X)) > dz) {
-        return true;
-      }
-      if (Math.abs(getAxisRaw(s, FlixelGamepadAxis.RIGHT_X)) > dz) {
-        return true;
-      }
-    }
-    return false;
-  }
+  boolean anyMovedXAxis();
 
   /**
    * Returns {@code true} when any active gamepad is moving a left or right stick vertically beyond
@@ -417,21 +196,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    *
    * @return {@code true} when at least one gamepad has vertical stick movement.
    */
-  public boolean anyMovedYAxis() {
-    if (!enabled) {
-      return false;
-    }
-    float dz = deadZoneValue();
-    for (int s = 0; s < numActiveGamepads; s++) {
-      if (Math.abs(getAxisRaw(s, FlixelGamepadAxis.LEFT_Y)) > dz) {
-        return true;
-      }
-      if (Math.abs(getAxisRaw(s, FlixelGamepadAxis.RIGHT_Y)) > dz) {
-        return true;
-      }
-    }
-    return false;
-  }
+  boolean anyMovedYAxis();
 
   /**
    * Returns {@code true} when the given slot is currently pressing the given button.
@@ -443,26 +208,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    * @param button A logical button token from {@link FlixelGamepadButton}.
    * @return {@code true} when that button is pressed on the given slot this frame.
    */
-  public boolean pressed(int gamepadId, @NotNull FlixelGamepadButton button) {
-    if (!enabled || gamepadId < 0 || gamepadId >= numActiveGamepads) {
-      return false;
-    }
-
-    FlixelGamepad g = slotGamepads[gamepadId];
-    if (g == null) {
-      return false;
-    }
-    if (button == FlixelGamepadButton.ANY) {
-      return slotAnyPhysicalButton(gamepadId, g) || slotHasAxisBeyondDeadzone(gamepadId)
-          || slotHasTriggerActivity(gamepadId);
-    }
-
-    int nativeCode = resolvedNativeButton(gamepadId, button);
-    if (nativeCode < 0 || nativeCode >= MAX_BUTTONS) {
-      return false;
-    }
-    return currentButtons[gamepadId][nativeCode];
-  }
+  boolean pressed(int gamepadId, @NotNull FlixelGamepadButton button);
 
   /**
    * Returns {@code true} when the given slot first pressed the button this frame (was not pressed
@@ -472,33 +218,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    * @param button A logical button token from {@link FlixelGamepadButton}.
    * @return {@code true} on the first frame the button is pressed.
    */
-  public boolean justPressed(int gamepadId, @NotNull FlixelGamepadButton button) {
-    if (!enabled || gamepadId < 0 || gamepadId >= numActiveGamepads) {
-      return false;
-    }
-
-    FlixelGamepad g = slotGamepads[gamepadId];
-    if (g == null) {
-      return false;
-    }
-
-    if (button == FlixelGamepadButton.ANY) {
-      int min = g.getMinButtonIndex();
-      int max = g.getMaxButtonIndex();
-      for (int b = min; b <= max; b++) {
-        if (b >= 0 && b < MAX_BUTTONS && currentButtons[gamepadId][b] && !previousButtons[gamepadId][b]) {
-          return true;
-        }
-      }
-      return false;
-    }
-
-    int nativeCode = resolvedNativeButton(gamepadId, button);
-    if (nativeCode < 0 || nativeCode >= MAX_BUTTONS) {
-      return false;
-    }
-    return currentButtons[gamepadId][nativeCode] && !previousButtons[gamepadId][nativeCode];
-  }
+  boolean justPressed(int gamepadId, @NotNull FlixelGamepadButton button);
 
   /**
    * Returns {@code true} when the given slot released the button this frame (was pressed last
@@ -508,33 +228,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    * @param button A logical button token from {@link FlixelGamepadButton}.
    * @return {@code true} on the first frame the button is no longer pressed.
    */
-  public boolean justReleased(int gamepadId, @NotNull FlixelGamepadButton button) {
-    if (!enabled || gamepadId < 0 || gamepadId >= numActiveGamepads) {
-      return false;
-    }
-
-    FlixelGamepad g = slotGamepads[gamepadId];
-    if (g == null) {
-      return false;
-    }
-
-    if (button == FlixelGamepadButton.ANY) {
-      int min = g.getMinButtonIndex();
-      int max = g.getMaxButtonIndex();
-      for (int b = min; b <= max; b++) {
-        if (b >= 0 && b < MAX_BUTTONS && !currentButtons[gamepadId][b] && previousButtons[gamepadId][b]) {
-          return true;
-        }
-      }
-      return false;
-    }
-
-    int nativeCode = resolvedNativeButton(gamepadId, button);
-    if (nativeCode < 0 || nativeCode >= MAX_BUTTONS) {
-      return false;
-    }
-    return !currentButtons[gamepadId][nativeCode] && previousButtons[gamepadId][nativeCode];
-  }
+  boolean justReleased(int gamepadId, @NotNull FlixelGamepadButton button);
 
   /**
    * Returns the logical button that has been held the longest on the given slot, or
@@ -556,20 +250,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    *     when no button is held or the slot is inactive.
    */
   @NotNull
-  public FlixelGamepadButton firstPressed(int gamepadId) {
-    if (!enabled || gamepadId < 0 || gamepadId >= numActiveGamepads) {
-      return FlixelGamepadButton.NONE;
-    }
-    FlixelGamepadMapping m = slotMappings[gamepadId];
-    if (m == null) {
-      return FlixelGamepadButton.NONE;
-    }
-    FlixelIntArray order = pressedOrder[gamepadId];
-    if (order.getSize() == 0) {
-      return FlixelGamepadButton.NONE;
-    }
-    return nativeButtonToButton(m, order.first());
-  }
+  FlixelGamepadButton firstPressed(int gamepadId);
 
   /**
    * Returns the logical button that transitioned to pressed this frame on the given slot, or
@@ -590,37 +271,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    *     when no button was just pressed or the slot is inactive.
    */
   @NotNull
-  public FlixelGamepadButton firstJustPressed(int gamepadId) {
-    if (!enabled || gamepadId < 0 || gamepadId >= numActiveGamepads) {
-      return FlixelGamepadButton.NONE;
-    }
-    FlixelGamepad g = slotGamepads[gamepadId];
-    FlixelGamepadMapping m = slotMappings[gamepadId];
-    if (g == null || m == null) {
-      return FlixelGamepadButton.NONE;
-    }
-    int min = g.getMinButtonIndex();
-    int max = g.getMaxButtonIndex();
-    for (int b = min; b <= max; b++) {
-      if (b >= 0 && b < MAX_BUTTONS && currentButtons[gamepadId][b] && !previousButtons[gamepadId][b]) {
-        FlixelGamepadButton button = nativeButtonToButton(m, b);
-        if (button != FlixelGamepadButton.NONE) {
-          return button;
-        }
-      }
-    }
-    if (m.getButtonIndex(FlixelGamepadButton.L2) == FlixelGamepadMapping.UNDEFINED
-        && currentButtons[gamepadId][SYNTHETIC_TRIGGER_L]
-        && !previousButtons[gamepadId][SYNTHETIC_TRIGGER_L]) {
-      return FlixelGamepadButton.L2;
-    }
-    if (m.getButtonIndex(FlixelGamepadButton.R2) == FlixelGamepadMapping.UNDEFINED
-        && currentButtons[gamepadId][SYNTHETIC_TRIGGER_R]
-        && !previousButtons[gamepadId][SYNTHETIC_TRIGGER_R]) {
-      return FlixelGamepadButton.R2;
-    }
-    return FlixelGamepadButton.NONE;
-  }
+  FlixelGamepadButton firstJustPressed(int gamepadId);
 
   /**
    * Returns the logical button that was released this frame on the given slot, or
@@ -641,37 +292,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    *     when no button was just released or the slot is inactive.
    */
   @NotNull
-  public FlixelGamepadButton firstJustReleased(int gamepadId) {
-    if (!enabled || gamepadId < 0 || gamepadId >= numActiveGamepads) {
-      return FlixelGamepadButton.NONE;
-    }
-    FlixelGamepad g = slotGamepads[gamepadId];
-    FlixelGamepadMapping m = slotMappings[gamepadId];
-    if (g == null || m == null) {
-      return FlixelGamepadButton.NONE;
-    }
-    int min = g.getMinButtonIndex();
-    int max = g.getMaxButtonIndex();
-    for (int b = min; b <= max; b++) {
-      if (b >= 0 && b < MAX_BUTTONS && !currentButtons[gamepadId][b] && previousButtons[gamepadId][b]) {
-        FlixelGamepadButton button = nativeButtonToButton(m, b);
-        if (button != FlixelGamepadButton.NONE) {
-          return button;
-        }
-      }
-    }
-    if (m.getButtonIndex(FlixelGamepadButton.L2) == FlixelGamepadMapping.UNDEFINED
-        && !currentButtons[gamepadId][SYNTHETIC_TRIGGER_L]
-        && previousButtons[gamepadId][SYNTHETIC_TRIGGER_L]) {
-      return FlixelGamepadButton.L2;
-    }
-    if (m.getButtonIndex(FlixelGamepadButton.R2) == FlixelGamepadMapping.UNDEFINED
-        && !currentButtons[gamepadId][SYNTHETIC_TRIGGER_R]
-        && previousButtons[gamepadId][SYNTHETIC_TRIGGER_R]) {
-      return FlixelGamepadButton.R2;
-    }
-    return FlixelGamepadButton.NONE;
-  }
+  FlixelGamepadButton firstJustReleased(int gamepadId);
 
   /**
    * Returns the current value of a logical axis on the given slot, after applying the global dead
@@ -682,14 +303,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    *     {@link FlixelGamepadAxis#LEFT_X}.
    * @return Axis value in the range {@code [-1, 1]}, or {@code 0f} when inactive.
    */
-  public float getAxis(int gamepadId, @NotNull FlixelGamepadAxis axis) {
-    float v = getAxisRaw(gamepadId, axis);
-    float dz = deadZoneValue();
-    if (Math.abs(v) <= dz) {
-      return 0f;
-    }
-    return v;
-  }
+  float getAxis(int gamepadId, @NotNull FlixelGamepadAxis axis);
 
   /**
    * Model detected for the given slot the last time the slot was (re)bound.
@@ -698,13 +312,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    * @return Detected model, or {@link FlixelGamepadModel#UNKNOWN} when out of range or unrecognized.
    */
   @NotNull
-  public FlixelGamepadModel getModel(int gamepadId) {
-    if (gamepadId < 0 || gamepadId >= MAX_GAMEPADS) {
-      return FlixelGamepadModel.UNKNOWN;
-    }
-    FlixelGamepadModel m = slotModel[gamepadId];
-    return m != null ? m : FlixelGamepadModel.UNKNOWN;
-  }
+  FlixelGamepadModel getModel(int gamepadId);
 
   /**
    * Returns whether the gamepad in the given slot reports vibration support.
@@ -713,13 +321,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    * @return {@code true} when the system is enabled, the slot is in range, and the hardware
    *     reports haptics capability.
    */
-  public boolean canVibrate(int slot) {
-    if (!enabled || slot < 0 || slot >= numActiveGamepads) {
-      return false;
-    }
-    FlixelGamepad g = slotGamepads[slot];
-    return g != null && g.canVibrate();
-  }
+  boolean canVibrate(int slot);
 
   /**
    * Vibrates the gamepad in the given slot at full intensity on both motors for the given
@@ -733,9 +335,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    * @param slot Slot index.
    * @param durationSecs How long to vibrate in seconds.
    */
-  public void vibrate(int slot, float durationSecs) {
-    vibrate(slot, 1f, 1f, durationSecs);
-  }
+  void vibrate(int slot, float durationSecs);
 
   /**
    * Vibrates the gamepad in the given slot at the given intensity on both motors.
@@ -744,9 +344,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    * @param intensity Motor strength in the range {@code [0, 1]}.
    * @param durationSecs How long to vibrate in seconds.
    */
-  public void vibrate(int slot, float intensity, float durationSecs) {
-    vibrate(slot, intensity, intensity, durationSecs);
-  }
+  void vibrate(int slot, float intensity, float durationSecs);
 
   /**
    * Vibrates the gamepad in the given slot with independent left and right motor intensities.
@@ -761,18 +359,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    * @param rightIntensity Strength for the right (high-frequency) motor, in the range {@code [0, 1]}.
    * @param durationSecs How long to vibrate in seconds.
    */
-  public void vibrate(int slot, float leftIntensity, float rightIntensity, float durationSecs) {
-    if (!enabled || slot < 0 || slot >= numActiveGamepads) {
-      return;
-    }
-    FlixelGamepad g = slotGamepads[slot];
-    if (g == null || !g.canVibrate()) {
-      return;
-    }
-    float left = Math.max(0f, Math.min(1f, leftIntensity));
-    float right = Math.max(0f, Math.min(1f, rightIntensity));
-    g.startVibration((int) (durationSecs * 1000f), left, right);
-  }
+  void vibrate(int slot, float leftIntensity, float rightIntensity, float durationSecs);
 
   /**
    * Returns the current analog pressure of the left trigger (L2) on the given slot, in the
@@ -790,9 +377,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    * @param gamepadId Slot index.
    * @return Trigger pressure in {@code [0, 1]}, or {@code 0f} when inactive or within dead zone.
    */
-  public float getTriggerL(int gamepadId) {
-    return getAxis(gamepadId, FlixelGamepadAxis.L2);
-  }
+  float getTriggerL(int gamepadId);
 
   /**
    * Returns the current analog pressure of the right trigger (R2) on the given slot, in the
@@ -810,28 +395,14 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    * @param gamepadId Slot index.
    * @return Trigger pressure in {@code [0, 1]}, or {@code 0f} when inactive or within dead zone.
    */
-  public float getTriggerR(int gamepadId) {
-    return getAxis(gamepadId, FlixelGamepadAxis.R2);
-  }
+  float getTriggerR(int gamepadId);
 
   /**
    * Stops any active vibration on the gamepad in the given slot immediately.
    *
    * @param slot Slot index.
    */
-  public void stopVibration(int slot) {
-    if (!enabled || slot < 0 || slot >= numActiveGamepads) {
-      return;
-    }
-    FlixelGamepad g = slotGamepads[slot];
-    if (g != null) {
-      g.cancelVibration();
-    }
-  }
-
-  boolean isSlotConnected(int id) {
-    return id >= 0 && id < numActiveGamepads && slotGamepads[id] != null;
-  }
+  void stopVibration(int slot);
 
   /**
    * Returns the {@link FlixelGamepad} bound to the given slot, or {@code null} when none.
@@ -843,12 +414,7 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    * @return The gamepad at the given slot, or {@code null} if there is none.
    */
   @Nullable
-  public FlixelGamepad gamepadAt(int slot) {
-    if (slot < 0 || slot >= MAX_GAMEPADS) {
-      return null;
-    }
-    return slotGamepads[slot];
-  }
+  FlixelGamepad gamepadAt(int slot);
 
   /**
    * Returns the resolved {@link FlixelGamepadMapping} for the given slot, or {@code null} when
@@ -858,261 +424,96 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
    * @return The mapping for that slot, or {@code null} when the slot is empty.
    */
   @Nullable
-  public FlixelGamepadMapping mappingAt(int slot) {
-    if (slot < 0 || slot >= MAX_GAMEPADS) {
-      return null;
-    }
-    return slotMappings[slot];
-  }
+  FlixelGamepadMapping mappingAt(int slot);
 
-  private float deadZoneValue() {
-    return globalDeadZone != null ? globalDeadZone : 0f;
-  }
+  /**
+   * Returns whether a gamepad is connected to the given slot this frame.
+   *
+   * @param gamepadId The slot index.
+   * @return {@code true} if the slot is in use by a connected gamepad.
+   */
+  boolean isConnected(int gamepadId);
 
+  /**
+   * Installs the platform's gamepad source. Each backend launcher installs one automatically at
+   * startup. Until then the manager sees no gamepads and reports zero active slots.
+   *
+   * <p>The manager enumerates the source every frame, so a newly installed provider is picked up
+   * on the next {@link #update()} without any extra wiring.
+   *
+   * @param provider Non-null gamepad source.
+   * @throws NullPointerException If {@code provider} is {@code null}.
+   */
+  void setGamepadProvider(@NotNull FlixelGamepadProvider provider);
+
+  /**
+   * Returns how many gamepads are mapped to slots {@code 0} up to {@code getNumActiveGamepads() - 1} this frame.
+   *
+   * @return The number of active gamepad slots.
+   */
+  int getNumActiveGamepads();
+
+  /**
+   * Returns the analog dead zone applied to every axis read.
+   *
+   * @return The dead zone, or {@code null} when only exact zero input reads as zero.
+   */
+  @Nullable
+  Float getGlobalDeadZone();
+
+  /**
+   * Sets the analog dead zone applied to every axis read.
+   *
+   * <p>Axis values whose magnitude is below the dead zone read as exactly {@code 0f}, which hides stick drift.
+   *
+   * <pre>{@code
+   * Flixel.gamepads.setGlobalDeadZone(0.15f); // Ignore values below 15% of full deflection.
+   * }</pre>
+   *
+   * @param globalDeadZone The dead zone, or {@code null} to turn it off.
+   */
+  void setGlobalDeadZone(@Nullable Float globalDeadZone);
+
+  /**
+   * Returns the signal dispatched when a gamepad connects.
+   *
+   * <p>The event object is reused, so do not keep it past the callback. Add listeners after the game starts,
+   * because the no-op manager that {@code Flixel.gamepads} holds before then never dispatches.
+   *
+   * @return The connect signal.
+   */
   @NotNull
-  private FlixelGamepadButton nativeButtonToButton(@NotNull FlixelGamepadMapping m, int nativeButton) {
-    if (nativeButton == SYNTHETIC_TRIGGER_L) {
-      return FlixelGamepadButton.L2;
-    }
-    if (nativeButton == SYNTHETIC_TRIGGER_R) {
-      return FlixelGamepadButton.R2;
-    }
-    FlixelGamepadButton button = m.getButtonForIndex(nativeButton);
-    return button != null ? button : FlixelGamepadButton.NONE;
-  }
+  FlixelSignal<GamepadConnectedEvent> getDeviceConnected();
 
-  private int resolvedNativeButton(int gamepadId, @NotNull FlixelGamepadButton button) {
-    FlixelGamepadMapping m = slotMappings[gamepadId];
-    if (m == null) {
-      return FlixelGamepadMapping.UNDEFINED;
-    }
-    int code = m.getButtonIndex(button);
-    if (code != FlixelGamepadMapping.UNDEFINED) {
-      return code;
-    }
-    // The mapping does not name L2/R2 as buttons when the backend reports them as analog axes;
-    // fall back to the synthesized trigger button slots the poll loop maintains.
-    if (button == FlixelGamepadButton.L2) {
-      return SYNTHETIC_TRIGGER_L;
-    }
-    if (button == FlixelGamepadButton.R2) {
-      return SYNTHETIC_TRIGGER_R;
-    }
-    return FlixelGamepadMapping.UNDEFINED;
-  }
+  /**
+   * Returns the signal dispatched when a gamepad disconnects.
+   *
+   * <p>The event object is reused, so do not keep it past the callback. Add listeners after the game starts,
+   * because the no-op manager that {@code Flixel.gamepads} holds before then never dispatches.
+   *
+   * @return The disconnect signal.
+   */
+  @NotNull
+  FlixelSignal<GamepadDisconnectedEvent> getDeviceDisconnected();
 
-  private boolean slotHasTriggerActivity(int slot) {
-    FlixelGamepadMapping m = slotMappings[slot];
-    if (m == null) {
-      return false;
-    }
-    if (m.getButtonIndex(FlixelGamepadButton.L2) == FlixelGamepadMapping.UNDEFINED
-        && currentButtons[slot][SYNTHETIC_TRIGGER_L]) {
-      return true;
-    }
-    return m.getButtonIndex(FlixelGamepadButton.R2) == FlixelGamepadMapping.UNDEFINED
-        && currentButtons[slot][SYNTHETIC_TRIGGER_R];
-  }
+  /**
+   * Returns whether the gamepad system is active.
+   *
+   * @return {@code true} if gamepads are polled; when {@code false}, every query reports inactive state.
+   */
+  boolean isEnabled();
 
-  private void syncGamepads() {
-    int n = Math.min(gamepadProvider.getGamepadCount(), MAX_GAMEPADS);
-    for (int i = 0; i < MAX_GAMEPADS; i++) {
-      FlixelGamepad newG = i < n ? gamepadProvider.getGamepadAt(i) : null;
-      if (slotGamepads[i] != newG) {
-        if (slotGamepads[i] != null) {
-          disconnectPayload.set(i);
-          deviceDisconnected.dispatch(disconnectPayload);
-          clearSlot(i);
-        }
-        slotGamepads[i] = newG;
-        if (newG != null) {
-          slotMappings[i] = resolveMapping(newG);
-          FlixelGamepadModel model = FlixelGamepadDetector.detect(newG);
-          slotModel[i] = model;
-          connectPayload.set(i, model);
-          deviceConnected.dispatch(connectPayload);
-        } else {
-          slotMappings[i] = null;
-          slotModel[i] = FlixelGamepadModel.UNKNOWN;
-        }
-      }
-    }
-    numActiveGamepads = n;
-  }
+  /**
+   * Turns the gamepad system on or off.
+   *
+   * <p>While it is off, no hardware is polled and every query reports inactive state.
+   *
+   * @param enabled {@code true} to poll gamepads, {@code false} to skip them.
+   */
+  void setEnabled(boolean enabled);
 
-  private FlixelGamepadMapping resolveMapping(@NotNull FlixelGamepad gamepad) {
-    Object[] resolvers = mappingResolvers.getItems();
-    int count = mappingResolvers.getSize();
-    for (int i = 0; i < count; i++) {
-      FlixelGamepadMappingResolver resolver = (FlixelGamepadMappingResolver) resolvers[i];
-      FlixelGamepadMapping result = resolver.resolve(gamepad);
-      if (result != null) {
-        return result;
-      }
-    }
-    return new FlixelGamepadMapping();
-  }
-
-  private void clearSlot(int slot) {
-    Arrays.fill(currentButtons[slot], false);
-    Arrays.fill(previousButtons[slot], false);
-    Arrays.fill(axisValues[slot], 0f);
-    triggerL[slot] = 0f;
-    triggerR[slot] = 0f;
-    pressedOrder[slot].clear();
-  }
-
-  private void pollHardware() {
-    for (int s = 0; s < numActiveGamepads; s++) {
-      FlixelGamepad g = slotGamepads[s];
-      if (g == null) {
-        continue;
-      }
-      FlixelGamepadMapping m = slotMappings[s];
-      if (m == null) {
-        continue;
-      }
-
-      int minB = g.getMinButtonIndex();
-      int maxB = g.getMaxButtonIndex();
-      for (int b = minB; b <= maxB; b++) {
-        if (b >= 0 && b < MAX_BUTTONS) {
-          boolean newState = g.getButton(b);
-          if (newState && !previousButtons[s][b]) {
-            if (pressedOrder[s].indexOf(b) < 0) {
-              pressedOrder[s].add(b);
-            }
-          } else if (!newState && previousButtons[s][b]) {
-            pressedOrder[s].removeValue(b);
-          }
-          currentButtons[s][b] = newState;
-        }
-      }
-
-      int ac = Math.min(g.getAxisCount(), MAX_AXES);
-      for (int a = 0; a < ac; a++) {
-        axisValues[s][a] = g.getAxis(a);
-      }
-
-      // Populate trigger pressure from the mapping.
-      int l2Button = m.getButtonIndex(FlixelGamepadButton.L2);
-      int r2Button = m.getButtonIndex(FlixelGamepadButton.R2);
-      int l2Axis = m.getAxisIndex(FlixelGamepadAxis.L2);
-      int r2Axis = m.getAxisIndex(FlixelGamepadAxis.R2);
-
-      if (l2Axis != FlixelGamepadMapping.UNDEFINED && l2Axis < ac) {
-        triggerL[s] = axisValues[s][l2Axis];
-      } else if (l2Button != FlixelGamepadMapping.UNDEFINED && l2Button >= 0 && l2Button < MAX_BUTTONS) {
-        triggerL[s] = currentButtons[s][l2Button] ? 1f : 0f;
-      } else {
-        triggerL[s] = 0f;
-      }
-
-      if (r2Axis != FlixelGamepadMapping.UNDEFINED && r2Axis < ac) {
-        triggerR[s] = axisValues[s][r2Axis];
-      } else if (r2Button != FlixelGamepadMapping.UNDEFINED && r2Button >= 0 && r2Button < MAX_BUTTONS) {
-        triggerR[s] = currentButtons[s][r2Button] ? 1f : 0f;
-      } else {
-        triggerR[s] = 0f;
-      }
-
-      // Synthesize button state for triggers that are analog axes (e.g. Jamepad/SDL).
-      if (l2Button == FlixelGamepadMapping.UNDEFINED) {
-        boolean newTriggerL = triggerL[s] > TRIGGER_BUTTON_THRESHOLD;
-        if (newTriggerL && !previousButtons[s][SYNTHETIC_TRIGGER_L]) {
-          if (pressedOrder[s].indexOf(SYNTHETIC_TRIGGER_L) < 0) {
-            pressedOrder[s].add(SYNTHETIC_TRIGGER_L);
-          }
-        } else if (!newTriggerL && previousButtons[s][SYNTHETIC_TRIGGER_L]) {
-          pressedOrder[s].removeValue(SYNTHETIC_TRIGGER_L);
-        }
-        currentButtons[s][SYNTHETIC_TRIGGER_L] = newTriggerL;
-      }
-
-      if (r2Button == FlixelGamepadMapping.UNDEFINED) {
-        boolean newTriggerR = triggerR[s] > TRIGGER_BUTTON_THRESHOLD;
-        if (newTriggerR && !previousButtons[s][SYNTHETIC_TRIGGER_R]) {
-          if (pressedOrder[s].indexOf(SYNTHETIC_TRIGGER_R) < 0) {
-            pressedOrder[s].add(SYNTHETIC_TRIGGER_R);
-          }
-        } else if (!newTriggerR && previousButtons[s][SYNTHETIC_TRIGGER_R]) {
-          pressedOrder[s].removeValue(SYNTHETIC_TRIGGER_R);
-        }
-        currentButtons[s][SYNTHETIC_TRIGGER_R] = newTriggerR;
-      }
-    }
-  }
-
-  private boolean slotAnyPhysicalButton(int slot, @NotNull FlixelGamepad g) {
-    int min = g.getMinButtonIndex();
-    int max = g.getMaxButtonIndex();
-    for (int b = min; b <= max; b++) {
-      if (b >= 0 && b < MAX_BUTTONS && currentButtons[slot][b]) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  private boolean slotHasAxisBeyondDeadzone(int slot) {
-    FlixelGamepadMapping m = slotMappings[slot];
-    if (m == null) {
-      return false;
-    }
-    float dz = deadZoneValue();
-    if (isAxisActive(slot, m.getAxisIndex(FlixelGamepadAxis.LEFT_X), dz)) {
-      return true;
-    }
-    if (isAxisActive(slot, m.getAxisIndex(FlixelGamepadAxis.LEFT_Y), dz)) {
-      return true;
-    }
-    if (isAxisActive(slot, m.getAxisIndex(FlixelGamepadAxis.RIGHT_X), dz)) {
-      return true;
-    }
-    return isAxisActive(slot, m.getAxisIndex(FlixelGamepadAxis.RIGHT_Y), dz);
-  }
-
-  private boolean isAxisActive(int slot, int nativeAxis, float dz) {
-    if (nativeAxis <= FlixelGamepadMapping.UNDEFINED || nativeAxis >= MAX_AXES) {
-      return false;
-    }
-    return Math.abs(axisValues[slot][nativeAxis]) > dz;
-  }
-
-  private boolean slotHasAnalogOrButtonActivity(int slot) {
-    FlixelGamepad g = slotGamepads[slot];
-    if (g == null) {
-      return false;
-    }
-    return slotAnyPhysicalButton(slot, g) || slotHasAxisBeyondDeadzone(slot)
-        || slotHasTriggerActivity(slot);
-  }
-
-  private float getAxisRaw(int gamepadId, @NotNull FlixelGamepadAxis axis) {
-    if (!enabled || gamepadId < 0 || gamepadId >= numActiveGamepads) {
-      return 0f;
-    }
-    // Triggers are surfaced through the per-slot trigger pressure the poll loop maintains, so they
-    // read consistently whether the backend exposes them as axes (desktop) or buttons (web).
-    if (axis == FlixelGamepadAxis.L2) {
-      return triggerL[gamepadId];
-    }
-    if (axis == FlixelGamepadAxis.R2) {
-      return triggerR[gamepadId];
-    }
-    FlixelGamepadMapping m = slotMappings[gamepadId];
-    if (m == null) {
-      return 0f;
-    }
-    int nat = m.getAxisIndex(axis);
-    if (nat < 0 || nat >= MAX_AXES) {
-      return 0f;
-    }
-    return axisValues[gamepadId][nat];
-  }
-
-  /** Mutable payload reused for {@link #deviceConnected}; do not retain past the callback. */
-  public static final class GamepadConnectedEvent {
+  /** Mutable payload reused for {@link #getDeviceConnected()}; do not retain past the callback. */
+  final class GamepadConnectedEvent {
     private int gamepadId;
     private FlixelGamepadModel model;
 
@@ -1141,8 +542,8 @@ public class FlixelGamepadInputManager implements FlixelInputManager {
     }
   }
 
-  /** Mutable payload reused for {@link #deviceDisconnected}; do not retain past the callback. */
-  public static final class GamepadDisconnectedEvent {
+  /** Mutable payload reused for {@link #getDeviceDisconnected()}; do not retain past the callback. */
+  final class GamepadDisconnectedEvent {
     private int gamepadId;
 
     /**

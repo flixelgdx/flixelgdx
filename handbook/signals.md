@@ -160,8 +160,8 @@ Signals show up wherever something can "happen":
 | `sound.onComplete`                      | A sound finishes. See [Audio](audio.md).           |
 | `sprite.animation.onFrameChanged`       | An animation shows a new frame. See [Animation](animation.md). |
 | `sprite.animation.onAnimationFinished`  | A non-looping clip ends.                           |
-| `Flixel.gamepads.deviceConnected`       | A controller is plugged in. See [Input](input.md). |
-| `Flixel.gamepads.deviceDisconnected`    | A controller is unplugged.                         |
+| `Flixel.gamepads.getDeviceConnected()`  | A controller is plugged in. See [Input](input.md). |
+| `Flixel.gamepads.getDeviceDisconnected()` | A controller is unplugged.                         |
 | `Flixel.host.onTextPasted()`            | Text arrives from the clipboard. See [Window and Platform Services](window-and-platform-services.md). |
 
 ## Avoiding leaks

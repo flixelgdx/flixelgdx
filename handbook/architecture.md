@@ -115,6 +115,7 @@ The core managers work the same way until `Flixel.start(...)` creates the real o
 - `Flixel.mouse` starts as `FlixelNoopMouseInputManager`, which reports every button as released and the pointer at
   `(0, 0)`.
 - `Flixel.touches` starts as `FlixelNoopTouchManager`, which never reports a touch.
+- `Flixel.gamepads` starts as `FlixelNoopGamepadInputManager`, which never sees a controller.
 
 ## What each backend installs
 

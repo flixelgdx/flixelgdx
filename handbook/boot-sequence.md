@@ -215,7 +215,7 @@ public class MyGame extends FlixelGame {
     Flixel.boot.afterStart(() -> {
       Flixel.log.addSink(new MyCrashReporterSink());
       Flixel.debug.console.register("unlockAll", args -> Progress.unlockAll());
-      Flixel.gamepads.globalDeadZone = 0.15f;
+      Flixel.gamepads.setGlobalDeadZone(0.15f);
     });
   }
 }

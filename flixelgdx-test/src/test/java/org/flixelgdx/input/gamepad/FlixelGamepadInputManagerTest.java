@@ -47,7 +47,7 @@ class FlixelGamepadInputManagerTest {
   @BeforeEach
   void setUp() {
     provider = new Pads();
-    manager = new FlixelGamepadInputManager();
+    manager = new FlixelDefaultGamepadInputManager();
     manager.setGamepadProvider(provider);
     manager.addMappingResolver(g -> mapping());
     pad = provider.plug(new Pad("Test Pad"));
@@ -66,6 +66,27 @@ class FlixelGamepadInputManagerTest {
     m.registerAxis(FlixelGamepadAxis.L2, 4);
     m.registerAxis(FlixelGamepadAxis.R2, 5);
     return m;
+  }
+
+  @Test
+  void destroyingForgetsEveryGamepad() {
+    assertEquals(1, manager.getNumActiveGamepads());
+    assertTrue(manager.isConnected(0));
+    manager.destroy();
+    assertEquals(0, manager.getNumActiveGamepads());
+    assertFalse(manager.isConnected(0));
+  }
+
+  @Test
+  void theDeadZoneAndEnabledFlagCanBeReadBack() {
+    assertNull(manager.getGlobalDeadZone());
+    manager.setGlobalDeadZone(0.25f);
+    assertEquals(0.25f, manager.getGlobalDeadZone());
+    manager.setGlobalDeadZone(null);
+    assertNull(manager.getGlobalDeadZone());
+    assertTrue(manager.isEnabled());
+    manager.setEnabled(false);
+    assertFalse(manager.isEnabled());
   }
 
   private void frame() {
@@ -139,7 +160,7 @@ class FlixelGamepadInputManagerTest {
     assertTrue(manager.anyMovedYAxis());
     assertTrue(manager.pressed(0, FlixelGamepadButton.ANY), "a moved stick counts as input");
 
-    manager.globalDeadZone = 0.2f;
+    manager.setGlobalDeadZone(0.2f);
     assertEquals(0f, manager.getAxis(0, FlixelGamepadAxis.LEFT_X));
     assertFalse(manager.anyMovedXAxis());
     assertEquals(-0.8f, manager.getAxis(0, FlixelGamepadAxis.RIGHT_Y), 1e-6f);
@@ -202,11 +223,11 @@ class FlixelGamepadInputManagerTest {
   void connectAndDisconnectSignalsFire() {
     AtomicInteger connected = new AtomicInteger(-1);
     AtomicInteger disconnected = new AtomicInteger(-1);
-    manager.deviceConnected.add(e -> {
+    manager.getDeviceConnected().add(e -> {
       connected.set(e.gamepadId());
       assertNotNull(e.model());
     });
-    manager.deviceDisconnected.add(e -> disconnected.set(e.gamepadId()));
+    manager.getDeviceDisconnected().add(e -> disconnected.set(e.gamepadId()));
     provider.plug(new Pad("Second"));
     manager.update();
     assertEquals(1, connected.get());
@@ -286,7 +307,7 @@ class FlixelGamepadInputManagerTest {
   void aDisabledManagerReportsNothing() {
     pad.buttons[0] = true;
     frame();
-    manager.enabled = false;
+    manager.setEnabled(false);
     manager.update();
     assertFalse(manager.pressed(0, FlixelGamepadButton.A));
     assertFalse(manager.anyPressed(FlixelGamepadButton.A));
@@ -320,7 +341,7 @@ class FlixelGamepadInputManagerTest {
 
   @Test
   void withoutResolversEveryPadGetsAnEmptyMapping() {
-    FlixelGamepadInputManager plain = new FlixelGamepadInputManager();
+    FlixelGamepadInputManager plain = new FlixelDefaultGamepadInputManager();
     plain.setGamepadProvider(provider);
     plain.update();
     assertNotNull(plain.mappingAt(0));

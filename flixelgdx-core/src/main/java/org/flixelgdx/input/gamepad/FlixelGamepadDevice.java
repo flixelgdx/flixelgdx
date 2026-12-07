@@ -92,7 +92,7 @@ public final class FlixelGamepadDevice {
    * @return {@code true} when a controller is connected to this slot right now.
    */
   public boolean isConnected() {
-    return manager.isSlotConnected(id);
+    return manager.isConnected(id);
   }
 
   /**
@@ -279,7 +279,7 @@ public final class FlixelGamepadDevice {
    * <p>Analog sticks report a float in {@code [-1, 1]} on each axis. Negative X means left,
    * positive X means right; negative Y means up, positive Y means down (y-down convention,
    * backend-dependent). Any value whose absolute value is at or below the configured dead zone
-   * ({@link FlixelGamepadInputManager#globalDeadZone}) is returned as exactly {@code 0f} to
+   * ({@link FlixelGamepadInputManager#getGlobalDeadZone()}) is returned as exactly {@code 0f} to
    * prevent stick drift from moving things when the controller is untouched:
    *
    * <pre>{@code

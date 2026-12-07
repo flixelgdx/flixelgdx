@@ -159,7 +159,7 @@ Define a `FlixelActionSet` with bindings for both. ([Input Actions](input-action
 `Flixel.touches.setEnabled(true);`
 
 **...read a gamepad stick?**
-`Flixel.gamepads.getAxis(0, FlixelGamepadAxis.LEFT_X)`, with `Flixel.gamepads.globalDeadZone = 0.15f;`
+`Flixel.gamepads.getAxis(0, FlixelGamepadAxis.LEFT_X)`, with `Flixel.gamepads.setGlobalDeadZone(0.15f);`
 
 **...make a controller rumble?**
 `Flixel.gamepads.vibrate(0, 0.3f);`
