@@ -27,6 +27,7 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
+import org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
 import org.flixelgdx.input.mouse.FlixelMouseInputManager;
 import org.junit.jupiter.api.BeforeEach;
@@ -94,7 +95,7 @@ class FlixelInputBlockingTest {
 
   @Test
   void aConsumedClickIsHiddenFromTheGameUntilTheButtonIsReleased() {
-    FlixelMouseInputManager mouse = new FlixelMouseInputManager();
+    FlixelMouseInputManager mouse = new FlixelDefaultMouseInputManager();
     device.buttons[FlixelMouseButton.LEFT] = true;
     mouse.update();
     assertTrue(mouse.justPressed(FlixelMouseButton.LEFT));
@@ -125,7 +126,7 @@ class FlixelInputBlockingTest {
 
   @Test
   void consumingAButtonThatIsNotHeldDoesNothing() {
-    FlixelMouseInputManager mouse = new FlixelMouseInputManager();
+    FlixelMouseInputManager mouse = new FlixelDefaultMouseInputManager();
     mouse.update();
     mouse.consume(FlixelMouseButton.LEFT);
     mouse.endFrame();
@@ -136,7 +137,7 @@ class FlixelInputBlockingTest {
 
   @Test
   void aBlockedButtonAndABlockedWheelStayHiddenUntilUnblocked() {
-    FlixelMouseInputManager mouse = new FlixelMouseInputManager();
+    FlixelMouseInputManager mouse = new FlixelDefaultMouseInputManager();
     mouse.setBlocked(FlixelMouseButton.RIGHT, true);
     mouse.setScrollBlocked(true);
     device.buttons[FlixelMouseButton.RIGHT] = true;
