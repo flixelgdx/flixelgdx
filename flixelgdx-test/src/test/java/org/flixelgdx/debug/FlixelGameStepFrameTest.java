@@ -28,7 +28,7 @@ import org.flixelgdx.FlixelGame;
 import org.flixelgdx.FlixelState;
 import org.flixelgdx.audio.FlixelSoundManager;
 import org.flixelgdx.input.gamepad.FlixelGamepadInputManager;
-import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
+import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseInputManager;
 import org.flixelgdx.input.touch.FlixelTouchManager;
 import org.junit.jupiter.api.AfterEach;
@@ -52,7 +52,7 @@ class FlixelGameStepFrameTest {
     };
     Flixel.game = game;
     Flixel.state = state;
-    Flixel.keys = new FlixelKeyInputManager();
+    Flixel.keys = new FlixelDefaultKeyInputManager();
     Flixel.mouse = new FlixelMouseInputManager();
     Flixel.touches = new FlixelTouchManager();
     Flixel.gamepads = new FlixelGamepadInputManager();

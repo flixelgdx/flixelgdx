@@ -30,7 +30,8 @@ import org.flixelgdx.backend.FlixelBootManager;
 import org.flixelgdx.graphics.FlixelOverlayManager;
 import org.flixelgdx.input.action.FlixelActionSets;
 import org.flixelgdx.input.gamepad.FlixelGamepadInputManager;
-import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
+import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
+import org.flixelgdx.input.keyboard.FlixelNoopKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseInputManager;
 import org.flixelgdx.input.touch.FlixelTouchManager;
 import org.flixelgdx.logging.FlixelDefaultLogger;
@@ -77,7 +78,7 @@ class FlixelBuiltInManagersTest {
 
   @Test
   void everyBuiltInManagerReportsItsOwnOrder() {
-    assertEquals(FlixelManager.ORDER_KEYS, new FlixelKeyInputManager().getOrder());
+    assertEquals(FlixelManager.ORDER_KEYS, new FlixelDefaultKeyInputManager().getOrder());
     assertEquals(FlixelManager.ORDER_MOUSE, new FlixelMouseInputManager().getOrder());
     assertEquals(FlixelManager.ORDER_TOUCHES, new FlixelTouchManager().getOrder());
     assertEquals(FlixelManager.ORDER_GAMEPADS, new FlixelGamepadInputManager().getOrder());
@@ -90,7 +91,7 @@ class FlixelBuiltInManagersTest {
 
   @Test
   void inputKeepsUpdatingWhileTheGameIsPausedButTheGameSystemsStop() {
-    assertFalse(new FlixelKeyInputManager().isPausable());
+    assertFalse(new FlixelDefaultKeyInputManager().isPausable());
     assertFalse(FlixelActionSets.MANAGER.isPausable());
     assertTrue(FlixelTween.getGlobalManager().isPausable());
     assertTrue(FlixelTimer.getGlobalManager().isPausable());
@@ -119,7 +120,7 @@ class FlixelBuiltInManagersTest {
 
   @Test
   void emptyBuiltInFieldsAreSkipped() {
-    Flixel.keys = null;
+    Flixel.keys = FlixelNoopKeyInputManager.INSTANCE;
     Flixel.mouse = null;
     Flixel.touches = null;
     Flixel.gamepads = null;
@@ -136,7 +137,7 @@ class FlixelBuiltInManagersTest {
   @Test
   void aThirdPartyManagerSeesThisFramesInputBeforeTheDebugger() {
     StringBuilder log = new StringBuilder();
-    Flixel.keys = new FlixelKeyInputManager() {
+    Flixel.keys = new FlixelDefaultKeyInputManager() {
       @Override
       public void update() {
         log.append("keys ");

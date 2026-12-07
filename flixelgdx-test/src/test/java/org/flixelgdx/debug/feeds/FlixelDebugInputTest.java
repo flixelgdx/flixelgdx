@@ -34,6 +34,7 @@ import org.flixelgdx.debug.FlixelDebugManager;
 import org.flixelgdx.debug.remote.FlixelDebugProtocol;
 import org.flixelgdx.input.FlixelBaseInputDevice;
 import org.flixelgdx.input.FlixelKeyboardListener;
+import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
@@ -68,7 +69,7 @@ class FlixelDebugInputTest {
     Flixel.log = log;
     device = new TestDevice();
     Flixel.input = device;
-    keys = new FlixelKeyInputManager();
+    keys = new FlixelDefaultKeyInputManager();
     mouse = new FlixelMouseInputManager();
     touches = new FlixelTouchManager();
     Flixel.keys = keys;

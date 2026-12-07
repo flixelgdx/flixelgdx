@@ -47,7 +47,7 @@ class FlixelKeyInputManagerTest {
 
   @BeforeEach
   void setUp() {
-    keys = new FlixelKeyInputManager();
+    keys = new FlixelDefaultKeyInputManager();
   }
 
   private void tap(int key) {
@@ -119,12 +119,22 @@ class FlixelKeyInputManagerTest {
   }
 
   @Test
+  void aNewManagerIsEnabledAndCanBeTurnedBackOn() {
+    assertTrue(keys.isEnabled());
+    keys.setEnabled(false);
+    assertFalse(keys.isEnabled());
+    keys.setEnabled(true);
+    tap(A);
+    assertTrue(keys.pressed(A));
+  }
+
+  @Test
   void aDisabledManagerReportsNothing() {
     tap(A);
     keys.endFrame();
     keys.keyUp(A);
     tap(B);
-    keys.enabled = false;
+    keys.setEnabled(false);
     assertFalse(keys.pressed(B));
     assertFalse(keys.justPressed(B));
     assertFalse(keys.justReleased(A));
