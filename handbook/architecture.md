@@ -112,6 +112,8 @@ two benefits:
 The core managers work the same way until `Flixel.start(...)` creates the real ones:
 
 - `Flixel.keys` starts as `FlixelNoopKeyInputManager`, which reports every key as released.
+- `Flixel.mouse` starts as `FlixelNoopMouseInputManager`, which reports every button as released and the pointer at
+  `(0, 0)`.
 
 ## What each backend installs
 

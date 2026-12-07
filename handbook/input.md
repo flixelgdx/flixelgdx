@@ -138,12 +138,12 @@ not allow this, so the calls do nothing there; check `supportsSetPosition()` fir
 
 ### Changing the cursor
 
-`Flixel.mouse.icons` changes the operating system's cursor:
+`Flixel.mouse.getIcons()` changes the operating system's cursor:
 
 ```java
-Flixel.mouse.icons.setCursor(FlixelMouseCursor.HAND);   // Hovering a button.
-Flixel.mouse.icons.setCursor(FlixelMouseCursor.IBEAM);  // Hovering a text field.
-Flixel.mouse.icons.resetCursor();                       // Back to the arrow.
+Flixel.mouse.getIcons().setCursor(FlixelMouseCursor.HAND);  // Hovering a button.
+Flixel.mouse.getIcons().setCursor(FlixelMouseCursor.IBEAM); // Hovering a text field.
+Flixel.mouse.getIcons().resetCursor();                      // Back to the arrow.
 ```
 
 The presets are `ARROW`, `IBEAM`, `WAIT`, `CROSSHAIR`, `HAND`, `GRAB`, `GRABBING`, `HORIZONTAL_RESIZE`,
@@ -157,9 +157,9 @@ You can give any preset your own image with `setCustomCursor(...)`. The preset s
 FlixelFile pointer = Flixel.files.internal("images/pointer.png");
 FlixelFile caret = Flixel.files.internal("images/caret.png");
 
-Flixel.mouse.icons.setCustomCursor(FlixelMouseCursor.ARROW, pointer);       // Hotspot at the top-left.
-Flixel.mouse.icons.setCustomCursor(FlixelMouseCursor.IBEAM, caret, 4, 8);  // Hotspot at (4, 8).
-Flixel.mouse.icons.clearCustomCursor(FlixelMouseCursor.IBEAM);             // Back to the system caret.
+Flixel.mouse.getIcons().setCustomCursor(FlixelMouseCursor.ARROW, pointer);      // Hotspot at the top-left.
+Flixel.mouse.getIcons().setCustomCursor(FlixelMouseCursor.IBEAM, caret, 4, 8); // Hotspot at (4, 8).
+Flixel.mouse.getIcons().clearCustomCursor(FlixelMouseCursor.IBEAM);            // Back to the system caret.
 ```
 
 If you already loaded the image as a `FlixelGraphic`, you can pass that instead of a file; the cursor is built from the
