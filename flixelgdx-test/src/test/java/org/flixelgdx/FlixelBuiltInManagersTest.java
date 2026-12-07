@@ -25,7 +25,8 @@ package org.flixelgdx;
 
 import org.flixelgdx.asset.FlixelBaseAssetManager;
 import org.flixelgdx.asset.FlixelNoopAssetManager;
-import org.flixelgdx.audio.FlixelSoundManager;
+import org.flixelgdx.audio.FlixelDefaultSoundManager;
+import org.flixelgdx.audio.FlixelNoopSoundManager;
 import org.flixelgdx.backend.FlixelBootManager;
 import org.flixelgdx.graphics.FlixelOverlayManager;
 import org.flixelgdx.input.action.FlixelActionSets;
@@ -89,7 +90,8 @@ class FlixelBuiltInManagersTest {
     assertEquals(FlixelManager.ORDER_FONTS, FlixelFontRegistry.MANAGER.getOrder());
     assertEquals(FlixelManager.ORDER_TWEENS, FlixelTween.getGlobalManager().getOrder());
     assertEquals(FlixelManager.ORDER_TIMERS, FlixelTimer.getGlobalManager().getOrder());
-    assertEquals(FlixelManager.ORDER_SOUND, new FlixelSoundManager(FlixelSoundManager.defaultFactory).getOrder());
+    assertEquals(FlixelManager.ORDER_SOUND,
+        new FlixelDefaultSoundManager(FlixelDefaultSoundManager.defaultFactory).getOrder());
   }
 
   @Test
@@ -98,7 +100,7 @@ class FlixelBuiltInManagersTest {
     assertFalse(FlixelActionSets.MANAGER.isPausable());
     assertTrue(FlixelTween.getGlobalManager().isPausable());
     assertTrue(FlixelTimer.getGlobalManager().isPausable());
-    assertTrue(new FlixelSoundManager(FlixelSoundManager.defaultFactory).isPausable());
+    assertTrue(new FlixelDefaultSoundManager(FlixelDefaultSoundManager.defaultFactory).isPausable());
   }
 
   @Test
@@ -127,7 +129,7 @@ class FlixelBuiltInManagersTest {
     Flixel.mouse = FlixelNoopMouseInputManager.INSTANCE;
     Flixel.touches = FlixelNoopTouchManager.INSTANCE;
     Flixel.gamepads = FlixelNoopGamepadInputManager.INSTANCE;
-    Flixel.sound = null;
+    Flixel.sound = FlixelNoopSoundManager.INSTANCE;
     Flixel.debug = null;
     assertDoesNotThrow(() -> {
       Flixel.managers.preUpdate(0f, false);
@@ -158,7 +160,7 @@ class FlixelBuiltInManagersTest {
     };
     Flixel.boot = new FlixelBootManager();
     Flixel.boot.markInitialized();
-    Flixel.sound = new FlixelSoundManager(FlixelSoundManager.defaultFactory);
+    Flixel.sound = new FlixelDefaultSoundManager(FlixelDefaultSoundManager.defaultFactory);
     recorder = new FlixelManagersTest.Recorder("m", 0, new StringBuilder());
     Flixel.managers.add(recorder);
     Flixel.switchState(TestState::new, false, true, false);
@@ -212,12 +214,12 @@ class FlixelBuiltInManagersTest {
     assertEquals(0, FlixelFontRegistry.getRegisteredIds().getSize());
   }
 
-  private static final class CountingSound extends FlixelSoundManager {
+  private static final class CountingSound extends FlixelDefaultSoundManager {
 
     int updates;
 
     CountingSound() {
-      super(FlixelSoundManager.defaultFactory);
+      super(FlixelDefaultSoundManager.defaultFactory);
     }
 
     @Override

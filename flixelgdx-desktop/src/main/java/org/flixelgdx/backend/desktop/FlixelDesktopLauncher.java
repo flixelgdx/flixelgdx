@@ -26,7 +26,7 @@ package org.flixelgdx.backend.desktop;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelConfig;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.audio.FlixelSoundManager;
+import org.flixelgdx.audio.FlixelDefaultSoundManager;
 import org.flixelgdx.backend.FlixelGameRunner;
 import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.flixelgdx.backend.desktop.asset.FlixelDesktopAssetManager;
@@ -240,7 +240,7 @@ public final class FlixelDesktopLauncher {
     Flixel.graphics = graphics;
     FlixelSave.defaultHandler = new FlixelDesktopSaveHandler();
     FlixelMiniAudio.setLoader(new FlixelDesktopMiniAudioLoader());
-    FlixelSoundManager.defaultFactory = FlixelMiniAudioFactory.create();
+    FlixelDefaultSoundManager.defaultFactory = FlixelMiniAudioFactory.create();
     FlixelGameRunner runner = new FlixelDesktopRunner(window, input, graphics, gamepads,
         iconManager, host, width, height, icons);
 

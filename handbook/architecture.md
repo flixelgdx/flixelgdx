@@ -86,7 +86,7 @@ like the standard socket in a wall. These are the main seams:
 | `FlixelInputDevice`                     | `Flixel.input`                              | Raw keyboard, mouse, and touch events.               |
 | `FlixelGamepadProvider`                 | `Flixel.gamepads.setGamepadProvider(...)`   | Controller hardware.                                 |
 | `FlixelMouseIconManager`                | `Flixel.mouse.setMouseIconManager(...)`     | The system cursor.                                   |
-| `FlixelSoundFactory`                    | `FlixelSoundManager.defaultFactory`         | The audio engine.                                    |
+| `FlixelSoundFactory`                    | `FlixelDefaultSoundManager.defaultFactory`  | The audio engine.                                    |
 | `FlixelFiles`                           | `Flixel.files`                              | File roots and reading.                              |
 | `FlixelAssetManager`                    | `Flixel.assets`                             | Loading and caching (threaded where possible).       |
 | `FlixelSaveHandler`                     | `FlixelSave.defaultHandler`                 | Where saves are stored.                              |
@@ -116,6 +116,7 @@ The core managers work the same way until `Flixel.start(...)` creates the real o
   `(0, 0)`.
 - `Flixel.touches` starts as `FlixelNoopTouchManager`, which never reports a touch.
 - `Flixel.gamepads` starts as `FlixelNoopGamepadInputManager`, which never sees a controller.
+- `Flixel.sound` starts as `FlixelNoopSoundManager`, which plays nothing but still returns silent sounds.
 
 ## What each backend installs
 

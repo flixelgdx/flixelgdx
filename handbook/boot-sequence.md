@@ -75,7 +75,7 @@ desktop, `FlixelDesktopLauncher.launch(game)`:
    WebGPU graphics manager (with an image decoder, needed early for window icons), the gamepad provider, and the
    cursor manager.
 6. **Assigns them to the seams:** `Flixel.alert`, `window`, `host`, `files`, `input`, `graphics`, `assets`,
-   `FlixelSave.defaultHandler`, `FlixelSoundManager.defaultFactory`, and the font rasterizer.
+   `FlixelSave.defaultHandler`, `FlixelDefaultSoundManager.defaultFactory`, and the font rasterizer.
 7. **Registers an after-start callback** that hands the gamepad provider and cursor manager to the input managers,
    because those managers do not exist until the next step.
 8. **Sets the runtime mode**, and in debug mode installs the debugger connection.

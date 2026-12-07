@@ -58,7 +58,7 @@ Flixel.sound.playMusic(Flixel.files.internal("music/theme.ogg"));            // 
 Flixel.sound.playMusic(Flixel.files.internal("music/boss.ogg"), 0.8f);       // Loops, 80% volume.
 Flixel.sound.playMusic(Flixel.files.internal("music/jingle.ogg"), 1f, false); // Plays once.
 
-Flixel.sound.music.fadeOut(1f); // The current track is always on Flixel.sound.music.
+Flixel.sound.getMusic().fadeOut(1f); // getMusic() always returns the current track.
 ```
 
 ## Controlling a sound

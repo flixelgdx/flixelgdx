@@ -137,10 +137,12 @@ The order is read once, when the manager is added. The full table of built-in or
 ### Replacing a built-in manager
 
 The built-in managers live in fields such as `Flixel.sound`, and the registry reads the field every time a hook runs.
-To swap one, assign the field (usually in an `afterStart(...)` callback); the new object gets every hook from then on:
+To swap one, assign the field (usually in an `afterStart(...)` callback); the new object gets every hook from then on.
+`Flixel.sound` is typed as the `FlixelSoundManager` interface, so extend `FlixelDefaultSoundManager` or implement the
+interface:
 
 ```java
-Flixel.boot.afterStart(() -> Flixel.sound = new MySoundManager(FlixelSoundManager.defaultFactory));
+Flixel.boot.afterStart(() -> Flixel.sound = new MySoundManager(FlixelDefaultSoundManager.defaultFactory));
 ```
 
 Do the same for your own replaceable singletons with `Flixel.managers.add(() -> MyLibrary.instance, order)`, which
@@ -233,7 +235,7 @@ Flixel.boot.beforeStart(() -> {
 Wrapping the platform's implementation (instead of writing everything from scratch) is usually the right move: your
 class adds one behavior and passes everything else through. Services you might replace or wrap this way include
 `Flixel.files`, `Flixel.alert` (a styled in-game error screen instead of a native box), `Flixel.profiler` (send
-sections to your own profiler), and `FlixelSoundManager.defaultFactory`.
+sections to your own profiler), and `FlixelDefaultSoundManager.defaultFactory`.
 
 ## Gamepad mappings and custom bindings
 
@@ -324,7 +326,7 @@ A backend is a launcher plus implementations of the seams. The shape is always t
 1. Install logging first (`Flixel.log.setConsoleSink(...)`, a site resolver, and optionally a file sink).
 2. Create and assign the platform services: `Flixel.window`, `Flixel.graphics`, `Flixel.input`, `Flixel.files`,
    `Flixel.assets`, `Flixel.host`, `Flixel.alert`, `Flixel.runtime`, `FlixelSave.defaultHandler`,
-   `FlixelSoundManager.defaultFactory`, and the font rasterizer. Anything you skip stays a safe no-op. Your runtime
+   `FlixelDefaultSoundManager.defaultFactory`, and the font rasterizer. Anything you skip stays a safe no-op. Your runtime
    device should keep a `FlixelMainThreadQueue` for `queueMainThread(...)` and `runMainThreadTasks()`.
 3. Register an `afterStart` callback for pieces that attach to core managers (gamepad provider, cursor manager).
 4. Set the runtime mode, and install a `FlixelDebugTransport` if the platform can reach the debugger app.

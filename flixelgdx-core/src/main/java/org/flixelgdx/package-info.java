@@ -990,7 +990,7 @@
  * Flixel.sound.playMusic(Flixel.files.internal("music/theme.ogg"), 0.8f, true);
  *
  * // Fade the music out over one second.
- * Flixel.sound.music.fadeOut(1f);
+ * Flixel.sound.getMusic().fadeOut(1f);
  *
  * // Overall volume for everything.
  * Flixel.sound.setMasterVolume(0.7f);
