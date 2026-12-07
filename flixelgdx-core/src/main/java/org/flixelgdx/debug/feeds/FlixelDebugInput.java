@@ -486,8 +486,7 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
   }
 
   private static boolean isAppLive() {
-    FlixelDebugManager debug = Flixel.debug;
-    FlixelDebugAgent agent = debug != null ? debug.getAgent() : null;
+    FlixelDebugAgent agent = Flixel.debug.getAgent();
     return agent != null && agent.isLive();
   }
 

@@ -29,7 +29,6 @@ import org.flixelgdx.FlixelObject;
 import org.flixelgdx.FlixelSprite;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelObjectIntMap;
-import org.flixelgdx.debug.FlixelDebugManager;
 import org.flixelgdx.debug.FlixelDebugNode;
 import org.flixelgdx.debug.FlixelDebugNodes;
 import org.flixelgdx.debug.FlixelDebugObjectIds;
@@ -547,8 +546,7 @@ public class FlixelDebugViewport extends FlixelDebugFeedBase {
   }
 
   private static boolean isAppLive() {
-    FlixelDebugManager debug = Flixel.debug;
-    FlixelDebugAgent agent = debug != null ? debug.getAgent() : null;
+    FlixelDebugAgent agent = Flixel.debug.getAgent();
     return agent != null && agent.isLive();
   }
 
