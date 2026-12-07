@@ -113,7 +113,7 @@ public interface FlixelDigitalBinding {
    * @return Binding that fires while the given pointer is in contact with the screen.
    */
   static FlixelDigitalBinding touch(int pointer) {
-    return () -> Flixel.touches != null && Flixel.touches.enabled && Flixel.touches.pressed(pointer);
+    return () -> Flixel.touches.isEnabled() && Flixel.touches.pressed(pointer);
   }
 
   /**
@@ -134,7 +134,7 @@ public interface FlixelDigitalBinding {
    */
   static FlixelDigitalBinding touchRegion(float normX, float normY, float normW, float normH) {
     return () -> {
-      if (Flixel.touches == null || !Flixel.touches.enabled) {
+      if (!Flixel.touches.isEnabled()) {
         return false;
       }
       int bw = Flixel.graphics.getBackBufferWidth();
@@ -145,8 +145,9 @@ public interface FlixelDigitalBinding {
       float fx = 1f / bw;
       float fy = 1f / bh;
       int max = Flixel.touches.getMaxPointers();
+      FlixelTouch[] list = Flixel.touches.getList();
       for (int p = 0; p < max; p++) {
-        FlixelTouch t = Flixel.touches.list[p];
+        FlixelTouch t = list[p];
         if (!t.pressed()) {
           continue;
         }
@@ -182,12 +183,13 @@ public interface FlixelDigitalBinding {
    */
   static FlixelDigitalBinding touchRegionWorld(float x, float y, float w, float h) {
     return () -> {
-      if (Flixel.touches == null || !Flixel.touches.enabled) {
+      if (!Flixel.touches.isEnabled()) {
         return false;
       }
       int max = Flixel.touches.getMaxPointers();
+      FlixelTouch[] list = Flixel.touches.getList();
       for (int p = 0; p < max; p++) {
-        FlixelTouch t = Flixel.touches.list[p];
+        FlixelTouch t = list[p];
         if (!t.pressed()) {
           continue;
         }

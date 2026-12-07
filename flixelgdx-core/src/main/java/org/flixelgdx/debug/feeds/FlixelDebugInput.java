@@ -80,7 +80,7 @@ import org.jetbrains.annotations.NotNull;
  * where it was put until the real mouse moves or the app disconnects. {@link #click(int, int)} clicks the middle of
  * an object's viewport box, which is the simplest way to press a button.
  *
- * <p>If touch input is enabled ({@code Flixel.touches.enabled}), a pointer that presses the left button also
+ * <p>If touch input is enabled ({@code Flixel.touches.isEnabled()}), a pointer that presses the left button also
  * starts touch pointer 0, so touch-driven games react to it.
  *
  * <p>Example:
@@ -323,7 +323,7 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
     FlixelMouseInputManager mouse = Flixel.mouse;
     mouse.releaseInjected();
     FlixelTouchManager touches = Flixel.touches;
-    if (touches != null && touches.isInjected(0)) {
+    if (touches.isInjected(0)) {
       touches.injectTouchReleased(0, pointerX, pointerY);
     }
   }
@@ -432,7 +432,7 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
     FlixelMouseInputManager mouse = Flixel.mouse;
     mouse.injectPosition(x, y);
     FlixelTouchManager touches = Flixel.touches;
-    if (touches != null && touches.isInjected(0)) {
+    if (touches.isInjected(0)) {
       touches.injectTouchDragged(0, x, y);
     }
   }
@@ -441,10 +441,10 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
     FlixelMouseInputManager mouse = Flixel.mouse;
     mouse.injectButton(button, down);
     FlixelTouchManager touches = Flixel.touches;
-    if (touches == null || button != FlixelMouseButton.LEFT) {
+    if (button != FlixelMouseButton.LEFT) {
       return;
     }
-    if (down && touches.enabled) {
+    if (down && touches.isEnabled()) {
       touches.injectTouched(0, pointerX, pointerY);
     } else if (!down && touches.isInjected(0)) {
       touches.injectTouchReleased(0, pointerX, pointerY);
@@ -479,7 +479,7 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
     int flags = FlixelDebugProtocol.INPUT_FLAG_KEYS | FlixelDebugProtocol.INPUT_FLAG_POINTER
         | FlixelDebugProtocol.INPUT_FLAG_SCROLL | FlixelDebugProtocol.INPUT_FLAG_TEXT;
     FlixelTouchManager touches = Flixel.touches;
-    if (touches != null && touches.enabled) {
+    if (touches.isEnabled()) {
       flags |= FlixelDebugProtocol.INPUT_FLAG_TOUCH;
     }
     return flags;

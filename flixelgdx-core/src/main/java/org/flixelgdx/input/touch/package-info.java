@@ -5,8 +5,12 @@
  * <h2>Key types</h2>
  *
  * <ul>
- *   <li>{@link org.flixelgdx.input.touch.FlixelTouchManager FlixelTouchManager}: the manager,
- *       accessible via {@link org.flixelgdx.Flixel#touches Flixel.touches}.</li>
+ *   <li>{@link org.flixelgdx.input.touch.FlixelTouchManager FlixelTouchManager}: the manager
+ *       interface, accessible via {@link org.flixelgdx.Flixel#touches Flixel.touches}.</li>
+ *   <li>{@link org.flixelgdx.input.touch.FlixelDefaultTouchManager FlixelDefaultTouchManager}: the
+ *       implementation installed when the game starts.</li>
+ *   <li>{@link org.flixelgdx.input.touch.FlixelNoopTouchManager FlixelNoopTouchManager}: the safe
+ *       stand-in that {@code Flixel.touches} holds before the game starts, which never reports a touch.</li>
  *   <li>{@link org.flixelgdx.input.touch.FlixelTouch FlixelTouch} - a snapshot of one finger's
  *       position and edge state for the current frame. Instances are pre-allocated by the manager;
  *       do not create them yourself.</li>
@@ -14,25 +18,25 @@
  *
  * <h2>Enabling touch input</h2>
  *
- * <p>{@link org.flixelgdx.input.touch.FlixelTouchManager#enabled FlixelTouchManager.enabled}
+ * <p>{@link org.flixelgdx.input.touch.FlixelTouchManager#isEnabled() Flixel.touches.isEnabled()}
  * starts as {@code false}. Mobile backend launchers enable it automatically when a game is
  * compiled for Android or iOS. On desktop or web, set it manually if your game supports a
  * touchscreen monitor:
  *
  * <pre>{@code
- * Flixel.touches.enabled = true;
+ * Flixel.touches.setEnabled(true);
  * }</pre>
  *
  * <h2>Reading per-finger state</h2>
  *
- * <p>The manager tracks fingers in the pre-allocated
- * {@link org.flixelgdx.input.touch.FlixelTouchManager#list list} array. Slot {@code list[0]}
+ * <p>The manager tracks fingers in the pre-allocated array that
+ * {@link org.flixelgdx.input.touch.FlixelTouchManager#getList() getList()} returns. Slot {@code 0}
  * always corresponds to pointer index 0 (the first finger to touch the screen in the current
- * gesture), slot {@code list[1]} to index 1, and so on. Reading the public fields directly is the
+ * gesture), slot {@code 1} to index 1, and so on. Reading the public fields directly is the
  * fastest way to access state:
  *
  * <pre>{@code
- * FlixelTouch first = Flixel.touches.list[0];
+ * FlixelTouch first = Flixel.touches.getList()[0];
  *
  * if (first.justPressed()) {
  *   spawnEffect(first.worldX, first.worldY);
