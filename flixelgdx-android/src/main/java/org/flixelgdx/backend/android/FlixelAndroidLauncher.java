@@ -215,7 +215,7 @@ public final class FlixelAndroidLauncher {
     }
 
     Flixel.boot.afterStart(() -> {
-      Flixel.touches.enabled = true;
+      Flixel.touches.setEnabled(true);
       Flixel.gamepads.setGamepadProvider(gamepadProvider);
       Flixel.gamepads.addMappingResolver(gamepadProvider);
       gamepadProvider.start();

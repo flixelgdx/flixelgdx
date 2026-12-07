@@ -26,31 +26,34 @@ package org.flixelgdx.input.touch;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.input.FlixelBaseInputDevice;
+import org.flixelgdx.backend.FlixelGameRunner;
 import org.flixelgdx.input.FlixelInputManager;
 import org.flixelgdx.input.FlixelTouchListener;
-import org.flixelgdx.math.FlixelVector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Multitouch input manager whose state is driven by {@link FlixelTouchListener} callbacks.
+ * Multitouch input manager, reached through {@link Flixel#touches Flixel.touches}.
  *
- * <p>Access via {@link Flixel#touches} after the framework is
- * initialized. The manager tracks up to {@link #getMaxPointers()} simultaneous fingers in the
- * {@link #list} array. Each slot is a reused {@link FlixelTouch} instance; slot {@code 0} always
+ * <p>Until {@link Flixel#start(FlixelGame, FlixelGameRunner)} runs, {@code Flixel.touches} holds
+ * {@link FlixelNoopTouchManager}, which never reports a touch, so reading it early never crashes.
+ * Starting the game replaces it with a {@link FlixelDefaultTouchManager}, whose state is driven by
+ * {@link FlixelTouchListener} callbacks.
+ *
+ * <p>The manager tracks up to {@link #getMaxPointers()} simultaneous fingers in the array that
+ * {@link #getList()} returns. Each slot is a reused {@link FlixelTouch} instance; slot {@code 0} always
  * corresponds to pointer index {@code 0} (the first finger), slot {@code 1} to index {@code 1},
  * and so on.
  *
  * <pre>{@code
  * // Check the first finger each frame.
- * if (Flixel.touches.list[0].justPressed()) {
- *   spawnEffect(Flixel.touches.list[0].worldX, Flixel.touches.list[0].worldY);
+ * if (Flixel.touches.getList()[0].justPressed()) {
+ *   spawnEffect(Flixel.touches.getList()[0].worldX, Flixel.touches.getList()[0].worldY);
  * }
  *
  * // React to any active touch.
  * if (Flixel.touches.anyPressed()) {
- *   player.move(Flixel.touches.list[0].worldX, Flixel.touches.list[0].worldY);
+ *   player.move(Flixel.touches.getList()[0].worldX, Flixel.touches.getList()[0].worldY);
  * }
  *
  * // Detect a tap on a sprite using world coordinates.
@@ -87,100 +90,20 @@ import org.jetbrains.annotations.Nullable;
  * virtually all Android hardware. Call {@link #setMaxPointers(int)} to raise or lower the limit;
  * existing live touch state is preserved for pointers that fall within the new size.
  */
-public class FlixelTouchManager implements FlixelInputManager, FlixelTouchListener {
+public interface FlixelTouchManager extends FlixelInputManager, FlixelTouchListener {
 
   /** Default maximum number of simultaneous touch pointers tracked. */
-  public static final int DEFAULT_MAX_POINTERS = 10;
-
-  /**
-   * Per-pointer state array. Read {@link FlixelTouch} instances directly for zero-overhead access.
-   * Do not reassign this field from outside the manager; use {@link #setMaxPointers(int)} instead.
-   *
-   * <p>Every slot is always a non-null {@link FlixelTouch}. Check {@link FlixelTouch#pressed()}
-   * to determine whether a slot represents an active finger.
-   */
-  public FlixelTouch[] list;
-
-  @Nullable
-  private FlixelCamera worldCamera;
-
-  private final FlixelVector tmpUnproject = new FlixelVector();
-
-  private int maxPointers;
-
-  /**
-   * When {@code false}, all queries return inactive state.
-   *
-   * <p>Note that this is typically {@code false} by default, although mobile backends will
-   * automatically enable the touch manager when a game is compiled for mobile platforms.
-   */
-  public boolean enabled = false;
-
-  /** Creates a new touch manager supporting {@link #DEFAULT_MAX_POINTERS} simultaneous pointers. */
-  public FlixelTouchManager() {
-    this(DEFAULT_MAX_POINTERS);
-  }
-
-  /**
-   * Creates a new touch manager supporting up to {@code maxPointers} simultaneous pointers.
-   *
-   * @param maxPointers The maximum number of simultaneous touch pointers to track.
-   */
-  public FlixelTouchManager(int maxPointers) {
-    this.maxPointers = maxPointers;
-    list = new FlixelTouch[maxPointers];
-    for (int i = 0; i < maxPointers; i++) {
-      FlixelTouch t = new FlixelTouch();
-      t.pointer = i;
-      list[i] = t;
-    }
-  }
+  int DEFAULT_MAX_POINTERS = 10;
 
   @Override
-  public void touched(int pointer, int x, int y) {
-    if (pointer >= list.length) {
-      return;
-    }
-    FlixelTouch t = list[pointer];
-    t.screenX = x;
-    t.screenY = y;
-    t.pressed = true;
-    t.justPressed = true;
+  default int getOrder() {
+    return ORDER_TOUCHES;
   }
 
+  @NotNull
   @Override
-  public void touchReleased(int pointer, int x, int y) {
-    if (pointer >= list.length) {
-      return;
-    }
-    FlixelTouch t = list[pointer];
-    t.screenX = x;
-    t.screenY = y;
-    t.pressed = false;
-    t.justReleased = true;
-    t.dragging = false;
-  }
-
-  @Override
-  public void touchDragged(int pointer, int x, int y) {
-    if (pointer >= list.length) {
-      return;
-    }
-    FlixelTouch t = list[pointer];
-    t.screenX = x;
-    t.screenY = y;
-    t.dragging = true;
-  }
-
-  @Override
-  public void touchCancelled(int pointer, int x, int y) {
-    if (pointer >= list.length) {
-      return;
-    }
-    FlixelTouch t = list[pointer];
-    t.pressed = false;
-    t.justCancelled = true;
-    t.dragging = false;
+  default String getName() {
+    return "flixel.touches";
   }
 
   /**
@@ -193,16 +116,7 @@ public class FlixelTouchManager implements FlixelInputManager, FlixelTouchListen
    * @param x The horizontal position in window pixels.
    * @param y The vertical position in window pixels.
    */
-  public void injectTouched(int pointer, int x, int y) {
-    if (pointer < 0 || pointer >= list.length) {
-      return;
-    }
-    list[pointer].injected = true;
-    touched(pointer, x, y);
-    if (Flixel.input instanceof FlixelBaseInputDevice device) {
-      device.injectTouched(pointer, x, y);
-    }
-  }
+  void injectTouched(int pointer, int x, int y);
 
   /**
    * Moves an injected touch.
@@ -212,15 +126,7 @@ public class FlixelTouchManager implements FlixelInputManager, FlixelTouchListen
    * @param y The vertical position in window pixels.
    * @see #injectTouched(int, int, int)
    */
-  public void injectTouchDragged(int pointer, int x, int y) {
-    if (pointer < 0 || pointer >= list.length) {
-      return;
-    }
-    touchDragged(pointer, x, y);
-    if (Flixel.input instanceof FlixelBaseInputDevice device) {
-      device.injectTouchDragged(pointer, x, y);
-    }
-  }
+  void injectTouchDragged(int pointer, int x, int y);
 
   /**
    * Ends an injected touch, so the game sees the finger lift.
@@ -230,162 +136,7 @@ public class FlixelTouchManager implements FlixelInputManager, FlixelTouchListen
    * @param y The vertical position in window pixels.
    * @see #injectTouched(int, int, int)
    */
-  public void injectTouchReleased(int pointer, int x, int y) {
-    if (pointer < 0 || pointer >= list.length) {
-      return;
-    }
-    list[pointer].injected = false;
-    touchReleased(pointer, x, y);
-    if (Flixel.input instanceof FlixelBaseInputDevice device) {
-      device.injectTouchReleased(pointer, x, y);
-    }
-  }
-
-  /**
-   * Returns whether a tool holds a touch down through {@link #injectTouched(int, int, int)}.
-   *
-   * @param pointer The finger index.
-   * @return {@code true} while the injected touch has not been released.
-   */
-  public boolean isInjected(int pointer) {
-    return pointer >= 0 && pointer < list.length && list[pointer].injected;
-  }
-
-  /**
-   * Resizes the pointer limit and reallocates {@link #list}. Existing {@link FlixelTouch} objects
-   * are preserved for indices that fall within the new size; new slots beyond the old size receive
-   * fresh instances. Reducing the limit discards state for pointers above the new ceiling.
-   *
-   * @param n New maximum pointer count (must be positive).
-   */
-  public void setMaxPointers(int n) {
-    if (n <= 0) {
-      throw new IllegalArgumentException("Max pointers must be greater than zero.");
-    }
-    if (n == maxPointers) {
-      return;
-    }
-    FlixelTouch[] newList = new FlixelTouch[n];
-    int keep = Math.min(maxPointers, n);
-    System.arraycopy(list, 0, newList, 0, keep);
-    for (int i = keep; i < n; i++) {
-      FlixelTouch t = new FlixelTouch();
-      t.pointer = i;
-      newList[i] = t;
-    }
-    list = newList;
-    maxPointers = n;
-  }
-
-  /**
-   * Returns the current maximum number of tracked pointers.
-   *
-   * @return The maximum number of simultaneous touch pointers tracked.
-   */
-  public int getMaxPointers() {
-    return maxPointers;
-  }
-
-  /**
-   * Refreshes screen and world coordinates for all active pointers. Called once per frame by
-   * {@code FlixelGame.update()} before game logic runs.
-   */
-  @Override
-  public int getOrder() {
-    return ORDER_TOUCHES;
-  }
-
-  @NotNull
-  @Override
-  public String getName() {
-    return "flixel.touches";
-  }
-
-  /** Starts listening to the touch screen of {@link Flixel#input}. */
-  @Override
-  public void create() {
-    Flixel.input.addTouchListener(this);
-  }
-
-  @Override
-  public void update() {
-    if (!enabled) {
-      return;
-    }
-    FlixelCamera cam = worldCamera != null ? worldCamera : safeGetDefaultCamera();
-    for (int p = 0; p < maxPointers; p++) {
-      FlixelTouch t = list[p];
-      if (!t.pressed) {
-        continue;
-      }
-      if (!t.injected) {
-        t.screenX = Flixel.input.getX(p);
-        t.screenY = Flixel.input.getY(p);
-      }
-      if (cam != null) {
-        tmpUnproject.set(t.screenX, t.screenY);
-        cam.unproject(tmpUnproject);
-        t.worldX = tmpUnproject.x;
-        t.worldY = tmpUnproject.y;
-      } else {
-        t.worldX = t.screenX;
-        t.worldY = t.screenY;
-      }
-    }
-  }
-
-  /**
-   * Clears per-frame edge flags ({@link FlixelTouch#justPressed()},
-   * {@link FlixelTouch#justReleased()}, {@link FlixelTouch#justCancelled()}) for all pointers.
-   * Called once per frame by {@link FlixelGame#endFrame()} after game logic and drawing finish.
-   */
-  @Override
-  public void endFrame() {
-    for (int p = 0; p < maxPointers; p++) {
-      FlixelTouch t = list[p];
-      t.justPressed = false;
-      t.justReleased = false;
-      t.justCancelled = false;
-    }
-  }
-
-  /** Resets all pointer state to inactive without changing the pointer limit or camera. */
-  @Override
-  public void reset() {
-    for (int p = 0; p < maxPointers; p++) {
-      FlixelTouch t = list[p];
-      t.pressed = false;
-      t.injected = false;
-      t.justPressed = false;
-      t.justReleased = false;
-      t.dragging = false;
-      t.justCancelled = false;
-      t.screenX = 0;
-      t.screenY = 0;
-      t.worldX = 0f;
-      t.worldY = 0f;
-    }
-  }
-
-  /**
-   * Sets the camera used to unproject screen coordinates to world coordinates in {@link #update()}.
-   * Pass {@code null} to fall back to the first camera in {@link Flixel#cameras}.
-   *
-   * @param camera Camera to use for unprojection, or {@code null} for the default.
-   */
-  public void setWorldCamera(@Nullable FlixelCamera camera) {
-    this.worldCamera = camera;
-  }
-
-  /**
-   * Returns the camera used for world coordinate unprojection, or {@code null} if using default.
-   *
-   * @return The camera used for world coordinate unprojection, or {@code null} for the default.
-   */
-  @Nullable
-  public FlixelCamera getWorldCamera() {
-    return worldCamera;
-  }
+  void injectTouchReleased(int pointer, int x, int y);
 
   /**
    * Returns {@code true} while the given pointer index is currently in contact with the screen.
@@ -393,9 +144,7 @@ public class FlixelTouchManager implements FlixelInputManager, FlixelTouchListen
    * @param pointer Zero-based pointer index.
    * @return {@code true} if the pointer is pressed and input is enabled.
    */
-  public boolean pressed(int pointer) {
-    return enabled && pointer >= 0 && pointer < maxPointers && list[pointer].pressed;
-  }
+  boolean pressed(int pointer);
 
   /**
    * Returns {@code true} on the single frame the given pointer first touched the screen.
@@ -403,9 +152,7 @@ public class FlixelTouchManager implements FlixelInputManager, FlixelTouchListen
    * @param pointer Zero-based pointer index.
    * @return {@code true} if the pointer was just pressed and input is enabled.
    */
-  public boolean justPressed(int pointer) {
-    return enabled && pointer >= 0 && pointer < maxPointers && list[pointer].justPressed;
-  }
+  boolean justPressed(int pointer);
 
   /**
    * Returns {@code true} on the single frame the given pointer lifted off the screen.
@@ -413,26 +160,14 @@ public class FlixelTouchManager implements FlixelInputManager, FlixelTouchListen
    * @param pointer Zero-based pointer index.
    * @return {@code true} if the pointer was just released and input is enabled.
    */
-  public boolean justReleased(int pointer) {
-    return enabled && pointer >= 0 && pointer < maxPointers && list[pointer].justReleased;
-  }
+  boolean justReleased(int pointer);
 
   /**
    * Returns {@code true} if any tracked pointer is currently in contact with the screen.
    *
    * @return {@code true} if at least one pointer is pressed and input is enabled.
    */
-  public boolean anyPressed() {
-    if (!enabled) {
-      return false;
-    }
-    for (int p = 0; p < maxPointers; p++) {
-      if (list[p].pressed) {
-        return true;
-      }
-    }
-    return false;
-  }
+  boolean anyPressed();
 
   /**
    * Returns {@code true} on the single frame any pointer first touched the screen.
@@ -448,17 +183,7 @@ public class FlixelTouchManager implements FlixelInputManager, FlixelTouchListen
    *
    * @return {@code true} if at least one pointer was just pressed this frame and input is enabled.
    */
-  public boolean anyJustPressed() {
-    if (!enabled) {
-      return false;
-    }
-    for (int p = 0; p < maxPointers; p++) {
-      if (list[p].justPressed) {
-        return true;
-      }
-    }
-    return false;
-  }
+  boolean anyJustPressed();
 
   /**
    * Returns {@code true} on the single frame any pointer lifted off the screen.
@@ -474,35 +199,14 @@ public class FlixelTouchManager implements FlixelInputManager, FlixelTouchListen
    *
    * @return {@code true} if at least one pointer was just released this frame and input is enabled.
    */
-  public boolean anyJustReleased() {
-    if (!enabled) {
-      return false;
-    }
-    for (int p = 0; p < maxPointers; p++) {
-      if (list[p].justReleased) {
-        return true;
-      }
-    }
-    return false;
-  }
+  boolean anyJustReleased();
 
   /**
    * Returns the number of pointers currently in contact with the screen.
    *
    * @return Active pointer count, or {@code 0} when input is disabled.
    */
-  public int count() {
-    if (!enabled) {
-      return 0;
-    }
-    int c = 0;
-    for (int p = 0; p < maxPointers; p++) {
-      if (list[p].pressed) {
-        c++;
-      }
-    }
-    return c;
-  }
+  int count();
 
   /**
    * Returns {@code true} while any active pointer is inside the given world-space rectangle.
@@ -524,20 +228,7 @@ public class FlixelTouchManager implements FlixelInputManager, FlixelTouchListen
    * @param height Height of the rectangle in world units.
    * @return {@code true} if at least one pressed pointer is inside the rectangle.
    */
-  public boolean touchingWorld(float x, float y, float width, float height) {
-    if (!enabled) {
-      return false;
-    }
-    for (int p = 0; p < maxPointers; p++) {
-      FlixelTouch t = list[p];
-      if (t.pressed
-          && t.worldX >= x && t.worldX <= x + width
-          && t.worldY >= y && t.worldY <= y + height) {
-        return true;
-      }
-    }
-    return false;
-  }
+  boolean touchingWorld(float x, float y, float width, float height);
 
   /**
    * Returns {@code true} while any active pointer is inside the given screen-space rectangle.
@@ -559,20 +250,7 @@ public class FlixelTouchManager implements FlixelInputManager, FlixelTouchListen
    * @param height Height of the rectangle in screen pixels.
    * @return {@code true} if at least one pressed pointer is inside the rectangle.
    */
-  public boolean touchingScreen(float x, float y, float width, float height) {
-    if (!enabled) {
-      return false;
-    }
-    for (int p = 0; p < maxPointers; p++) {
-      FlixelTouch t = list[p];
-      if (t.pressed
-          && t.screenX >= x && t.screenX <= x + width
-          && t.screenY >= y && t.screenY <= y + height) {
-        return true;
-      }
-    }
-    return false;
-  }
+  boolean touchingScreen(float x, float y, float width, float height);
 
   /**
    * Returns {@code true} on the single frame any pointer first touches the given world-space rectangle.
@@ -594,20 +272,7 @@ public class FlixelTouchManager implements FlixelInputManager, FlixelTouchListen
    * @param height Height of the rectangle in world units.
    * @return {@code true} if any pointer was just pressed inside the rectangle this frame.
    */
-  public boolean justTouchedWorld(float x, float y, float width, float height) {
-    if (!enabled) {
-      return false;
-    }
-    for (int p = 0; p < maxPointers; p++) {
-      FlixelTouch t = list[p];
-      if (t.justPressed
-          && t.worldX >= x && t.worldX <= x + width
-          && t.worldY >= y && t.worldY <= y + height) {
-        return true;
-      }
-    }
-    return false;
-  }
+  boolean justTouchedWorld(float x, float y, float width, float height);
 
   /**
    * Returns {@code true} on the single frame any pointer first touches the given screen-space rectangle.
@@ -629,27 +294,73 @@ public class FlixelTouchManager implements FlixelInputManager, FlixelTouchListen
    * @param height Height of the rectangle in screen pixels.
    * @return {@code true} if any pointer was just pressed inside the rectangle this frame.
    */
-  public boolean justTouchedScreen(float x, float y, float width, float height) {
-    if (!enabled) {
-      return false;
-    }
-    for (int p = 0; p < maxPointers; p++) {
-      FlixelTouch t = list[p];
-      if (t.justPressed
-          && t.screenX >= x && t.screenX <= x + width
-          && t.screenY >= y && t.screenY <= y + height) {
-        return true;
-      }
-    }
-    return false;
-  }
+  boolean justTouchedScreen(float x, float y, float width, float height);
 
+  /**
+   * Returns the per-pointer state array. Read {@link FlixelTouch} instances directly for zero-overhead access.
+   *
+   * <p>This is the live array, not a copy, so do not change it. Every slot is always a non-null
+   * {@link FlixelTouch}; check {@link FlixelTouch#pressed()} to see whether a slot is an active finger.
+   * {@link #setMaxPointers(int)} may replace the array, so read it again after resizing.
+   *
+   * @return The touch slots, one per pointer index.
+   */
+  @NotNull
+  FlixelTouch[] getList();
+
+  /**
+   * Returns whether a tool holds a touch down through {@link #injectTouched(int, int, int)}.
+   *
+   * @param pointer The finger index.
+   * @return {@code true} while the injected touch has not been released.
+   */
+  boolean isInjected(int pointer);
+
+  /**
+   * Resizes the pointer limit and reallocates the array {@link #getList()} returns. Existing {@link FlixelTouch} objects
+   * are preserved for indices that fall within the new size; new slots beyond the old size receive
+   * fresh instances. Reducing the limit discards state for pointers above the new ceiling.
+   *
+   * @param n New maximum pointer count (must be positive).
+   */
+  void setMaxPointers(int n);
+
+  /**
+   * Returns the current maximum number of tracked pointers.
+   *
+   * @return The maximum number of simultaneous touch pointers tracked.
+   */
+  int getMaxPointers();
+
+  /**
+   * Sets the camera used to unproject screen coordinates to world coordinates in {@link #update()}.
+   * Pass {@code null} to fall back to the first camera in {@link Flixel#cameras}.
+   *
+   * @param camera Camera to use for unprojection, or {@code null} for the default.
+   */
+  void setWorldCamera(@Nullable FlixelCamera camera);
+
+  /**
+   * Returns the camera used for world coordinate unprojection, or {@code null} if using default.
+   *
+   * @return The camera used for world coordinate unprojection, or {@code null} for the default.
+   */
   @Nullable
-  private static FlixelCamera safeGetDefaultCamera() {
-    try {
-      return Flixel.cameras.first();
-    } catch (Exception e) {
-      return null;
-    }
-  }
+  FlixelCamera getWorldCamera();
+
+  /**
+   * Returns whether touch input is read at all.
+   *
+   * <p>This is typically {@code false} by default, although mobile backends turn it on automatically.
+   *
+   * @return {@code true} if touches are reported; when {@code false}, every query reports inactive state.
+   */
+  boolean isEnabled();
+
+  /**
+   * Turns touch input on or off.
+   *
+   * @param enabled {@code true} to read touches, {@code false} to ignore them.
+   */
+  void setEnabled(boolean enabled);
 }

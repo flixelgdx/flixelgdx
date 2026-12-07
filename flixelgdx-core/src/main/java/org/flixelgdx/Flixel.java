@@ -71,6 +71,8 @@ import org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
 import org.flixelgdx.input.mouse.FlixelMouseInputManager;
 import org.flixelgdx.input.mouse.FlixelNoopMouseInputManager;
+import org.flixelgdx.input.touch.FlixelDefaultTouchManager;
+import org.flixelgdx.input.touch.FlixelNoopTouchManager;
 import org.flixelgdx.input.touch.FlixelTouch;
 import org.flixelgdx.input.touch.FlixelTouchManager;
 import org.flixelgdx.locale.FlixelLocalization;
@@ -673,13 +675,14 @@ public final class Flixel {
    * The multitouch input manager for the game.
    *
    * <p>Tracks up to {@link FlixelTouchManager#DEFAULT_MAX_POINTERS} simultaneous fingers. Access
-   * per-pointer state through the pre-allocated {@link FlixelTouchManager#list list} array, or use
+   * per-pointer state through the pre-allocated array from {@link FlixelTouchManager#getList()}, or use
    * the convenience methods for quick checks:
    *
    * <pre>{@code
    * // React on first contact.
-   * if (Flixel.touches.list[0].justPressed()) {
-   *   spawnEffect(Flixel.touches.list[0].worldX, Flixel.touches.list[0].worldY);
+   * FlixelTouch first = Flixel.touches.getList()[0];
+   * if (first.justPressed()) {
+   *   spawnEffect(first.worldX, first.worldY);
    * }
    *
    * // Check how many fingers are down.
@@ -688,11 +691,15 @@ public final class Flixel {
    * }
    * }</pre>
    *
+   * <p>Before {@link #start(FlixelGame, FlixelGameRunner)} runs, this holds
+   * {@link FlixelNoopTouchManager}, which never reports a touch, so reading it early is always safe.
+   * Starting the game replaces it with a {@link FlixelDefaultTouchManager}.
+   *
    * @see FlixelTouchManager
    * @see FlixelTouch
    */
   @NotNull
-  public static FlixelTouchManager touches;
+  public static FlixelTouchManager touches = FlixelNoopTouchManager.INSTANCE;
 
   /**
    * The gamepad and controller input manager.
@@ -1088,7 +1095,7 @@ public final class Flixel {
     debug = new FlixelDebugManager();
     save = new FlixelSave();
     mouse = new FlixelDefaultMouseInputManager();
-    touches = new FlixelTouchManager();
+    touches = new FlixelDefaultTouchManager();
     gamepads = new FlixelGamepadInputManager();
     sound = new FlixelSoundManager(FlixelSoundManager.defaultFactory);
 

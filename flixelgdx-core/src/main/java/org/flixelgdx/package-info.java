@@ -903,7 +903,7 @@
  * <h3>Touch</h3>
  *
  * <p>Touch input is switched on automatically on Android. On desktop and the web it starts switched
- * off; turn it on with {@code Flixel.touches.enabled = true} if your game supports touchscreen
+ * off; turn it on with {@code Flixel.touches.setEnabled(true)} if your game supports touchscreen
  * monitors or phone browsers.
  *
  * <pre>{@code
