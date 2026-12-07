@@ -314,7 +314,7 @@ Analog sticks rarely rest at exactly zero, so a character can drift slowly with 
 ignores small values:
 
 ```java
-Flixel.gamepads.globalDeadZone = 0.15f; // Ignore anything below 15% of a full push.
+Flixel.gamepads.setGlobalDeadZone(0.15f); // Ignore anything below 15% of a full push.
 ```
 
 ### Which controller is it?
@@ -329,11 +329,13 @@ FlixelGamepadModel model = Flixel.gamepads.getModel(0);
 ### Plugging in and unplugging
 
 ```java
-Flixel.gamepads.deviceConnected.add(event -> Flixel.info("Controller {} connected: {}", event.gamepadId(), event.model()));
-Flixel.gamepads.deviceDisconnected.add(event -> openSubState(new ControllerLostSubState()));
+Flixel.gamepads.getDeviceConnected().add(event -> Flixel.info("Controller {} connected: {}", event.gamepadId(), event.model()));
+Flixel.gamepads.getDeviceDisconnected().add(event -> openSubState(new ControllerLostSubState()));
 ```
 
-The event objects are reused, so read what you need inside the callback and do not keep them.
+The event objects are reused, so read what you need inside the callback and do not keep them. Add these listeners once
+the game has started (in a state's `create()` or a `Flixel.boot.afterStart(...)` callback): before then,
+`Flixel.gamepads` is a stand-in that never sees a controller, and its signals are not carried over.
 
 ### Rumble
 
@@ -373,7 +375,7 @@ Flixel.gamepads.addMappingResolver(gamepad -> {
 If your game never uses controllers, skip polling them entirely:
 
 ```java
-Flixel.gamepads.enabled = false;
+Flixel.gamepads.setEnabled(false);
 ```
 
 ## Typed text and the raw input layer
