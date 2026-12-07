@@ -543,11 +543,7 @@ public class FlixelDebugWatches extends FlixelDebugFeedBase {
     @Override
     void writeValue(FlixelDebugMessageWriter writer, FlixelString scratch) {
       scratch.clear();
-      if (Flixel.mouse != null) {
-        scratch.concat(Flixel.mouse.getScreenX()).concat(", ").concat(Flixel.mouse.getScreenY());
-      } else {
-        scratch.concat(Flixel.input.getX()).concat(", ").concat(Flixel.input.getY());
-      }
+      scratch.concat(Flixel.mouse.getScreenX()).concat(", ").concat(Flixel.mouse.getScreenY());
       writer.writeValue(scratch);
     }
   }

@@ -30,7 +30,7 @@ import org.flixelgdx.graphics.FlixelGraphic;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Platform native cursor styling, exposed through {@link FlixelMouseInputManager#icons}.
+ * Platform native cursor styling, exposed through {@link FlixelMouseInputManager#getIcons()}.
  *
  * <p>Games that need the default Flixel cursor behavior never have to touch this type. When you
  * do need OS-level feedback (text field, busy state, resize handles), call
@@ -41,11 +41,11 @@ import org.jetbrains.annotations.NotNull;
  * <p>Example:
  *
  * <pre>{@code
- * Flixel.mouse.icons.setCursor(FlixelMouseCursor.IBEAM);
- * Flixel.mouse.icons.resetCursor();
+ * Flixel.mouse.getIcons().setCursor(FlixelMouseCursor.IBEAM);
+ * Flixel.mouse.getIcons().resetCursor();
  * }</pre>
  *
- * @see FlixelMouseInputManager#icons
+ * @see FlixelMouseInputManager#getIcons()
  */
 public interface FlixelMouseIconManager {
 
@@ -84,7 +84,7 @@ public interface FlixelMouseIconManager {
    * <p>Example:
    *
    * <pre>{@code
-   * Flixel.mouse.icons.clearCustomCursor(FlixelMouseCursor.IBEAM); // Back to the system caret.
+   * Flixel.mouse.getIcons().clearCustomCursor(FlixelMouseCursor.IBEAM); // Back to the system caret.
    * }</pre>
    *
    * @param cursor The preset whose image to remove.
@@ -165,8 +165,8 @@ public interface FlixelMouseIconManager {
    *
    * <pre>{@code
    * // A themed pointer everywhere, plus a custom caret over text fields.
-   * Flixel.mouse.icons.setCustomCursor(FlixelMouseCursor.ARROW, Flixel.files.internal("images/pointer.png"));
-   * Flixel.mouse.icons.setCustomCursor(FlixelMouseCursor.IBEAM, Flixel.files.internal("images/caret.png"), 4, 8);
+   * Flixel.mouse.getIcons().setCustomCursor(FlixelMouseCursor.ARROW, Flixel.files.internal("images/pointer.png"));
+   * Flixel.mouse.getIcons().setCustomCursor(FlixelMouseCursor.IBEAM, Flixel.files.internal("images/caret.png"), 4, 8);
    * }</pre>
    *
    * @param cursor The preset to give an image; {@link FlixelMouseCursor#NONE} is ignored.

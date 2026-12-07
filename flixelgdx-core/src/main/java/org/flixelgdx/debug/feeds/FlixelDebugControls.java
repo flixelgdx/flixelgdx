@@ -255,10 +255,10 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
         enterFreeCam();
       }
     }
-    if (freeCamActive && mouse != null) {
+    if (freeCamActive) {
       runFreeCam(elapsed, keys, mouse);
     }
-    if (mouse != null && mouse.rawJustPressed(FlixelMouseButton.LEFT)
+    if (mouse.rawJustPressed(FlixelMouseButton.LEFT)
         && !mouse.isInjected(FlixelMouseButton.LEFT)
         && (held(keys, FlixelKey.ALT_LEFT) || held(keys, FlixelKey.ALT_RIGHT))) {
       mouse.consume(FlixelMouseButton.LEFT);
@@ -310,13 +310,13 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
   /**
    * Finds the topmost object drawn under the mouse, without selecting it.
    *
-   * @return The object, or {@code null} when nothing is drawn there or there is no mouse manager.
+   * @return The object, or {@code null} when nothing is drawn there.
    * @see FlixelDebugPicker#pickAt(float, float)
    */
   @Nullable
   public Object pickAtMouse() {
     FlixelMouseInputManager mouse = Flixel.mouse;
-    return mouse != null ? picker.pickAt(mouse.getScreenX(), mouse.getScreenY()) : null;
+    return picker.pickAt(mouse.getScreenX(), mouse.getScreenY());
   }
 
   /**
@@ -645,10 +645,8 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
       keys.block(FREE_CAM_KEYS[i]);
     }
     FlixelMouseInputManager mouse = Flixel.mouse;
-    if (mouse != null) {
-      mouse.setBlocked(FlixelMouseButton.RIGHT, true);
-      mouse.setScrollBlocked(true);
-    }
+    mouse.setBlocked(FlixelMouseButton.RIGHT, true);
+    mouse.setScrollBlocked(true);
     dragging = false;
     freeCamActive = true;
     markChanged();
@@ -664,10 +662,8 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
       keys.unblock(FREE_CAM_KEYS[i]);
     }
     FlixelMouseInputManager mouse = Flixel.mouse;
-    if (mouse != null) {
-      mouse.setBlocked(FlixelMouseButton.RIGHT, false);
-      mouse.setScrollBlocked(false);
-    }
+    mouse.setBlocked(FlixelMouseButton.RIGHT, false);
+    mouse.setScrollBlocked(false);
     if (cam == null) {
       return;
     }
