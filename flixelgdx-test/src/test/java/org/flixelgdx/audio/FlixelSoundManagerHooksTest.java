@@ -31,6 +31,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class FlixelSoundManagerHooksTest {
 
@@ -43,6 +44,15 @@ class FlixelSoundManagerHooksTest {
     game = new FlixelGame("Sound", TestState::new) {
     };
     Flixel.game = game;
+  }
+
+  @Test
+  void theMasterVolumeIsClampedAndMusicStartsEmpty() {
+    assertNull(sound.getMusic());
+    assertEquals(1f, sound.changeMasterVolume(0.5f));
+    assertEquals(0f, sound.setMasterVolume(-2f));
+    assertEquals(0.3f, sound.changeMasterVolume(0.3f), 1e-6f);
+    assertEquals(0.3f, sound.getMasterVolume(), 1e-6f);
   }
 
   @Test
@@ -85,12 +95,12 @@ class FlixelSoundManagerHooksTest {
     assertEquals("clear ", sound.log.toString());
   }
 
-  private static final class RecordingSound extends FlixelSoundManager {
+  private static final class RecordingSound extends FlixelDefaultSoundManager {
 
     final StringBuilder log = new StringBuilder();
 
     RecordingSound() {
-      super(FlixelSoundManager.defaultFactory);
+      super(FlixelDefaultSoundManager.defaultFactory);
     }
 
     @Override

@@ -28,7 +28,7 @@ import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.FlixelGame;
 import org.flixelgdx.FlixelObject;
 import org.flixelgdx.FlixelState;
-import org.flixelgdx.audio.FlixelSoundManager;
+import org.flixelgdx.audio.FlixelDefaultSoundManager;
 import org.flixelgdx.debug.DebugTestSupport;
 import org.flixelgdx.debug.FlixelDebugManager;
 import org.flixelgdx.debug.remote.FlixelDebugProtocol;
@@ -90,7 +90,7 @@ class FlixelDebugInputTest {
     game = new FlixelGame("Input test", () -> state) {
     };
     Flixel.game = game;
-    Flixel.sound = new FlixelSoundManager(FlixelSoundManager.defaultFactory);
+    Flixel.sound = new FlixelDefaultSoundManager(FlixelDefaultSoundManager.defaultFactory);
     debug = new FlixelDebugManager();
     Flixel.debug = debug;
     input = debug.input;
