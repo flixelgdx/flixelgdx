@@ -63,8 +63,10 @@ import org.flixelgdx.input.action.FlixelActionSets;
 import org.flixelgdx.input.gamepad.FlixelGamepadAxis;
 import org.flixelgdx.input.gamepad.FlixelGamepadButton;
 import org.flixelgdx.input.gamepad.FlixelGamepadInputManager;
+import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
+import org.flixelgdx.input.keyboard.FlixelNoopKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
 import org.flixelgdx.input.mouse.FlixelMouseInputManager;
 import org.flixelgdx.input.touch.FlixelTouch;
@@ -462,6 +464,10 @@ public final class Flixel {
   /**
    * The keyboard input manager for the game.
    *
+   * <p>Before {@link #start(FlixelGame, FlixelGameRunner)} runs, this holds
+   * {@link FlixelNoopKeyInputManager}, which reports every key as released, so reading it early is
+   * always safe. Starting the game replaces it with a {@link FlixelDefaultKeyInputManager}.
+   *
    * <p>Poll key states every frame using the methods on this manager. FlixelGDX distinguishes
    * between keys that are held down, freshly pressed on the current frame, and freshly released
    * on the current frame, so your game logic can respond precisely to each event type.
@@ -490,7 +496,7 @@ public final class Flixel {
    * @see FlixelKey
    */
   @NotNull
-  public static FlixelKeyInputManager keys;
+  public static FlixelKeyInputManager keys = FlixelNoopKeyInputManager.INSTANCE;
 
   /**
    * The central audio manager.
@@ -1071,7 +1077,7 @@ public final class Flixel {
     game = gameInstance;
 
     // Initialize the core systems.
-    keys = new FlixelKeyInputManager();
+    keys = new FlixelDefaultKeyInputManager();
     debug = new FlixelDebugManager();
     save = new FlixelSave();
     mouse = new FlixelMouseInputManager();

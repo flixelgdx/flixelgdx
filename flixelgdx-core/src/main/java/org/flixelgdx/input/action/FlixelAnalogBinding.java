@@ -76,7 +76,7 @@ public interface FlixelAnalogBinding {
    */
   static FlixelAnalogBinding negXKey(int keycode) {
     return out -> {
-      if (Flixel.keys != null && Flixel.keys.enabled && Flixel.keys.pressed(keycode)) {
+      if (Flixel.keys.isEnabled() && Flixel.keys.pressed(keycode)) {
         out.x -= 1f;
       }
     };
@@ -90,7 +90,7 @@ public interface FlixelAnalogBinding {
    */
   static FlixelAnalogBinding posXKey(int keycode) {
     return out -> {
-      if (Flixel.keys != null && Flixel.keys.enabled && Flixel.keys.pressed(keycode)) {
+      if (Flixel.keys.isEnabled() && Flixel.keys.pressed(keycode)) {
         out.x += 1f;
       }
     };
@@ -104,7 +104,7 @@ public interface FlixelAnalogBinding {
    */
   static FlixelAnalogBinding negYKey(int keycode) {
     return out -> {
-      if (Flixel.keys != null && Flixel.keys.enabled && Flixel.keys.pressed(keycode)) {
+      if (Flixel.keys.isEnabled() && Flixel.keys.pressed(keycode)) {
         out.y -= 1f;
       }
     };
@@ -118,7 +118,7 @@ public interface FlixelAnalogBinding {
    */
   static FlixelAnalogBinding posYKey(int keycode) {
     return out -> {
-      if (Flixel.keys != null && Flixel.keys.enabled && Flixel.keys.pressed(keycode)) {
+      if (Flixel.keys.isEnabled() && Flixel.keys.pressed(keycode)) {
         out.y += 1f;
       }
     };

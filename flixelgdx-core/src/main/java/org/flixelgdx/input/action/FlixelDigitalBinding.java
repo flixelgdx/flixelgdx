@@ -69,7 +69,7 @@ public interface FlixelDigitalBinding {
    * @return Binding that fires while the key is held.
    */
   static FlixelDigitalBinding key(int keycode) {
-    return () -> Flixel.keys != null && Flixel.keys.enabled && Flixel.keys.pressed(keycode);
+    return () -> Flixel.keys.isEnabled() && Flixel.keys.pressed(keycode);
   }
 
   /**
