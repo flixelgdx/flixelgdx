@@ -91,7 +91,7 @@ public interface FlixelDigitalBinding {
    */
   static FlixelDigitalBinding gamepadButton(int slot, FlixelGamepadButton button) {
     return () -> {
-      if (Flixel.gamepads == null || !Flixel.gamepads.enabled) {
+      if (!Flixel.gamepads.isEnabled()) {
         return false;
       }
       if (slot == GAMEPAD_SLOT_ANY) {

@@ -134,7 +134,7 @@ public interface FlixelAnalogBinding {
    */
   static FlixelAnalogBinding gamepadAxisX(int slot, FlixelGamepadAxis axis) {
     return out -> {
-      if (Flixel.gamepads != null && Flixel.gamepads.enabled) {
+      if (Flixel.gamepads.isEnabled()) {
         out.x += Flixel.gamepads.getAxis(slot, axis);
       }
     };
@@ -153,7 +153,7 @@ public interface FlixelAnalogBinding {
    */
   static FlixelAnalogBinding gamepadAxisY(int slot, FlixelGamepadAxis axis) {
     return out -> {
-      if (Flixel.gamepads != null && Flixel.gamepads.enabled) {
+      if (Flixel.gamepads.isEnabled()) {
         out.y += Flixel.gamepads.getAxis(slot, axis);
       }
     };
