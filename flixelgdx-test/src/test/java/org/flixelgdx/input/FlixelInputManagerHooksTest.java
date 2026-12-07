@@ -30,6 +30,7 @@ import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseInputManager;
+import org.flixelgdx.input.touch.FlixelDefaultTouchManager;
 import org.flixelgdx.input.touch.FlixelTouchManager;
 import org.junit.jupiter.api.Test;
 
@@ -63,7 +64,7 @@ class FlixelInputManagerHooksTest {
     Flixel.input = device;
     FlixelKeyInputManager keys = new FlixelDefaultKeyInputManager();
     FlixelMouseInputManager mouse = new FlixelDefaultMouseInputManager();
-    FlixelTouchManager touches = new FlixelTouchManager();
+    FlixelTouchManager touches = new FlixelDefaultTouchManager();
     keys.create();
     mouse.create();
     touches.create();

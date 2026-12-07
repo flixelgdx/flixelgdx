@@ -31,10 +31,10 @@ import org.jetbrains.annotations.NotNull;
  * State snapshot for a single touch pointer (one finger).
  *
  * <p>Instances are pre-allocated by {@link FlixelTouchManager} and reused across frames; do not
- * create them yourself. Access the array via {@link FlixelTouchManager#list}:
+ * create them yourself. Access the array via {@link FlixelTouchManager#getList()}:
  *
  * <pre>{@code
- * FlixelTouch first = Flixel.touches.list[0];
+ * FlixelTouch first = Flixel.touches.getList()[0];
  * if (first.justPressed()) {
  *   spawnEffect(first.worldX, first.worldY);
  * }

@@ -40,6 +40,7 @@ import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
 import org.flixelgdx.input.mouse.FlixelMouseInputManager;
+import org.flixelgdx.input.touch.FlixelDefaultTouchManager;
 import org.flixelgdx.input.touch.FlixelTouchManager;
 import org.flixelgdx.logging.FlixelDefaultLogger;
 import org.flixelgdx.logging.FlixelLogMode;
@@ -72,7 +73,7 @@ class FlixelDebugInputTest {
     Flixel.input = device;
     keys = new FlixelDefaultKeyInputManager();
     mouse = new FlixelDefaultMouseInputManager();
-    touches = new FlixelTouchManager();
+    touches = new FlixelDefaultTouchManager();
     Flixel.keys = keys;
     Flixel.mouse = mouse;
     Flixel.touches = touches;
@@ -287,7 +288,7 @@ class FlixelDebugInputTest {
     frame();
     endFrame();
 
-    touches.enabled = true;
+    touches.setEnabled(true);
     input.pointer(FlixelDebugProtocol.INPUT_POINTER_DOWN, FlixelMouseButton.LEFT, 20f, 30f);
     frame();
     assertTrue(touches.pressed(0));
@@ -356,7 +357,7 @@ class FlixelDebugInputTest {
     assertEquals(0, r.getRemaining());
     assertEquals(FlixelDebugProtocol.INPUT_FLAG_KEYS | FlixelDebugProtocol.INPUT_FLAG_POINTER
         | FlixelDebugProtocol.INPUT_FLAG_SCROLL | FlixelDebugProtocol.INPUT_FLAG_TEXT, flags);
-    touches.enabled = true;
+    touches.setEnabled(true);
     assertEquals(FlixelDebugProtocol.INPUT_FLAG_TOUCH,
         DebugTestSupport.payload(input).readU8() & FlixelDebugProtocol.INPUT_FLAG_TOUCH);
   }
