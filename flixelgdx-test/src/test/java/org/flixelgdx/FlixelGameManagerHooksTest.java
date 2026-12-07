@@ -27,7 +27,7 @@ import org.flixelgdx.audio.FlixelSoundManager;
 import org.flixelgdx.backend.FlixelBootManager;
 import org.flixelgdx.debug.FlixelDebugManager;
 import org.flixelgdx.graphics.FlixelBatch;
-import org.flixelgdx.input.gamepad.FlixelGamepadInputManager;
+import org.flixelgdx.input.gamepad.FlixelDefaultGamepadInputManager;
 import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager;
 import org.flixelgdx.input.touch.FlixelDefaultTouchManager;
@@ -57,7 +57,7 @@ class FlixelGameManagerHooksTest {
     Flixel.keys = new FlixelDefaultKeyInputManager();
     Flixel.mouse = new FlixelDefaultMouseInputManager();
     Flixel.touches = new FlixelDefaultTouchManager();
-    Flixel.gamepads = new FlixelGamepadInputManager();
+    Flixel.gamepads = new FlixelDefaultGamepadInputManager();
     Flixel.sound = new FlixelSoundManager(FlixelSoundManager.defaultFactory);
     Flixel.debug = new FlixelDebugManager();
     Flixel.cameras.clear();

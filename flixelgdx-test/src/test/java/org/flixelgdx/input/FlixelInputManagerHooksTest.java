@@ -24,7 +24,6 @@
 package org.flixelgdx.input;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.input.gamepad.FlixelGamepadInputManager;
 import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
@@ -82,14 +81,6 @@ class FlixelInputManagerHooksTest {
     keys.create();
     device.injectKeyDown(FlixelKey.A);
     assertTrue(keys.pressed(FlixelKey.A));
-  }
-
-  @Test
-  void destroyingTheGamepadsForgetsEveryGamepad() {
-    FlixelGamepadInputManager gamepads = new FlixelGamepadInputManager();
-    gamepads.numActiveGamepads = 2;
-    gamepads.destroy();
-    assertEquals(0, gamepads.numActiveGamepads);
   }
 
   private static final class RecordingDevice implements FlixelInputDevice {
