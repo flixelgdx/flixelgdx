@@ -27,7 +27,7 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelGame;
 import org.flixelgdx.FlixelState;
 import org.flixelgdx.audio.FlixelSoundManager;
-import org.flixelgdx.input.gamepad.FlixelGamepadInputManager;
+import org.flixelgdx.input.gamepad.FlixelDefaultGamepadInputManager;
 import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager;
 import org.flixelgdx.input.touch.FlixelDefaultTouchManager;
@@ -55,7 +55,7 @@ class FlixelGameStepFrameTest {
     Flixel.keys = new FlixelDefaultKeyInputManager();
     Flixel.mouse = new FlixelDefaultMouseInputManager();
     Flixel.touches = new FlixelDefaultTouchManager();
-    Flixel.gamepads = new FlixelGamepadInputManager();
+    Flixel.gamepads = new FlixelDefaultGamepadInputManager();
     Flixel.sound = new FlixelSoundManager(FlixelSoundManager.defaultFactory);
     debug = new FlixelDebugManager();
     Flixel.debug = debug;
