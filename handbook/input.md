@@ -205,7 +205,7 @@ Touch lives on `Flixel.touches`. It is switched on automatically on Android. On 
 off; turn it on if your game supports touchscreen monitors:
 
 ```java
-Flixel.touches.enabled = true;
+Flixel.touches.setEnabled(true);
 ```
 
 ### Any finger
@@ -221,11 +221,11 @@ int fingers = Flixel.touches.count(); // How many fingers are down right now.
 
 ### Specific fingers
 
-Each finger is a `FlixelTouch` in the pre-allocated `Flixel.touches.list` array. Slot `0` is the first finger of the
+Each finger is a `FlixelTouch` in the pre-allocated `Flixel.touches.getList()` array. Slot `0` is the first finger of the
 current gesture, slot `1` the second, and so on. Reading the fields directly is the fastest way to get at them:
 
 ```java
-FlixelTouch first = Flixel.touches.list[0];
+FlixelTouch first = Flixel.touches.getList()[0];
 if (first.justPressed()) {
   spawnEffect(first.worldX, first.worldY);
 }
@@ -435,7 +435,7 @@ and touch areas, and then only ask about "jump." It also makes rebindable contro
 
 - **Using `pressed(...)` for one-shot actions.** The jump fires every frame the key is held. Use `justPressed(...)`.
 - **Using screen coordinates for world objects.** The click lands in the wrong place as soon as the camera scrolls.
-- **Forgetting touch is off on desktop.** Set `Flixel.touches.enabled = true` if you test touch on a touchscreen laptop.
+- **Forgetting touch is off on desktop.** Call `Flixel.touches.setEnabled(true)` if you test touch on a touchscreen laptop.
 - **Keeping gamepad event objects.** They are reused; copy the values you need.
 - **Reading input in a background thread.** Input is only valid on the main thread, during the frame.
 

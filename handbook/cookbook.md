@@ -156,7 +156,7 @@ Define a `FlixelActionSet` with bindings for both. ([Input Actions](input-action
 `Flixel.mouse.overlap(sprite) && Flixel.mouse.justPressed(FlixelMouseButton.LEFT)`
 
 **...support touch on desktop?**
-`Flixel.touches.enabled = true;`
+`Flixel.touches.setEnabled(true);`
 
 **...read a gamepad stick?**
 `Flixel.gamepads.getAxis(0, FlixelGamepadAxis.LEFT_X)`, with `Flixel.gamepads.globalDeadZone = 0.15f;`
