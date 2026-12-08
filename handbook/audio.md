@@ -328,12 +328,32 @@ radio.addEffect(new FlixelBandPassEffect(1500f, 2f));        // Just this one so
 Flixel.sound.getMusicGroup().removeEffect(muffle);           // Back to normal.
 ```
 
-Which node to put an effect on:
+### Where to put an effect
 
-- **On a group**, when many sounds should share it: muffle all music, add reverb to every voice line. One effect
-  processes the whole group, however many sounds play in it.
-- **On a sound**, when only that sound should change: one radio voice, one footstep in a puddle. Each sound runs its
-  own copy, so do not put effects on hundreds of short sounds.
+An effect on a group changes that group **and everything below it**, because every group below flows through it on the
+way up. Nothing outside that branch is touched. So put the effect at the highest group that still covers only what you
+want to change:
+
+```
+master          <- here: everything, music included (a muffle while the player is underwater)
+├── music       <- here: only the music
+└── sfx         <- here: every sound effect, including voices and footsteps
+    ├── voices  <- here: only voices (a radio filter on every voice line)
+    └── footsteps
+```
+
+The master group is the right place only when everything should change. If the music should stay clear while the
+sound effects are muffled, put the effect on sfx instead.
+
+Put an effect on a single sound when only that sound should change: one radio voice, one footstep in a puddle. Each
+sound runs its own copy of its effects, so do not put effects on hundreds of short sounds; put the sounds in a group
+and put the effect on the group.
+
+An effect placed this way changes the audio itself: everything in the branch comes out muffled, or filtered, or
+echoing. When you instead want to add one shared effect on top of several groups, with each group choosing how much of
+it it gets, use a send (see [Sends](#sends-sharing-one-effect-between-groups)).
+
+### The effects
 
 | Effect                   | What it does                                                           | Settings                                |
 |--------------------------|------------------------------------------------------------------------|-----------------------------------------|
@@ -478,25 +498,120 @@ The only setting that does not follow instantly everywhere is the web reverb's r
 
 ## Sends: sharing one effect between groups
 
-A group can send a copy of its audio to another group as well, at a chosen amount. The audio still goes to its parent as
-usual; the target gets an extra copy, taken after the group's volume and effects. The usual use is a shared effect bus,
-so several groups go through one reverb instead of each needing its own:
+### What a send does
+
+A send makes a **copy** of a group's audio and feeds that copy into another group as well. The group's own audio still
+goes to its parent exactly as before; the other group just receives an extra copy, at a volume you choose from 0 to 1.
 
 ```java
-FlixelSoundGroup reverbBus = Flixel.sound.createGroup();
-FlixelReverbEffect room = new FlixelReverbEffect(0.8f);
-room.setMix(1f);                     // The bus carries only the reverb; the dry sound reaches the speakers directly.
-reverbBus.addEffect(room);
-
-voices.addSend(reverbBus, 0.4f);     // 40% of the voices also go through the bus.
-footsteps.addSend(reverbBus, 0.2f);
-
-voices.addSend(reverbBus, 0.6f);     // Calling it again only changes the amount, so it can be tweened.
-voices.removeSend(reverbBus);
+voices.addSend(reverbBus, 0.4f); // Voices play as usual, and 40% of them also go through reverbBus.
 ```
 
-`getSendCount()`, `getSendTarget(i)`, and `getSendAmount(...)` list a group's sends. Sends that would make a loop are
-refused, the same way `setParent(...)` refuses one, and destroying a group removes every send into it.
+Think of a building with one big echoing stairwell. Every room does not need its own stairwell: anyone who wants the
+echo walks over to the shared one, and their voice is still heard in their own room as well. The stairwell is a group
+holding a reverb (a "bus"), and each send is a group walking a copy of its sound over to it.
+
+### Why it is useful
+
+- **It is cheaper.** A reverb is the most expensive effect. Five groups that should sound like they are in the same cave
+  would otherwise need five reverbs. With sends, one reverb runs on its own group and all five send to it.
+- **Everything sounds like the same place.** Five separate reverbs drift apart in their settings, and the voices end up
+  sounding like they are in a different room from the footsteps. One shared reverb means one shared room.
+- **Each group picks its own amount.** The amount is how strongly that group's echo comes through. Pickaxe hits can
+  ring out while voices only get a hint of the room:
+
+  ```java
+  blocks.addSend(caveBus, 0.7f);    // Lots of echo.
+  enemies.addSend(caveBus, 0.8f);   // Distant and eerie.
+  voices.addSend(caveBus, 0.2f);    // Still clear, with a little room around them.
+  // The music sends nothing, so it stays clean.
+  ```
+
+- **The place changes in one spot.** Walking from a small cave into a huge cavern is one `setRoomSize(...)` on the
+  bus's reverb, and every group's echo grows with it. Walking outside is turning the sends down to 0.
+- **The original sound stays untouched.** The dry audio still reaches the speakers directly, so it stays clear; the send
+  only adds the echo on top.
+
+### Setting up a bus
+
+A bus is an ordinary group that holds the shared effect. Set the effect's mix to 1, so the bus outputs only the effect
+(the echo), because the dry sound already reaches the speakers through each group's normal path:
+
+```java
+FlixelSoundGroup caveBus = Flixel.sound.createGroup();
+FlixelReverbEffect cave = new FlixelReverbEffect(0.8f);
+cave.setMix(1f);
+caveBus.addEffect(cave);
+
+voices.addSend(caveBus, 0.4f);
+footsteps.addSend(caveBus, 0.2f);
+```
+
+Every group that sends to the same bus gets the **same** effect, with the same settings; only the amount differs. If two
+groups need genuinely different effects (voices in a small room, gunshots in a huge hall), make two buses with two
+reverbs, or put separate effects directly on each group.
+
+A few details:
+
+- A group's audio includes everything below it, so a send from sfx also sends voices and footsteps when they sit under
+  sfx.
+- The copy is taken **after** the group's own volume and effects. A group at half volume sends a quieter copy, and a
+  group with a radio filter sends a radio-filtered copy, so the echo always matches what you hear.
+- Sends are made from groups. To give a single sound a send, play it into a group that has one.
+
+### Effect on the group, or a send?
+
+| You want to                                                       | Use                                    | Example                                     |
+|-------------------------------------------------------------------|----------------------------------------|---------------------------------------------|
+| **Change** how a whole branch sounds, the same way throughout     | An effect on the group at the top of it | A muffle on master while underwater; a radio filter on voices |
+| **Add** one shared effect on top of several groups, each at its own amount | A send from each group to one bus      | One cave reverb, with gunshots at 0.8 and voices at 0.2 |
+
+A send cannot muffle anything: the clear original still plays next to the muffled copy. To muffle, filter, or otherwise
+change the sound itself, the effect has to sit on the group, in the sound's path.
+
+### Changing the amount while the game runs
+
+Calling `addSend(...)` again for a target the group already sends to only changes the amount. Nothing is rebuilt, so it
+is cheap enough to call every frame. The amount is clamped to 0 through 1.
+
+```java
+voices.addSend(caveBus, 0.2f); // First call: creates the send.
+voices.addSend(caveBus, 0.6f); // Later calls: only change the amount.
+```
+
+To follow the game, set it every frame. For example, more echo the deeper the player is underground:
+
+```java
+@Override
+public void update(float elapsed) {
+  super.update(elapsed);
+  float depth = Math.max(0f, Math.min(1f, (64f - player.y) / 64f)); // 0 at the surface, 1 deep down.
+  blocks.addSend(caveBus, FlixelMath.lerp(0f, 0.8f, depth));
+}
+```
+
+To change it smoothly over time, move a value toward a target a little each frame:
+
+```java
+private float caveAmount;
+private float caveTarget; // Set to 0.8 when the player walks into a cave, and 0 when they walk out.
+
+@Override
+public void update(float elapsed) {
+  super.update(elapsed);
+  float step = elapsed * 2f; // A full change takes half a second.
+  caveAmount += Math.max(-step, Math.min(step, caveTarget - caveAmount));
+  blocks.addSend(caveBus, caveAmount);
+}
+```
+
+`addSend(bus, 0f)` keeps the send in place at zero, which suits an echo that comes back often, like walking in and out
+of caves. `removeSend(bus)` takes the send away and rebuilds the routing, which suits an echo that is gone for good,
+like leaving the level.
+
+`getSendCount()`, `getSendTarget(i)`, and `getSendAmount(...)` list a group's sends. Sends that would make a loop (a
+group sending to itself, or to a group that feeds into it) are refused with an `IllegalArgumentException`, the same way
+`setParent(...)` refuses one, and destroying a group removes every send into it.
 
 ## Recipes
 
@@ -632,11 +747,13 @@ milliseconds, and a garbage collection pause there is an audible click.
 4. You pause the voices group during a cutscene, then the window loses and regains focus. Do the voices come back?
 5. Five groups should sound like they are in the same cathedral. How many reverbs do you need?
 6. You add one low-pass filter to both the music group and a sound. What happens?
+7. Everything, music included, should sound muffled while the player is underwater. Effect or send, and on which group?
 
 (Answers: no, opening a substate is not a switch; check whether the parent paused it, or whether `onFocusLost` and
 auto-pause did; call `setPersist(true)` on the music; create the sound once and call `play()` on it for each shot, or
 mark each one-shot with `setAutoDestroy(true)`; no, focus only pauses and resumes the master group, and the voices
 group stays paused until you resume it; one, on its own group, with a send from each of the five; the second
-`addEffect(...)` throws, because an effect belongs to one node at a time, so make a second filter.)
+`addEffect(...)` throws, because an effect belongs to one node at a time, so make a second filter; an effect, on the
+master group, because a send would only add a muffled copy next to the clear original.)
 
 **Next:** [Tweens and Timers](tweens-and-timers.md)
