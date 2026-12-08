@@ -23,6 +23,9 @@
  */
 package org.flixelgdx.debug;
 
+import org.flixelgdx.debug.assets.FlixelDebugSoundViewer;
+import org.flixelgdx.debug.assets.FlixelDebugTextViewer;
+import org.flixelgdx.debug.assets.FlixelDebugTextureViewer;
 import org.flixelgdx.debug.feeds.FlixelDebugFeed;
 import org.flixelgdx.debug.panels.FlixelDebugDefaultPanels;
 import org.flixelgdx.debug.panels.FlixelDebugSavePanel;
@@ -35,6 +38,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -48,6 +52,24 @@ class FlixelDebugManagerTest {
   @BeforeEach
   void setUp() {
     manager = new FlixelDebugManager();
+  }
+
+  @Test
+  void theAssetListComesWithTheBuiltInViewersSoGameViewersAreAskedFirst() {
+    assertEquals(3, manager.assets.getViewerCount());
+    assertInstanceOf(FlixelDebugTextViewer.class, manager.assets.getRegisteredViewer(0));
+    assertInstanceOf(FlixelDebugSoundViewer.class, manager.assets.getRegisteredViewer(1));
+    assertInstanceOf(FlixelDebugTextureViewer.class, manager.assets.getRegisteredViewer(2));
+  }
+
+  @Test
+  void disposeEmptiesTheAssetList() {
+    manager.assets.select(-1);
+    long before = manager.assets.getRevision();
+    manager.dispose();
+    assertNotEquals(before, manager.assets.getRevision());
+    assertEquals(0, manager.assets.getCount());
+    assertEquals(3, manager.assets.getViewerCount());
   }
 
   @Test
