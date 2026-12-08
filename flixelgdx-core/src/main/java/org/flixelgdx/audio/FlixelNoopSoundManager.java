@@ -41,7 +41,9 @@ public enum FlixelNoopSoundManager implements FlixelSoundManager {
   /** Shared no-op instance. */
   INSTANCE;
 
-  private final FlixelSoundGroup sfxGroup = new FlixelNoopSoundFactory.NoopGroup();
+  private final FlixelSoundGroup masterGroup = new FlixelNoopSoundFactory.NoopGroup(null);
+  private final FlixelSoundGroup musicGroup = new FlixelNoopSoundFactory.NoopGroup(masterGroup);
+  private final FlixelSoundGroup sfxGroup = new FlixelNoopSoundFactory.NoopGroup(masterGroup);
 
   @Override
   public void resetSession() {}
@@ -70,6 +72,12 @@ public enum FlixelNoopSoundManager implements FlixelSoundManager {
     return play(file, volume, looping, null);
   }
 
+  @NotNull
+  @Override
+  public FlixelSoundGroup createGroup(@Nullable FlixelSoundGroup parent) {
+    return new FlixelNoopSoundFactory.NoopGroup(parent != null ? parent : masterGroup);
+  }
+
   @Override
   public void pause() {}
 
@@ -91,6 +99,18 @@ public enum FlixelNoopSoundManager implements FlixelSoundManager {
   @Override
   public FlixelSoundFactory getFactory() {
     return FlixelNoopSoundFactory.INSTANCE;
+  }
+
+  @NotNull
+  @Override
+  public FlixelSoundGroup getMasterGroup() {
+    return masterGroup;
+  }
+
+  @NotNull
+  @Override
+  public FlixelSoundGroup getMusicGroup() {
+    return musicGroup;
   }
 
   @NotNull
