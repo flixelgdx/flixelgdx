@@ -283,6 +283,7 @@ Flixel.sound.getMusicGroup().removeEffect(muffle);           // Back to normal.
 | `FlixelEqEffect`       | One equalizer band: `NOTCH`, `PEAKING`, `LOW_SHELF`, or `HIGH_SHELF`. | type, frequency, gain (dB), Q  |
 | `FlixelDelayEffect`    | Echoes that repeat and fade. Canyons, caves, big halls.              | delay (s), feedback            |
 | `FlixelReverbEffect`   | The ring of a room: small rooms to huge stone halls.                 | room size, damping, width      |
+| `FlixelCompressorEffect` | Turns loud moments down so the level stays even.                 | threshold, ratio, knee, attack, release |
 | `FlixelAudioAnalyzer`  | Changes nothing; reads the audio for visualizers and beat effects.   | size, smoothing                |
 
 Chain a few `FlixelEqEffect`s for a full equalizer:
@@ -322,6 +323,21 @@ A reverb costs more than the other effects, so when several groups share a space
 send to it (see [Sends](#sends-sharing-one-effect-between-groups)). On desktop and Android every setting changes live.
 On the web the reverb is rebuilt when the room size, damping, or width changes, so avoid tweening those every frame
 there; tweening the mix is fine everywhere.
+
+### Compressor
+
+`FlixelCompressorEffect` keeps the level even, like a sound engineer pulling the fader down whenever things get too
+loud. Audio above the threshold (in dB, -100 to 0) is turned down by the ratio (4 means 4 dB over comes out as 1 dB
+over). The knee softens the start, and the attack and release are how quickly it reacts and lets go. Like the Web
+Audio API's compressor, it then raises everything by a fixed amount, so compressed audio is not just quieter.
+
+```java
+// Keep explosions from drowning out everything else.
+Flixel.sound.getSfxGroup().addEffect(new FlixelCompressorEffect(-18f, 4f));
+```
+
+The no-argument constructor uses the Web Audio API's defaults (threshold -24 dB, ratio 12, knee 30 dB, attack 3 ms,
+release 250 ms).
 
 ### Reading the audio: visualizers and beat pulses
 
