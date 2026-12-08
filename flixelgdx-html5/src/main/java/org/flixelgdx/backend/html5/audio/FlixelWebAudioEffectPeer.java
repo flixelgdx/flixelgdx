@@ -101,7 +101,10 @@ public class FlixelWebAudioEffectPeer implements FlixelAudioEffect.Peer {
     FlixelWebAudioFactory.connect(input, processor);
     FlixelWebAudioFactory.connect(processor, wet);
     FlixelWebAudioFactory.connect(wet, output);
-    if (processor instanceof DelayNode) {
+    // Decide by the effect, not with "processor instanceof DelayNode": Web Audio nodes are JavaScript
+    // objects with no Java type, so that check is true for every node and gave every effect a
+    // feedback loop at full gain.
+    if (effect instanceof FlixelDelayEffect) {
       feedback = context.createGain();
       FlixelWebAudioFactory.connect(processor, feedback);
       FlixelWebAudioFactory.connect(feedback, processor);
