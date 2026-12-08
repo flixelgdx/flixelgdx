@@ -58,6 +58,24 @@ JNIEXPORT jboolean JNICALL FMA_JNI(nNodeAttach)(JNIEnv* env, jclass clazz, jlong
   return fma_node_attach(engine, node, target) != 0 ? JNI_TRUE : JNI_FALSE;
 }
 
+JNIEXPORT jlong JNICALL FMA_JNI(nEffectInit)(JNIEnv* env, jclass clazz, jlong engine, jint type, jfloat maxSeconds) {
+  (void) env;
+  (void) clazz;
+  return (jlong) fma_effect_init(engine, type, maxSeconds);
+}
+
+JNIEXPORT void JNICALL FMA_JNI(nEffectUninit)(JNIEnv* env, jclass clazz, jlong effect) {
+  (void) env;
+  (void) clazz;
+  fma_effect_uninit(effect);
+}
+
+JNIEXPORT void JNICALL FMA_JNI(nEffectSetParam)(JNIEnv* env, jclass clazz, jlong effect, jint index, jfloat value) {
+  (void) env;
+  (void) clazz;
+  fma_effect_set_param(effect, index, value);
+}
+
 JNIEXPORT jlong JNICALL FMA_JNI(nGroupInit)(JNIEnv* env, jclass clazz, jlong engine, jlong parent) {
   (void) env;
   (void) clazz;
