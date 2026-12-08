@@ -1,17 +1,21 @@
 # CMakeLists.txt - flixelgdx-miniaudio native build
 #
 # Builds flixel_miniaudio as a reusable STATIC library with POSITION_INDEPENDENT_CODE ON.
-# An Android sub-project links this static target into its own JNI shared library:
+# Another CMake project can link this static target into its own shared library:
 #
 #   add_subdirectory(path/to/flixelgdx-miniaudio/src/main/native miniaudio_build)
-#   target_link_libraries(my_jni_lib PRIVATE flixel_miniaudio)
+#   target_link_libraries(my_lib PRIVATE flixel_miniaudio)
 #
-# To build a standalone shared library for desktop (output: libflixel_miniaudio.so etc.),
-# pass -DFLIXEL_MINIAUDIO_BUILD_SHARED=ON to cmake.
+# To build a standalone shared library (output: libflixel_miniaudio.so etc.), pass
+# -DFLIXEL_MINIAUDIO_BUILD_SHARED=ON to cmake.
+#
+# The library exports the plain C API in flixel_miniaudio.h, which desktop calls through Java's
+# foreign function API. FLIXEL_MINIAUDIO_JNI adds the JNI shim in flixel_miniaudio_jni.c for
+# platforms without that API; it is on by default only for Android, and only then are JNI
+# headers needed.
 #
 # Dependencies are fetched automatically via CMake FetchContent; cmake 3.21+ and a C compiler
-# are the only build requirements. Set JAVA_HOME to a JDK 25+ install for JNI headers, or
-# let FindJNI locate them automatically.
+# are the only build requirements.
 cmake_minimum_required(VERSION 3.21)
 project(flixel_miniaudio C)
 
@@ -34,19 +38,31 @@ FetchContent_MakeAvailable(miniaudio)
 set(MINIAUDIO_INCLUDE_DIR    ${miniaudio_SOURCE_DIR})
 set(MINIAUDIO_EXTRAS_DIR     ${miniaudio_SOURCE_DIR}/extras)
 
-# --- JNI headers --------------------------------------------------------------
+# --- Sources and JNI headers ---------------------------------------------------
 
-# The NDK sysroot already ships jni.h, so only desktop builds need a JDK.
-if(NOT ANDROID)
-  find_package(JNI REQUIRED)
+if(ANDROID)
+  set(FLIXEL_MINIAUDIO_JNI_DEFAULT ON)
+else()
+  set(FLIXEL_MINIAUDIO_JNI_DEFAULT OFF)
+endif()
+option(FLIXEL_MINIAUDIO_JNI "Compile the JNI shim next to the plain C API" ${FLIXEL_MINIAUDIO_JNI_DEFAULT})
+
+set(FLIXEL_MINIAUDIO_SOURCES ${CMAKE_CURRENT_LIST_DIR}/flixel_miniaudio.c)
+if(FLIXEL_MINIAUDIO_JNI)
+  list(APPEND FLIXEL_MINIAUDIO_SOURCES ${CMAKE_CURRENT_LIST_DIR}/flixel_miniaudio_jni.c)
+  # The NDK sysroot already ships jni.h, so only a JNI build outside Android needs a JDK.
+  if(NOT ANDROID)
+    find_package(JNI REQUIRED)
+  endif()
 endif()
 
 # --- Static library (primary reusable target) ---------------------------------
 
-add_library(flixel_miniaudio STATIC ${CMAKE_CURRENT_LIST_DIR}/flixel_miniaudio.c)
+add_library(flixel_miniaudio STATIC ${FLIXEL_MINIAUDIO_SOURCES})
 set_target_properties(flixel_miniaudio PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 target_include_directories(flixel_miniaudio PUBLIC
+  ${CMAKE_CURRENT_LIST_DIR}
   ${MINIAUDIO_INCLUDE_DIR}
   ${MINIAUDIO_EXTRAS_DIR}
   ${JNI_INCLUDE_DIRS}
@@ -75,8 +91,9 @@ endif()
 option(FLIXEL_MINIAUDIO_BUILD_SHARED "Build a standalone shared library (desktop and Android)" OFF)
 
 if(FLIXEL_MINIAUDIO_BUILD_SHARED)
-  add_library(flixel_miniaudio_shared SHARED ${CMAKE_CURRENT_LIST_DIR}/flixel_miniaudio.c)
+  add_library(flixel_miniaudio_shared SHARED ${FLIXEL_MINIAUDIO_SOURCES})
   target_include_directories(flixel_miniaudio_shared PRIVATE
+    ${CMAKE_CURRENT_LIST_DIR}
     ${MINIAUDIO_INCLUDE_DIR}
     ${MINIAUDIO_EXTRAS_DIR}
     ${JNI_INCLUDE_DIRS}

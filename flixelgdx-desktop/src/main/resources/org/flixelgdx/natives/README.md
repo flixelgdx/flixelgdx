@@ -1,8 +1,8 @@
 # Bundled desktop natives
 
-This folder holds the compiled miniaudio JNI libraries that the desktop audio backend loads at
+This folder holds the compiled miniaudio libraries that the desktop audio backend loads at
 runtime. Libraries live in per-platform subdirectories so the JAR can carry all targets at once.
-`FlixelDesktopMiniAudioLoader` detects the OS and CPU architecture at startup, extracts the
+`FlixelMiniAudioFfm` detects the OS and CPU architecture at startup, extracts the
 matching binary to a temp path, and loads it - packaged games need no extra setup.
 
 | Subdirectory       | File                        | Platform              |

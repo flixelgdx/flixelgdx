@@ -48,9 +48,10 @@
  *       The launcher installs the WebGPU backend (jwebgpu's FFM backend) itself, so games never do. The
  *       JVM must be started with {@code --enable-native-access=ALL-UNNAMED}, which Gradle run tasks
  *       and packaged games set for you.</li>
- *   <li><b>Audio</b>: {@code FlixelMiniAudio} in the {@code audio} sub-package provides
- *       multi-channel playback, volume control, and DSP effects (reverb, echo, low-pass) through
- *       miniaudio. It is accessed via {@link org.flixelgdx.Flixel#sound Flixel.sound}.</li>
+ *   <li><b>Audio</b>: {@code FlixelMiniAudioFfm} in the {@code audio} sub-package calls the shared
+ *       miniaudio backend's native library through the foreign function API, giving multi-channel
+ *       playback and volume control. It is accessed via
+ *       {@link org.flixelgdx.Flixel#sound Flixel.sound}.</li>
  *   <li><b>Input</b>: {@code FlixelDesktopInputDevice} translates SDL3 keyboard and mouse
  *       events into the core input API. {@code FlixelSdlGamepadProvider} adds gamepad support
  *       (SDL3's controller database covers hundreds of devices out of the box).
@@ -80,8 +81,8 @@
  *
  * <h2>Sub-packages</h2>
  * <ul>
- *   <li>{@code audio} - miniaudio integration ({@code FlixelMiniAudio},
- *       {@code FlixelMiniAudioSound}, {@code FlixelMiniAudioGroup}).</li>
+ *   <li>{@code audio} - the foreign function binding to miniaudio ({@code FlixelMiniAudioFfm}). The
+ *       sounds and groups themselves live in the shared {@code flixelgdx-miniaudio} module.</li>
  *   <li>{@code graphics} - the stb_image decoder ({@code FlixelStbImage}). Rendering itself lives
  *       in the shared {@code flixelgdx-gpu} module.</li>
  *   <li>{@code input} - SDL3 keyboard, mouse, and gamepad handling

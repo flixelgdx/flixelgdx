@@ -30,16 +30,16 @@ import org.jetbrains.annotations.NotNull;
  * A {@link FlixelSound} backed by one miniaudio voice.
  *
  * <p>Every gameplay-facing behavior (fades, completion signals, effect bookkeeping) lives in the
- * shared {@link FlixelSound} base; this subclass only forwards audio operations to the
- * {@link FlixelMiniAudio} native bridge.
- *
- * <p>The effect-node factory methods return the no-op sentinels for now: miniaudio's node graph
- * is a follow-up slice, so reverb/echo/low-pass are accepted but do nothing rather than failing.
+ * shared {@link FlixelSound} base; this subclass only forwards audio operations to the native
+ * library through a {@link FlixelMiniAudioBinding}.
  */
 public class FlixelMiniAudioSound extends FlixelSound {
 
   /** Native miniaudio sound handle, or {@code 0} once disposed. */
   private long handle;
+
+  @NotNull
+  private final FlixelMiniAudioBinding binding;
 
   private final FlixelMiniAudioGroup group;
 
@@ -62,13 +62,15 @@ public class FlixelMiniAudioSound extends FlixelSound {
   /**
    * Wraps a native sound handle and registers with its group.
    *
-   * @param handle The native handle from {@link FlixelMiniAudio#soundLoad}.
+   * @param binding How to call the native library.
+   * @param handle The native handle from {@link FlixelMiniAudioBinding#soundLoad}.
    * @param group The group this sound belongs to, or {@code null} for none.
    */
-  FlixelMiniAudioSound(long handle, FlixelMiniAudioGroup group) {
+  FlixelMiniAudioSound(@NotNull FlixelMiniAudioBinding binding, long handle, FlixelMiniAudioGroup group) {
+    this.binding = binding;
     this.handle = handle;
     this.group = group;
-    this.length = handle == 0L ? 0f : FlixelMiniAudio.soundGetLength(handle) * 1000f;
+    this.length = handle == 0L ? 0f : binding.soundGetLength(handle) * 1000f;
     if (group != null) {
       group.add(this);
     }
@@ -78,7 +80,7 @@ public class FlixelMiniAudioSound extends FlixelSound {
   @Override
   public FlixelSound resume() {
     if (handle != 0L) {
-      FlixelMiniAudio.soundStart(handle);
+      binding.soundStart(handle);
     }
     return this;
   }
@@ -87,25 +89,25 @@ public class FlixelMiniAudioSound extends FlixelSound {
   @Override
   public FlixelSound pause() {
     if (handle != 0L) {
-      FlixelMiniAudio.soundStop(handle);
+      binding.soundStop(handle);
     }
     return this;
   }
 
   @Override
   protected boolean isEnd() {
-    return handle == 0L || FlixelMiniAudio.soundIsAtEnd(handle);
+    return handle == 0L || binding.soundIsAtEnd(handle);
   }
 
   @Override
   public float getVolume() {
-    return handle == 0L ? 0f : FlixelMiniAudio.soundGetVolume(handle);
+    return handle == 0L ? 0f : binding.soundGetVolume(handle);
   }
 
   @Override
   public FlixelSound setVolume(float volume) {
     if (handle != 0L) {
-      FlixelMiniAudio.soundSetVolume(handle, volume);
+      binding.soundSetVolume(handle, volume);
     }
     return this;
   }
@@ -119,7 +121,7 @@ public class FlixelMiniAudioSound extends FlixelSound {
   public FlixelSound setPitch(float pitch) {
     this.pitch = pitch;
     if (handle != 0L) {
-      FlixelMiniAudio.soundSetPitch(handle, pitch);
+      binding.soundSetPitch(handle, pitch);
     }
     return this;
   }
@@ -133,20 +135,20 @@ public class FlixelMiniAudioSound extends FlixelSound {
   public FlixelSound setPan(float pan) {
     this.pan = pan;
     if (handle != 0L) {
-      FlixelMiniAudio.soundSetPan(handle, pan);
+      binding.soundSetPan(handle, pan);
     }
     return this;
   }
 
   @Override
   public float getTime() {
-    return handle == 0L ? 0f : FlixelMiniAudio.soundGetCursor(handle) * 1000f;
+    return handle == 0L ? 0f : binding.soundGetCursor(handle) * 1000f;
   }
 
   @Override
   public FlixelSound setTime(float timeMs) {
     if (handle != 0L) {
-      FlixelMiniAudio.soundSeek(handle, timeMs / 1000f);
+      binding.soundSeek(handle, timeMs / 1000f);
     }
     return this;
   }
@@ -158,26 +160,26 @@ public class FlixelMiniAudioSound extends FlixelSound {
 
   @Override
   public boolean isLooped() {
-    return handle != 0L && FlixelMiniAudio.soundIsLooping(handle);
+    return handle != 0L && binding.soundIsLooping(handle);
   }
 
   @Override
   public FlixelSound setLooped(boolean looped) {
     if (handle != 0L) {
-      FlixelMiniAudio.soundSetLooping(handle, looped);
+      binding.soundSetLooping(handle, looped);
     }
     return this;
   }
 
   @Override
   public boolean isPlaying() {
-    return handle != 0L && FlixelMiniAudio.soundIsPlaying(handle);
+    return handle != 0L && binding.soundIsPlaying(handle);
   }
 
   @Override
   protected void applyPosition(float x, float y, float z) {
     if (handle != 0L) {
-      FlixelMiniAudio.soundSetPosition(handle, x, y, z);
+      binding.soundSetPosition(handle, x, y, z);
     }
   }
 
@@ -187,9 +189,17 @@ public class FlixelMiniAudioSound extends FlixelSound {
       group.remove(this);
     }
     if (handle != 0L) {
-      FlixelMiniAudio.soundUninit(handle);
+      binding.soundUninit(handle);
       handle = 0L;
     }
   }
 
+  /**
+   * Returns the native sound handle, for platform code that calls the binding directly.
+   *
+   * @return The sound pointer, or {@code 0} once destroyed.
+   */
+  public long getHandle() {
+    return handle;
+  }
 }

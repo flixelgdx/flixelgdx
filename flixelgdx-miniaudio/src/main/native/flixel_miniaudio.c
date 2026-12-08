@@ -23,11 +23,12 @@
  */
 
 /*
- * JNI wrapper over the single-file miniaudio engine (miniaudio.h). Each Java handle is a raw
- * pointer into native memory. The framework's FlixelMiniAudio class declares the matching native
- * methods; this file implements them and is compiled into the flixelgdx-miniaudio shared module.
+ * The flixelgdx wrapper over the single-file miniaudio engine (miniaudio.h). It implements the
+ * plain C API declared in flixel_miniaudio.h. Each handle is a raw pointer into native memory,
+ * passed around as a 64-bit integer.
  */
-#include <jni.h>
+#include "flixel_miniaudio.h"
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -38,7 +39,7 @@
 // fully decoding it to PCM with stb_vorbis and playing that back through an in-memory audio buffer.
 // Decoding up front is a good fit here (these are game sound effects loaded whole into memory
 // anyway) and keeps length, cursor, and seeking exact, which miniaudio's push-mode Vorbis path
-// cannot guarantee. We only decode from memory, so the file-based stb_vorbis API is left out. */
+// cannot guarantee. We only decode from memory, so the file-based stb_vorbis API is left out.
 #define STB_VORBIS_NO_STDIO
 #include "stb_vorbis.c"
 
@@ -56,10 +57,12 @@ typedef struct {
   int             isVorbis;
 } flixel_sound;
 
-JNIEXPORT jlong JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_engineInit(JNIEnv* env, jclass clazz) {
-  (void) env;
-  (void) clazz;
+#define FMA_ENGINE(handle) ((ma_engine*) (intptr_t) (handle))
+#define FMA_GROUP(handle)  ((ma_sound_group*) (intptr_t) (handle))
+#define FMA_SOUND(handle)  ((flixel_sound*) (intptr_t) (handle))
+#define FMA_HANDLE(ptr)    ((int64_t) (intptr_t) (ptr))
+
+FMA_API int64_t fma_engine_init(void) {
   ma_engine* engine = (ma_engine*) malloc(sizeof(ma_engine));
   if (engine == NULL) {
     return 0;
@@ -68,35 +71,26 @@ Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_engineInit(JNIEnv* env, jcl
     free(engine);
     return 0;
   }
-  return (jlong) (intptr_t) engine;
+  return FMA_HANDLE(engine);
 }
 
-JNIEXPORT void JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_engineUninit(JNIEnv* env, jclass clazz, jlong enginePtr) {
-  (void) env;
-  (void) clazz;
-  ma_engine* engine = (ma_engine*) (intptr_t) enginePtr;
+FMA_API void fma_engine_uninit(int64_t engineHandle) {
+  ma_engine* engine = FMA_ENGINE(engineHandle);
   if (engine != NULL) {
     ma_engine_uninit(engine);
     free(engine);
   }
 }
 
-JNIEXPORT void JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_engineSetVolume(JNIEnv* env, jclass clazz, jlong enginePtr, jfloat volume) {
-  (void) env;
-  (void) clazz;
-  ma_engine* engine = (ma_engine*) (intptr_t) enginePtr;
+FMA_API void fma_engine_set_volume(int64_t engineHandle, float volume) {
+  ma_engine* engine = FMA_ENGINE(engineHandle);
   if (engine != NULL) {
     ma_engine_set_volume(engine, volume);
   }
 }
 
-JNIEXPORT jlong JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_groupInit(JNIEnv* env, jclass clazz, jlong enginePtr) {
-  (void) env;
-  (void) clazz;
-  ma_engine* engine = (ma_engine*) (intptr_t) enginePtr;
+FMA_API int64_t fma_group_init(int64_t engineHandle) {
+  ma_engine* engine = FMA_ENGINE(engineHandle);
   if (engine == NULL) {
     return 0;
   }
@@ -108,66 +102,46 @@ Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_groupInit(JNIEnv* env, jcla
     free(group);
     return 0;
   }
-  return (jlong) (intptr_t) group;
+  return FMA_HANDLE(group);
 }
 
-JNIEXPORT void JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_groupUninit(JNIEnv* env, jclass clazz, jlong groupPtr) {
-  (void) env;
-  (void) clazz;
-  ma_sound_group* group = (ma_sound_group*) (intptr_t) groupPtr;
+FMA_API void fma_group_uninit(int64_t groupHandle) {
+  ma_sound_group* group = FMA_GROUP(groupHandle);
   if (group != NULL) {
     ma_sound_group_uninit(group);
     free(group);
   }
 }
 
-JNIEXPORT void JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_groupStop(JNIEnv* env, jclass clazz, jlong groupPtr) {
-  (void) env;
-  (void) clazz;
-  ma_sound_group* group = (ma_sound_group*) (intptr_t) groupPtr;
+FMA_API void fma_group_stop(int64_t groupHandle) {
+  ma_sound_group* group = FMA_GROUP(groupHandle);
   if (group != NULL) {
     ma_sound_group_stop(group);
   }
 }
 
-JNIEXPORT void JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_groupStart(JNIEnv* env, jclass clazz, jlong groupPtr) {
-  (void) env;
-  (void) clazz;
-  ma_sound_group* group = (ma_sound_group*) (intptr_t) groupPtr;
+FMA_API void fma_group_start(int64_t groupHandle) {
+  ma_sound_group* group = FMA_GROUP(groupHandle);
   if (group != NULL) {
     ma_sound_group_start(group);
   }
 }
 
-JNIEXPORT jfloat JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_groupGetVolume(JNIEnv* env, jclass clazz, jlong groupPtr) {
-  (void) env;
-  (void) clazz;
-  ma_sound_group* group = (ma_sound_group*) (intptr_t) groupPtr;
-  if (group == NULL) {
-    return 0.0f;
-  }
-  return (jfloat) ma_sound_group_get_volume(group);
+FMA_API float fma_group_get_volume(int64_t groupHandle) {
+  ma_sound_group* group = FMA_GROUP(groupHandle);
+  return group != NULL ? ma_sound_group_get_volume(group) : 0.0f;
 }
 
-JNIEXPORT void JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_groupSetVolume(JNIEnv* env, jclass clazz, jlong groupPtr, jfloat volume) {
-  (void) env;
-  (void) clazz;
-  ma_sound_group* group = (ma_sound_group*) (intptr_t) groupPtr;
+FMA_API void fma_group_set_volume(int64_t groupHandle, float volume) {
+  ma_sound_group* group = FMA_GROUP(groupHandle);
   if (group != NULL) {
-    ma_sound_group_set_volume(group, (float) volume);
+    ma_sound_group_set_volume(group, volume);
   }
 }
 
-JNIEXPORT jlong JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundLoad(JNIEnv* env, jclass clazz, jlong enginePtr, jbyteArray data, jint length, jlong groupPtr) {
-  (void) clazz;
-  ma_engine* engine = (ma_engine*) (intptr_t) enginePtr;
-  ma_sound_group* group = (ma_sound_group*) (intptr_t) groupPtr;
+FMA_API int64_t fma_sound_load(int64_t engineHandle, const void* data, int32_t length, int64_t groupHandle) {
+  ma_engine* engine = FMA_ENGINE(engineHandle);
+  ma_sound_group* group = FMA_GROUP(groupHandle);
   if (engine == NULL || data == NULL || length <= 0) {
     return 0;
   }
@@ -181,7 +155,7 @@ Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundLoad(JNIEnv* env, jcla
     free(s);
     return 0;
   }
-  (*env)->GetByteArrayRegion(env, data, 0, length, (jbyte*) s->audioData);
+  memcpy(s->audioData, data, (size_t) length);
 
   // Ogg streams begin with the "OggS" capture pattern. Route those through stb_vorbis, since
   // miniaudio cannot decode Vorbis on its own; everything else goes to the built-in decoders.
@@ -218,7 +192,7 @@ Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundLoad(JNIEnv* env, jcla
       free(s);
       return 0;
     }
-    return (jlong) (intptr_t) s;
+    return FMA_HANDLE(s);
   }
 
   if (ma_decoder_init_memory(s->audioData, (size_t) length, NULL, &s->decoder) != MA_SUCCESS) {
@@ -233,14 +207,11 @@ Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundLoad(JNIEnv* env, jcla
     return 0;
   }
   s->sampleRate = s->decoder.outputSampleRate;
-  return (jlong) (intptr_t) s;
+  return FMA_HANDLE(s);
 }
 
-JNIEXPORT void JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundUninit(JNIEnv* env, jclass clazz, jlong soundPtr) {
-  (void) env;
-  (void) clazz;
-  flixel_sound* s = (flixel_sound*) (intptr_t) soundPtr;
+FMA_API void fma_sound_uninit(int64_t soundHandle) {
+  flixel_sound* s = FMA_SOUND(soundHandle);
   if (s != NULL) {
     ma_sound_uninit(&s->sound);
     if (s->isVorbis) {
@@ -253,85 +224,58 @@ Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundUninit(JNIEnv* env, jc
   }
 }
 
-JNIEXPORT void JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundStart(JNIEnv* env, jclass clazz, jlong soundPtr) {
-  (void) env;
-  (void) clazz;
-  flixel_sound* s = (flixel_sound*) (intptr_t) soundPtr;
+FMA_API void fma_sound_start(int64_t soundHandle) {
+  flixel_sound* s = FMA_SOUND(soundHandle);
   if (s != NULL) {
     ma_sound_start(&s->sound);
   }
 }
 
-JNIEXPORT void JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundStop(JNIEnv* env, jclass clazz, jlong soundPtr) {
-  (void) env;
-  (void) clazz;
-  flixel_sound* s = (flixel_sound*) (intptr_t) soundPtr;
+FMA_API void fma_sound_stop(int64_t soundHandle) {
+  flixel_sound* s = FMA_SOUND(soundHandle);
   if (s != NULL) {
     ma_sound_stop(&s->sound);
   }
 }
 
-JNIEXPORT jboolean JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundIsPlaying(JNIEnv* env, jclass clazz, jlong soundPtr) {
-  (void) env;
-  (void) clazz;
-  flixel_sound* s = (flixel_sound*) (intptr_t) soundPtr;
-  return (s != NULL && ma_sound_is_playing(&s->sound)) ? JNI_TRUE : JNI_FALSE;
+FMA_API int32_t fma_sound_is_playing(int64_t soundHandle) {
+  flixel_sound* s = FMA_SOUND(soundHandle);
+  return (s != NULL && ma_sound_is_playing(&s->sound)) ? 1 : 0;
 }
 
-JNIEXPORT jboolean JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundIsAtEnd(JNIEnv* env, jclass clazz, jlong soundPtr) {
-  (void) env;
-  (void) clazz;
-  flixel_sound* s = (flixel_sound*) (intptr_t) soundPtr;
-  return (s == NULL || ma_sound_at_end(&s->sound)) ? JNI_TRUE : JNI_FALSE;
+FMA_API int32_t fma_sound_is_at_end(int64_t soundHandle) {
+  flixel_sound* s = FMA_SOUND(soundHandle);
+  return (s == NULL || ma_sound_at_end(&s->sound)) ? 1 : 0;
 }
 
-JNIEXPORT jfloat JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundGetVolume(JNIEnv* env, jclass clazz, jlong soundPtr) {
-  (void) env;
-  (void) clazz;
-  flixel_sound* s = (flixel_sound*) (intptr_t) soundPtr;
-  return (s != NULL) ? ma_sound_get_volume(&s->sound) : 0.0f;
+FMA_API float fma_sound_get_volume(int64_t soundHandle) {
+  flixel_sound* s = FMA_SOUND(soundHandle);
+  return s != NULL ? ma_sound_get_volume(&s->sound) : 0.0f;
 }
 
-JNIEXPORT void JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundSetVolume(JNIEnv* env, jclass clazz, jlong soundPtr, jfloat volume) {
-  (void) env;
-  (void) clazz;
-  flixel_sound* s = (flixel_sound*) (intptr_t) soundPtr;
+FMA_API void fma_sound_set_volume(int64_t soundHandle, float volume) {
+  flixel_sound* s = FMA_SOUND(soundHandle);
   if (s != NULL) {
     ma_sound_set_volume(&s->sound, volume);
   }
 }
 
-JNIEXPORT void JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundSetPitch(JNIEnv* env, jclass clazz, jlong soundPtr, jfloat pitch) {
-  (void) env;
-  (void) clazz;
-  flixel_sound* s = (flixel_sound*) (intptr_t) soundPtr;
+FMA_API void fma_sound_set_pitch(int64_t soundHandle, float pitch) {
+  flixel_sound* s = FMA_SOUND(soundHandle);
   if (s != NULL) {
     ma_sound_set_pitch(&s->sound, pitch);
   }
 }
 
-JNIEXPORT void JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundSetPan(JNIEnv* env, jclass clazz, jlong soundPtr, jfloat pan) {
-  (void) env;
-  (void) clazz;
-  flixel_sound* s = (flixel_sound*) (intptr_t) soundPtr;
+FMA_API void fma_sound_set_pan(int64_t soundHandle, float pan) {
+  flixel_sound* s = FMA_SOUND(soundHandle);
   if (s != NULL) {
     ma_sound_set_pan(&s->sound, pan);
   }
 }
 
-JNIEXPORT jfloat JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundGetCursor(JNIEnv* env, jclass clazz, jlong soundPtr) {
-  (void) env;
-  (void) clazz;
-  flixel_sound* s = (flixel_sound*) (intptr_t) soundPtr;
+FMA_API float fma_sound_get_cursor(int64_t soundHandle) {
+  flixel_sound* s = FMA_SOUND(soundHandle);
   if (s == NULL) {
     return 0.0f;
   }
@@ -340,11 +284,8 @@ Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundGetCursor(JNIEnv* env,
   return cursor;
 }
 
-JNIEXPORT void JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundSeek(JNIEnv* env, jclass clazz, jlong soundPtr, jfloat seconds) {
-  (void) env;
-  (void) clazz;
-  flixel_sound* s = (flixel_sound*) (intptr_t) soundPtr;
+FMA_API void fma_sound_seek(int64_t soundHandle, float seconds) {
+  flixel_sound* s = FMA_SOUND(soundHandle);
   if (s == NULL) {
     return;
   }
@@ -356,11 +297,8 @@ Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundSeek(JNIEnv* env, jcla
   ma_sound_seek_to_pcm_frame(&s->sound, frame);
 }
 
-JNIEXPORT jfloat JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundGetLength(JNIEnv* env, jclass clazz, jlong soundPtr) {
-  (void) env;
-  (void) clazz;
-  flixel_sound* s = (flixel_sound*) (intptr_t) soundPtr;
+FMA_API float fma_sound_get_length(int64_t soundHandle) {
+  flixel_sound* s = FMA_SOUND(soundHandle);
   if (s == NULL) {
     return 0.0f;
   }
@@ -369,29 +307,20 @@ Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundGetLength(JNIEnv* env,
   return length;
 }
 
-JNIEXPORT jboolean JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundIsLooping(JNIEnv* env, jclass clazz, jlong soundPtr) {
-  (void) env;
-  (void) clazz;
-  flixel_sound* s = (flixel_sound*) (intptr_t) soundPtr;
-  return (s != NULL && ma_sound_is_looping(&s->sound)) ? JNI_TRUE : JNI_FALSE;
+FMA_API int32_t fma_sound_is_looping(int64_t soundHandle) {
+  flixel_sound* s = FMA_SOUND(soundHandle);
+  return (s != NULL && ma_sound_is_looping(&s->sound)) ? 1 : 0;
 }
 
-JNIEXPORT void JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundSetLooping(JNIEnv* env, jclass clazz, jlong soundPtr, jboolean looping) {
-  (void) env;
-  (void) clazz;
-  flixel_sound* s = (flixel_sound*) (intptr_t) soundPtr;
+FMA_API void fma_sound_set_looping(int64_t soundHandle, int32_t looping) {
+  flixel_sound* s = FMA_SOUND(soundHandle);
   if (s != NULL) {
-    ma_sound_set_looping(&s->sound, looping == JNI_TRUE ? MA_TRUE : MA_FALSE);
+    ma_sound_set_looping(&s->sound, looping != 0 ? MA_TRUE : MA_FALSE);
   }
 }
 
-JNIEXPORT void JNICALL
-Java_org_flixelgdx_backend_miniaudio_FlixelMiniAudio_soundSetPosition(JNIEnv* env, jclass clazz, jlong soundPtr, jfloat x, jfloat y, jfloat z) {
-  (void) env;
-  (void) clazz;
-  flixel_sound* s = (flixel_sound*) (intptr_t) soundPtr;
+FMA_API void fma_sound_set_position(int64_t soundHandle, float x, float y, float z) {
+  flixel_sound* s = FMA_SOUND(soundHandle);
   if (s != NULL) {
     ma_sound_set_position(&s->sound, x, y, z);
   }
