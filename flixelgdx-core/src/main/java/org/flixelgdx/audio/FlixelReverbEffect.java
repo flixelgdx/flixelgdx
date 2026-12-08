@@ -41,10 +41,11 @@ package org.flixelgdx.audio;
  * its own group and {@link FlixelSoundGroup#addSend(FlixelSoundGroup, float) send} to that group.
  *
  * <p>The effect starts with a {@link #getMix() mix} of 0.35. The desktop and Android backends run a
- * Freeverb-style reverb that follows every setting live. The web backend builds an impulse response
- * for a convolver instead, which sounds similar but is rebuilt each time the room size, damping, or
- * width changes, so avoid tweening those every frame there. The native reverb works on mono or stereo
- * output only; with more channels it lets audio through unchanged.
+ * Freeverb-style reverb that follows every setting live. The web backend plays an impulse response
+ * through a convolver instead, which sounds similar. There, damping and width also change live, but a
+ * new room size needs a new impulse response, which the browser takes a while to prepare, so while
+ * the room size keeps changing the web reverb catches up to it about twice a second. The native
+ * reverb works on mono or stereo output only; with more channels it lets audio through unchanged.
  */
 public class FlixelReverbEffect extends FlixelAudioEffect {
 
