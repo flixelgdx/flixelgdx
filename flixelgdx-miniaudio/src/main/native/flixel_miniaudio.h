@@ -75,6 +75,7 @@ FMA_API void    fma_splitter_uninit(int64_t splitter);
 #define FMA_EFFECT_DELAY  2
 #define FMA_EFFECT_ANALYZER 3 /* Passes audio through untouched and records it for the fma_analyzer_* calls. */
 #define FMA_EFFECT_REVERB   4 /* Freeverb, through verblib. Needs 1 or 2 channels at 22050 Hz to 88200 Hz. */
+#define FMA_EFFECT_COMPRESSOR 5 /* Follows the Web Audio DynamicsCompressorNode, including its automatic makeup gain. */
 
 /* Shared parameters of every effect. */
 #define FMA_PARAM_MIX     14 /* Wet amount, 0 (dry only) to 1 (wet only). Default 1. */
@@ -103,6 +104,13 @@ FMA_API void    fma_splitter_uninit(int64_t splitter);
 #define FMA_REVERB_ROOM_SIZE 0 /* How long the reverb rings. Default 0.5. */
 #define FMA_REVERB_DAMPING   1 /* How quickly the highs fade from the tail. Default 0.25. */
 #define FMA_REVERB_WIDTH     2 /* Stereo spread. Default 1. */
+
+/* FMA_EFFECT_COMPRESSOR parameters. Defaults match the Web Audio API. */
+#define FMA_COMPRESSOR_THRESHOLD 0 /* dB, -100 to 0. Default -24. */
+#define FMA_COMPRESSOR_KNEE      1 /* dB, 0 to 40. Default 30. */
+#define FMA_COMPRESSOR_RATIO     2 /* 1 to 20. Default 12. */
+#define FMA_COMPRESSOR_ATTACK    3 /* Seconds, 0 to 1. Default 0.003. */
+#define FMA_COMPRESSOR_RELEASE   4 /* Seconds, 0 to 1. Default 0.25. */
 
 /*
  * size sizes an effect's buffers: the longest delay in seconds for FMA_EFFECT_DELAY, and the FFT
