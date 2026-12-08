@@ -40,40 +40,40 @@ public class FlixelMiniAudioGroup implements FlixelSoundGroup {
   /** Native miniaudio group handle, or {@code 0} once destroyed. */
   private long handle;
 
+  @NotNull
+  private final FlixelMiniAudioBinding binding;
+
   private final FlixelArray<FlixelSound> sounds = new FlixelArray<>();
 
   /**
    * Wraps a native group handle.
    *
-   * @param handle The native handle from {@link FlixelMiniAudio#groupInit}.
+   * @param binding How to call the native library.
+   * @param handle The native handle from {@link FlixelMiniAudioBinding#groupInit}.
    */
-  FlixelMiniAudioGroup(long handle) {
+  FlixelMiniAudioGroup(@NotNull FlixelMiniAudioBinding binding, long handle) {
+    this.binding = binding;
     this.handle = handle;
-  }
-
-  /** Returns the native group handle, used when creating sounds in this group. */
-  long getHandle() {
-    return handle;
   }
 
   @Override
   public void pause() {
     if (handle != 0L) {
-      FlixelMiniAudio.groupStop(handle);
+      binding.groupStop(handle);
     }
   }
 
   @Override
   public void resume() {
     if (handle != 0L) {
-      FlixelMiniAudio.groupStart(handle);
+      binding.groupStart(handle);
     }
   }
 
   @Override
   public void stop() {
     if (handle != 0L) {
-      FlixelMiniAudio.groupStop(handle);
+      binding.groupStop(handle);
     }
     for (int i = 0; i < sounds.getSize(); i++) {
       sounds.get(i).setTime(0f);
@@ -82,13 +82,13 @@ public class FlixelMiniAudioGroup implements FlixelSoundGroup {
 
   @Override
   public float getVolume() {
-    return handle != 0L ? FlixelMiniAudio.groupGetVolume(handle) : 1f;
+    return handle != 0L ? binding.groupGetVolume(handle) : 1f;
   }
 
   @Override
   public void setVolume(float volume) {
     if (handle != 0L) {
-      FlixelMiniAudio.groupSetVolume(handle, volume);
+      binding.groupSetVolume(handle, volume);
     }
   }
 
@@ -107,9 +107,18 @@ public class FlixelMiniAudioGroup implements FlixelSoundGroup {
   @Override
   public void destroy() {
     if (handle != 0L) {
-      FlixelMiniAudio.groupUninit(handle);
+      binding.groupUninit(handle);
       handle = 0L;
     }
     sounds.clear();
+  }
+
+  /**
+   * Returns the native group handle, for platform code that calls the binding directly.
+   *
+   * @return The {@code ma_sound_group} pointer, or {@code 0} once destroyed.
+   */
+  public long getHandle() {
+    return handle;
   }
 }

@@ -42,7 +42,7 @@ import org.flixelgdx.backend.android.save.FlixelAndroidSaveHandler;
 import org.flixelgdx.backend.android.text.FlixelAndroidFontRasterizer;
 import org.flixelgdx.backend.gpu.FlixelGpuKtx2Loader;
 import org.flixelgdx.backend.jvm.FlixelJvmDebugger;
-import org.flixelgdx.backend.miniaudio.FlixelMiniAudio;
+import org.flixelgdx.backend.miniaudio.FlixelMiniAudioJni;
 import org.flixelgdx.backend.miniaudio.FlixelMiniAudioFactory;
 import org.flixelgdx.graphics.FlixelViewport;
 import org.flixelgdx.save.FlixelSave;
@@ -162,8 +162,7 @@ public final class FlixelAndroidLauncher {
     // Use an EXTEND viewport so the game fills the device screen without letterboxing.
     FlixelCamera.viewportFactory = (w, h) -> new FlixelViewport(w, h, FlixelViewport.Scaling.EXTEND);
 
-    FlixelMiniAudio.setLoader(() -> System.loadLibrary("flixel_miniaudio"));
-    FlixelDefaultSoundManager.defaultFactory = FlixelMiniAudioFactory.create();
+    FlixelDefaultSoundManager.defaultFactory = FlixelMiniAudioFactory.create(new FlixelMiniAudioJni());
 
     FlixelAndroidInputDevice input = new FlixelAndroidInputDevice();
     Flixel.input = input;

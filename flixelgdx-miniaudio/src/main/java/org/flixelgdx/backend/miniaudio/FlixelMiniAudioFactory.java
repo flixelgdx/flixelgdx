@@ -34,12 +34,13 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The desktop audio backend: creates miniaudio-backed sounds and groups.
+ * The miniaudio audio backend used on desktop and Android: creates miniaudio-backed sounds and
+ * groups.
  *
- * <p>Install it via {@link #create()}, which loads the bundled native library and initializes the
- * engine. If the native cannot be loaded, {@code create()} returns the silent
- * {@link FlixelNoopSoundFactory} instead, so a missing or incompatible native never crashes the
- * game; it just plays no sound.
+ * <p>Install it with {@link #create(FlixelMiniAudioBinding)}, passing the platform's
+ * {@link FlixelMiniAudioBinding}. That loads the native library and initializes the engine. If the
+ * library cannot be loaded, {@code create(...)} returns the silent {@link FlixelNoopSoundFactory}
+ * instead, so a missing or incompatible native never crashes the game; it just plays no sound.
  *
  * <p>Sounds are created from in-memory {@link FlixelSoundBuffer}s (the encoded file bytes read
  * through the file seam), which miniaudio decodes internally. This keeps audio working the same
@@ -52,55 +53,85 @@ public class FlixelMiniAudioFactory implements FlixelSoundFactory {
   /** Native miniaudio engine handle. */
   private final long engine;
 
-  private FlixelMiniAudioFactory(long engine) {
+  @NotNull
+  private final FlixelMiniAudioBinding binding;
+
+  private FlixelMiniAudioFactory(@NotNull FlixelMiniAudioBinding binding, long engine) {
+    this.binding = binding;
     this.engine = engine;
   }
 
   /**
-   * Loads the native library, initializes the engine, and returns the factory.
+   * Loads the native library through {@code binding}, initializes the engine, and returns the
+   * factory.
    *
+   * @param binding How this platform calls the native library.
    * @return A miniaudio factory, or the silent {@link FlixelNoopSoundFactory} when the native
    *     library or engine could not be brought up.
    */
   @NotNull
-  public static FlixelSoundFactory create() {
-    if (!FlixelMiniAudio.ensureLoaded()) {
+  public static FlixelSoundFactory create(@NotNull FlixelMiniAudioBinding binding) {
+    try {
+      binding.load();
+    } catch (Exception | LinkageError e) {
+      // A missing or incompatible binary surfaces as UnsatisfiedLinkError, which is not an
+      // Exception, so linkage errors are caught too to keep the silent-audio fallback working.
+      LOG.error("Could not load the miniaudio native library; audio is disabled.", e);
       return FlixelNoopSoundFactory.INSTANCE;
     }
-    long engine = FlixelMiniAudio.engineInit();
+    long engine = binding.engineInit();
     if (engine == 0L) {
       LOG.warn("miniaudio engine failed to initialize; audio is disabled.");
       return FlixelNoopSoundFactory.INSTANCE;
     }
-    return new FlixelMiniAudioFactory(engine);
+    return new FlixelMiniAudioFactory(binding, engine);
   }
 
   @NotNull
   @Override
   public FlixelSound createSound(@NotNull FlixelSoundBuffer buffer, @Nullable FlixelSoundGroup group) {
-    long groupHandle = (group instanceof FlixelMiniAudioGroup g) ? g.getHandle() : 0L;
+    FlixelMiniAudioGroup miniGroup = group instanceof FlixelMiniAudioGroup g ? g : null;
+    long groupHandle = miniGroup != null ? miniGroup.getHandle() : 0L;
     byte[] data = buffer.data();
-    long handle = FlixelMiniAudio.soundLoad(engine, data, data.length, groupHandle);
+    long handle = binding.soundLoad(engine, data, data.length, groupHandle);
     if (handle == 0L) {
       LOG.warn("Could not decode audio '{}'.", buffer.path());
     }
-    FlixelMiniAudioGroup miniGroup = group instanceof FlixelMiniAudioGroup g ? g : null;
-    return new FlixelMiniAudioSound(handle, miniGroup);
+    return new FlixelMiniAudioSound(binding, handle, miniGroup);
   }
 
   @NotNull
   @Override
   public FlixelSoundGroup createGroup() {
-    return new FlixelMiniAudioGroup(FlixelMiniAudio.groupInit(engine));
+    return new FlixelMiniAudioGroup(binding, binding.groupInit(engine));
   }
 
   @Override
   public void setMasterVolume(float volume) {
-    FlixelMiniAudio.engineSetVolume(engine, volume);
+    binding.engineSetVolume(engine, volume);
   }
 
   @Override
   public void destroyEngine() {
-    FlixelMiniAudio.engineUninit(engine);
+    binding.engineUninit(engine);
+  }
+
+  /**
+   * Returns the native engine handle, for platform code that calls the binding directly.
+   *
+   * @return The {@code ma_engine} pointer.
+   */
+  public long getEngine() {
+    return engine;
+  }
+
+  /**
+   * Returns the binding this factory calls the native library through.
+   *
+   * @return The binding passed to {@link #create(FlixelMiniAudioBinding)}.
+   */
+  @NotNull
+  public FlixelMiniAudioBinding getBinding() {
+    return binding;
   }
 }
