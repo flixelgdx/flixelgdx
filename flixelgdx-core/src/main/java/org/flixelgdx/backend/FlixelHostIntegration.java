@@ -507,6 +507,21 @@ public interface FlixelHostIntegration {
   }
 
   /**
+   * Describes how the game's code is being loaded on this platform.
+   *
+   * <p>Compare against the {@link FlixelRuntimeEnvironment} constants with {@code ==}, for example
+   * {@code Flixel.host.getEnvironment() == FlixelRuntimeEnvironment.BUNDLED}. The answer does not
+   * change while the game runs. Defaults to {@link FlixelRuntimeEnvironment#UNKNOWN} until a host
+   * integration is installed, and on platforms that cannot classify their layout.
+   *
+   * @return The current environment; never {@code null}.
+   */
+  @NotNull
+  default FlixelRuntimeEnvironment getEnvironment() {
+    return FlixelRuntimeEnvironment.UNKNOWN;
+  }
+
+  /**
    * Describes the machine the game runs on in one line, for example the operating system and its version on a
    * desktop, the phone model and Android version on a phone, or the browser on the web.
    *

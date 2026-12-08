@@ -26,7 +26,6 @@ package org.flixelgdx.backend.desktop.runtime;
 import org.flixelgdx.backend.FlixelCrashHandler;
 import org.flixelgdx.backend.FlixelMainThreadQueue;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
-import org.flixelgdx.backend.FlixelRuntimeEnvironment;
 import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.flixelgdx.collections.FlixelArray;
 import org.jetbrains.annotations.NotNull;
@@ -86,17 +85,6 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
       }
     }
     return total;
-  }
-
-  @Override
-  public FlixelRuntimeEnvironment getEnvironment() {
-    if (isRunningInIDE()) {
-      return FlixelRuntimeEnvironment.IDE;
-    }
-    if (isRunningFromJar()) {
-      return FlixelRuntimeEnvironment.JAR;
-    }
-    return FlixelRuntimeEnvironment.CLASSPATH;
   }
 
   @Override
