@@ -542,7 +542,7 @@ FlixelGDX gets [jwebgpu](https://github.com/stringdotjar/jwebgpu) from Maven Cen
 ### Native access warning or `IllegalCallerException` on the desktop
 
 - **Symptom**: The desktop backend reports it may not call native code.
-- **Fix**: The WebGPU backend uses Java's Foreign Function and Memory API, which must be enabled with `--enable-native-access=ALL-UNNAMED`. Gradle `run` tasks and packaged games set this for you; set it yourself when you start a game with plain `java`.
+- **Fix**: The WebGPU and audio backends use Java's Foreign Function and Memory API, which must be enabled with `--enable-native-access=ALL-UNNAMED`. Gradle `run` tasks and packaged games set this for you; set it yourself when you start a game with plain `java`.
 
 ### Version mismatch (test project vs published artifact)
 

@@ -43,9 +43,6 @@ jobs:
             target: windows-arm64
             file: flixel_miniaudio.dll
             platform: ARM64
-            # Temurin has no Windows on Arm build of JDK 25. Only the JNI headers are needed, and
-            # they are the same for every CPU, so the x64 JDK is used.
-            java-arch: x64
           - os: macos-15
             target: macos
             file: libflixel_miniaudio.dylib
@@ -54,24 +51,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 25 (Temurin)
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 25
-          architecture: ${{ matrix.java-arch }}
-
+      # Desktop calls the library through the foreign function API, so no JDK is needed to build it.
       - name: Build
         shell: bash
         env:
           FLIXEL_NATIVES_TARGET: ${{ matrix.target }}
           CMAKE_GENERATOR_PLATFORM: ${{ matrix.platform }}
-        run: |
-          # CMake reads backslashes in a Windows path as escapes, so hand it forward slashes.
-          if command -v cygpath >/dev/null 2>&1; then
-            export JAVA_HOME="$(cygpath -m "${JAVA_HOME}")"
-          fi
-          ./scripts/build_miniaudio_natives.sh
+        run: ./scripts/build_miniaudio_natives.sh
 
       - name: Upload
         uses: actions/upload-artifact@v4
