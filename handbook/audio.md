@@ -19,7 +19,8 @@ menus, preloading audio, and the differences between platforms.
 11. [Effects](#effects)
 12. [Preloading audio](#preloading-audio)
 13. [File formats and platforms](#file-formats-and-platforms)
-14. [Check your understanding](#check-your-understanding)
+14. [Reaching the platform's audio nodes](#reaching-the-platforms-audio-nodes)
+15. [Check your understanding](#check-your-understanding)
 
 ## How audio is organized
 
@@ -428,6 +429,34 @@ See [Files and Assets](files-and-assets.md) for loading screens.
 | Android  | miniaudio        | With `Flixel.autoPause = false`, audio keeps playing when the app goes to the background.   |
 
 Keep file names lowercase and use forward slashes: the web and Android are case-sensitive.
+
+## Reaching the platform's audio nodes
+
+Most games never need this. When a game does need something the framework does not offer, such as its own native DSP,
+the platform backends expose what they are built on:
+
+| Platform         | What you can reach                                                                                                      |
+|------------------|-------------------------------------------------------------------------------------------------------------------------|
+| Desktop, Android | `FlixelMiniAudioFactory`: `getEngine()` (the `ma_engine` pointer) and `getBinding()` (every native call).                 |
+|                  | `FlixelMiniAudioSound.getHandle()`, `FlixelMiniAudioGroup.getHandle()`, and `FlixelMiniAudioEffectPeer.getHandle()`: miniaudio node pointers. |
+| Web              | `FlixelWebAudioFactory.getContext()`, `FlixelWebAudioGroup.getGainNode()`, and `FlixelWebAudioSound.getGainNode()`.      |
+|                  | `FlixelWebAudioEffectPeer`: `getInput()`, `getOutput()`, and `getProcessor()` for an effect's nodes.                    |
+
+Reach an effect's backend side through `effect.getPeer()`, and check its type first, since it differs per platform:
+
+```java
+if (Flixel.sound.getFactory() instanceof FlixelMiniAudioFactory miniaudio) {
+  long engine = miniaudio.getEngine();
+  // Call your own native code with the engine, through the foreign function API on desktop.
+}
+```
+
+The miniaudio handles are plain pointers to miniaudio nodes, so native code can attach its own nodes between them. On
+desktop the library is called through Java's foreign function API (`FlixelMiniAudioFfm`), and on Android through JNI
+(`FlixelMiniAudioJni`).
+
+Write custom audio processing in native code, not in Java. Audio runs on its own thread with a deadline every few
+milliseconds, and a garbage collection pause there is an audible click.
 
 ## Check your understanding
 

@@ -29,12 +29,28 @@
  * }</pre>
  *
  * <h2>Sound groups</h2>
- * <p>{@link org.flixelgdx.audio.FlixelSoundGroup FlixelSoundGroup} lets you pause and resume a
- * category of sounds (such as SFX) independently from the global volume. The manager exposes a
- * pre-built SFX group; pass one during creation to assign a sound to it:
+ * <p>Every sound plays through a {@link org.flixelgdx.audio.FlixelSoundGroup FlixelSoundGroup}, and
+ * groups form a tree like the buses of a mixing desk. The manager builds a master group with a music
+ * group and an SFX group under it; {@code createGroup(...)} adds your own, under the master group
+ * unless you name a parent. Volume and pause flow down the tree, and a group can also send a copy of
+ * its audio to another group:
  *
  * <pre>{@code
- * FlixelSound sfx = Flixel.sound.play(Flixel.files.internal("sounds/explosion.ogg"), 0.8f, false, Flixel.sound.getSfxGroup());
+ * FlixelSoundGroup voices = Flixel.sound.createGroup(Flixel.sound.getSfxGroup());
+ * Flixel.sound.play(Flixel.files.internal("voice/hello.ogg"), 1f, false, voices);
+ * voices.setVolume(0.6f);
+ * }</pre>
+ *
+ * <h2>Effects</h2>
+ * <p>Sounds and groups are both {@link org.flixelgdx.audio.FlixelAudioNode FlixelAudioNode}s, so
+ * they can carry a chain of {@link org.flixelgdx.audio.FlixelAudioEffect FlixelAudioEffect}s:
+ * filters and equalizer bands, an echo, a reverb, a compressor, and an analyzer that reads the audio
+ * for visualizers. Every setting can change while audio plays:
+ *
+ * <pre>{@code
+ * FlixelLowPassEffect muffle = new FlixelLowPassEffect(800f);
+ * Flixel.sound.getMusicGroup().addEffect(muffle);
+ * muffle.setCutoff(2000f);
  * }</pre>
  *
  * @see org.flixelgdx.audio.FlixelSoundManager
