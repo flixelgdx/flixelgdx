@@ -54,7 +54,7 @@ public class FlixelDefaultSoundManager implements FlixelSoundManager {
    *
    * <p>Example (in a platform launcher, before {@link Flixel#start}):
    * <pre>{@code
-   * FlixelDefaultSoundManager.defaultFactory = FlixelMiniAudioFactory.create();
+   * FlixelDefaultSoundManager.defaultFactory = FlixelMiniAudioFactory.create(new FlixelMiniAudioFfm());
    * }</pre>
    */
   public static FlixelSoundFactory defaultFactory = FlixelNoopSoundFactory.INSTANCE;
