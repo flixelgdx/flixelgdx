@@ -54,15 +54,21 @@ import org.jetbrains.annotations.Nullable;
  * voices.pause();         // Pauses everything underneath it.
  * }</pre>
  *
+ * <p>A group is also a {@link FlixelAudioNode}, so it can carry effects that apply to everything
+ * playing through it, such as a low-pass filter that muffles the whole music bus.
+ *
  * <p>Create groups with {@link FlixelSoundManager#createGroup(FlixelSoundGroup)
  * Flixel.sound.createGroup(...)}. Each audio backend extends this class: the tree and its rules live
  * here, so they behave the same on every platform, and the backend only connects its own audio
  * nodes.
  */
-public abstract class FlixelSoundGroup implements FlixelDestroyable {
+public abstract class FlixelSoundGroup implements FlixelDestroyable, FlixelAudioNode {
 
   @Nullable
   private FlixelSoundGroup parent;
+
+  @NotNull
+  private final FlixelEffectChain effects = new FlixelEffectChain(this);
 
   private final FlixelArray<FlixelSoundGroup> children = new FlixelArray<>(false, 4);
   private final FlixelArray<FlixelSound> sounds = new FlixelArray<>(false, 8);
@@ -128,6 +134,31 @@ public abstract class FlixelSoundGroup implements FlixelDestroyable {
     for (int i = 0; i < children.getSize(); i++) {
       children.get(i).stop();
     }
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public void addEffect(@NotNull FlixelAudioEffect effect) {
+    addEffect(effect, effects.size());
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public void addEffect(@NotNull FlixelAudioEffect effect, int index) {
+    if (destroyed) {
+      throw new IllegalStateException("Cannot add an effect to a destroyed group.");
+    }
+    effects.add(effect, index);
+  }
+
+  @Override
+  public boolean removeEffect(@NotNull FlixelAudioEffect effect) {
+    return effects.remove(effect);
+  }
+
+  @Override
+  public void clearEffects() {
+    effects.clear();
   }
 
   /**
@@ -278,6 +309,7 @@ public abstract class FlixelSoundGroup implements FlixelDestroyable {
       parent = null;
     }
     destroyed = true;
+    effects.detachAll();
     disposeGroup();
   }
 
@@ -298,6 +330,25 @@ public abstract class FlixelSoundGroup implements FlixelDestroyable {
 
   /** Lets the backend free its native resources. Called once, at the end of {@link #destroy()}. */
   protected abstract void disposeGroup();
+
+  /**
+   * Lets the backend build its side of an effect that was just added. Returns {@code null} by
+   * default, which lets audio through unchanged.
+   *
+   * @param effect The effect being added.
+   * @return The backend's effect, or {@code null} if this backend does not support it.
+   */
+  @Nullable
+  protected FlixelAudioEffect.Peer createEffectPeer(@NotNull FlixelAudioEffect effect) {
+    return null;
+  }
+
+  /**
+   * Lets the backend route audio through the effect chain again after an effect was added or
+   * removed. Read the chain with {@link #getEffectCount()} and {@link #getEffect(int)}. Does nothing
+   * by default.
+   */
+  protected void onEffectsChanged() {}
 
   /**
    * Records that {@code sound} now plays through this group. Called by {@link FlixelSound}.
@@ -357,6 +408,17 @@ public abstract class FlixelSoundGroup implements FlixelDestroyable {
   @NotNull
   public FlixelSound getSound(int index) {
     return sounds.get(index);
+  }
+
+  @Override
+  public int getEffectCount() {
+    return effects.size();
+  }
+
+  @NotNull
+  @Override
+  public FlixelAudioEffect getEffect(int index) {
+    return effects.get(index);
   }
 
   /**
