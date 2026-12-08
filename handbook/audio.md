@@ -282,6 +282,7 @@ Flixel.sound.getMusicGroup().removeEffect(muffle);           // Back to normal.
 | `FlixelBandPassEffect` | Keeps a band around a frequency. Walkie-talkie, old telephone.       | frequency, Q                   |
 | `FlixelEqEffect`       | One equalizer band: `NOTCH`, `PEAKING`, `LOW_SHELF`, or `HIGH_SHELF`. | type, frequency, gain (dB), Q  |
 | `FlixelDelayEffect`    | Echoes that repeat and fade. Canyons, caves, big halls.              | delay (s), feedback            |
+| `FlixelAudioAnalyzer`  | Changes nothing; reads the audio for visualizers and beat effects.   | size, smoothing                |
 
 Chain a few `FlixelEqEffect`s for a full equalizer:
 
@@ -305,6 +306,34 @@ A delay starts with a mix of 0.5, so the sound and its echoes are equally loud. 
 effect is created, because the memory for it is reserved up front: 2 seconds by default, or pass a third argument,
 such as `new FlixelDelayEffect(0.5f, 0.4f, 8f)`, to allow changing the delay up to 8 seconds later. Disabling a delay
 silences its echoes but keeps them running, so turning it back on does not replay old echoes.
+
+### Reading the audio: visualizers and beat pulses
+
+`FlixelAudioAnalyzer` is an effect that only listens. Put it on a group or sound, then read it every frame into arrays
+you allocated once:
+
+```java
+FlixelAudioAnalyzer analyzer = new FlixelAudioAnalyzer(1024);
+Flixel.sound.getMusicGroup().addEffect(analyzer);
+
+float[] bars = new float[analyzer.getBinCount()]; // 512 bands. Allocate once, not every frame.
+
+@Override
+public void update(float elapsed) {
+  super.update(elapsed);
+  analyzer.getFrequencies(bars);    // bars[0] is the lowest band. Each value is 0 to 1.
+  float pulse = analyzer.getPeak(); // 0 to 1: scale a sprite with it for a beat pulse.
+}
+```
+
+- `getFrequencies(out)` fills frequency levels from 0 to 1 (mapped from -100 dB to -30 dB, the same on every
+  platform), smoothed over time. `setSmoothing(...)` changes how calm the bars are: 0.8 by default, 0 for raw.
+- `getWaveform(out)` fills the latest samples from -1 to 1, mixed to mono, for an oscilloscope line.
+- `getPeak()` is the loudest recent sample.
+
+The size (a power of two from 32 to 32768, 2048 by default) is how many recent samples each read looks at. Larger
+sizes give more, narrower bands but react a little later. Each band is about `sampleRate / size` hertz wide, so 47 Hz
+at 48,000 Hz with a size of 1024. An analyzer never changes the audio, so its mix and enabled settings do nothing.
 
 ### Changing effects while audio plays
 
