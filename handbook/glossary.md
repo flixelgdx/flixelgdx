@@ -22,6 +22,9 @@ guide that covers it.
 **Asset.** A file the game loads into memory and shares: an image, sound, font, or data file.
 [Files and Assets](files-and-assets.md)
 
+**Asset viewer.** A class that shows one kind of loaded asset in the debugger's Assets panel, such as pictures, sounds,
+or your own level files. [Extending the Debugger](debugger-extending.md#your-assets-in-the-assets-panel)
+
 **Atlas.** One image holding many smaller images, plus a description of where each one is. Sparrow atlases are a common
 format. [Animation](animation.md)
 

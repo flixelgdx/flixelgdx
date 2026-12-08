@@ -31,7 +31,7 @@ Adding your own values, commands, inspector sections, and trackers is covered in
 ## The race car and the pit wall
 
 Printing log lines helps, but you have to guess what to print *before* you run the game. A debugger turns that around:
-it shows the whole game (its scene, its objects, its numbers, its textures, its save data) while it runs, and lets you
+it shows the whole game (its scene, its objects, its numbers, its assets, its save data) while it runs, and lets you
 pause, step, and change things.
 
 Think of a race car and its pit wall. The car (your game) is out on the track and carries sensors everywhere. A radio
@@ -161,16 +161,18 @@ nothing.
 | **Scene**       | The tree of the current state, its substates, and their groups. Selecting a node selects its object. |
 | **Viewport**    | A live map of what a camera draws. Click to select, drag to move objects, right-drag to pan, and scroll to zoom, even on a device without a mouse. |
 | **Inspector**   | Every property of the selected object, one section per class, with editors for values that can change. |
-| **Textures**    | Every loaded texture with its size, memory, users, a mark for duplicates, and a preview.         |
+| **Assets**      | Every loaded asset with its kind, size, and references. Select one to see it: a preview of a picture, Play and Stop for a sound, the text of a file, or your own view. |
 | **Save**        | A save editor: every value by its dotted path, unsaved changes highlighted, and set, remove, write, and erase. |
 | **Watches**     | Every value you registered with `Flixel.debug.watches`.                                          |
 | **Controls**    | Pause, step, hitboxes, the free camera, the sample rate, the log level, and the debugger keys.   |
 | **Trackers**    | One section per tracker you registered with `Flixel.debug.trackers`.                             |
 | **Console**     | A command line with Tab completion and history, for built-in and your own commands.             |
 
-The panels start in a familiar layout: stats, performance, and logs on the left; scene, viewport, inspector, textures,
-and save in the middle; watches, controls, and trackers on the right; and the console at the bottom. The textures panel
-is great for finding memory waste: a texture marked as a duplicate was loaded twice under different paths.
+The panels start in a familiar layout: stats, performance, and logs on the left; scene, viewport, inspector, assets,
+and save in the middle; watches, controls, and trackers on the right; and the console at the bottom. The assets panel
+is great for finding memory waste: sort by size to find the biggest assets, and a picture marked as loaded more than
+once was loaded twice under different paths. To show your own kinds of assets in it, see
+[Your assets in the Assets panel](debugger-extending.md#your-assets-in-the-assets-panel).
 
 ## Finding objects: selection, ids, and paths
 
