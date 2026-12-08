@@ -102,9 +102,23 @@ final class FlixelMiniAudioEffects {
    */
   static void route(@NotNull FlixelMiniAudioBinding binding, long engine, long source, @NotNull FlixelAudioNode node,
       long target) {
-    if (source == 0L) {
-      return;
+    if (source != 0L) {
+      binding.nodeAttach(engine, routeChain(binding, engine, source, node), target);
     }
+  }
+
+  /**
+   * Routes a sound's or group's output through its effect chain, leaving the last node's output for
+   * the caller to attach.
+   *
+   * @param binding How to call the native library.
+   * @param engine The engine handle.
+   * @param source The handle of the sound or group whose output is routed.
+   * @param node The sound or group, whose effects are read in order.
+   * @return The last node of the chain: the last effect, or {@code source} when there are none.
+   */
+  static long routeChain(@NotNull FlixelMiniAudioBinding binding, long engine, long source,
+      @NotNull FlixelAudioNode node) {
     long previous = source;
     for (int i = 0; i < node.getEffectCount(); i++) {
       if (node.getEffect(i).getPeer() instanceof FlixelMiniAudioEffectPeer peer && peer.getHandle() != 0L) {
@@ -112,7 +126,7 @@ final class FlixelMiniAudioEffects {
         previous = peer.getHandle();
       }
     }
-    binding.nodeAttach(engine, previous, target);
+    return previous;
   }
 
   /**

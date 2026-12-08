@@ -25,6 +25,7 @@ package org.flixelgdx.backend.html5.audio;
 
 import org.flixelgdx.audio.FlixelAudioEffect;
 import org.flixelgdx.audio.FlixelSoundGroup;
+import org.flixelgdx.collections.FlixelArray;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.teavm.jso.webaudio.AudioContext;
@@ -38,6 +39,9 @@ import org.teavm.jso.webaudio.GainNode;
  * connects through the group's effects into its parent's gain node, or into the factory's output
  * when it has no parent, so the gain nodes form the same tree as the groups and volumes multiply down
  * it on their own.
+ *
+ * <p>Each send is one more gain node, connected from the end of the effect chain into the target
+ * group. Changing a send's amount only changes that gain.
  *
  * <p>Web Audio has no transport control for a whole branch of the graph, so pausing walks the
  * subtree and suspends each playing sound, remembering which ones it suspended. Resuming walks it
@@ -54,6 +58,9 @@ public class FlixelWebAudioGroup extends FlixelSoundGroup {
   /** Where the group connects when it has no parent. */
   @NotNull
   private final AudioNode output;
+
+  /** One gain node per send, in the same order as the sends. */
+  private final FlixelArray<GainNode> sendGains = new FlixelArray<>(true, 2);
 
   /**
    * Creates a group and connects its gain node under {@code parent}.
@@ -94,7 +101,7 @@ public class FlixelWebAudioGroup extends FlixelSoundGroup {
 
   @Override
   protected void onParentChanged(@Nullable FlixelSoundGroup oldParent) {
-    FlixelWebAudioEffects.route(gainNode, this, inputOf(getParent(), output));
+    reroute();
     if (isPausedInTree()) {
       suspendTree();
     } else {
@@ -110,12 +117,23 @@ public class FlixelWebAudioGroup extends FlixelSoundGroup {
 
   @Override
   protected void onEffectsChanged() {
-    FlixelWebAudioEffects.route(gainNode, this, inputOf(getParent(), output));
+    reroute();
+  }
+
+  @Override
+  protected void onSendsChanged() {
+    reroute();
+  }
+
+  @Override
+  protected void onSendAmountChanged(int index) {
+    sendGains.get(index).getGain().setValue(getSendAmount(index));
   }
 
   @Override
   protected void disposeGroup() {
     FlixelWebAudioFactory.disconnect(gainNode);
+    clearSendGains();
   }
 
   /**
@@ -128,6 +146,27 @@ public class FlixelWebAudioGroup extends FlixelSoundGroup {
   @NotNull
   static AudioNode inputOf(@Nullable FlixelSoundGroup group, @NotNull AudioNode output) {
     return group instanceof FlixelWebAudioGroup g ? g.gainNode : output;
+  }
+
+  /** Routes this group through its effects into its parent, and into its send targets. */
+  private void reroute() {
+    AudioNode last = FlixelWebAudioEffects.routeChain(gainNode, this);
+    FlixelWebAudioFactory.connect(last, inputOf(getParent(), output));
+    clearSendGains();
+    for (int i = 0; i < getSendCount(); i++) {
+      GainNode send = context.createGain();
+      send.getGain().setValue(getSendAmount(i));
+      FlixelWebAudioFactory.connect(last, send);
+      FlixelWebAudioFactory.connect(send, inputOf(getSendTarget(i), output));
+      sendGains.add(send);
+    }
+  }
+
+  private void clearSendGains() {
+    for (int i = 0; i < sendGains.getSize(); i++) {
+      FlixelWebAudioFactory.disconnect(sendGains.get(i));
+    }
+    sendGains.clear();
   }
 
   /** Suspends every playing sound in this group and in every group below it. */

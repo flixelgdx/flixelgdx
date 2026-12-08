@@ -35,6 +35,10 @@ import org.jetbrains.annotations.Nullable;
  * it: each group's output is routed through its effects into its parent's input, and the master
  * group's into the output device. Pausing stops the group's node, and miniaudio then stops pulling audio from everything
  * routed into it, so the whole subtree falls silent and keeps its place.
+ *
+ * <p>A group with sends ends its chain in a splitter node: output 0 goes to the parent, and each
+ * other output goes to one send target at that send's amount. The splitter is only rebuilt when the
+ * number of sends changes, so changing a send's amount never allocates.
  */
 public class FlixelMiniAudioGroup extends FlixelSoundGroup {
 
@@ -43,6 +47,11 @@ public class FlixelMiniAudioGroup extends FlixelSoundGroup {
 
   /** Native miniaudio group handle, or {@code 0} once destroyed. */
   private long handle;
+
+  /** Native splitter feeding the parent and the sends, or {@code 0} while there are no sends. */
+  private long splitter;
+
+  private int splitterOutputs;
 
   @NotNull
   private final FlixelMiniAudioBinding binding;
@@ -89,7 +98,19 @@ public class FlixelMiniAudioGroup extends FlixelSoundGroup {
 
   @Override
   protected void onParentChanged(@Nullable FlixelSoundGroup oldParent) {
-    FlixelMiniAudioEffects.route(binding, engine, handle, this, handleOf(getParent()));
+    reroute();
+  }
+
+  @Override
+  protected void onSendsChanged() {
+    reroute();
+  }
+
+  @Override
+  protected void onSendAmountChanged(int index) {
+    if (splitter != 0L) {
+      binding.nodeSetOutputVolume(splitter, index + 1, getSendAmount(index));
+    }
   }
 
   @Nullable
@@ -100,14 +121,59 @@ public class FlixelMiniAudioGroup extends FlixelSoundGroup {
 
   @Override
   protected void onEffectsChanged() {
-    FlixelMiniAudioEffects.route(binding, engine, handle, this, handleOf(getParent()));
+    reroute();
   }
 
   @Override
   protected void disposeGroup() {
+    if (splitter != 0L) {
+      binding.splitterUninit(splitter);
+      splitter = 0L;
+      splitterOutputs = 0;
+    }
     if (handle != 0L) {
       binding.groupUninit(handle);
       handle = 0L;
+    }
+  }
+
+  /**
+   * Routes this group through its effects into its parent, and into its send targets when it has
+   * any.
+   */
+  private void reroute() {
+    if (handle == 0L) {
+      return;
+    }
+    long last = FlixelMiniAudioEffects.routeChain(binding, engine, handle, this);
+    long parentHandle = handleOf(getParent());
+    int sends = getSendCount();
+    long oldSplitter = 0L;
+    if (sends > 0 && splitterOutputs != sends + 1) {
+      oldSplitter = splitter;
+      splitter = binding.splitterInit(engine, sends + 1);
+      splitterOutputs = splitter != 0L ? sends + 1 : 0;
+    } else if (sends == 0) {
+      oldSplitter = splitter;
+      splitter = 0L;
+      splitterOutputs = 0;
+    }
+    if (splitter == 0L) {
+      binding.nodeAttach(engine, last, parentHandle);
+    } else {
+      // Wire the splitter's outputs before switching the chain over to it, so nothing is cut off.
+      binding.nodeAttachBus(engine, splitter, 0, parentHandle);
+      for (int i = 0; i < sends; i++) {
+        long target = handleOf(getSendTarget(i));
+        if (target != 0L) {
+          binding.nodeAttachBus(engine, splitter, i + 1, target);
+        }
+        binding.nodeSetOutputVolume(splitter, i + 1, target != 0L ? getSendAmount(i) : 0f);
+      }
+      binding.nodeAttach(engine, last, splitter);
+    }
+    if (oldSplitter != 0L) {
+      binding.splitterUninit(oldSplitter);
     }
   }
 

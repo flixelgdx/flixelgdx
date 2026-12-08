@@ -70,6 +70,19 @@ final class FlixelWebAudioEffects {
    * @param target The node to play into.
    */
   static void route(@NotNull AudioNode source, @NotNull FlixelAudioNode node, @NotNull AudioNode target) {
+    FlixelWebAudioFactory.connect(routeChain(source, node), target);
+  }
+
+  /**
+   * Routes a sound's or group's output through its effect chain, leaving the last node's output for
+   * the caller to connect.
+   *
+   * @param source The node whose output is routed.
+   * @param node The sound or group, whose effects are read in order.
+   * @return The last node of the chain: the last effect's output, or {@code source} when there are none.
+   */
+  @NotNull
+  static AudioNode routeChain(@NotNull AudioNode source, @NotNull FlixelAudioNode node) {
     FlixelWebAudioFactory.disconnect(source);
     AudioNode previous = source;
     for (int i = 0; i < node.getEffectCount(); i++) {
@@ -79,7 +92,7 @@ final class FlixelWebAudioEffects {
         previous = peer.getOutput();
       }
     }
-    FlixelWebAudioFactory.connect(previous, target);
+    return previous;
   }
 
   /**
