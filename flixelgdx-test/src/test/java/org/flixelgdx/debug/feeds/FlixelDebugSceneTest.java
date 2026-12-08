@@ -53,15 +53,15 @@ class FlixelDebugSceneTest {
   }
 
   private FlixelDebugObjectIds ids;
-  private FlixelDebugInspector inspector;
+  private FlixelDebugProperties properties;
   private FlixelDebugScene scene;
   private FlixelState state;
 
   @BeforeEach
   void setUp() {
     ids = new FlixelDebugObjectIds();
-    inspector = new FlixelDebugInspector(ids);
-    scene = new FlixelDebugScene(ids, inspector);
+    properties = new FlixelDebugProperties(ids);
+    scene = new FlixelDebugScene(ids, properties);
     state = new TestState();
     Flixel.state = state;
   }
@@ -161,8 +161,8 @@ class FlixelDebugSceneTest {
     managers.add(new FlixelSprite());
     FlixelSprite inState = new FlixelSprite();
     state.add(inState);
-    inspector.track(managers, "managers");
-    inspector.track(inState, "player");
+    properties.track(managers, "managers");
+    properties.track(inState, "player");
 
     List<Node> nodes = nodes();
     assertEquals(4, nodes.size(), "an object that is already in the state is not listed twice");
@@ -209,7 +209,7 @@ class FlixelDebugSceneTest {
     scene.refresh();
     long open = scene.getRevision();
     assertTrue(open > before);
-    inspector.track(new FlixelSprite(), "extra");
+    properties.track(new FlixelSprite(), "extra");
     scene.refresh();
     assertTrue(scene.getRevision() > open);
   }

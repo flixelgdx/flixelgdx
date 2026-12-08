@@ -196,7 +196,7 @@ public final class FlixelDebugProtocol {
   public static final int KIND_CONTROLS = 6;
   public static final int KIND_CONSOLE = 7;
   public static final int KIND_SCENE = 8;
-  public static final int KIND_INSPECTOR = 9;
+  public static final int KIND_PROPERTIES = 9;
   public static final int KIND_SAVE = 10;
   public static final int KIND_VIEWPORT = 11;
   public static final int KIND_CAPTURE = 12;
@@ -241,15 +241,15 @@ public final class FlixelDebugProtocol {
 
   public static final int SCENE_REQUEST_TREE = 1;
 
-  public static final int INSPECTOR_STATE = 1;
-  public static final int INSPECTOR_THUMBNAIL = 2;
-  public static final int INSPECTOR_SELECT = 1;
-  public static final int INSPECTOR_SELECT_PATH = 2;
-  public static final int INSPECTOR_SELECT_PARENT = 3;
-  public static final int INSPECTOR_CLEAR = 4;
-  public static final int INSPECTOR_GO_TO = 5;
-  public static final int INSPECTOR_SET_PROPERTY = 6;
-  public static final int INSPECTOR_REQUEST_THUMBNAIL = 7;
+  public static final int PROPERTIES_STATE = 1;
+  public static final int PROPERTIES_THUMBNAIL = 2;
+  public static final int PROPERTIES_SELECT = 1;
+  public static final int PROPERTIES_SELECT_PATH = 2;
+  public static final int PROPERTIES_SELECT_PARENT = 3;
+  public static final int PROPERTIES_CLEAR = 4;
+  public static final int PROPERTIES_GO_TO = 5;
+  public static final int PROPERTIES_SET_PROPERTY = 6;
+  public static final int PROPERTIES_REQUEST_THUMBNAIL = 7;
 
   public static final int SAVE_SET = 1;
   public static final int SAVE_RESET_KEY = 2;

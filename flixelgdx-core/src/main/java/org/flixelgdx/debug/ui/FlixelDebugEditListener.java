@@ -23,11 +23,11 @@
  */
 package org.flixelgdx.debug.ui;
 
-import org.flixelgdx.debug.inspector.FlixelDebugValue;
+import org.flixelgdx.debug.properties.FlixelDebugValue;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Runs when the person edits a row of a {@link FlixelDebugProperties} grid whose rows were written by hand.
+ * Runs when the person edits a row of a {@link FlixelDebugPropertyGrid} grid whose rows were written by hand.
  *
  * <pre>{@code
  * grid.onEdit((section, row, value) -> {

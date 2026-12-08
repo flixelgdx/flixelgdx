@@ -284,7 +284,7 @@ as `FlixelPositional` for a camera target or `FlixelColorable` for a color tween
 
 ## Debugger extensions
 
-Watches, console commands, inspector sections, trackers, custom hitboxes, custom scene children, and whole panels are
+Watches, console commands, properties sections, trackers, custom hitboxes, custom scene children, and whole panels are
 all extension points of the debugger. See [Extending the Debugger](debugger-extending.md) and
 [Custom Debugger Panels](debugger-panels.md).
 

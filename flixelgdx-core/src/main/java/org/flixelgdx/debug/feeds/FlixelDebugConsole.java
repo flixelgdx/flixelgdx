@@ -513,18 +513,18 @@ public class FlixelDebugConsole extends FlixelDebugFeedBase {
 
     register("select", "select [path]",
         "Selects the object at a scene path such as state.3.0, or the object under the mouse without a path.", args -> {
-          FlixelDebugInspector inspector = owner.inspector;
+          FlixelDebugProperties properties = owner.properties;
           String path = args.getString(0, "");
           if (path.isEmpty()) {
             Object hit = owner.controls.pickAtMouse();
             if (hit == null) {
               logger().warn("Nothing is drawn under the mouse.");
             } else {
-              inspector.select(hit);
+              properties.select(hit);
               logger().info("Selected {}", hit);
             }
-          } else if (inspector.selectPath(path)) {
-            logger().info("Selected {}", inspector.getSelected());
+          } else if (properties.selectPath(path)) {
+            logger().info("Selected {}", properties.getSelected());
           } else {
             logger().warn("No object lives at \"{}\".", path);
           }
@@ -553,17 +553,17 @@ public class FlixelDebugConsole extends FlixelDebugFeedBase {
           }
         });
 
-    register("select.clear", "select.clear", "Clears the object selected in the inspector.", args -> {
-      owner.inspector.clearSelection();
+    register("select.clear", "select.clear", "Clears the object selected in the properties feed.", args -> {
+      owner.properties.clearSelection();
       logger().info("Cleared the selection.");
     });
 
     register("select.parent", "select.parent", "Selects the group or state that holds the selected object.", args -> {
-      FlixelDebugInspector inspector = owner.inspector;
-      if (inspector.getSelected() == null) {
+      FlixelDebugProperties properties = owner.properties;
+      if (properties.getSelected() == null) {
         logger().warn("Nothing is selected.");
-      } else if (inspector.selectParent()) {
-        logger().info("Selected the parent: {}", inspector.getSelected());
+      } else if (properties.selectParent()) {
+        logger().info("Selected the parent: {}", properties.getSelected());
       } else {
         logger().warn("The selected object has no parent.");
       }

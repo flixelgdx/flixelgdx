@@ -24,9 +24,9 @@
 package org.flixelgdx.debug.ui;
 
 import org.flixelgdx.collections.FlixelArray;
-import org.flixelgdx.debug.inspector.FlixelDebugSection;
-import org.flixelgdx.debug.inspector.FlixelDebugValue;
-import org.flixelgdx.debug.inspector.FlixelPropertyBuilder;
+import org.flixelgdx.debug.properties.FlixelDebugSection;
+import org.flixelgdx.debug.properties.FlixelDebugValue;
+import org.flixelgdx.debug.properties.FlixelPropertyBuilder;
 import org.flixelgdx.debug.remote.FlixelDebugMessageWriter;
 import org.flixelgdx.debug.remote.FlixelDebugProtocol;
 import org.jetbrains.annotations.NotNull;
@@ -35,7 +35,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Consumer;
 
 /**
- * Named values in foldable sections, each with an editor that fits its type, like the inspector of a game engine.
+ * Named values in foldable sections, each with an editor that fits its type, like the properties feed of a game engine.
  *
  * <p>A property grid is a form the game fills in: one row per value, a checkbox for a boolean, a number field for a
  * number, and a text field for text. Rows that are read-only are just shown. When the person edits a row, the new
@@ -47,7 +47,7 @@ import java.util.function.Consumer;
  * the getters every frame while the panel is open and sends only the values that changed:
  *
  * <pre>{@code
- * FlixelDebugProperties grid = new FlixelDebugProperties()
+ * FlixelDebugPropertyGrid grid = new FlixelDebugPropertyGrid()
  *     .section("Player", s -> s
  *         .floatProp("X", player::getX, player::setX)
  *         .intProp("Health", player::getHealth, player::setHealth))
@@ -71,7 +71,7 @@ import java.util.function.Consumer;
  * <p>Either way, writing rows does not allocate once the grid's buffers are big enough, and the rows are only sent
  * when their bytes changed.
  */
-public class FlixelDebugProperties extends FlixelDebugWidget<FlixelDebugProperties> implements FlixelDebugBound {
+public class FlixelDebugPropertyGrid extends FlixelDebugWidget<FlixelDebugPropertyGrid> implements FlixelDebugBound {
 
   private final FlixelDebugListBuffer sections = new FlixelDebugListBuffer();
   private final FlixelArray<FlixelPropertyBuilder> bound = new FlixelArray<>();
@@ -85,7 +85,7 @@ public class FlixelDebugProperties extends FlixelDebugWidget<FlixelDebugProperti
   private boolean inSection;
 
   /** Creates an empty property grid. */
-  public FlixelDebugProperties() {
+  public FlixelDebugPropertyGrid() {
     super(FlixelDebugProtocol.WIDGET_PROPERTIES);
   }
 
@@ -97,7 +97,7 @@ public class FlixelDebugProperties extends FlixelDebugWidget<FlixelDebugProperti
    * @return This grid, for chaining.
    */
   @NotNull
-  public FlixelDebugProperties section(@NotNull String title, @NotNull Consumer<FlixelPropertyBuilder> build) {
+  public FlixelDebugPropertyGrid section(@NotNull String title, @NotNull Consumer<FlixelPropertyBuilder> build) {
     FlixelPropertyBuilder rows = new FlixelPropertyBuilder();
     build.accept(rows);
     bound.add(rows);
@@ -238,9 +238,9 @@ public class FlixelDebugProperties extends FlixelDebugWidget<FlixelDebugProperti
   }
 
   /**
-   * Adds the rows of an inspector section, read from an object, to the current section.
+   * Adds the rows of a properties section, read from an object, to the current section.
    *
-   * @param section The inspector section that describes the rows.
+   * @param section The properties feed section that describes the rows.
    * @param target The object to read from.
    * @param epoch The read epoch for rows marked {@code once()}.
    */
@@ -299,7 +299,7 @@ public class FlixelDebugProperties extends FlixelDebugWidget<FlixelDebugProperti
    * @return This grid, for chaining.
    */
   @NotNull
-  public FlixelDebugProperties onEdit(@Nullable FlixelDebugEditListener onEdit) {
+  public FlixelDebugPropertyGrid onEdit(@Nullable FlixelDebugEditListener onEdit) {
     this.onEdit = onEdit;
     return this;
   }

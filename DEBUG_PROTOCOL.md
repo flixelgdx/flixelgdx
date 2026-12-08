@@ -168,7 +168,7 @@ An unknown id is ignored.
 
 ## Values
 
-Widget properties, event arguments, inspector rows, watches, trackers, and save rows share one value encoding.
+Widget properties, event arguments, properties rows, watches, trackers, and save rows share one value encoding.
 
 A **value** is a `u8` kind followed by the data:
 
@@ -518,7 +518,7 @@ Feed kinds (code `0` is reserved):
 | 6    | `CONTROLS`  | `controls`  | [controls](#controls) |
 | 7    | `CONSOLE`   | `console`   | [console](#console) |
 | 8    | `SCENE`     | `scene`     | [scene](#scene) |
-| 9    | `INSPECTOR` | `inspector` | [inspector](#inspector) |
+| 9    | `PROPERTIES` | `properties` | [properties](#properties) |
 | 10   | `SAVE`      | `save`      | [save](#save) |
 | 11   | `VIEWPORT`  | `viewport`  | [viewport](#viewport) |
 | 12   | `CAPTURE`   | `capture`   | [capture](#capture) |
@@ -555,7 +555,7 @@ touched by an agent, and the game's own panels show that mark.
 
 Unless a feed says otherwise, it has a single payload kind and no subtype byte. A feed with more than
 one payload kind starts every payload with a `u8` **subtype**; this is the pattern for `textures`,
-`console`, `inspector`, and `capture`.
+`console`, `properties`, and `capture`.
 
 Arrays are `u16`-counted, see [Encoding](#encoding). A "text" cell below that is not specified as
 a value is a plain `string`.
@@ -715,7 +715,7 @@ touching the game. Turning it on saves the camera's scroll,
 zoom, scroll bounds, and follow target and stops following; turning it off restores them exactly. It pans at 600
 screen pixels per second (4 times that with Shift), zooms by 1.25 per wheel notch between 0.1 and 10, and runs on real
 time, so it works while the game is paused. The keys and the right mouse button it uses are hidden from the game
-while it is on. `Alt + Click` selects the topmost object drawn under the mouse in the `inspector` feed and the game
+while it is on. `Alt + Click` selects the topmost object drawn under the mouse in the `properties` feed and the game
 does not receive that click. The selected object is outlined in yellow in the game window even when hitboxes are
 off.
 
@@ -752,7 +752,7 @@ description, and a game can add more):
 
 | Command | Usage | What it does |
 |---------|-------|--------------|
-| `select` | `select [path]` | Selects the object at a [scene path](#scene-paths) in the inspector, or the object under the mouse when no path is given. |
+| `select` | `select [path]` | Selects the object at a [scene path](#scene-paths) in the properties feed, or the object under the mouse when no path is given. |
 | `freecam` | `freecam [on\|off]` | Turns the free camera on or off (see [controls](#controls)). Without an argument it toggles. |
 | `goto` | `goto <x> <y>` | Centers the main camera on a world position. It turns the free camera on first, so the follow target does not pull the camera away again. |
 
@@ -772,7 +772,7 @@ Id `scene`, kind 8. Payload: a full tree snapshot, `array<node>`:
 | `parent`      | `i32`    | Parent node id, or `-1` for a root. |
 | `type`        | `string` | Type name. |
 | `label`       | `string` | |
-| `trackedRoot` | `bool`   | True for objects added through the inspector's `track()`. |
+| `trackedRoot` | `bool`   | True for objects added through the properties feed's `track()`. |
 
 Trees larger than 65535 nodes are cut by the agent. Parents always appear before their children.
 
@@ -800,9 +800,9 @@ Actions:
 |------|----------------|--------|
 | 1    | `REQUEST_TREE` | none (the game answers with a fresh snapshot) |
 
-### inspector
+### properties
 
-Id `inspector`, kind 9. Subtypes:
+Id `properties`, kind 9. Subtypes:
 
 | Code | Name        | Direction   |
 |------|-------------|-------------|
@@ -846,13 +846,13 @@ string. A value of any other kind is ignored and a warning is logged.
 
 ### Thumbnails
 
-A thumbnail is a PNG picture of a texture (or, for the inspector, of the part of the texture a sprite shows). The
+A thumbnail is a PNG picture of a texture (or, for the properties feed, of the part of the texture a sprite shows). The
 app asks with `REQUEST_THUMBNAIL`; the game reads the pixels back from the GPU, which takes a few frames, and then
 sends one `THUMBNAIL` payload. Every request gets exactly one answer. When no picture can be made (an unknown id, an
 object without a texture such as text, a compressed texture, a backend that cannot read pixels, a failed read, or too
 many open requests), the answer is an **empty thumbnail**: `width` and `height` are `0` and `png` has no bytes. It
 usually arrives in the same frame. Games built before this rule sent nothing in those cases, so the app should still
-give up after a timeout. The inspector's `hasTexture` flag is only `true` when the game's graphics backend can read pixels
+give up after a timeout. The properties feed's `hasTexture` flag is only `true` when the game's graphics backend can read pixels
 back, so the app can hide its thumbnail button otherwise.
 
 - `width` and `height` are the size of the PNG. The longest side is at most 256 pixels. Bigger pictures are
@@ -865,7 +865,7 @@ back, so the app can hide its thumbnail button otherwise.
 
 ### Scene paths
 
-A scene path is a readable address for one object, used by the inspector's `path` field, the `SELECT_PATH`
+A scene path is a readable address for one object, used by the properties feed's `path` field, the `SELECT_PATH`
 action, and the `select` console command. It is a list of steps separated by dots:
 
 - The first step is `state` (the current game state), `substate` (the sub state open on top of the state), or the
@@ -965,7 +965,7 @@ camera without the device's keyboard and mouse (a phone has neither). Single pay
 | `freeCam`     | `bool`| Same as `freeCam` of [controls](#controls). |
 | `paused`      | `bool`| |
 | `hitboxes`    | `bool`| |
-| `selectedId`  | `i32` | The object selected in the [inspector](#inspector), or `-1`. |
+| `selectedId`  | `i32` | The object selected in the [properties](#properties), or `-1`. |
 | types         | `array<string>` | Type names (simple class names) that boxes refer to by index. |
 | boxes         | `array<box>` | See below. |
 | `actionCount` | `i32` | How many actions this feed has received, counted before each one is handled, so even an action that changes nothing raises it. It starts at `0` and wraps around. Added in 1.1; a reader treats a message that ends before it as `0`. |
@@ -974,7 +974,7 @@ Box: `i32 id`, `f32 x`, `f32 y`, `f32 width`, `f32 height`, `u16 typeIndex` (int
 
 | Bit | Value | Meaning |
 |-----|-------|---------|
-| 0   | 1     | The object is the inspector's selection. |
+| 0   | 1     | The object is the properties feed's selection. |
 | 1   | 2     | The object is a group (it has members of its own, which have their own boxes). |
 | 2   | 4     | The object is not active, so it is drawn but not updated. |
 
@@ -992,7 +992,7 @@ hitbox under it even where the selected box is larger. A group (any `FlixelGroup
 box is the smallest box around the boxes of its members that are drawn on the camera (nested groups included), so
 it outlines what it holds even when it has no size of its own. A group with nothing drawn uses its own hitbox when
 it has one, and otherwise has no box. `PICK` treats that box like any other, so the space between members selects
-the group. The box `id` is the same object id that [scene](#scene) and [inspector](#inspector) use.
+the group. The box `id` is the same object id that [scene](#scene) and [properties](#properties) use.
 
 **Debug nodes.** An object that implements `FlixelDebugNode` (see [scene](#scene)) measures its own box in the
 camera's view space instead of using a hitbox, and returns no box when it is not drawn on that camera. Its children are
@@ -1030,7 +1030,7 @@ Actions:
 
 - `SET_CAMERA` chooses the camera the map shows and the camera actions act on. While the index is past the end of
   the camera list, the game shows the main camera (index 0) and says so in `camera`.
-- `PICK` selects the topmost object whose hitbox contains that point of the view in the inspector. It searches in
+- `PICK` selects the topmost object whose hitbox contains that point of the view in the properties feed. It searches in
   the same order as `Alt + Click` in the game, but `Alt + Click` tests the drawn graphic instead. When no hitbox
   contains the point, the selection is cleared.
 - `MOVE` moves an object by a distance in world units. It is a distance, not a position, so updates that arrive late

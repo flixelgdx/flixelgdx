@@ -152,7 +152,7 @@ class FlixelDebugDefaultPanelsTest {
 
   @Test
   void theConsoleCanShowAndCloseAppPanels() {
-    manager.console.run("show inspector");
+    manager.console.run("show properties");
     manager.console.run("close Trackers");
     manager.console.run("layout.reset");
     int requests = 0;
@@ -191,16 +191,16 @@ class FlixelDebugDefaultPanelsTest {
   }
 
   @Test
-  void theInspectorPanelFollowsTheSelection() {
-    FlixelDebugPanel inspector = opened(panel(FlixelDebugDefaultPanels.INSPECTOR));
-    manager.inspector.select(new Object());
+  void thePropertiesPanelFollowsTheSelection() {
+    FlixelDebugPanel properties = opened(panel(FlixelDebugDefaultPanels.PROPERTIES));
+    manager.properties.select(new Object());
     manager.updateFeeds(1f);
-    FlixelDebugWidget<?> path = inspector.find("path");
+    FlixelDebugWidget<?> path = properties.find("path");
     assertNotNull(path);
     assertTrue(path.getParent().isVisible(), "the selection bar shows while something is selected");
-    manager.inspector.markAgentSelection();
-    assertTrue(manager.inspector.isAgentSelection());
-    manager.inspector.clearSelection();
-    assertFalse(manager.inspector.isAgentSelection());
+    manager.properties.markAgentSelection();
+    assertTrue(manager.properties.isAgentSelection());
+    manager.properties.clearSelection();
+    assertFalse(manager.properties.isAgentSelection());
   }
 }

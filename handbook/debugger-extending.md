@@ -1,7 +1,7 @@
-# Extending the Debugger: Watches, Commands, Inspectors, Trackers, and Assets
+# Extending the Debugger: Watches, Commands, Properties, Trackers, and Assets
 
 The built-in debugger panels show what the framework knows about. This guide shows how to teach the debugger about
-*your* game: live values with watches, cheat and test commands with the console, your own classes in the inspector,
+*your* game: live values with watches, cheat and test commands with the console, your own classes in the properties feed,
 grouped values with trackers, your own kinds of assets in the Assets panel, extra save files, custom hitboxes and
 scene children, and using the debugger's features from your own code.
 
@@ -13,7 +13,7 @@ app, see [Debugging](debugging.md).
 1. [Where to register things](#where-to-register-things)
 2. [Watches: live values](#watches-live-values)
 3. [Console commands](#console-commands)
-4. [Your classes in the inspector](#your-classes-in-the-inspector)
+4. [Your classes in the properties feed](#your-classes-in-the-properties)
 5. [Trackers: tidy tables of related values](#trackers-tidy-tables-of-related-values)
 6. [Your assets in the Assets panel](#your-assets-in-the-assets-panel)
 7. [Showing extra save files](#showing-extra-save-files)
@@ -96,14 +96,14 @@ Flixel.debug.console.execute("level 3");
 
 `unregister(name)` removes a command and `has(name)` checks for one.
 
-## Your classes in the inspector
+## Your classes in the properties
 
-When an object is selected, the inspector shows one section per class in its family tree, most specific first. A
+When an object is selected, the properties feed shows one section per class in its family tree, most specific first. A
 `Player` that extends `FlixelSprite` shows a "Player" section, then the sections the framework provides for sprites,
 objects, and basics. You only describe what your own class adds:
 
 ```java
-Flixel.debug.inspector.register(Player.class, "Player", b -> b
+Flixel.debug.properties.register(Player.class, "Player", b -> b
     .intProp("Health", Player::getHealth, Player::setHealth) // With a setter, the row is editable.
     .floatProp("Speed", Player::getSpeed)                    // Without one, it is read-only.
     .boolProp("Invincible", p -> p.invincible, (p, v) -> p.invincible = v)
@@ -120,7 +120,7 @@ A section can also show an object *related* to the selection, such as the player
 adding rows; when it returns `null`, the section is hidden for that selection:
 
 ```java
-Flixel.debug.inspector.register(Player.class, "Weapon", b -> b
+Flixel.debug.properties.register(Player.class, "Weapon", b -> b
     .find(Player::getWeapon)
     .intProp("Ammo", Weapon::getAmmo, Weapon::setAmmo)
     .floatProp("Cooldown", Weapon::getCooldown));
@@ -179,7 +179,7 @@ loaders), and the loaded content is a `LevelData` object. A viewer for it implem
 ```java
 public final class LevelViewer implements FlixelDebugAssetViewer {
 
-  private final FlixelDebugProperties info = new FlixelDebugProperties();
+  private final FlixelDebugPropertyGrid info = new FlixelDebugPropertyGrid();
   private LevelData shown;
 
   @Override
@@ -342,7 +342,7 @@ other object.
 Everything the debugger does is also available to your own code, through the same objects the panels use:
 
 ```java
-Flixel.debug.inspector.select(player);          // Select an object, as a click in the app would.
+Flixel.debug.properties.select(player);          // Select an object, as a click in the app would.
 Flixel.debug.save.set("options.musicVolume", "0.5"); // Edit a save value by its dotted path.
 Flixel.debug.save.saveNow();                    // Write the save.
 Flixel.debug.viewport.pan(0f, -100f);           // Fly the camera up a little.
@@ -365,7 +365,7 @@ tool in the app, or an AI agent) wants the story, the reporter files it in a fix
 sees are the front page: an editor can lay it out any way they like, but the facts come from the same reporters.
 
 Each field of `Flixel.debug` you used above is a feed: `stats`, `logs`, `watches`, `trackers`, `textures`, `controls`,
-`console`, `scene`, `inspector`, `save`, `viewport`, `capture`, and `input`. The built-in panels hold no game logic of
+`console`, `scene`, `properties`, `save`, `viewport`, `capture`, and `input`. The built-in panels hold no game logic of
 their own; a "Save now" button calls `Flixel.debug.save.saveNow()`, exactly what an AI agent's request or your own
 code calls. So a person, a tool, and your code always agree about the state of the game.
 
@@ -379,7 +379,7 @@ them. To stop one entirely, call `setEnabled(false)` on it. The exact data forma
 So a feed has three jobs: it sends data to tools in a fixed format, it holds the logic behind a built-in panel, and
 it lets your code do anything the debugger can. The list of feeds is fixed, because the app reads each one with code
 written for its format. To make your own data readable by tools, register it with a feed that already exists, using
-the watches, commands, inspector sections, and trackers from the sections above.
+the watches, commands, properties sections, and trackers from the sections above.
 
 > [!NOTE]
 > Your own panels never need a feed. Every panel, built-in or yours, reaches the app as a tree of widgets. The
@@ -390,7 +390,7 @@ the watches, commands, inspector sections, and trackers from the sections above.
 ## Rules for everything you register
 
 - **Main thread only.** Register and call debugger methods from your game code, not from other threads.
-- **Keep getters cheap and allocation-free.** Watch getters, inspector rows, and labels are read many times a second
+- **Keep getters cheap and allocation-free.** Watch getters, properties rows, and labels are read many times a second
   in debug mode. Return fields or simple calculations; avoid building strings (use `stringProp` with the appender).
 - **Errors are contained.** A getter, command, or panel that throws is logged once and shows its message in place of
   the value. It never crashes the game.
@@ -398,7 +398,7 @@ the watches, commands, inspector sections, and trackers from the sections above.
 
 ## Check your understanding
 
-1. Why does the inspector builder have `intProp` and `floatProp` instead of one `prop(...)` method?
+1. Why does the properties feed builder have `intProp` and `floatProp` instead of one `prop(...)` method?
 2. You want a command `give sword 3`. Which getters read `sword` and `3`?
 3. Your custom UI window's buttons do not show up in the scene tree. What should the window implement?
 4. Your game's `.csv` files load as plain text, and you want them shown as tables. How does your viewer claim them

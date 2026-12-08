@@ -68,14 +68,14 @@ import java.util.function.Consumer;
  *   <li>F3 pauses and resumes the game ({@link #setPauseKey(int)}).</li>
  *   <li>F2 shows and hides hitboxes ({@link #setHitboxesKey(int)}).</li>
  *   <li>F4 turns the free camera on and off ({@link #setFreeCamKey(int)}).</li>
- *   <li>Alt plus a left click selects the topmost object under the mouse in the inspector.</li>
+ *   <li>Alt plus a left click selects the topmost object under the mouse in the properties feed.</li>
  * </ul>
  * F1 is reserved for a future debugger feature.
  *
  * <h2>Selecting and outlines</h2>
  *
  * <p>An Alt click picks the object that is drawn at the mouse (see {@link FlixelDebugPicker}) and selects it on
- * the {@linkplain FlixelDebugManager#inspector inspector}. The click is taken from the game, so the game does not
+ * the {@linkplain FlixelDebugManager#properties properties}. The click is taken from the game, so the game does not
  * also react to it. The selected object is always outlined in yellow with a thicker line, even with hitboxes off.
  * Hitboxes use the object's own debug color (red for solid objects by default, see
  * {@link FlixelObject#setDebugBoundingBoxColor(float[])} to give one object its own color).
@@ -161,7 +161,7 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
   private final FlixelColor selectionColor = new FlixelColor(1f, 0.85f, 0.2f, 1f);
   private final FlixelVector scratchPoint = new FlixelVector();
   private final FlixelDebugPicker picker = new FlixelDebugPicker();
-  private final FlixelDebugInspector inspector;
+  private final FlixelDebugProperties properties;
   private final Consumer<FlixelDebugDrawable> hitboxDrawer = this::drawHitbox;
 
   @Nullable
@@ -227,11 +227,11 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
   /**
    * Creates the controls panel.
    *
-   * @param inspector The inspector that picked objects are selected on and whose selection is outlined.
+   * @param properties The properties feed that picked objects are selected on and whose selection is outlined.
    */
-  public FlixelDebugControls(@NotNull FlixelDebugInspector inspector) {
+  public FlixelDebugControls(@NotNull FlixelDebugProperties properties) {
     super("controls", FlixelDebugProtocol.KIND_CONTROLS);
-    this.inspector = inspector;
+    this.properties = properties;
   }
 
   /**
@@ -264,7 +264,7 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
       mouse.consume(FlixelMouseButton.LEFT);
       Object hit = pickAtMouse();
       if (hit != null) {
-        inspector.select(hit);
+        properties.select(hit);
       }
     }
   }
@@ -438,7 +438,7 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
    * @param cameras The game's cameras. Empty slots are skipped.
    */
   public void drawBoundingBoxes(@NotNull FlixelCamera[] cameras) {
-    Object selected = inspector.getSelected();
+    Object selected = properties.getSelected();
     boolean outline = selected instanceof FlixelObject || selected instanceof FlixelDebugNode
         || selected instanceof FlixelDebugDrawable;
     if (!hitboxes && !outline) {

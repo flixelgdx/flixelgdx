@@ -39,18 +39,18 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * The scene panel of the remote debugger: a tree of every object in the current state, its open sub states,
- * and the extra roots added through the inspector.
+ * and the extra roots added through the properties feed.
  *
  * <p>Think of it as the floor plan of a building. The state is the building, each group is a room, and the
  * objects are the furniture inside. The app draws the plan, and a click on a piece of furniture selects it
- * in the inspector. The plan is a snapshot: it is sent whole, and sent again only when the building was
+ * in the properties feed. The plan is a snapshot: it is sent whole, and sent again only when the building was
  * rearranged.
  *
  * <h2>Nodes</h2>
  *
  * <p>Each node carries the {@linkplain FlixelDebugObjectIds id} of its object, the id of its parent
  * ({@code -1} for a root), the type name, a label, and a flag that is true for objects added through
- * {@link FlixelDebugInspector#track(Object, String)}. Parents always come before their children.
+ * {@link FlixelDebugProperties#track(Object, String)}. Parents always come before their children.
  * The label is the step the object takes in a {@linkplain FlixelDebugPaths scene path}: {@code state} for
  * the state, {@code substate} for an open sub state, the member index for a member, and the tracked label
  * for a tracked root. Joining the labels from the root down with dots gives a valid scene path, for example
@@ -88,7 +88,7 @@ public class FlixelDebugScene extends FlixelDebugFeedBase {
   private final FlixelIdentityMap<Class<?>, String> typeNames = new FlixelIdentityMap<>();
   private final FlixelString label = new FlixelString();
   private final FlixelDebugObjectIds ids;
-  private final FlixelDebugInspector roots;
+  private final FlixelDebugProperties roots;
 
   private FlixelDebugMessageWriter writer;
   private NodeVisitor visitor;
@@ -102,9 +102,9 @@ public class FlixelDebugScene extends FlixelDebugFeedBase {
    * Creates the scene panel.
    *
    * @param ids The registry that gives objects their ids.
-   * @param roots The inspector that knows the tracked roots.
+   * @param roots The properties feed that knows the tracked roots.
    */
-  public FlixelDebugScene(@NotNull FlixelDebugObjectIds ids, @NotNull FlixelDebugInspector roots) {
+  public FlixelDebugScene(@NotNull FlixelDebugObjectIds ids, @NotNull FlixelDebugProperties roots) {
     super("scene", FlixelDebugProtocol.KIND_SCENE);
     this.ids = ids;
     this.roots = roots;
@@ -281,11 +281,11 @@ public class FlixelDebugScene extends FlixelDebugFeedBase {
     /**
      * Receives one node.
      *
-     * @param id The object's id, shared with the inspector and the viewport.
+     * @param id The object's id, shared with the properties feed and the viewport.
      * @param parent The parent's id, or {@code -1} for a root.
      * @param type The simple class name of the object.
      * @param label The node's step in a scene path, such as {@code state} or {@code 3}; a reused buffer.
-     * @param trackedRoot Whether the object was added with the inspector's {@code track()}.
+     * @param trackedRoot Whether the object was added with the properties feed's {@code track()}.
      */
     void visit(int id, int parent, @NotNull String type, @NotNull CharSequence label, boolean trackedRoot);
   }

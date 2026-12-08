@@ -21,10 +21,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx.debug.inspector;
+package org.flixelgdx.debug.properties;
 
 import org.flixelgdx.debug.remote.FlixelDebugMessageWriter;
-import org.flixelgdx.debug.ui.FlixelDebugProperties;
+import org.flixelgdx.debug.ui.FlixelDebugPropertyGrid;
 import org.flixelgdx.functional.consumer.BooleanConsumer;
 import org.flixelgdx.functional.consumer.FloatConsumer;
 import org.flixelgdx.functional.supplier.FloatSupplier;
@@ -42,25 +42,25 @@ import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
 /**
- * Builds the live rows of one section of a property grid ({@link FlixelDebugProperties}) from getters and setters.
+ * Builds the live rows of one section of a property grid ({@link FlixelDebugPropertyGrid}) from getters and setters.
  *
  * <p>This is the same idea as {@link FlixelSectionBuilder}, minus the selected object: a section of a panel is not
  * about one object, so its getters take no arguments and read whatever the game code captured in the lambda. Think of
  * a dashboard on a machine: a few labeled gauges, some of which have a knob to turn (a setter).
  *
  * <pre>{@code
- * FlixelDebugProperties ai = new FlixelDebugProperties().section("Enemy AI", s -> s
+ * FlixelDebugPropertyGrid ai = new FlixelDebugPropertyGrid().section("Enemy AI", s -> s
  *     .intProp("Active enemies", () -> enemies.countLiving())
  *     .floatProp("Aggression", () -> ai.aggression, v -> ai.aggression = v)
  *     .boolProp("Paused", () -> ai.paused, v -> ai.paused = v));
  * }</pre>
  *
- * <p>As with the inspector, there is one method per value type so lambdas are never ambiguous, reading never
+ * <p>As with the properties feed, there is one method per value type so lambdas are never ambiguous, reading never
  * allocates, and a getter that throws shows its message as an error row. A row with a setter can be edited in the
  * app; a row without one is read-only.
  *
  * @see FlixelSectionBuilder
- * @see FlixelDebugProperties
+ * @see FlixelDebugPropertyGrid
  */
 public final class FlixelPropertyBuilder {
 

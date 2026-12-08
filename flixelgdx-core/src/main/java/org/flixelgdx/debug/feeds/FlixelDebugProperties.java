@@ -36,9 +36,9 @@ import org.flixelgdx.debug.FlixelDebugNodes;
 import org.flixelgdx.debug.FlixelDebugObjectIds;
 import org.flixelgdx.debug.FlixelDebugPaths;
 import org.flixelgdx.debug.FlixelDebugThumbnails;
-import org.flixelgdx.debug.inspector.FlixelDebugSection;
-import org.flixelgdx.debug.inspector.FlixelDebugValue;
-import org.flixelgdx.debug.inspector.FlixelSectionBuilder;
+import org.flixelgdx.debug.properties.FlixelDebugSection;
+import org.flixelgdx.debug.properties.FlixelDebugValue;
+import org.flixelgdx.debug.properties.FlixelSectionBuilder;
 import org.flixelgdx.debug.remote.FlixelDebugMessageReader;
 import org.flixelgdx.debug.remote.FlixelDebugMessageWriter;
 import org.flixelgdx.debug.remote.FlixelDebugProtocol;
@@ -54,11 +54,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Consumer;
 
 /**
- * The inspector panel of the remote debugger: pick one object in the running game and see (and edit) its
+ * The properties feed of the remote debugger: pick one object in the running game and see (and edit) its
  * properties.
  *
  * <p>Think of a doctor's chart. When you select a patient, the chart opens with one page for every specialty that
- * applies: the general page, the page for athletes, the page for sprinters. The inspector does the same for a game
+ * applies: the general page, the page for athletes, the page for sprinters. The properties feed does the same for a game
  * object. It looks at the object's class and every class it extends, and shows one <em>section</em> for each class
  * that has been registered, most specific first. A {@code Player} that extends {@code FlixelSprite} shows the
  * {@code Player} section, then the sprite section, then the object section, then the basic section.
@@ -69,7 +69,7 @@ import java.util.function.Consumer;
  * {@code FlixelText}, {@code FlixelCamera}, and the groups and states. Add your own for your classes:
  *
  * <pre>{@code
- * Flixel.debug.inspector.register(Player.class, "Player", b -> b
+ * Flixel.debug.properties.register(Player.class, "Player", b -> b
  *     .intProp("Health", Player::getHealth, Player::setHealth)
  *     .floatProp("Speed", Player::getSpeed)
  *     .boolProp("On ground", Player::isOnGround)
@@ -82,10 +82,10 @@ import java.util.function.Consumer;
  * <h2>Selecting</h2>
  *
  * <pre>{@code
- * Flixel.debug.inspector.select(player);    // The app opens the player's sections.
- * Flixel.debug.inspector.selectParent();    // Moves up to the group or state that holds the player.
- * Flixel.debug.inspector.goTo();            // Centers the main camera on the player.
- * Flixel.debug.inspector.clearSelection();
+ * Flixel.debug.properties.select(player);    // The app opens the player's sections.
+ * Flixel.debug.properties.selectParent();    // Moves up to the group or state that holds the player.
+ * Flixel.debug.properties.goTo();            // Centers the main camera on the player.
+ * Flixel.debug.properties.clearSelection();
  * }</pre>
  *
  * <p>An object whose {@code exists} flag is off can still be selected and edited while it is anywhere in the scene,
@@ -105,9 +105,9 @@ import java.util.function.Consumer;
  * <p>All methods must be called from the game's main thread.
  *
  * @see FlixelSectionBuilder
- * @see FlixelDebugProtocol#KIND_INSPECTOR
+ * @see FlixelDebugProtocol#KIND_PROPERTIES
  */
-public class FlixelDebugInspector extends FlixelDebugFeedBase {
+public class FlixelDebugProperties extends FlixelDebugFeedBase {
 
   /** Seconds between revision bumps while an object is selected, which is how often the app is offered fresh values. */
   private static final float REFRESH_INTERVAL = 0.1f;
@@ -118,7 +118,7 @@ public class FlixelDebugInspector extends FlixelDebugFeedBase {
   /** How deep a parent search goes, which also protects against a group that contains itself. */
   private static final int MAX_DEPTH = 64;
 
-  private static final String TAG = "Debugger/Inspector";
+  private static final String TAG = "Debugger/Properties";
 
   private float refreshTimer;
   private float sweepTimer;
@@ -155,12 +155,12 @@ public class FlixelDebugInspector extends FlixelDebugFeedBase {
   private boolean agentSelection;
 
   /**
-   * Creates the inspector panel.
+   * Creates the properties feed.
    *
    * @param ids The registry that gives objects their ids.
    */
-  public FlixelDebugInspector(@NotNull FlixelDebugObjectIds ids) {
-    super("inspector", FlixelDebugProtocol.KIND_INSPECTOR);
+  public FlixelDebugProperties(@NotNull FlixelDebugObjectIds ids) {
+    super("properties", FlixelDebugProtocol.KIND_PROPERTIES);
     this.ids = ids;
   }
 
@@ -316,7 +316,7 @@ public class FlixelDebugInspector extends FlixelDebugFeedBase {
   /**
    * Adds a listener that is told whenever the selected object changes.
    *
-   * <p>The planned use is "selecting an object in the scene opens the inspector tab".
+   * <p>The planned use is "selecting an object in the scene opens the properties feed tab".
    *
    * @param listener The listener to add. Adding the same listener twice does nothing.
    */
@@ -431,7 +431,7 @@ public class FlixelDebugInspector extends FlixelDebugFeedBase {
   }
 
   /**
-   * Writes the inspector state: the selected id, its path, one section per registered class in the object's family
+   * Writes the properties feed state: the selected id, its path, one section per registered class in the object's family
    * tree, and whether the object has a texture.
    *
    * <p>The thumbnail of the texture is a separate {@code THUMBNAIL} payload that the app requests with
@@ -441,7 +441,7 @@ public class FlixelDebugInspector extends FlixelDebugFeedBase {
    */
   @Override
   public void write(@NotNull FlixelDebugMessageWriter writer) {
-    writer.writeU8(FlixelDebugProtocol.INSPECTOR_STATE);
+    writer.writeU8(FlixelDebugProtocol.PROPERTIES_STATE);
     Object current = getSelected();
     if (current == null) {
       sent.clear();
@@ -475,36 +475,36 @@ public class FlixelDebugInspector extends FlixelDebugFeedBase {
   public void handleAction(int action, @NotNull FlixelDebugMessageReader reader) {
     // Every feed action comes from a tool such as an AI agent, so what it selects or edits is marked for the panels.
     switch (action) {
-      case FlixelDebugProtocol.INSPECTOR_SELECT -> {
+      case FlixelDebugProtocol.PROPERTIES_SELECT -> {
         Object object = ids.get(reader.readI32());
         if (object != null) {
           select(object);
           markAgentSelection();
         }
       }
-      case FlixelDebugProtocol.INSPECTOR_SELECT_PARENT -> {
+      case FlixelDebugProtocol.PROPERTIES_SELECT_PARENT -> {
         selectParent();
         markAgentSelection();
       }
-      case FlixelDebugProtocol.INSPECTOR_CLEAR -> clearSelection();
-      case FlixelDebugProtocol.INSPECTOR_GO_TO -> goTo();
-      case FlixelDebugProtocol.INSPECTOR_SET_PROPERTY -> {
+      case FlixelDebugProtocol.PROPERTIES_CLEAR -> clearSelection();
+      case FlixelDebugProtocol.PROPERTIES_GO_TO -> goTo();
+      case FlixelDebugProtocol.PROPERTIES_SET_PROPERTY -> {
         setProperty(reader);
         ids.markAgentTouched(selected);
       }
-      case FlixelDebugProtocol.INSPECTOR_SELECT_PATH -> {
+      case FlixelDebugProtocol.PROPERTIES_SELECT_PATH -> {
         reader.readString(pathInput);
         selectPath(pathInput);
         markAgentSelection();
       }
-      case FlixelDebugProtocol.INSPECTOR_REQUEST_THUMBNAIL -> requestThumbnail(reader.readI32());
+      case FlixelDebugProtocol.PROPERTIES_REQUEST_THUMBNAIL -> requestThumbnail(reader.readI32());
       default -> {
       }
     }
   }
 
   /**
-   * Marks the current selection as made by a tool (such as an AI agent), so the inspector panel can say so. Feed
+   * Marks the current selection as made by a tool (such as an AI agent), so the properties panel can say so. Feed
    * actions call it; any later selection made another way clears the mark.
    */
   public void markAgentSelection() {
@@ -515,7 +515,7 @@ public class FlixelDebugInspector extends FlixelDebugFeedBase {
   }
 
   /**
-   * Collects the inspector sections that describe the selected object, in the order they are shown: the sections of
+   * Collects the properties feed sections that describe the selected object, in the order they are shown: the sections of
    * its own class first, then those of its parent classes, then sections that point at a related object. Sections
    * whose related object is missing are left out.
    *
@@ -621,7 +621,7 @@ public class FlixelDebugInspector extends FlixelDebugFeedBase {
    */
   @Override
   public void writePendingPayload(@NotNull FlixelDebugMessageWriter writer) {
-    thumbnails.write(writer, FlixelDebugProtocol.INSPECTOR_THUMBNAIL);
+    thumbnails.write(writer, FlixelDebugProtocol.PROPERTIES_THUMBNAIL);
   }
 
   @Override
@@ -880,7 +880,7 @@ public class FlixelDebugInspector extends FlixelDebugFeedBase {
   }
 
   /**
-   * Returns the thumbnail reader of the inspector. A panel sets its listener to receive preview pictures.
+   * Returns the thumbnail reader of the properties feed. A panel sets its listener to receive preview pictures.
    *
    * @return The thumbnail reader.
    */
@@ -928,7 +928,7 @@ public class FlixelDebugInspector extends FlixelDebugFeedBase {
     boolean focus(float worldX, float worldY);
   }
 
-  /** Listens for changes of the inspector's selection. */
+  /** Listens for changes of the properties feed's selection. */
   @FunctionalInterface
   public interface SelectionListener {
 

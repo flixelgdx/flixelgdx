@@ -27,7 +27,7 @@ import org.flixelgdx.collections.FlixelIdentityMap;
 import org.flixelgdx.collections.FlixelIntArray;
 import org.flixelgdx.collections.FlixelIntMap;
 import org.flixelgdx.collections.FlixelIntSet;
-import org.flixelgdx.debug.feeds.FlixelDebugInspector;
+import org.flixelgdx.debug.feeds.FlixelDebugProperties;
 import org.flixelgdx.functional.FlixelExistable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -47,7 +47,7 @@ import org.jetbrains.annotations.Nullable;
  * implement {@link FlixelExistable} (every {@code FlixelBasic} does) are cleaned up by {@link #sweep()}. An object
  * is forgotten once it no longer exists and is no longer anywhere in the scene. Both {@code destroy()} and
  * {@code kill()} turn {@code exists} off, so {@code exists} alone cannot tell a destroyed object from one that is
- * only hidden or waiting to be recycled. The scene tells them apart instead: before sweeping, the inspector walks
+ * only hidden or waiting to be recycled. The scene tells them apart instead: before sweeping, the properties feed walks
  * the scene and marks every object it reaches with {@link #beginMark()} and {@link #mark(Object)}, and a sweep
  * keeps every marked object. Anything that does not implement {@link FlixelExistable} is released with
  * {@link #release(Object)}.
@@ -62,7 +62,7 @@ import org.jetbrains.annotations.Nullable;
  * Object same = Flixel.debug.ids.get(id); // == player
  * }</pre>
  *
- * @see FlixelDebugInspector
+ * @see FlixelDebugProperties
  */
 public class FlixelDebugObjectIds {
 
@@ -223,7 +223,7 @@ public class FlixelDebugObjectIds {
    *
    * <p>"In the scene" means it was marked in the latest mark pass (see {@link #beginMark()}). When no mark pass has
    * ever run, every object that no longer exists is forgotten. This walks the registry once and does not allocate.
-   * The inspector marks the scene and calls this about once a second.
+   * The properties feed marks the scene and calls this about once a second.
    *
    * @return How many objects were released.
    */

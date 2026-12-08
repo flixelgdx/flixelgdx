@@ -27,7 +27,7 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelSprite;
 import org.flixelgdx.debug.ReadbackTestSupport.FakeTexture;
 import org.flixelgdx.debug.ReadbackTestSupport.ReadbackGraphics;
-import org.flixelgdx.debug.feeds.FlixelDebugInspector;
+import org.flixelgdx.debug.feeds.FlixelDebugProperties;
 import org.flixelgdx.debug.remote.FlixelDebugMessageReader;
 import org.flixelgdx.debug.remote.FlixelDebugMessageWriter;
 import org.flixelgdx.debug.remote.FlixelDebugProtocol;
@@ -92,7 +92,7 @@ class FlixelDebugThumbnailsTest {
   void aSmallTextureKeepsItsSize() throws IOException {
     thumbnails.request(1, new FakeTexture(16, 8), 0, 0, 16, 8);
     graphics.answer(0);
-    FlixelDebugMessageReader r = write(FlixelDebugProtocol.INSPECTOR_THUMBNAIL);
+    FlixelDebugMessageReader r = write(FlixelDebugProtocol.PROPERTIES_THUMBNAIL);
     r.readU8();
     r.readI32();
     assertEquals(16, r.readI32());
@@ -179,16 +179,16 @@ class FlixelDebugThumbnailsTest {
   }
 
   @Test
-  void theInspectorRequestsTheFrameRegionOfTheSelectedSprite() {
+  void thePropertiesRequestsTheFrameRegionOfTheSelectedSprite() {
     FlixelDebugObjectIds ids = new FlixelDebugObjectIds();
-    FlixelDebugInspector inspector = new FlixelDebugInspector(ids);
+    FlixelDebugProperties properties = new FlixelDebugProperties(ids);
     FakeTexture atlas = new FakeTexture(512, 512);
     FlixelSprite sprite = new FlixelSprite();
     sprite.setRegion(new FlixelFrame(atlas, 64, 32, 40, 20));
-    inspector.select(sprite);
+    properties.select(sprite);
 
-    assertTrue(InspectorTestSupport.state(inspector).hasTexture());
-    DebugTestSupport.send(inspector, FlixelDebugProtocol.INSPECTOR_REQUEST_THUMBNAIL,
+    assertTrue(PropertiesTestSupport.state(properties).hasTexture());
+    DebugTestSupport.send(properties, FlixelDebugProtocol.PROPERTIES_REQUEST_THUMBNAIL,
         w -> w.writeI32(ids.idOf(sprite)));
 
     assertEquals(1, graphics.requests);
@@ -199,53 +199,54 @@ class FlixelDebugThumbnailsTest {
     assertEquals(20, graphics.lastHeight);
 
     graphics.answer(0);
-    assertTrue(inspector.hasPendingPayload());
+    assertTrue(properties.hasPendingPayload());
     FlixelDebugMessageWriter writer = new FlixelDebugMessageWriter(64);
     writer.beginMessage(FlixelDebugProtocol.MSG_FEED_DATA);
     writer.writeU16(3);
-    inspector.writePendingPayload(writer);
+    properties.writePendingPayload(writer);
     FlixelDebugMessageReader r = new FlixelDebugMessageReader(writer.finish());
     r.readU8();
     r.readU16();
-    assertEquals(FlixelDebugProtocol.INSPECTOR_THUMBNAIL, r.readU8());
+    assertEquals(FlixelDebugProtocol.PROPERTIES_THUMBNAIL, r.readU8());
     assertEquals(ids.idOf(sprite), r.readI32());
     assertEquals(40, r.readI32());
     assertEquals(20, r.readI32());
-    assertFalse(inspector.hasPendingPayload());
+    assertFalse(properties.hasPendingPayload());
   }
 
   @Test
-  void theInspectorOnlyOffersThumbnailsWhenThePixelsCanBeRead() {
-    FlixelDebugInspector inspector = new FlixelDebugInspector(new FlixelDebugObjectIds());
+  void thePropertiesOnlyOffersThumbnailsWhenThePixelsCanBeRead() {
+    FlixelDebugProperties properties = new FlixelDebugProperties(new FlixelDebugObjectIds());
     FlixelSprite sprite = new FlixelSprite();
     sprite.setRegion(new FlixelFrame(new FakeTexture(8, 8)));
-    inspector.select(sprite);
-    assertTrue(InspectorTestSupport.state(inspector).hasTexture());
+    properties.select(sprite);
+    assertTrue(PropertiesTestSupport.state(properties).hasTexture());
 
     graphics.supported = false;
-    assertFalse(InspectorTestSupport.state(inspector).hasTexture());
+    assertFalse(PropertiesTestSupport.state(properties).hasTexture());
   }
 
   @Test
   void aThumbnailRequestForAnObjectWithoutAFrameOrAnUnknownIdGetsAnEmptyAnswer() {
     FlixelDebugObjectIds ids = new FlixelDebugObjectIds();
-    FlixelDebugInspector inspector = new FlixelDebugInspector(ids);
+    FlixelDebugProperties properties = new FlixelDebugProperties(ids);
     FlixelSprite plain = new FlixelSprite();
-    inspector.select(plain);
-    DebugTestSupport.send(inspector, FlixelDebugProtocol.INSPECTOR_REQUEST_THUMBNAIL, w -> w.writeI32(ids.idOf(plain)));
-    DebugTestSupport.send(inspector, FlixelDebugProtocol.INSPECTOR_REQUEST_THUMBNAIL, w -> w.writeI32(9999));
+    properties.select(plain);
+    DebugTestSupport.send(properties, FlixelDebugProtocol.PROPERTIES_REQUEST_THUMBNAIL,
+        w -> w.writeI32(ids.idOf(plain)));
+    DebugTestSupport.send(properties, FlixelDebugProtocol.PROPERTIES_REQUEST_THUMBNAIL, w -> w.writeI32(9999));
     assertEquals(0, graphics.requests);
-    assertEmpty(writePending(inspector), ids.idOf(plain));
-    assertEmpty(writePending(inspector), 9999);
-    assertFalse(inspector.hasPendingPayload());
+    assertEmpty(writePending(properties), ids.idOf(plain));
+    assertEmpty(writePending(properties), 9999);
+    assertFalse(properties.hasPendingPayload());
   }
 
-  private static FlixelDebugMessageReader writePending(FlixelDebugInspector inspector) {
-    assertTrue(inspector.hasPendingPayload());
+  private static FlixelDebugMessageReader writePending(FlixelDebugProperties properties) {
+    assertTrue(properties.hasPendingPayload());
     FlixelDebugMessageWriter writer = new FlixelDebugMessageWriter(64);
     writer.beginMessage(FlixelDebugProtocol.MSG_FEED_DATA);
     writer.writeU16(3);
-    inspector.writePendingPayload(writer);
+    properties.writePendingPayload(writer);
     FlixelDebugMessageReader r = new FlixelDebugMessageReader(writer.finish());
     r.readU8();
     r.readU16();

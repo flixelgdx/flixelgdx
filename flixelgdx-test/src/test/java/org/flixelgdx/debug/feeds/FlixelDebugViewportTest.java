@@ -139,7 +139,7 @@ class FlixelDebugViewportTest {
     state.add(gone);
     state.add(asleep);
     state.add(group);
-    debug.inspector.select(member);
+    debug.properties.select(member);
 
     Snapshot s = Snapshot.read(viewport);
 
@@ -203,11 +203,11 @@ class FlixelDebugViewportTest {
     state.add(above);
 
     DebugTestSupport.send(viewport, FlixelDebugProtocol.VIEWPORT_PICK, w -> w.writeF32(60f).writeF32(60f));
-    assertSame(above, debug.inspector.getSelected());
+    assertSame(above, debug.properties.getSelected());
     DebugTestSupport.send(viewport, FlixelDebugProtocol.VIEWPORT_PICK, w -> w.writeF32(20f).writeF32(20f));
-    assertSame(below, debug.inspector.getSelected());
+    assertSame(below, debug.properties.getSelected());
     DebugTestSupport.send(viewport, FlixelDebugProtocol.VIEWPORT_PICK, w -> w.writeF32(390f).writeF32(290f));
-    assertNull(debug.inspector.getSelected());
+    assertNull(debug.properties.getSelected());
   }
 
   @Test
@@ -229,9 +229,9 @@ class FlixelDebugViewportTest {
     assertEquals(14f, box.h, EPS);
 
     DebugTestSupport.send(viewport, FlixelDebugProtocol.VIEWPORT_PICK, w -> w.writeF32(130f).writeF32(130f));
-    assertNull(debug.inspector.getSelected());
+    assertNull(debug.properties.getSelected());
     DebugTestSupport.send(viewport, FlixelDebugProtocol.VIEWPORT_PICK, w -> w.writeF32(105f).writeF32(110f));
-    assertSame(sprite, debug.inspector.getSelected());
+    assertSame(sprite, debug.properties.getSelected());
   }
 
   @Test
@@ -242,7 +242,7 @@ class FlixelDebugViewportTest {
     sprite.setOffset(3f, 2f);
     sprite.setScale(2f);
     state.add(sprite);
-    debug.inspector.select(sprite);
+    debug.properties.select(sprite);
 
     Snapshot s = Snapshot.read(viewport);
 
@@ -256,7 +256,7 @@ class FlixelDebugViewportTest {
     assertEquals(64f, box.w, EPS, "the selected box is the scaled graphic, not the 10 by 14 hitbox");
 
     DebugTestSupport.send(viewport, FlixelDebugProtocol.VIEWPORT_PICK, w -> w.writeF32(140f).writeF32(140f));
-    assertNull(debug.inspector.getSelected());
+    assertNull(debug.properties.getSelected());
   }
 
   @Test

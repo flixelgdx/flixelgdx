@@ -29,8 +29,8 @@ import org.flixelgdx.FlixelObject;
 import org.flixelgdx.FlixelSprite;
 import org.flixelgdx.FlixelState;
 import org.flixelgdx.collections.FlixelArray;
-import org.flixelgdx.debug.feeds.FlixelDebugInspector;
-import org.flixelgdx.debug.inspector.FlixelSectionBuilder;
+import org.flixelgdx.debug.feeds.FlixelDebugProperties;
+import org.flixelgdx.debug.properties.FlixelSectionBuilder;
 import org.flixelgdx.group.FlixelBasicGroup;
 import org.flixelgdx.group.FlixelGroupable;
 import org.flixelgdx.group.FlixelSpriteGroup;
@@ -42,7 +42,7 @@ import org.flixelgdx.util.FlixelString;
 import java.util.function.Function;
 
 /**
- * The inspector sections that the framework registers for its own classes.
+ * The properties feed sections that the framework registers for its own classes.
  *
  * <p>Each section lists the values a game developer usually wants to look at when a class is selected, and makes
  * a value editable wherever the class has a public setter or field. Together they are what makes a selected
@@ -57,17 +57,17 @@ final class FlixelDebugDefaultSections {
   /**
    * Registers the built-in sections.
    *
-   * @param inspector The panel to register them on.
+   * @param properties The panel to register them on.
    */
-  static void register(FlixelDebugInspector inspector) {
-    inspector.register(FlixelBasic.class, "Basic", b -> b
+  static void register(FlixelDebugProperties properties) {
+    properties.register(FlixelBasic.class, "Basic", b -> b
         .intProp("ID", o -> o.id).once()
         .boolProp("Exists", FlixelBasic::isExists, FlixelBasic::setExists)
         .boolProp("Alive", o -> o.alive, (o, v) -> o.alive = v)
         .boolProp("Active", FlixelBasic::isActive, FlixelBasic::setActive)
         .boolProp("Visible", FlixelBasic::isVisible, FlixelBasic::setVisible));
 
-    inspector.register(FlixelObject.class, "Object", b -> b
+    properties.register(FlixelObject.class, "Object", b -> b
         .floatProp("X", FlixelObject::getX, FlixelObject::setX)
         .floatProp("Y", FlixelObject::getY, FlixelObject::setY)
         .floatProp("Width", FlixelObject::getWidth, FlixelObject::setWidth)
@@ -89,7 +89,7 @@ final class FlixelDebugDefaultSections {
         .boolProp("Immovable", FlixelObject::isImmovable, FlixelObject::setImmovable)
         .intProp("Touching", FlixelObject::getTouching));
 
-    inspector.register(FlixelSprite.class, "Sprite", b -> {
+    properties.register(FlixelSprite.class, "Sprite", b -> {
       b.floatProp("Scale X", FlixelSprite::getScaleX, FlixelSprite::setScaleX)
           .floatProp("Scale Y", FlixelSprite::getScaleY, FlixelSprite::setScaleY)
           .floatProp("Origin X", FlixelSprite::getOriginX, (s, v) -> s.setOrigin(v, s.getOriginY()))
@@ -113,7 +113,7 @@ final class FlixelDebugDefaultSections {
           .intProp("Region height", FlixelSprite::getRegionHeight);
     });
 
-    inspector.register(FlixelText.class, "Text", b -> b
+    properties.register(FlixelText.class, "Text", b -> b
         .stringProp("Text", (t, out) -> out.concat(t.getTextBuffer()), FlixelText::setText)
         .intProp("Size", FlixelText::getTextSize, FlixelText::setTextSize)
         .enumProp("Alignment", FlixelText::getAlignment)
@@ -131,7 +131,7 @@ final class FlixelDebugDefaultSections {
         .enumProp("Border style", FlixelText::getBorderStyle)
         .intProp("Lines", FlixelText::getLineCount));
 
-    inspector.register(FlixelCamera.class, "Camera", b -> {
+    properties.register(FlixelCamera.class, "Camera", b -> {
       b.floatProp("X", c -> c.x, (c, v) -> c.setPosition(v, c.y))
           .floatProp("Y", c -> c.y, (c, v) -> c.setPosition(c.x, v))
           .intProp("Width", c -> c.width, (c, v) -> c.setSize(v, c.height))
@@ -151,15 +151,15 @@ final class FlixelDebugDefaultSections {
       color(b, "Background", c -> c.bgColor);
     });
 
-    inspector.register(FlixelBasicGroup.class, "Group", b -> b
+    properties.register(FlixelBasicGroup.class, "Group", b -> b
         .intProp("Members", FlixelDebugDefaultSections::count)
         .intProp("Max size", FlixelBasicGroup::getMaxSize, FlixelBasicGroup::setMaxSize));
 
-    inspector.register(FlixelSpriteGroup.class, "Sprite group", b -> b
+    properties.register(FlixelSpriteGroup.class, "Sprite group", b -> b
         .intProp("Members", FlixelDebugDefaultSections::count)
         .intProp("Max size", FlixelSpriteGroup::getMaxSize, FlixelSpriteGroup::setMaxSize));
 
-    inspector.register(FlixelState.class, "State", b -> b
+    properties.register(FlixelState.class, "State", b -> b
         .boolProp("Has sub state", s -> s.getSubState() != null)
         .stringProp("Sub state", (s, out) -> {
           if (s.getSubState() != null) {
@@ -167,7 +167,7 @@ final class FlixelDebugDefaultSections {
           }
         }));
 
-    inspector.register(FlixelEmitter.class, "Emitter", b -> b
+    properties.register(FlixelEmitter.class, "Emitter", b -> b
         .intProp("Particles", FlixelEmitter::getCount)
         .intProp("Capacity", FlixelEmitter::getCapacity));
   }

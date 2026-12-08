@@ -46,7 +46,7 @@ final class DebugProtocolFixtures {
   static final int P_CONTROLS = 5;
   static final int P_CONSOLE = 6;
   static final int P_SCENE = 7;
-  static final int P_INSPECTOR = 8;
+  static final int P_PROPERTIES = 8;
   static final int P_SAVE = 9;
   static final int P_VIEWPORT = 10;
   static final int P_CAPTURE = 11;
@@ -203,7 +203,7 @@ final class DebugProtocolFixtures {
         feed(P_CONTROLS, "controls", FlixelDebugProtocol.KIND_CONTROLS),
         feed(P_CONSOLE, "console", FlixelDebugProtocol.KIND_CONSOLE),
         feed(P_SCENE, "scene", FlixelDebugProtocol.KIND_SCENE),
-        feed(P_INSPECTOR, "inspector", FlixelDebugProtocol.KIND_INSPECTOR),
+        feed(P_PROPERTIES, "properties", FlixelDebugProtocol.KIND_PROPERTIES),
         feed(P_SAVE, "save", FlixelDebugProtocol.KIND_SAVE),
         feed(P_VIEWPORT, "viewport", FlixelDebugProtocol.KIND_VIEWPORT),
         feed(P_CAPTURE, "capture", FlixelDebugProtocol.KIND_CAPTURE),
@@ -213,7 +213,7 @@ final class DebugProtocolFixtures {
     add("msg_ping", u8(FlixelDebugProtocol.MSG_PING), i64(1234567890123L), f32(12.5f));
     add("msg_pong", u8(FlixelDebugProtocol.MSG_PONG), i64(1234567890123L));
     add("msg_app_request_show_panel", u8(FlixelDebugProtocol.MSG_APP_REQUEST),
-        u8(FlixelDebugProtocol.REQUEST_SHOW_PANEL), str("inspector"));
+        u8(FlixelDebugProtocol.REQUEST_SHOW_PANEL), str("properties"));
     add("msg_app_request_hide_panel", u8(FlixelDebugProtocol.MSG_APP_REQUEST),
         u8(FlixelDebugProtocol.REQUEST_HIDE_PANEL), str("trackers"));
     add("msg_app_request_reset_layout", u8(FlixelDebugProtocol.MSG_APP_REQUEST),
@@ -315,13 +315,13 @@ final class DebugProtocolFixtures {
         i32(2), i32(1), str("FlixelSprite"), str("player"), bool(true),
         i32(3), i32(2), str("FlixelText"), str("label"), bool(false),
         end(3)));
-    add("feed_inspector_state",
-        data(P_INSPECTOR, u8(FlixelDebugProtocol.INSPECTOR_STATE), i32(2), str("play/player"), begin(),
+    add("feed_properties_state",
+        data(P_PROPERTIES, u8(FlixelDebugProtocol.PROPERTIES_STATE), i32(2), str("play/player"), begin(),
             str("FlixelSprite"), str("Sprite"), begin(),
             row("x", 10.5f, true), row("visible", true, true), row("id", 2, false), end(3),
             str("FlixelObject"), str("Object"), begin(), row("tag", "p", true), end(1),
             end(2), bool(true)));
-    add("feed_inspector_thumbnail", data(P_INSPECTOR, u8(FlixelDebugProtocol.INSPECTOR_THUMBNAIL),
+    add("feed_properties_thumbnail", data(P_PROPERTIES, u8(FlixelDebugProtocol.PROPERTIES_THUMBNAIL),
         i32(2), i32(2), i32(1), bytes(THUMB_BYTES)));
     add("feed_save", data(P_SAVE, begin(),
         str("player.name"), str("\"Kori\""), u8(FlixelDebugProtocol.VALUE_STRING), bool(false),
@@ -356,16 +356,16 @@ final class DebugProtocolFixtures {
         action(P_CONTROLS, FlixelDebugProtocol.CONTROLS_SET_LOG_LEVEL, u8(FlixelDebugProtocol.LEVEL_WARN)));
     add("action_console_run", action(P_CONSOLE, FlixelDebugProtocol.CONSOLE_RUN, str("god on")));
     add("action_scene_request_tree", action(P_SCENE, FlixelDebugProtocol.SCENE_REQUEST_TREE));
-    add("action_inspector_select", action(P_INSPECTOR, FlixelDebugProtocol.INSPECTOR_SELECT, i32(2)));
-    add("action_inspector_select_path",
-        action(P_INSPECTOR, FlixelDebugProtocol.INSPECTOR_SELECT_PATH, str("play/player")));
-    add("action_inspector_select_parent", action(P_INSPECTOR, FlixelDebugProtocol.INSPECTOR_SELECT_PARENT));
-    add("action_inspector_clear", action(P_INSPECTOR, FlixelDebugProtocol.INSPECTOR_CLEAR));
-    add("action_inspector_go_to", action(P_INSPECTOR, FlixelDebugProtocol.INSPECTOR_GO_TO));
-    add("action_inspector_set_property", action(P_INSPECTOR, FlixelDebugProtocol.INSPECTOR_SET_PROPERTY,
+    add("action_properties_select", action(P_PROPERTIES, FlixelDebugProtocol.PROPERTIES_SELECT, i32(2)));
+    add("action_properties_select_path",
+        action(P_PROPERTIES, FlixelDebugProtocol.PROPERTIES_SELECT_PATH, str("play/player")));
+    add("action_properties_select_parent", action(P_PROPERTIES, FlixelDebugProtocol.PROPERTIES_SELECT_PARENT));
+    add("action_properties_clear", action(P_PROPERTIES, FlixelDebugProtocol.PROPERTIES_CLEAR));
+    add("action_properties_go_to", action(P_PROPERTIES, FlixelDebugProtocol.PROPERTIES_GO_TO));
+    add("action_properties_set_property", action(P_PROPERTIES, FlixelDebugProtocol.PROPERTIES_SET_PROPERTY,
         i32(2), u16(0), u16(0), val(12.5f)));
-    add("action_inspector_request_thumbnail",
-        action(P_INSPECTOR, FlixelDebugProtocol.INSPECTOR_REQUEST_THUMBNAIL, i32(2)));
+    add("action_properties_request_thumbnail",
+        action(P_PROPERTIES, FlixelDebugProtocol.PROPERTIES_REQUEST_THUMBNAIL, i32(2)));
     add("action_save_set", action(P_SAVE, FlixelDebugProtocol.SAVE_SET, str("player.level"), str("13")));
     add("action_save_reset_key", action(P_SAVE, FlixelDebugProtocol.SAVE_RESET_KEY, str("player.level")));
     add("action_save_save_now", action(P_SAVE, FlixelDebugProtocol.SAVE_SAVE_NOW));

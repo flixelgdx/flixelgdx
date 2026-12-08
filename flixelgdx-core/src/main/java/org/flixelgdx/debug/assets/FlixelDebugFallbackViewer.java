@@ -24,7 +24,7 @@
 package org.flixelgdx.debug.assets;
 
 import org.flixelgdx.asset.FlixelAsset;
-import org.flixelgdx.debug.ui.FlixelDebugProperties;
+import org.flixelgdx.debug.ui.FlixelDebugPropertyGrid;
 import org.flixelgdx.debug.ui.FlixelDebugUi;
 import org.flixelgdx.debug.ui.FlixelDebugWidget;
 import org.jetbrains.annotations.NotNull;
@@ -40,7 +40,7 @@ public class FlixelDebugFallbackViewer implements FlixelDebugAssetViewer {
   /** The kind name of assets no other viewer accepts. */
   public static final String KIND = "Other";
 
-  private final FlixelDebugProperties info = new FlixelDebugProperties();
+  private final FlixelDebugPropertyGrid info = new FlixelDebugPropertyGrid();
 
   /** Creates the viewer. */
   public FlixelDebugFallbackViewer() {}

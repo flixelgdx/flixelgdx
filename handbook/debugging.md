@@ -5,7 +5,7 @@ save value written under the wrong key. This guide covers debug mode, the hotkey
 FlixelGDX debugger app and every built-in panel, debugging on phones and in browsers, letting AI agents debug a
 running game, and general bug-hunting techniques.
 
-Adding your own values, commands, inspector sections, and trackers is covered in
+Adding your own values, commands, properties sections, and trackers is covered in
 [Extending the Debugger](debugger-extending.md), and building whole panels in [Custom Debugger Panels](debugger-panels.md).
 
 ## Table of contents
@@ -160,7 +160,7 @@ nothing.
 | **Logs**        | The latest log lines, with level filters, a text filter, and the full message and stack trace of the selected line. |
 | **Scene**       | The tree of the current state, its substates, and their groups. Selecting a node selects its object. |
 | **Viewport**    | A live map of what a camera draws. Click to select, drag to move objects, right-drag to pan, and scroll to zoom, even on a device without a mouse. |
-| **Inspector**   | Every property of the selected object, one section per class, with editors for values that can change. |
+| **Properties**   | Every property of the selected object, one section per class, with editors for values that can change. |
 | **Assets**      | Every loaded asset with its kind, size, and references. Select one to see it: a preview of a picture, Play and Stop for a sound, the text of a file, or your own view. |
 | **Save**        | A save editor: every value by its dotted path, unsaved changes highlighted, and set, remove, write, and erase. |
 | **Watches**     | Every value you registered with `Flixel.debug.watches`.                                          |
@@ -168,7 +168,7 @@ nothing.
 | **Trackers**    | One section per tracker you registered with `Flixel.debug.trackers`.                             |
 | **Console**     | A command line with Tab completion and history, for built-in and your own commands.             |
 
-The panels start in a familiar layout: stats, performance, and logs on the left; scene, viewport, inspector, assets,
+The panels start in a familiar layout: stats, performance, and logs on the left; scene, viewport, properties, assets,
 and save in the middle; watches, controls, and trackers on the right; and the console at the bottom. The assets panel
 is great for finding memory waste: sort by size to find the biggest assets, and a picture marked as loaded more than
 once was loaded twice under different paths. To show your own kinds of assets in it, see
@@ -184,11 +184,11 @@ use:
   current state." The `select state.3.0` console command uses it.
 - **Picking**, which finds the object drawn at a point on the screen, topmost first.
 
-There are four ways to select an object, and they all lead to the same inspector: Alt + click in the game, clicking in
+There are four ways to select an object, and they all lead to the same properties: Alt + click in the game, clicking in
 the scene tree, clicking in the viewport map, or code:
 
 ```java
-Flixel.debug.inspector.select(player);
+Flixel.debug.properties.select(player);
 ```
 
 When a tool such as an AI agent selects, moves, or edits an object, the scene panel marks it with an "agent" badge, so
@@ -257,7 +257,7 @@ claude mcp add --transport http flixelgdx http://127.0.0.1:6511/mcp
 Other agents that speak MCP over Streamable HTTP use the same address; the app's settings dialog shows ready-to-copy
 connection text. The tools read the game's **feeds** (a fixed data format meant for programs) and can drive any panel,
 including your custom ones, by widget name. Everything an agent changes is marked with the "agent" badge in the scene
-and inspector panels. See [Extending the Debugger](debugger-extending.md#feeds-the-debugger-for-programs) for how
+and properties panels. See [Extending the Debugger](debugger-extending.md#feeds-the-debugger-for-programs) for how
 feeds relate to panels.
 
 ## Debugger code in release builds
@@ -281,12 +281,12 @@ them, though you can add it if you prefer.
 | Symptom                                    | Try this                                                                                     |
 |--------------------------------------------|----------------------------------------------------------------------------------------------|
 | "I fall through the floor."                | F2 for hitboxes. Is the floor green (immovable)? Pause and step through the landing frame.   |
-| "This object is not where I think it is."  | Alt + click it, read its position in the inspector, then drag it in the viewport to test.    |
+| "This object is not where I think it is."  | Alt + click it, read its position in the properties feed, then drag it in the viewport to test.    |
 | "The game stutters every few seconds."     | Watch the memory graph in the performance panel. A sawtooth means garbage; see [Optimization](optimization.md). |
 | "A value is wrong but I do not know when."   | Add a watch for it and step frame by frame.                                                  |
 | "A level is hard to reach for testing."    | Register a console command that jumps there, or edit the save in the save panel.             |
 | "Memory keeps growing."                    | Check the textures panel for duplicates and textures that never unload; check the scene panel for objects that pile up. |
-| "It only happens on my phone."             | Connect the phone with `adb reverse` and use the viewport and inspector remotely.            |
+| "It only happens on my phone."             | Connect the phone with `adb reverse` and use the viewport and properties remotely.            |
 
 ## Check your understanding
 

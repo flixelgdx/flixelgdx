@@ -30,9 +30,9 @@ import org.flixelgdx.debug.remote.FlixelDebugProtocol;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class InspectorTestSupport {
+public final class PropertiesTestSupport {
 
-  private InspectorTestSupport() {}
+  private PropertiesTestSupport() {}
 
   public record Row(String name, int kind, String value, boolean editable) {
   }

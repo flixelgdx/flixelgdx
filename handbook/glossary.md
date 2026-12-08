@@ -116,7 +116,7 @@ size. [Graphics and Shaders](graphics-and-shaders.md#three-sizes-design-render-r
 
 **Immovable.** An object that collisions never push, such as a floor. [Physics and Collisions](physics-and-collisions.md)
 
-**Inspector.** The debugger panel that shows and edits the selected object's properties. [Debugging](debugging.md)
+**Properties.** The debugger panel that shows and edits the selected object's properties. [Debugging](debugging.md)
 
 ## J
 

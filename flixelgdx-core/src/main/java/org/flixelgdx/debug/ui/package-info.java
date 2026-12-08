@@ -140,7 +140,7 @@
  * <ul>
  *   <li>{@link org.flixelgdx.debug.ui.FlixelDebugTable FlixelDebugTable}: rows of cells under column headers.</li>
  *   <li>{@link org.flixelgdx.debug.ui.FlixelDebugTree FlixelDebugTree}: nodes nested under other nodes.</li>
- *   <li>{@link org.flixelgdx.debug.ui.FlixelDebugProperties FlixelDebugProperties}: a property grid of named,
+ *   <li>{@link org.flixelgdx.debug.ui.FlixelDebugPropertyGrid FlixelDebugPropertyGrid}: a property grid of named,
  *       editable values in foldable sections.</li>
  *   <li>{@link org.flixelgdx.debug.ui.FlixelDebugGraph FlixelDebugGraph}: lines of numbers over time.</li>
  *   <li>{@link org.flixelgdx.debug.ui.FlixelDebugCanvas FlixelDebugCanvas}: a 2D view of boxes that can be

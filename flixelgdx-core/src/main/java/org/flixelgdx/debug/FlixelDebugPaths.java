@@ -25,7 +25,7 @@ package org.flixelgdx.debug;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelState;
-import org.flixelgdx.debug.feeds.FlixelDebugInspector;
+import org.flixelgdx.debug.feeds.FlixelDebugProperties;
 import org.flixelgdx.util.FlixelString;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -45,7 +45,7 @@ import org.jetbrains.annotations.Nullable;
  *   <li>{@code state} is {@link Flixel#state}.</li>
  *   <li>{@code substate} is the sub state that is open on top of the state. {@code substate.substate} is the one
  *       open on top of that, and so on.</li>
- *   <li>Any label given to {@link FlixelDebugInspector#track(Object, String)} starts at that tracked
+ *   <li>Any label given to {@link FlixelDebugProperties#track(Object, String)} starts at that tracked
  *       object. A label may contain dots.</li>
  * </ul>
  *
@@ -64,20 +64,20 @@ import org.jetbrains.annotations.Nullable;
  * }</pre>
  *
  * <p>Building and resolving a path never creates objects except for the text you pass in. Searching walks the
- * object tree once, so avoid calling {@link #build(FlixelDebugInspector, Object, FlixelString)} every frame
+ * object tree once, so avoid calling {@link #build(FlixelDebugProperties, Object, FlixelString)} every frame
  * for large scenes.
  *
  * <p>Example:
  *
  * <pre>{@code
  * FlixelString path = new FlixelString();
- * if (FlixelDebugPaths.build(Flixel.debug.inspector, enemy, path)) {
+ * if (FlixelDebugPaths.build(Flixel.debug.properties, enemy, path)) {
  *   Flixel.info("Enemy lives at {}", path);
- *   Object same = FlixelDebugPaths.resolve(Flixel.debug.inspector, path); // == enemy
+ *   Object same = FlixelDebugPaths.resolve(Flixel.debug.properties, path); // == enemy
  * }
  * }</pre>
  *
- * @see FlixelDebugInspector
+ * @see FlixelDebugProperties
  */
 public final class FlixelDebugPaths {
 
@@ -98,12 +98,12 @@ public final class FlixelDebugPaths {
    * <p>The state is searched first, then each sub state, then each tracked object in the order they were tracked.
    * The first match wins when an object appears more than once.
    *
-   * @param roots The inspector that knows the tracked objects.
+   * @param roots The properties feed that knows the tracked objects.
    * @param target The object to find.
    * @param out Receives the path. It is cleared first, and left empty when the object is not found.
    * @return {@code true} when the object was found.
    */
-  public static boolean build(@NotNull FlixelDebugInspector roots, @Nullable Object target,
+  public static boolean build(@NotNull FlixelDebugProperties roots, @Nullable Object target,
       @NotNull FlixelString out) {
     out.clear();
     if (target == null) {
@@ -145,12 +145,12 @@ public final class FlixelDebugPaths {
    * <p>This does not allocate. An unknown path, an index out of range, a step into something that is not a group,
    * or an empty slot gives {@code null}.
    *
-   * @param roots The inspector that knows the tracked objects.
+   * @param roots The properties feed that knows the tracked objects.
    * @param path The path, in the format described in the class comment.
    * @return The object, or {@code null} when the path does not lead to one.
    */
   @Nullable
-  public static Object resolve(@NotNull FlixelDebugInspector roots, @Nullable CharSequence path) {
+  public static Object resolve(@NotNull FlixelDebugProperties roots, @Nullable CharSequence path) {
     if (path == null || path.length() == 0) {
       return null;
     }

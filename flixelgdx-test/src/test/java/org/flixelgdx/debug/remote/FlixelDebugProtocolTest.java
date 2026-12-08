@@ -238,7 +238,7 @@ class FlixelDebugProtocolTest {
     sb.append("`value:LIST[ ... ](count N)` is a list value (kind byte, `u16` count, then the items);\n");
     sb.append(
         "`\\u{XXXX}` is a Unicode code point written as UTF-8. Feed indices used: stats 0, logs 1, watches 2,\n");
-    sb.append("trackers 3, textures 4, controls 5, console 6, scene 7, inspector 8, save 9, viewport 10,\n");
+    sb.append("trackers 3, textures 4, controls 5, console 6, scene 7, properties 8, save 9, viewport 10,\n");
     sb.append("capture 11, input 12. Panel messages use panel index 3.\n\n");
     for (Map.Entry<String, Op[]> e : DebugProtocolFixtures.ALL.entrySet()) {
       sb.append("## ").append(e.getKey()).append(".bin\n\n`").append(describe(e.getValue())).append("`\n\n");

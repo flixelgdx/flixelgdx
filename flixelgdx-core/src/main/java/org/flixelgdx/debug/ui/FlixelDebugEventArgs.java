@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.debug.ui;
 
-import org.flixelgdx.debug.inspector.FlixelDebugValue;
+import org.flixelgdx.debug.properties.FlixelDebugValue;
 import org.flixelgdx.debug.remote.FlixelDebugMessageReader;
 import org.flixelgdx.debug.remote.FlixelDebugProtocol;
 import org.jetbrains.annotations.NotNull;

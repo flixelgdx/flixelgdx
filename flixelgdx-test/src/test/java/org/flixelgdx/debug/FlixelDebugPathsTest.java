@@ -27,7 +27,7 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelSprite;
 import org.flixelgdx.FlixelState;
 import org.flixelgdx.FlixelSubState;
-import org.flixelgdx.debug.feeds.FlixelDebugInspector;
+import org.flixelgdx.debug.feeds.FlixelDebugProperties;
 import org.flixelgdx.debug.remote.FlixelDebugProtocol;
 import org.flixelgdx.group.FlixelSpriteGroup;
 import org.flixelgdx.util.FlixelString;
@@ -42,13 +42,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FlixelDebugPathsTest {
 
-  private FlixelDebugInspector inspector;
+  private FlixelDebugProperties properties;
   private FlixelString path;
   private FlixelState state;
 
   @BeforeEach
   void setUp() {
-    inspector = new FlixelDebugInspector(new FlixelDebugObjectIds());
+    properties = new FlixelDebugProperties(new FlixelDebugObjectIds());
     path = new FlixelString();
     state = new TestState();
     Flixel.state = state;
@@ -56,9 +56,9 @@ class FlixelDebugPathsTest {
 
   @Test
   void theStateItselfIsJustState() {
-    assertTrue(FlixelDebugPaths.build(inspector, state, path));
+    assertTrue(FlixelDebugPaths.build(properties, state, path));
     assertEquals("state", path.toString());
-    assertSame(state, FlixelDebugPaths.resolve(inspector, "state"));
+    assertSame(state, FlixelDebugPaths.resolve(properties, "state"));
   }
 
   @Test
@@ -72,20 +72,20 @@ class FlixelDebugPathsTest {
     state.add(first);
     state.add(group);
 
-    assertTrue(FlixelDebugPaths.build(inspector, first, path));
+    assertTrue(FlixelDebugPaths.build(properties, first, path));
     assertEquals("state.0", path.toString());
-    assertTrue(FlixelDebugPaths.build(inspector, second, path));
+    assertTrue(FlixelDebugPaths.build(properties, second, path));
     assertEquals("state.1.1", path.toString());
-    assertSame(second, FlixelDebugPaths.resolve(inspector, "state.1.1"));
-    assertSame(group, FlixelDebugPaths.resolve(inspector, "state.1"));
+    assertSame(second, FlixelDebugPaths.resolve(properties, "state.1.1"));
+    assertSame(group, FlixelDebugPaths.resolve(properties, "state.1"));
   }
 
   @Test
   void aFailedBuildLeavesTheStringEmptyAndReportsFalse() {
     path.concat("junk");
-    assertFalse(FlixelDebugPaths.build(inspector, new FlixelSprite(), path));
+    assertFalse(FlixelDebugPaths.build(properties, new FlixelSprite(), path));
     assertEquals("", path.toString());
-    assertFalse(FlixelDebugPaths.build(inspector, null, path));
+    assertFalse(FlixelDebugPaths.build(properties, null, path));
   }
 
   @Test
@@ -102,20 +102,20 @@ class FlixelDebugPathsTest {
     nested.add(inNested);
     sub.openSubState(nested);
 
-    assertTrue(FlixelDebugPaths.build(inspector, inState, path));
+    assertTrue(FlixelDebugPaths.build(properties, inState, path));
     assertEquals("state.0", path.toString());
-    assertTrue(FlixelDebugPaths.build(inspector, sub, path));
+    assertTrue(FlixelDebugPaths.build(properties, sub, path));
     assertEquals("substate", path.toString());
-    assertTrue(FlixelDebugPaths.build(inspector, inSub, path));
+    assertTrue(FlixelDebugPaths.build(properties, inSub, path));
     assertEquals("substate.1", path.toString());
-    assertTrue(FlixelDebugPaths.build(inspector, inNested, path));
+    assertTrue(FlixelDebugPaths.build(properties, inNested, path));
     assertEquals("substate.substate.0", path.toString());
 
-    assertSame(inSub, FlixelDebugPaths.resolve(inspector, "substate.1"));
-    assertSame(inNested, FlixelDebugPaths.resolve(inspector, "substate.substate.0"));
-    assertSame(nested, FlixelDebugPaths.resolve(inspector, "substate.substate"));
-    assertSame(sub, FlixelDebugPaths.resolve(inspector, "state.substate"));
-    assertSame(inNested, FlixelDebugPaths.resolve(inspector, "state.substate.substate.0"));
+    assertSame(inSub, FlixelDebugPaths.resolve(properties, "substate.1"));
+    assertSame(inNested, FlixelDebugPaths.resolve(properties, "substate.substate.0"));
+    assertSame(nested, FlixelDebugPaths.resolve(properties, "substate.substate"));
+    assertSame(sub, FlixelDebugPaths.resolve(properties, "state.substate"));
+    assertSame(inNested, FlixelDebugPaths.resolve(properties, "state.substate.substate.0"));
   }
 
   @Test
@@ -123,39 +123,39 @@ class FlixelDebugPathsTest {
     FlixelSpriteGroup manager = new FlixelSpriteGroup();
     FlixelSprite child = new FlixelSprite();
     manager.add(child);
-    inspector.track(manager, "managers.enemies");
+    properties.track(manager, "managers.enemies");
 
-    assertTrue(FlixelDebugPaths.build(inspector, manager, path));
+    assertTrue(FlixelDebugPaths.build(properties, manager, path));
     assertEquals("managers.enemies", path.toString());
-    assertTrue(FlixelDebugPaths.build(inspector, child, path));
+    assertTrue(FlixelDebugPaths.build(properties, child, path));
     assertEquals("managers.enemies.0", path.toString());
-    assertSame(child, FlixelDebugPaths.resolve(inspector, "managers.enemies.0"));
-    assertSame(manager, FlixelDebugPaths.resolve(inspector, "managers.enemies"));
-    assertNull(FlixelDebugPaths.resolve(inspector, "managers.enemie"));
+    assertSame(child, FlixelDebugPaths.resolve(properties, "managers.enemies.0"));
+    assertSame(manager, FlixelDebugPaths.resolve(properties, "managers.enemies"));
+    assertNull(FlixelDebugPaths.resolve(properties, "managers.enemie"));
   }
 
   @Test
   void badPathsResolveToNull() {
     state.add(new FlixelSprite());
-    assertNull(FlixelDebugPaths.resolve(inspector, null));
-    assertNull(FlixelDebugPaths.resolve(inspector, ""));
-    assertNull(FlixelDebugPaths.resolve(inspector, "nothing"));
-    assertNull(FlixelDebugPaths.resolve(inspector, "states"));
-    assertNull(FlixelDebugPaths.resolve(inspector, "state.5"), "index out of range");
-    assertNull(FlixelDebugPaths.resolve(inspector, "state.0.0"), "a sprite is not a group");
-    assertNull(FlixelDebugPaths.resolve(inspector, "state.x"));
-    assertNull(FlixelDebugPaths.resolve(inspector, "state.0x"));
-    assertNull(FlixelDebugPaths.resolve(inspector, "state."));
-    assertNull(FlixelDebugPaths.resolve(inspector, "state.-1"));
-    assertNull(FlixelDebugPaths.resolve(inspector, "substate"), "no sub state is open");
-    assertNull(FlixelDebugPaths.resolve(inspector, "state.substate"));
+    assertNull(FlixelDebugPaths.resolve(properties, null));
+    assertNull(FlixelDebugPaths.resolve(properties, ""));
+    assertNull(FlixelDebugPaths.resolve(properties, "nothing"));
+    assertNull(FlixelDebugPaths.resolve(properties, "states"));
+    assertNull(FlixelDebugPaths.resolve(properties, "state.5"), "index out of range");
+    assertNull(FlixelDebugPaths.resolve(properties, "state.0.0"), "a sprite is not a group");
+    assertNull(FlixelDebugPaths.resolve(properties, "state.x"));
+    assertNull(FlixelDebugPaths.resolve(properties, "state.0x"));
+    assertNull(FlixelDebugPaths.resolve(properties, "state."));
+    assertNull(FlixelDebugPaths.resolve(properties, "state.-1"));
+    assertNull(FlixelDebugPaths.resolve(properties, "substate"), "no sub state is open");
+    assertNull(FlixelDebugPaths.resolve(properties, "state.substate"));
   }
 
   @Test
   void withoutAStateOnlyTrackedRootsResolve() {
     Flixel.state = null;
-    assertNull(FlixelDebugPaths.resolve(inspector, "state"));
-    assertFalse(FlixelDebugPaths.build(inspector, new FlixelSprite(), path));
+    assertNull(FlixelDebugPaths.resolve(properties, "state"));
+    assertFalse(FlixelDebugPaths.build(properties, new FlixelSprite(), path));
   }
 
   @Test
@@ -163,19 +163,19 @@ class FlixelDebugPathsTest {
     FlixelSprite sprite = new FlixelSprite();
     state.add(sprite);
 
-    assertTrue(inspector.selectPath("state.0"));
-    assertSame(sprite, inspector.getSelected());
-    assertFalse(inspector.selectPath("state.9"));
-    assertSame(sprite, inspector.getSelected(), "a failed select keeps the selection");
+    assertTrue(properties.selectPath("state.0"));
+    assertSame(sprite, properties.getSelected());
+    assertFalse(properties.selectPath("state.9"));
+    assertSame(sprite, properties.getSelected(), "a failed select keeps the selection");
 
     sprite.kill();
-    inspector.clearSelection();
-    assertTrue(inspector.selectPath("state.0"), "a killed object that is still in the scene can be selected");
-    assertSame(sprite, inspector.getSelected());
+    properties.clearSelection();
+    assertTrue(properties.selectPath("state.0"), "a killed object that is still in the scene can be selected");
+    assertSame(sprite, properties.getSelected());
   }
 
   @Test
-  void theInspectorStateCarriesThePathAndFollowsTheObject() {
+  void thePropertiesStateCarriesThePathAndFollowsTheObject() {
     FlixelSprite a = new FlixelSprite();
     FlixelSprite b = new FlixelSprite();
     FlixelSpriteGroup group = new FlixelSpriteGroup();
@@ -183,12 +183,12 @@ class FlixelDebugPathsTest {
     state.add(a);
     state.add(group);
 
-    inspector.select(b);
-    assertEquals("state.1.0", InspectorTestSupport.state(inspector).path());
+    properties.select(b);
+    assertEquals("state.1.0", PropertiesTestSupport.state(properties).path());
 
     group.remove(b);
     state.add(b);
-    assertEquals("state.2", InspectorTestSupport.state(inspector).path(), "a moved object gets a new path");
+    assertEquals("state.2", PropertiesTestSupport.state(properties).path(), "a moved object gets a new path");
   }
 
   @Test
@@ -197,10 +197,10 @@ class FlixelDebugPathsTest {
     state.add(new FlixelSprite());
     state.add(sprite);
 
-    DebugTestSupport.send(inspector, FlixelDebugProtocol.INSPECTOR_SELECT_PATH,
+    DebugTestSupport.send(properties, FlixelDebugProtocol.PROPERTIES_SELECT_PATH,
         w -> w.writeString("state.1"));
 
-    assertSame(sprite, inspector.getSelected());
+    assertSame(sprite, properties.getSelected());
   }
 
   private static final class TestState extends FlixelState {

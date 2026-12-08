@@ -37,8 +37,8 @@ import org.flixelgdx.debug.feeds.FlixelDebugConsole;
 import org.flixelgdx.debug.feeds.FlixelDebugControls;
 import org.flixelgdx.debug.feeds.FlixelDebugFeed;
 import org.flixelgdx.debug.feeds.FlixelDebugInput;
-import org.flixelgdx.debug.feeds.FlixelDebugInspector;
 import org.flixelgdx.debug.feeds.FlixelDebugLogs;
+import org.flixelgdx.debug.feeds.FlixelDebugProperties;
 import org.flixelgdx.debug.feeds.FlixelDebugSave;
 import org.flixelgdx.debug.feeds.FlixelDebugScene;
 import org.flixelgdx.debug.feeds.FlixelDebugStats;
@@ -84,7 +84,7 @@ import org.jetbrains.annotations.Nullable;
  *   <li>{@link #controls}: pause, step, hitboxes, the free camera, picking, and debugger settings.</li>
  *   <li>{@link #console}: a command line with commands that you can register.</li>
  *   <li>{@link #scene}: the tree of states, sub states, and groups.</li>
- *   <li>{@link #inspector}: select an object and see or edit its properties.</li>
+ *   <li>{@link #properties}: select an object and see or edit its properties.</li>
  *   <li>{@link #save}: view and edit the game's save data.</li>
  *   <li>{@link #viewport}: a live map of what a camera shows, with remote picking, moving, and camera flying.</li>
  *   <li>{@link #capture}: a picture of the finished game frame on request.</li>
@@ -97,7 +97,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>Your own panels do not need a feed. A built-in panel calls a feed because the feed is where the framework keeps
  * the logic for that system, while your panel calls your game code directly. The list of feeds is fixed, because the
  * app must know each feed's format ahead of time. To let tools read your own data, register it with an existing feed,
- * such as {@link #watches}, {@link #trackers}, {@link #console}, or {@link #inspector}.
+ * such as {@link #watches}, {@link #trackers}, {@link #console}, or {@link #properties}.
  *
  * <h2>Panels</h2>
  *
@@ -111,13 +111,13 @@ import org.jetbrains.annotations.Nullable;
  * });
  * Flixel.debug.controls.setHitboxes(true);
  *
- * // Show your own class in the inspector.
- * Flixel.debug.inspector.register(Player.class, "Player", b -> b
+ * // Show your own class in the properties feed.
+ * Flixel.debug.properties.register(Player.class, "Player", b -> b
  *     .intProp("Health", Player::getHealth, Player::setHealth));
  *
  * // Add a panel of your own.
  * Flixel.debug.panels.register(new FlixelDebugPanel("game.ai", "Enemy AI", FlixelDebugUi.column(
- *     new FlixelDebugProperties().section("AI", s -> s
+ *     new FlixelDebugPropertyGrid().section("AI", s -> s
  *         .intProp("Active enemies", enemies::countLiving)
  *         .floatProp("Aggression", () -> ai.aggression, v -> ai.aggression = v)),
  *     FlixelDebugUi.button("Kill all", enemies::killAll))));
@@ -266,16 +266,16 @@ public class FlixelDebugManager implements FlixelManager {
   public final FlixelDebugScene scene;
 
   /**
-   * The inspector feed: select an object and see or edit its properties.
+   * The properties feed: select an object and see or edit its properties.
    * <pre>{@code
-   * Flixel.debug.inspector.select(player);
-   * Flixel.debug.inspector.register(Player.class, "Player", b -> b.intProp("Health", Player::getHealth));
+   * Flixel.debug.properties.select(player);
+   * Flixel.debug.properties.register(Player.class, "Player", b -> b.intProp("Health", Player::getHealth));
    * }</pre>
    */
-  public final FlixelDebugInspector inspector;
+  public final FlixelDebugProperties properties;
 
   /**
-   * The registry that gives objects the numeric ids the debugger app refers to them by. The inspector and the
+   * The registry that gives objects the numeric ids the debugger app refers to them by. The properties feed and the
    * scene share it.
    */
   public final FlixelDebugObjectIds ids;
@@ -312,8 +312,8 @@ public class FlixelDebugManager implements FlixelManager {
   /** Creates the debug manager with all of its feeds and built-in panels. */
   public FlixelDebugManager() {
     ids = new FlixelDebugObjectIds();
-    inspector = new FlixelDebugInspector(ids);
-    controls = new FlixelDebugControls(inspector);
+    properties = new FlixelDebugProperties(ids);
+    controls = new FlixelDebugControls(properties);
     stats = new FlixelDebugStats(controls, this);
     logs = new FlixelDebugLogs();
     watches = new FlixelDebugWatches();
@@ -325,12 +325,12 @@ public class FlixelDebugManager implements FlixelManager {
     assets.register(new FlixelDebugTextureViewer(textures));
     console = new FlixelDebugConsole(this);
     save = new FlixelDebugSave();
-    scene = new FlixelDebugScene(ids, inspector);
-    viewport = new FlixelDebugViewport(controls, inspector);
+    scene = new FlixelDebugScene(ids, properties);
+    viewport = new FlixelDebugViewport(controls, properties);
     capture = new FlixelDebugCapture();
     input = new FlixelDebugInput(viewport, ids);
-    inspector.setFocusHandler(controls::goTo);
-    FlixelDebugDefaultSections.register(inspector);
+    properties.setFocusHandler(controls::goTo);
+    FlixelDebugDefaultSections.register(properties);
     feeds.add(stats);
     feeds.add(logs);
     feeds.add(watches);
@@ -339,7 +339,7 @@ public class FlixelDebugManager implements FlixelManager {
     feeds.add(controls);
     feeds.add(console);
     feeds.add(scene);
-    feeds.add(inspector);
+    feeds.add(properties);
     feeds.add(save);
     feeds.add(viewport);
     feeds.add(capture);

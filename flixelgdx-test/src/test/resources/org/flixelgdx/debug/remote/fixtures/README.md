@@ -9,7 +9,7 @@ Do not edit it by hand. Notation: `type:value` fields appear in wire order; `arr
 is a `u16` count followed by the elements; `value:KIND:x` is a value (kind byte then data);
 `value:LIST[ ... ](count N)` is a list value (kind byte, `u16` count, then the items);
 `\u{XXXX}` is a Unicode code point written as UTF-8. Feed indices used: stats 0, logs 1, watches 2,
-trackers 3, textures 4, controls 5, console 6, scene 7, inspector 8, save 9, viewport 10,
+trackers 3, textures 4, controls 5, console 6, scene 7, properties 8, save 9, viewport 10,
 capture 11, input 12. Panel messages use panel index 3.
 
 ## value_bool.bin
@@ -66,7 +66,7 @@ capture 11, input 12. Panel messages use panel index 3.
 
 ## msg_feed_list.bin
 
-`u8:3 array[ u16:0 string:"stats" u8:1 u16:1 string:"logs" u8:2 u16:2 string:"watches" u8:3 u16:3 string:"trackers" u8:4 u16:4 string:"textures" u8:5 u16:5 string:"controls" u8:6 u16:6 string:"console" u8:7 u16:7 string:"scene" u8:8 u16:8 string:"inspector" u8:9 u16:9 string:"save" u8:10 u16:10 string:"viewport" u8:11 u16:11 string:"capture" u8:12 u16:12 string:"input" u8:13](count 13)`
+`u8:3 array[ u16:0 string:"stats" u8:1 u16:1 string:"logs" u8:2 u16:2 string:"watches" u8:3 u16:3 string:"trackers" u8:4 u16:4 string:"textures" u8:5 u16:5 string:"controls" u8:6 u16:6 string:"console" u8:7 u16:7 string:"scene" u8:8 u16:8 string:"properties" u8:9 u16:9 string:"save" u8:10 u16:10 string:"viewport" u8:11 u16:11 string:"capture" u8:12 u16:12 string:"input" u8:13](count 13)`
 
 ## msg_feed_subscribe.bin
 
@@ -82,7 +82,7 @@ capture 11, input 12. Panel messages use panel index 3.
 
 ## msg_app_request_show_panel.bin
 
-`u8:14 u8:1 string:"inspector"`
+`u8:14 u8:1 string:"properties"`
 
 ## msg_app_request_hide_panel.bin
 
@@ -188,11 +188,11 @@ capture 11, input 12. Panel messages use panel index 3.
 
 `u8:4 u16:7 array[ i32:1 i32:-1 string:"PlayState" string:"play" bool:false i32:2 i32:1 string:"FlixelSprite" string:"player" bool:true i32:3 i32:2 string:"FlixelText" string:"label" bool:false](count 3)`
 
-## feed_inspector_state.bin
+## feed_properties_state.bin
 
 `u8:4 u16:8 u8:1 i32:2 string:"play/player" array[ string:"FlixelSprite" string:"Sprite" array[ string:"x" value:FLOAT:10.5 bool:true string:"visible" value:BOOL:true bool:true string:"id" value:INT:2 bool:false](count 3) string:"FlixelObject" string:"Object" array[ string:"tag" value:STRING:"p" bool:true](count 1)](count 2) bool:true`
 
-## feed_inspector_thumbnail.bin
+## feed_properties_thumbnail.bin
 
 `u8:4 u16:8 u8:2 i32:2 i32:2 i32:1 bytes:[9, 8, 7]`
 
@@ -256,31 +256,31 @@ capture 11, input 12. Panel messages use panel index 3.
 
 `u8:5 u16:7 u8:1`
 
-## action_inspector_select.bin
+## action_properties_select.bin
 
 `u8:5 u16:8 u8:1 i32:2`
 
-## action_inspector_select_path.bin
+## action_properties_select_path.bin
 
 `u8:5 u16:8 u8:2 string:"play/player"`
 
-## action_inspector_select_parent.bin
+## action_properties_select_parent.bin
 
 `u8:5 u16:8 u8:3`
 
-## action_inspector_clear.bin
+## action_properties_clear.bin
 
 `u8:5 u16:8 u8:4`
 
-## action_inspector_go_to.bin
+## action_properties_go_to.bin
 
 `u8:5 u16:8 u8:5`
 
-## action_inspector_set_property.bin
+## action_properties_set_property.bin
 
 `u8:5 u16:8 u8:6 i32:2 u16:0 u16:0 value:FLOAT:12.5`
 
-## action_inspector_request_thumbnail.bin
+## action_properties_request_thumbnail.bin
 
 `u8:5 u16:8 u8:7 i32:2`
 

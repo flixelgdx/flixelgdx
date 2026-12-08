@@ -24,7 +24,7 @@
 package org.flixelgdx.debug.ui;
 
 import org.flixelgdx.collections.FlixelArray;
-import org.flixelgdx.debug.inspector.FlixelDebugValue;
+import org.flixelgdx.debug.properties.FlixelDebugValue;
 import org.flixelgdx.debug.remote.FlixelDebugMessageWriter;
 import org.flixelgdx.debug.remote.FlixelDebugProtocol;
 import org.flixelgdx.util.FlixelString;

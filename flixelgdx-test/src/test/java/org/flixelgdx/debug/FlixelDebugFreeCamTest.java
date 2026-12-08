@@ -506,10 +506,10 @@ class FlixelDebugFreeCamTest {
     assertTrue(mouse.justPressed(FlixelMouseButton.LEFT), "before the debugger runs, the game could see it");
 
     Object[] seen = new Object[1];
-    debug.inspector.addSelectionListener(selected -> seen[0] = selected);
+    debug.properties.addSelectionListener(selected -> seen[0] = selected);
     debug.updateInput(0.016f);
 
-    assertSame(object, debug.inspector.getSelected());
+    assertSame(object, debug.properties.getSelected());
     assertSame(object, seen[0], "the selection listener is told");
     assertFalse(mouse.justPressed(FlixelMouseButton.LEFT));
     assertFalse(mouse.pressed(FlixelMouseButton.LEFT));
@@ -526,10 +526,10 @@ class FlixelDebugFreeCamTest {
 
     debug.updateInput(0.016f);
 
-    assertNull(debug.inspector.getSelected());
+    assertNull(debug.properties.getSelected());
     assertTrue(mouse.justPressed(FlixelMouseButton.LEFT), "a normal click reaches the game");
 
-    debug.inspector.select(object);
+    debug.properties.select(object);
     mouse.endFrame();
     device.buttons[FlixelMouseButton.LEFT] = false;
     mouse.update();
@@ -539,7 +539,7 @@ class FlixelDebugFreeCamTest {
     device.buttons[FlixelMouseButton.LEFT] = true;
     mouse.update();
     debug.updateInput(0.016f);
-    assertSame(object, debug.inspector.getSelected());
+    assertSame(object, debug.properties.getSelected());
     assertFalse(mouse.justPressed(FlixelMouseButton.LEFT), "it still counted as a debugger click");
   }
 
@@ -552,10 +552,10 @@ class FlixelDebugFreeCamTest {
 
     assertTrue(debug.console.execute("select"));
 
-    assertSame(object, debug.inspector.getSelected());
-    debug.inspector.clearSelection();
+    assertSame(object, debug.properties.getSelected());
+    debug.properties.clearSelection();
     assertTrue(debug.console.execute("select state.0"));
-    assertSame(object, debug.inspector.getSelected());
+    assertSame(object, debug.properties.getSelected());
   }
 
   @Test

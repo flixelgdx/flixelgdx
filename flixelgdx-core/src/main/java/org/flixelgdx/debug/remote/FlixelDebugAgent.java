@@ -74,7 +74,7 @@ import java.util.Locale;
  * <p>A panel sends a patch at most {@value #PANEL_RATE} times a second, and at once right after it handled an event,
  * so clicks feel instant. A feed is sent only when its {@linkplain FlixelDebugFeed#getRevision() revision} changed.
  * Most feeds are also held back to the sample rate of the controls feed (20 Hz by default). The exceptions are the
- * inspector (up to 30 Hz), the log feed (new lines are sent in batches every 0.1 seconds), and the stats, controls,
+ * properties (up to 30 Hz), the log feed (new lines are sent in batches every 0.1 seconds), and the stats, controls,
  * console, save, and viewport feeds, which are sent as soon as they change. A feed's extra payloads (thumbnails,
  * pictures, and the result of a console command) go out right away.
  *
@@ -97,8 +97,8 @@ public final class FlixelDebugAgent {
   /** How many bytes one message from the app may have. Larger messages are dropped. */
   public static final int RECEIVE_BYTES = 128 * 1024;
 
-  /** Seconds between two inspector feed updates, at most. */
-  public static final float INSPECTOR_INTERVAL = 1f / 30f;
+  /** Seconds between two properties feed updates, at most. */
+  public static final float PROPERTIES_INTERVAL = 1f / 30f;
 
   /** Seconds between two batches of new log lines in the log feed. */
   public static final float LOG_INTERVAL = 0.1f;
@@ -460,7 +460,7 @@ public final class FlixelDebugAgent {
           changed = feed instanceof FlixelDebugLogs logs ? logs.hasNewLines() : changed;
           wait = LOG_INTERVAL;
         }
-        case FlixelDebugProtocol.KIND_INSPECTOR -> wait = INSPECTOR_INTERVAL;
+        case FlixelDebugProtocol.KIND_PROPERTIES -> wait = PROPERTIES_INTERVAL;
         case FlixelDebugProtocol.KIND_STATS, FlixelDebugProtocol.KIND_CONTROLS, FlixelDebugProtocol.KIND_CONSOLE,
             FlixelDebugProtocol.KIND_SAVE, FlixelDebugProtocol.KIND_VIEWPORT ->
           wait = 0f;

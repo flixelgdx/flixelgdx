@@ -75,12 +75,12 @@ class FlixelDebugManagerTest {
   @Test
   void feedsAreListedInProtocolOrder() {
     String[] ids = {
-        "stats", "logs", "watches", "trackers", "textures", "controls", "console", "scene", "inspector", "save",
+        "stats", "logs", "watches", "trackers", "textures", "controls", "console", "scene", "properties", "save",
         "viewport", "capture", "input" };
     int[] kinds = {
         FlixelDebugProtocol.KIND_STATS, FlixelDebugProtocol.KIND_LOGS, FlixelDebugProtocol.KIND_WATCHES,
         FlixelDebugProtocol.KIND_TRACKERS, FlixelDebugProtocol.KIND_TEXTURES, FlixelDebugProtocol.KIND_CONTROLS,
-        FlixelDebugProtocol.KIND_CONSOLE, FlixelDebugProtocol.KIND_SCENE, FlixelDebugProtocol.KIND_INSPECTOR,
+        FlixelDebugProtocol.KIND_CONSOLE, FlixelDebugProtocol.KIND_SCENE, FlixelDebugProtocol.KIND_PROPERTIES,
         FlixelDebugProtocol.KIND_SAVE, FlixelDebugProtocol.KIND_VIEWPORT, FlixelDebugProtocol.KIND_CAPTURE,
         FlixelDebugProtocol.KIND_INPUT };
     assertEquals(ids.length, manager.getFeedCount());
@@ -99,7 +99,7 @@ class FlixelDebugManagerTest {
   void builtInPanelsAreOrdinaryRegisteredPanels() {
     String[] ids = {
         FlixelDebugDefaultPanels.STATS, FlixelDebugDefaultPanels.PERFORMANCE, FlixelDebugDefaultPanels.LOGS,
-        FlixelDebugDefaultPanels.SCENE, FlixelDebugDefaultPanels.VIEWPORT, FlixelDebugDefaultPanels.INSPECTOR,
+        FlixelDebugDefaultPanels.SCENE, FlixelDebugDefaultPanels.VIEWPORT, FlixelDebugDefaultPanels.PROPERTIES,
         FlixelDebugDefaultPanels.ASSETS, FlixelDebugDefaultPanels.SAVE, FlixelDebugDefaultPanels.WATCHES,
         FlixelDebugDefaultPanels.CONTROLS, FlixelDebugDefaultPanels.TRACKERS, FlixelDebugDefaultPanels.CONSOLE };
     FlixelDebugPanels panels = manager.panels;

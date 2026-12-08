@@ -498,7 +498,7 @@ class FlixelDebugAgentTest {
   @Test
   void requestsOfThePanelsReachTheApp() {
     live();
-    manager.panels.show("inspector");
+    manager.panels.show("properties");
     manager.panels.toast(FlixelDebugProtocol.TONE_SUCCESS, "Saved");
     manager.panels.resetLayout();
     agent.update(FRAME);
@@ -507,7 +507,7 @@ class FlixelDebugAgentTest {
     assertEquals(3, sent.size());
     FlixelDebugMessageReader r = reader(sent.get(0));
     assertEquals(FlixelDebugProtocol.REQUEST_SHOW_PANEL, r.readU8());
-    assertEquals("inspector", str(r));
+    assertEquals("properties", str(r));
     r = reader(sent.get(1));
     assertEquals(FlixelDebugProtocol.REQUEST_NOTIFY, r.readU8());
     assertEquals(FlixelDebugProtocol.TONE_SUCCESS, r.readU8());
@@ -554,15 +554,15 @@ class FlixelDebugAgentTest {
   }
 
   @Test
-  void theInspectorRunsAtThirtyHertzWhateverTheSampleRate() {
+  void thePropertiesRunsAtThirtyHertzWhateverTheSampleRate() {
     manager.controls.setRate(1);
     live();
-    subscribe("inspector");
-    int index = feedIndex("inspector");
+    subscribe("properties");
+    int index = feedIndex("properties");
     Object target = new Object();
     int sends = 0;
     for (int i = 0; i < 120; i++) {
-      manager.inspector.select(target);
+      manager.properties.select(target);
       agent.update(1f / 120f);
       sends += dataFor(transport.drain(), index).size();
     }

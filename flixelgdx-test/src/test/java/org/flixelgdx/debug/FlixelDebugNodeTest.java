@@ -103,10 +103,10 @@ class FlixelDebugNodeTest {
     panel.children.add(button);
     state.add(panel);
 
-    assertSame(button, FlixelDebugPaths.resolve(debug.inspector, "state.0.0"));
-    assertNull(FlixelDebugPaths.resolve(debug.inspector, "state.0.1"));
+    assertSame(button, FlixelDebugPaths.resolve(debug.properties, "state.0.0"));
+    assertNull(FlixelDebugPaths.resolve(debug.properties, "state.0.1"));
     FlixelString path = new FlixelString();
-    assertTrue(FlixelDebugPaths.build(debug.inspector, button, path));
+    assertTrue(FlixelDebugPaths.build(debug.properties, button, path));
     assertEquals("state.0.0", path.toString());
   }
 

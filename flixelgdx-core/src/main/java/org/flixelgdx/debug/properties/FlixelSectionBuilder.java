@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx.debug.inspector;
+package org.flixelgdx.debug.properties;
 
 import org.flixelgdx.functional.consumer.ObjBooleanConsumer;
 import org.flixelgdx.functional.consumer.ObjFloatConsumer;
@@ -40,7 +40,7 @@ import java.util.function.ToIntFunction;
 import java.util.function.ToLongFunction;
 
 /**
- * Builds one inspector section: the list of rows the debugger shows for a type of object.
+ * Builds one properties section: the list of rows the debugger shows for a type of object.
  *
  * <p>Think of filling in a character sheet. For every stat you write its label, tell the sheet how to read the
  * number from your character, and (if the stat can be changed) how to write a new number back. Every method adds
@@ -53,7 +53,7 @@ import java.util.function.ToLongFunction;
  * <p>Example, shown for a {@code Player} that is selected in the debugger:
  *
  * <pre>{@code
- * Flixel.debug.inspector.register(Player.class, "Player", b -> b
+ * Flixel.debug.properties.register(Player.class, "Player", b -> b
  *     .intProp("Health", Player::getHealth, Player::setHealth)
  *     .floatProp("Speed", Player::getSpeed)
  *     .boolProp("On ground", Player::isOnGround)
@@ -283,7 +283,7 @@ public final class FlixelSectionBuilder<T> {
    * rows:
    *
    * <pre>{@code
-   * Flixel.debug.inspector.register(Player.class, "Weapon", b -> b
+   * Flixel.debug.properties.register(Player.class, "Weapon", b -> b
    *     .find(Player::getWeapon)
    *     .intProp("Ammo", Weapon::getAmmo, Weapon::setAmmo));
    * }</pre>

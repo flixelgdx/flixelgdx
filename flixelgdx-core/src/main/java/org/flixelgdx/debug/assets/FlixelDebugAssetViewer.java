@@ -68,7 +68,7 @@ import org.jetbrains.annotations.NotNull;
  * <pre>{@code
  * public final class LevelViewer implements FlixelDebugAssetViewer {
  *
- *   private final FlixelDebugProperties info = new FlixelDebugProperties();
+ *   private final FlixelDebugPropertyGrid info = new FlixelDebugPropertyGrid();
  *
  *   @Override
  *   public boolean accepts(FlixelAsset<?> asset, Object content) {

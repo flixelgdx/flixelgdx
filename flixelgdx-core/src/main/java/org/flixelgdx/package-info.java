@@ -1248,7 +1248,7 @@
  * <h3>The remote debugger</h3>
  *
  * <p>Run the game in debug mode (see section 2) and it connects to the FlixelGDX debugger app,
- * which shows frame times, memory, the log, a tree of every object in the state, an inspector that
+ * which shows frame times, memory, the log, a tree of every object in the state, a properties panel that
  * edits values live, and more. Add your own values and commands with one line each:
  *
  * <pre>{@code

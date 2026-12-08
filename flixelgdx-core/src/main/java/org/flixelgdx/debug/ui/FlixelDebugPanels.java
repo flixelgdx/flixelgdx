@@ -33,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The list of every panel the remote debugger app shows, exposed as {@code Flixel.debug.panels}.
  *
- * <p>The registry is completely neutral: the panels FlixelGDX ships with (stats, logs, console, scene, inspector,
+ * <p>The registry is completely neutral: the panels FlixelGDX ships with (stats, logs, console, scene, properties,
  * save, and the rest) are registered here exactly like your own, and none of them is special. That means you can
  * remove a built-in panel, replace it with your own design under the same id, or add brand new ones, and the
  * debugger app follows without any change on its side.

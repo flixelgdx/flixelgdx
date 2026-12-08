@@ -35,9 +35,9 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Lets an object that is neither a {@link FlixelGroupable} nor a {@link FlixelObject} show up in the debugger.
  *
- * <p>Think of the debugger as a building inspector with a floor plan. Groups are rooms the inspector already
+ * <p>Think of the debugger as a building properties with a floor plan. Groups are rooms the properties feed already
  * knows how to open, and objects are furniture with a size. A user interface widget is neither: it has children
- * and a place on the screen, but the inspector has no key to its door. This interface is the key. It says "these
+ * and a place on the screen, but the properties feed has no key to its door. This interface is the key. It says "these
  * are my children" and "this is the box I cover on that camera", and the debugger does the rest.
  *
  * <p>What a node gets once it implements this interface:
@@ -46,7 +46,7 @@ import org.jetbrains.annotations.Nullable;
  *   <li>The {@linkplain FlixelDebugScene scene panel} lists it and descends into its children the way it
  *       does for a group. A child's label is its index, so a scene path such as {@code state.3.0} and
  *       {@code SELECT_PATH} work through a node like through a group.</li>
- *   <li>It gets an object id like every other object, so the inspector can select it.</li>
+ *   <li>It gets an object id like every other object, so the properties feed can select it.</li>
  *   <li>The {@linkplain FlixelDebugViewport viewport panel} draws its box, a tap picks it, and Alt click
  *       selects it, when {@link #getDebugBounds(FlixelCamera, float[])} returns {@code true}.</li>
  *   <li>The remote {@code CLICK_OBJECT} action clicks the center of that box.</li>

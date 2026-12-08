@@ -33,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
  * {@link FlixelGroupable}.
  *
  * <p>Think of it as one master key for every door: the scene panel, the path resolver, the picker, and the
- * inspector all ask "how many children, and which one is number three?" without caring how the object stores
+ * properties all ask "how many children, and which one is number three?" without caring how the object stores
  * them. A {@link FlixelDebugNode} is asked first, then a group, and anything else has no children.
  *
  * <p>Nothing here allocates.

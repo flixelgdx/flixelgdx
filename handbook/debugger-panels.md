@@ -78,7 +78,7 @@ Flixel.debug.panels.register(new EnemyPanel(enemyManager));
 > This panel reads `EnemyManager` directly; it does not need a feed. The built-in panels read feeds such as
 > `Flixel.debug.save` only because that is where the framework keeps the logic for its own systems. Feeds are the
 > fixed data format that tools such as AI agents read, and games cannot add new ones. To let tools read your data too,
-> register it as a watch, tracker, console command, or inspector section, as shown in
+> register it as a watch, tracker, console command, or properties section, as shown in
 > [Extending the Debugger](debugger-extending.md#feeds-the-debugger-for-programs).
 
 ## Registering, docking, and ids
@@ -134,7 +134,7 @@ Flixel.debug.panels.register(new FlixelDebugPanel("game.ai", "Enemy AI", grid));
 | `FlixelDebugSlider`       | `slider(min, max, getter, onChange)`      | A number in a range.                   |
 | `FlixelDebugColorPicker`  |                                           | A color.                               |
 
-**Data widgets** show many values at once: `FlixelDebugTable`, `FlixelDebugTree`, `FlixelDebugProperties` (a property
+**Data widgets** show many values at once: `FlixelDebugTable`, `FlixelDebugTree`, `FlixelDebugPropertyGrid` (a property
 grid), `FlixelDebugGraph`, and `FlixelDebugCanvas` (a 2D view of boxes that can be clicked, dragged, panned, and zoomed,
 which is what the viewport panel uses).
 
@@ -168,7 +168,7 @@ Tables are rebuilt from scratch whenever you like, usually every frame in `updat
 private final FlixelDebugTable table = new FlixelDebugTable()
     .column("Name")
     .column("HP", 60f, FlixelDebugProtocol.COLUMN_SORTABLE | FlixelDebugProtocol.COLUMN_RIGHT)
-    .onSelect(id -> Flixel.debug.inspector.select(findEnemy(id)))
+    .onSelect(id -> Flixel.debug.properties.select(findEnemy(id)))
     .setMenu("Kill", "Heal")
     .setFilter(FlixelDebugUi.textBox("Filter by name"))
     .setGrow(1f);
@@ -225,7 +225,7 @@ A property grid shows named values in foldable sections, with editors for values
 section once with getters (and setters for editable rows):
 
 ```java
-FlixelDebugProperties grid = new FlixelDebugProperties()
+FlixelDebugPropertyGrid grid = new FlixelDebugPropertyGrid()
     .section("Enemy AI", s -> s
         .intProp("Active enemies", () -> enemyManager.getAliveCount())
         .floatProp("Aggression", () -> ai.aggression, v -> ai.aggression = v)
@@ -237,7 +237,7 @@ Flixel.debug.panels.register(new FlixelDebugPanel("game.ai", "Enemy AI", grid));
 ```
 
 The grid reads every getter each frame while the panel is open and sends only values that changed. It uses the same
-one-method-per-type builder as the inspector (see [Extending the Debugger](debugger-extending.md#your-classes-in-the-inspector)).
+one-method-per-type builder as the properties feed (see [Extending the Debugger](debugger-extending.md#your-classes-in-the-properties)).
 
 ## Events: what the person did
 
@@ -253,7 +253,7 @@ FlixelDebugDropdown difficulty = new FlixelDebugDropdown()
     .setItems("Easy", "Normal", "Hard")
     .onChange(index -> game.setDifficulty(index));
 
-table.onActivate(id -> Flixel.debug.inspector.select(findEnemy(id)));  // Double click on a row.
+table.onActivate(id -> Flixel.debug.properties.select(findEnemy(id)));  // Double click on a row.
 table.onMenu((id, item) -> handleMenu(id, item));                        // A pick from the row's right-click menu.
 ```
 
@@ -284,7 +284,7 @@ them on the widget, and the app carries them out locally:
 ## Replacing and removing built-in panels
 
 The built-in panels are ordinary panels in the same list as yours, with stable ids in `FlixelDebugDefaultPanels`:
-`STATS`, `PERFORMANCE`, `LOGS`, `SCENE`, `VIEWPORT`, `INSPECTOR`, `ASSETS`, `SAVE`, `WATCHES`, `CONTROLS`,
+`STATS`, `PERFORMANCE`, `LOGS`, `SCENE`, `VIEWPORT`, `PROPERTIES`, `ASSETS`, `SAVE`, `WATCHES`, `CONTROLS`,
 `TRACKERS`, and `CONSOLE`.
 
 **Remove** one you do not need. Its feed keeps running, so tools can still read that data:

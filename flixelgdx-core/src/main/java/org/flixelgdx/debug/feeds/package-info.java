@@ -39,8 +39,8 @@
  *   <li>{@link org.flixelgdx.debug.feeds.FlixelDebugScene FlixelDebugScene}
  *       ({@link org.flixelgdx.debug.FlixelDebugManager#scene Flixel.debug.scene}): the tree of states, sub states,
  *       and groups.</li>
- *   <li>{@link org.flixelgdx.debug.feeds.FlixelDebugInspector FlixelDebugInspector}
- *       ({@link org.flixelgdx.debug.FlixelDebugManager#inspector Flixel.debug.inspector}): the selected object and
+ *   <li>{@link org.flixelgdx.debug.feeds.FlixelDebugProperties FlixelDebugProperties}
+ *       ({@link org.flixelgdx.debug.FlixelDebugManager#properties Flixel.debug.properties}): the selected object and
  *       its properties, grouped by class.</li>
  *   <li>{@link org.flixelgdx.debug.feeds.FlixelDebugSave FlixelDebugSave}
  *       ({@link org.flixelgdx.debug.FlixelDebugManager#save Flixel.debug.save}): every value of the save, with
@@ -104,7 +104,7 @@
  * </ul>
  *
  * <pre>{@code
- * Flixel.debug.inspector.select(player);                // Select an object, as a click in the app would.
+ * Flixel.debug.properties.select(player);                // Select an object, as a click in the app would.
  * Flixel.debug.save.set("player.coins", "999");         // Edit a save value by its dotted path.
  * Flixel.debug.viewport.pan(0f, -100f);                 // Fly the camera up a little.
  * Flixel.debug.input.key(FlixelKey.SPACE, true);        // Press a key, as if a player did.
@@ -113,7 +113,7 @@
  *
  * <p>Actions that arrive from a tool mark the objects they touch with
  * {@link org.flixelgdx.debug.FlixelDebugObjectIds#markAgentTouched(Object) markAgentTouched(...)}, and the built-in
- * scene and inspector panels show an "agent" badge on them, so a person can always see what a tool changed.
+ * scene and properties panels show an "agent" badge on them, so a person can always see what a tool changed.
  *
  * <h2>Feeds and your own panels</h2>
  *
@@ -164,7 +164,7 @@
  *
  * <ul>
  *   <li>Every feed method runs on the game's main thread, and must be called from there.</li>
- *   <li>{@code update(...)} runs every frame and never allocates. The getters you register (watches, inspector rows)
+ *   <li>{@code update(...)} runs every frame and never allocates. The getters you register (watches, properties rows)
  *       are read often, so keep them cheap and allocation free as well.</li>
  *   <li>Work that only happens when someone asks, such as a thumbnail or a frame capture, may allocate, because it
  *       never runs in the frame loop on its own.</li>

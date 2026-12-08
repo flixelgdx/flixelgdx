@@ -32,9 +32,9 @@ import org.flixelgdx.FlixelState;
 import org.flixelgdx.debug.DebugTestSupport;
 import org.flixelgdx.debug.FlixelDebugManager;
 import org.flixelgdx.debug.FlixelDebugObjectIds;
-import org.flixelgdx.debug.InspectorTestSupport;
-import org.flixelgdx.debug.InspectorTestSupport.Row;
-import org.flixelgdx.debug.InspectorTestSupport.State;
+import org.flixelgdx.debug.PropertiesTestSupport;
+import org.flixelgdx.debug.PropertiesTestSupport.Row;
+import org.flixelgdx.debug.PropertiesTestSupport.State;
 import org.flixelgdx.debug.remote.FlixelDebugMessageWriter;
 import org.flixelgdx.debug.remote.FlixelDebugProtocol;
 import org.flixelgdx.group.FlixelSpriteGroup;
@@ -57,11 +57,11 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class FlixelDebugInspectorTest {
+class FlixelDebugPropertiesTest {
 
   private List<FlixelLogLevel> levels;
   private FlixelDebugObjectIds ids;
-  private FlixelDebugInspector inspector;
+  private FlixelDebugProperties properties;
 
   @BeforeEach
   void setUp() {
@@ -71,21 +71,21 @@ class FlixelDebugInspectorTest {
     log.addSink(entry -> levels.add(entry.getLevel()));
     Flixel.log = log;
     ids = new FlixelDebugObjectIds();
-    inspector = new FlixelDebugInspector(ids);
+    properties = new FlixelDebugProperties(ids);
   }
 
   @Test
   void sectionsFollowTheClassChainMostDerivedFirstAndSkipUnregisteredClasses() {
-    inspector.register(FlixelBasic.class, "Basic", b -> b.intProp("ID", o -> o.id));
-    inspector.register(FlixelObject.class, "Object", b -> b.floatProp("X", FlixelObject::getX));
-    inspector.register(FlixelSprite.class, "Sprite", b -> b.floatProp("Alpha", FlixelSprite::getAlpha));
-    inspector.register(Player.class, "Player", b -> b.intProp("Health", p -> p.health));
+    properties.register(FlixelBasic.class, "Basic", b -> b.intProp("ID", o -> o.id));
+    properties.register(FlixelObject.class, "Object", b -> b.floatProp("X", FlixelObject::getX));
+    properties.register(FlixelSprite.class, "Sprite", b -> b.floatProp("Alpha", FlixelSprite::getAlpha));
+    properties.register(Player.class, "Player", b -> b.intProp("Health", p -> p.health));
     Player player = new Player();
-    inspector.select(player);
+    properties.select(player);
 
-    State state = InspectorTestSupport.state(inspector);
+    State state = PropertiesTestSupport.state(properties);
 
-    assertEquals(FlixelDebugProtocol.INSPECTOR_STATE, state.subtype());
+    assertEquals(FlixelDebugProtocol.PROPERTIES_STATE, state.subtype());
     assertEquals(List.of("Player", "FlixelSprite", "FlixelObject", "FlixelBasic"), state.typeNames());
     assertEquals("Player", state.sections().get(0).displayName());
     assertEquals("Sprite", state.sections().get(1).displayName());
@@ -96,30 +96,30 @@ class FlixelDebugInspectorTest {
 
   @Test
   void aSubclassOfARegisteredClassStillGetsTheSectionOfItsAncestor() {
-    inspector.register(Player.class, "Player", b -> b.intProp("Health", p -> p.health));
-    inspector.select(new Boss());
-    assertEquals(List.of("Player"), InspectorTestSupport.state(inspector).typeNames());
+    properties.register(Player.class, "Player", b -> b.intProp("Health", p -> p.health));
+    properties.select(new Boss());
+    assertEquals(List.of("Player"), PropertiesTestSupport.state(properties).typeNames());
   }
 
   @Test
   void pathIsTypeNameAndId() {
     FlixelSprite sprite = new FlixelSprite();
-    inspector.select(sprite);
-    State state = InspectorTestSupport.state(inspector);
+    properties.select(sprite);
+    State state = PropertiesTestSupport.state(properties);
     assertEquals(ids.idOf(sprite), state.selectedId());
     assertEquals("FlixelSprite#" + state.selectedId(), state.path());
   }
 
   @Test
   void reRegisteringAClassReplacesItsSection() {
-    inspector.register(Player.class, "Player", b -> b.intProp("Old", p -> 1));
+    properties.register(Player.class, "Player", b -> b.intProp("Old", p -> 1));
     Player player = new Player();
-    inspector.select(player);
-    assertEquals("Old", InspectorTestSupport.state(inspector).row(0, 0).name());
+    properties.select(player);
+    assertEquals("Old", PropertiesTestSupport.state(properties).row(0, 0).name());
 
-    inspector.register(Player.class, "Hero", b -> b.intProp("New", p -> 2).intProp("Extra", p -> 3));
+    properties.register(Player.class, "Hero", b -> b.intProp("New", p -> 2).intProp("Extra", p -> 3));
 
-    State state = InspectorTestSupport.state(inspector);
+    State state = PropertiesTestSupport.state(properties);
     assertEquals(1, state.sections().size());
     assertEquals("Hero", state.sections().get(0).displayName());
     assertEquals(2, state.sections().get(0).rows().size());
@@ -128,50 +128,50 @@ class FlixelDebugInspectorTest {
 
   @Test
   void theCachedChainIsRebuiltWhenARegistrationChanges() {
-    inspector.register(Player.class, "Player", b -> b.intProp("Health", p -> 1));
+    properties.register(Player.class, "Player", b -> b.intProp("Health", p -> 1));
     Player player = new Player();
-    inspector.select(player);
-    assertEquals(List.of("Player"), InspectorTestSupport.state(inspector).typeNames());
-    assertEquals(List.of("Player"), InspectorTestSupport.state(inspector).typeNames());
+    properties.select(player);
+    assertEquals(List.of("Player"), PropertiesTestSupport.state(properties).typeNames());
+    assertEquals(List.of("Player"), PropertiesTestSupport.state(properties).typeNames());
 
-    inspector.register(FlixelSprite.class, "Sprite", b -> b.floatProp("Alpha", FlixelSprite::getAlpha));
-    assertEquals(List.of("Player", "FlixelSprite"), InspectorTestSupport.state(inspector).typeNames());
+    properties.register(FlixelSprite.class, "Sprite", b -> b.floatProp("Alpha", FlixelSprite::getAlpha));
+    assertEquals(List.of("Player", "FlixelSprite"), PropertiesTestSupport.state(properties).typeNames());
 
-    assertTrue(inspector.unregister(Player.class));
-    assertFalse(inspector.unregister(Player.class));
-    assertEquals(List.of("FlixelSprite"), InspectorTestSupport.state(inspector).typeNames());
-    assertFalse(inspector.isRegistered(Player.class));
-    assertTrue(inspector.isRegistered(FlixelSprite.class));
+    assertTrue(properties.unregister(Player.class));
+    assertFalse(properties.unregister(Player.class));
+    assertEquals(List.of("FlixelSprite"), PropertiesTestSupport.state(properties).typeNames());
+    assertFalse(properties.isRegistered(Player.class));
+    assertTrue(properties.isRegistered(FlixelSprite.class));
   }
 
   @Test
   void onceRowsAreReadOncePerSelectionWhileOtherRowsAreReadEveryTime() {
     int[] once = new int[1];
     int[] live = new int[1];
-    inspector.register(Player.class, "Player", b -> b
+    properties.register(Player.class, "Player", b -> b
         .intProp("Once", p -> ++once[0]).once()
         .intProp("Live", p -> ++live[0]));
     Player player = new Player();
-    inspector.select(player);
+    properties.select(player);
 
-    InspectorTestSupport.state(inspector);
-    InspectorTestSupport.state(inspector);
-    State third = InspectorTestSupport.state(inspector);
+    PropertiesTestSupport.state(properties);
+    PropertiesTestSupport.state(properties);
+    State third = PropertiesTestSupport.state(properties);
 
     assertEquals(1, once[0]);
     assertEquals(3, live[0]);
     assertEquals("1", third.row(0, 0).value());
     assertEquals("3", third.row(0, 1).value());
 
-    inspector.select(new Player());
-    State next = InspectorTestSupport.state(inspector);
+    properties.select(new Player());
+    State next = PropertiesTestSupport.state(properties);
     assertEquals(2, once[0]);
     assertEquals("2", next.row(0, 0).value());
   }
 
   @Test
   void onceMustFollowARow() {
-    inspector.register(Player.class, "Player", b -> {
+    properties.register(Player.class, "Player", b -> {
       assertThrows(IllegalStateException.class, b::once);
       b.intProp("Health", p -> 1);
     });
@@ -180,27 +180,27 @@ class FlixelDebugInspectorTest {
   @Test
   void findTargetsARelatedObjectAndHidesTheSectionWhenItReturnsNull() {
     Owner owner = new Owner();
-    inspector.register(Owner.class, "Weapon", b -> b
+    properties.register(Owner.class, "Weapon", b -> b
         .find(o -> o.weapon)
         .intProp("Ammo", w -> w.ammo, (w, v) -> w.ammo = v));
-    inspector.select(owner);
+    properties.select(owner);
 
-    assertTrue(InspectorTestSupport.state(inspector).sections().isEmpty());
+    assertTrue(PropertiesTestSupport.state(properties).sections().isEmpty());
 
     owner.weapon = new Weapon();
     owner.weapon.ammo = 12;
-    State state = InspectorTestSupport.state(inspector);
+    State state = PropertiesTestSupport.state(properties);
     assertEquals(1, state.sections().size());
     assertEquals("12", state.row(0, 0).value());
 
-    DebugTestSupport.send(inspector, FlixelDebugProtocol.INSPECTOR_SET_PROPERTY,
+    DebugTestSupport.send(properties, FlixelDebugProtocol.PROPERTIES_SET_PROPERTY,
         w -> w.writeI32(state.selectedId()).writeU16(0).writeU16(0).writeValue(30));
     assertEquals(30, owner.weapon.ammo);
   }
 
   @Test
   void findMustComeBeforeAnyRow() {
-    inspector.register(Owner.class, "Weapon", b -> {
+    properties.register(Owner.class, "Weapon", b -> {
       b.intProp("Anything", o -> 1);
       assertThrows(IllegalStateException.class, () -> b.find(o -> o.weapon));
     });
@@ -208,18 +208,18 @@ class FlixelDebugInspectorTest {
 
   @Test
   void aFinderThatThrowsHidesTheSection() {
-    inspector.register(Owner.class, "Weapon", b -> b
+    properties.register(Owner.class, "Weapon", b -> b
         .find(o -> {
           throw new IllegalStateException("nope");
         })
         .intProp("Ammo", w -> 1));
-    inspector.select(new Owner());
-    assertTrue(InspectorTestSupport.state(inspector).sections().isEmpty());
+    properties.select(new Owner());
+    assertTrue(PropertiesTestSupport.state(properties).sections().isEmpty());
   }
 
   @Test
   void aGetterThatThrowsBecomesAnErrorValueAndOtherRowsKeepWorking() {
-    inspector.register(Player.class, "Player", b -> b
+    properties.register(Player.class, "Player", b -> b
         .intProp("Bad", p -> {
           throw new IllegalStateException("boom");
         })
@@ -228,9 +228,9 @@ class FlixelDebugInspectorTest {
           throw new IllegalArgumentException();
         })
         .intProp("Good", p -> 7));
-    inspector.select(new Player());
+    properties.select(new Player());
 
-    State state = InspectorTestSupport.state(inspector);
+    State state = PropertiesTestSupport.state(properties);
 
     assertEquals(FlixelDebugProtocol.VALUE_ERROR, state.row(0, 0).kind());
     assertEquals("boom", state.row(0, 0).value());
@@ -250,9 +250,9 @@ class FlixelDebugInspectorTest {
     thing.precise = 2.25;
     thing.label = "hi";
     registerThing();
-    inspector.select(thing);
+    properties.select(thing);
 
-    State state = InspectorTestSupport.state(inspector);
+    State state = PropertiesTestSupport.state(properties);
 
     int[] kinds = {
         FlixelDebugProtocol.VALUE_BOOL, FlixelDebugProtocol.VALUE_INT, FlixelDebugProtocol.VALUE_LONG,
@@ -273,8 +273,8 @@ class FlixelDebugInspectorTest {
   void setPropertyAppliesEachKind() {
     Thing thing = new Thing();
     registerThing();
-    inspector.select(thing);
-    int id = InspectorTestSupport.state(inspector).selectedId();
+    properties.select(thing);
+    int id = PropertiesTestSupport.state(properties).selectedId();
 
     set(id, 0, 0, w -> w.writeValue(true));
     set(id, 0, 1, w -> w.writeValue(42));
@@ -290,15 +290,15 @@ class FlixelDebugInspectorTest {
     assertEquals(0.125, thing.precise);
     assertEquals("hello", thing.label);
     assertTrue(levels.isEmpty(), "valid edits must not log warnings");
-    assertEquals("42", InspectorTestSupport.state(inspector).row(0, 1).value());
+    assertEquals("42", PropertiesTestSupport.state(properties).row(0, 1).value());
   }
 
   @Test
   void setPropertyConvertsBetweenNumericKinds() {
     Thing thing = new Thing();
     registerThing();
-    inspector.select(thing);
-    int id = InspectorTestSupport.state(inspector).selectedId();
+    properties.select(thing);
+    int id = PropertiesTestSupport.state(properties).selectedId();
 
     set(id, 0, 1, w -> w.writeValue(7.9));
     set(id, 0, 2, w -> w.writeValue(3));
@@ -319,8 +319,8 @@ class FlixelDebugInspectorTest {
     thing.count = 5;
     thing.label = "keep";
     registerThing();
-    inspector.select(thing);
-    int id = InspectorTestSupport.state(inspector).selectedId();
+    properties.select(thing);
+    int id = PropertiesTestSupport.state(properties).selectedId();
 
     set(id, 0, 0, w -> w.writeValue(1));
     set(id, 0, 1, w -> w.writeValue("text"));
@@ -338,8 +338,8 @@ class FlixelDebugInspectorTest {
   void setPropertyIgnoresReadOnlyRowsStaleIdsAndOutOfRangeIndices() {
     Thing thing = new Thing();
     registerThing();
-    inspector.select(thing);
-    int id = InspectorTestSupport.state(inspector).selectedId();
+    properties.select(thing);
+    int id = PropertiesTestSupport.state(properties).selectedId();
 
     set(id, 0, 7, w -> w.writeValue(100));
     set(id + 1, 0, 1, w -> w.writeValue(100));
@@ -356,7 +356,7 @@ class FlixelDebugInspectorTest {
   void setPropertyBeforeAnythingWasSentIsIgnored() {
     Thing thing = new Thing();
     registerThing();
-    inspector.select(thing);
+    properties.select(thing);
     int id = ids.idOf(thing);
 
     set(id, 0, 1, w -> w.writeValue(100));
@@ -366,11 +366,11 @@ class FlixelDebugInspectorTest {
 
   @Test
   void setPropertyTargetsTheSectionByItsSentPosition() {
-    inspector.register(FlixelBasic.class, "Basic", b -> b.intProp("ID", o -> o.id));
-    inspector.register(FlixelObject.class, "Object", b -> b.floatProp("X", FlixelObject::getX, FlixelObject::setX));
+    properties.register(FlixelBasic.class, "Basic", b -> b.intProp("ID", o -> o.id));
+    properties.register(FlixelObject.class, "Object", b -> b.floatProp("X", FlixelObject::getX, FlixelObject::setX));
     FlixelObject object = new FlixelObject();
-    inspector.select(object);
-    State state = InspectorTestSupport.state(inspector);
+    properties.select(object);
+    State state = PropertiesTestSupport.state(properties);
     assertEquals(List.of("FlixelObject", "FlixelBasic"), state.typeNames());
 
     set(state.selectedId(), 0, 0, w -> w.writeValue(33f));
@@ -381,54 +381,54 @@ class FlixelDebugInspectorTest {
   @Test
   void selectingAndClearingNotifiesListenersAndBumpsTheRevision() {
     List<Object> events = new ArrayList<>();
-    inspector.addSelectionListener(events::add);
+    properties.addSelectionListener(events::add);
     FlixelSprite sprite = new FlixelSprite();
 
-    long before = inspector.getRevision();
-    inspector.select(sprite);
-    assertTrue(inspector.getRevision() > before);
-    inspector.select(sprite);
-    inspector.clearSelection();
-    inspector.clearSelection();
+    long before = properties.getRevision();
+    properties.select(sprite);
+    assertTrue(properties.getRevision() > before);
+    properties.select(sprite);
+    properties.clearSelection();
+    properties.clearSelection();
 
     assertEquals(2, events.size());
     assertSame(sprite, events.get(0));
     assertNull(events.get(1));
-    assertNull(inspector.getSelected());
+    assertNull(properties.getSelected());
   }
 
   @Test
   void removedListenersAreNotCalled() {
     List<Object> events = new ArrayList<>();
-    FlixelDebugInspector.SelectionListener listener = events::add;
-    inspector.addSelectionListener(listener);
-    inspector.addSelectionListener(listener);
-    inspector.removeSelectionListener(listener);
-    inspector.select(new FlixelSprite());
+    FlixelDebugProperties.SelectionListener listener = events::add;
+    properties.addSelectionListener(listener);
+    properties.addSelectionListener(listener);
+    properties.removeSelectionListener(listener);
+    properties.select(new FlixelSprite());
     assertTrue(events.isEmpty());
   }
 
   @Test
   void selectionClearsWhenTheObjectStopsExistingOutsideTheScene() {
     List<Object> events = new ArrayList<>();
-    inspector.addSelectionListener(events::add);
+    properties.addSelectionListener(events::add);
 
     FlixelSprite destroyed = new FlixelSprite();
-    inspector.select(destroyed);
+    properties.select(destroyed);
     destroyed.destroy();
-    inspector.update(0f);
-    assertNull(inspector.getSelected());
+    properties.update(0f);
+    assertNull(properties.getSelected());
     assertEquals(2, events.size());
     assertNull(events.get(1));
 
     FlixelSprite killed = new FlixelSprite();
-    inspector.select(killed);
+    properties.select(killed);
     killed.kill();
-    assertSame(killed, inspector.getSelected(), "getSelected() itself never drops the selection");
-    inspector.update(0f);
-    assertNull(inspector.getSelected());
+    assertSame(killed, properties.getSelected(), "getSelected() itself never drops the selection");
+    properties.update(0f);
+    assertNull(properties.getSelected());
 
-    State state = InspectorTestSupport.state(inspector);
+    State state = PropertiesTestSupport.state(properties);
     assertEquals(FlixelDebugObjectIds.NONE, state.selectedId());
   }
 
@@ -436,10 +436,10 @@ class FlixelDebugInspectorTest {
   void aKilledObjectOutsideTheSceneIsDroppedOnTheNextUpdate() {
     FlixelSprite sprite = new FlixelSprite();
     sprite.kill();
-    inspector.select(sprite);
-    assertSame(sprite, inspector.getSelected());
-    inspector.update(0f);
-    assertNull(inspector.getSelected());
+    properties.select(sprite);
+    assertSame(sprite, properties.getSelected());
+    properties.update(0f);
+    assertNull(properties.getSelected());
   }
 
   @Test
@@ -451,26 +451,26 @@ class FlixelDebugInspectorTest {
     state.add(group);
     Flixel.state = state;
 
-    inspector.select(sprite);
+    properties.select(sprite);
     int id = ids.peek(sprite);
-    String path = InspectorTestSupport.state(inspector).path();
+    String path = PropertiesTestSupport.state(properties).path();
     sprite.exists = false;
-    inspector.update(0f);
-    inspector.update(2f);
-    inspector.update(2f);
+    properties.update(0f);
+    properties.update(2f);
+    properties.update(2f);
 
-    assertSame(sprite, inspector.getSelected());
-    assertEquals(id, inspector.getSelectedId());
+    assertSame(sprite, properties.getSelected());
+    assertEquals(id, properties.getSelectedId());
     assertSame(sprite, ids.get(id));
 
-    inspector.clearSelection();
-    assertTrue(inspector.selectPath(path));
-    assertSame(sprite, inspector.getSelected());
-    assertEquals(id, inspector.getSelectedId());
+    properties.clearSelection();
+    assertTrue(properties.selectPath(path));
+    assertSame(sprite, properties.getSelected());
+    assertEquals(id, properties.getSelectedId());
 
     group.exists = false;
-    inspector.update(2f);
-    assertSame(sprite, inspector.getSelected(), "members of a group with exists off are still in the scene");
+    properties.update(2f);
+    assertSame(sprite, properties.getSelected(), "members of a group with exists off are still in the scene");
     assertSame(sprite, ids.get(id));
   }
 
@@ -483,24 +483,24 @@ class FlixelDebugInspectorTest {
     state.add(group);
     Flixel.state = state;
 
-    inspector.select(sprite);
+    properties.select(sprite);
     int id = ids.peek(sprite);
     sprite.kill();
-    inspector.update(0f);
-    assertSame(sprite, inspector.getSelected());
+    properties.update(0f);
+    assertSame(sprite, properties.getSelected());
 
     group.remove(sprite);
-    inspector.update(2f);
+    properties.update(2f);
 
-    assertNull(inspector.getSelected());
+    assertNull(properties.getSelected());
     assertNull(ids.get(id));
     assertEquals(FlixelDebugObjectIds.NONE, ids.peek(sprite));
   }
 
   @Test
   void nothingSelectedWritesAnEmptyState() {
-    State state = InspectorTestSupport.state(inspector);
-    assertEquals(FlixelDebugProtocol.INSPECTOR_STATE, state.subtype());
+    State state = PropertiesTestSupport.state(properties);
+    assertEquals(FlixelDebugProtocol.PROPERTIES_STATE, state.subtype());
     assertEquals(-1, state.selectedId());
     assertEquals("", state.path());
     assertTrue(state.sections().isEmpty());
@@ -510,17 +510,17 @@ class FlixelDebugInspectorTest {
   @Test
   void hasTextureComesFromTheOverridableHook() {
     FlixelSprite sprite = new FlixelSprite();
-    inspector.select(sprite);
-    assertFalse(InspectorTestSupport.state(inspector).hasTexture(), "a sprite without a texture has no thumbnail");
+    properties.select(sprite);
+    assertFalse(PropertiesTestSupport.state(properties).hasTexture(), "a sprite without a texture has no thumbnail");
 
-    FlixelDebugInspector always = new FlixelDebugInspector(ids) {
+    FlixelDebugProperties always = new FlixelDebugProperties(ids) {
       @Override
       protected boolean hasTexture(Object object) {
         return true;
       }
     };
     always.select(sprite);
-    assertTrue(InspectorTestSupport.state(always).hasTexture());
+    assertTrue(PropertiesTestSupport.state(always).hasTexture());
   }
 
   @Test
@@ -530,15 +530,15 @@ class FlixelDebugInspectorTest {
     FlixelSprite sprite = new FlixelSprite();
     inner.add(sprite);
     outer.add(inner);
-    inspector.track(outer, "Outer");
+    properties.track(outer, "Outer");
 
-    inspector.select(sprite);
-    assertTrue(inspector.selectParent());
-    assertSame(inner, inspector.getSelected());
-    assertTrue(inspector.selectParent());
-    assertSame(outer, inspector.getSelected());
-    assertFalse(inspector.selectParent(), "a root has no parent");
-    assertSame(outer, inspector.getSelected());
+    properties.select(sprite);
+    assertTrue(properties.selectParent());
+    assertSame(inner, properties.getSelected());
+    assertTrue(properties.selectParent());
+    assertSame(outer, properties.getSelected());
+    assertFalse(properties.selectParent(), "a root has no parent");
+    assertSame(outer, properties.getSelected());
   }
 
   @Test
@@ -550,17 +550,17 @@ class FlixelDebugInspectorTest {
     state.add(group);
     Flixel.state = state;
 
-    inspector.select(sprite);
-    assertTrue(inspector.selectParent());
-    assertSame(group, inspector.getSelected());
-    assertTrue(inspector.selectParent());
-    assertSame(state, inspector.getSelected());
-    assertFalse(inspector.selectParent());
+    properties.select(sprite);
+    assertTrue(properties.selectParent());
+    assertSame(group, properties.getSelected());
+    assertTrue(properties.selectParent());
+    assertSame(state, properties.getSelected());
+    assertFalse(properties.selectParent());
   }
 
   @Test
   void selectParentWithNothingSelectedReturnsFalse() {
-    assertFalse(inspector.selectParent());
+    assertFalse(properties.selectParent());
   }
 
   @Test
@@ -572,9 +572,9 @@ class FlixelDebugInspectorTest {
     FlixelCamera expected = new FlixelCamera(400, 300);
     expected.focusOn(sprite.getMidpointX(), sprite.getMidpointY());
 
-    inspector.select(sprite);
+    properties.select(sprite);
 
-    assertTrue(inspector.goTo());
+    assertTrue(properties.goTo());
     assertEquals(expected.scrollX, camera.scrollX, 0.001f);
     assertEquals(expected.scrollY, camera.scrollY, 0.001f);
     assertNotEquals(0f, camera.scrollX);
@@ -582,31 +582,31 @@ class FlixelDebugInspectorTest {
 
   @Test
   void goToDoesNothingWithoutAPositionOrASelection() {
-    assertFalse(inspector.goTo());
-    inspector.select(new Object());
-    assertFalse(inspector.goTo());
+    assertFalse(properties.goTo());
+    properties.select(new Object());
+    assertFalse(properties.goTo());
   }
 
   @Test
   void trackedObjectsAreStoredLabeledAndCanBeRemoved() {
     Object manager = new Object();
     Object other = new Object();
-    inspector.track(manager, "Manager");
-    inspector.track(other, "Other");
-    inspector.track(manager, "Renamed");
+    properties.track(manager, "Manager");
+    properties.track(other, "Other");
+    properties.track(manager, "Renamed");
 
-    assertEquals(2, inspector.getTrackedCount());
-    assertSame(manager, inspector.getTracked(0));
-    assertEquals("Renamed", inspector.getTrackedLabel(0));
-    assertSame(other, inspector.getTracked(1));
+    assertEquals(2, properties.getTrackedCount());
+    assertSame(manager, properties.getTracked(0));
+    assertEquals("Renamed", properties.getTrackedLabel(0));
+    assertSame(other, properties.getTracked(1));
     assertTrue(ids.peek(manager) > 0, "tracked objects get an id so the scene can list them");
 
-    inspector.select(manager);
-    assertTrue(inspector.untrack(manager));
-    assertFalse(inspector.untrack(manager));
-    assertEquals(1, inspector.getTrackedCount());
-    assertSame(other, inspector.getTracked(0));
-    assertNull(inspector.getSelected(), "untracking the selected object clears the selection");
+    properties.select(manager);
+    assertTrue(properties.untrack(manager));
+    assertFalse(properties.untrack(manager));
+    assertEquals(1, properties.getTrackedCount());
+    assertSame(other, properties.getTracked(0));
+    assertNull(properties.getSelected(), "untracking the selected object clears the selection");
     assertEquals(FlixelDebugObjectIds.NONE, ids.peek(manager));
   }
 
@@ -615,50 +615,50 @@ class FlixelDebugInspectorTest {
     FlixelSpriteGroup group = new FlixelSpriteGroup();
     FlixelSprite sprite = new FlixelSprite();
     group.add(sprite);
-    inspector.track(group, "Group");
+    properties.track(group, "Group");
     int id = ids.idOf(sprite);
 
-    DebugTestSupport.send(inspector, FlixelDebugProtocol.INSPECTOR_SELECT, w -> w.writeI32(id));
-    assertSame(sprite, inspector.getSelected());
+    DebugTestSupport.send(properties, FlixelDebugProtocol.PROPERTIES_SELECT, w -> w.writeI32(id));
+    assertSame(sprite, properties.getSelected());
 
-    DebugTestSupport.send(inspector, FlixelDebugProtocol.INSPECTOR_SELECT_PARENT, w -> {
+    DebugTestSupport.send(properties, FlixelDebugProtocol.PROPERTIES_SELECT_PARENT, w -> {
     });
-    assertSame(group, inspector.getSelected());
+    assertSame(group, properties.getSelected());
 
-    DebugTestSupport.send(inspector, FlixelDebugProtocol.INSPECTOR_SELECT, w -> w.writeI32(987654));
-    assertSame(group, inspector.getSelected(), "an unknown id is ignored");
+    DebugTestSupport.send(properties, FlixelDebugProtocol.PROPERTIES_SELECT, w -> w.writeI32(987654));
+    assertSame(group, properties.getSelected(), "an unknown id is ignored");
 
-    DebugTestSupport.send(inspector, FlixelDebugProtocol.INSPECTOR_GO_TO, w -> {
+    DebugTestSupport.send(properties, FlixelDebugProtocol.PROPERTIES_GO_TO, w -> {
     });
 
-    DebugTestSupport.send(inspector, FlixelDebugProtocol.INSPECTOR_CLEAR, w -> {
+    DebugTestSupport.send(properties, FlixelDebugProtocol.PROPERTIES_CLEAR, w -> {
     });
-    assertNull(inspector.getSelected());
+    assertNull(properties.getSelected());
   }
 
   @Test
   void laterActionsAndUnknownActionsAreIgnored() {
     FlixelSprite sprite = new FlixelSprite();
-    inspector.select(sprite);
+    properties.select(sprite);
 
-    DebugTestSupport.send(inspector, FlixelDebugProtocol.INSPECTOR_SELECT_PATH, w -> w.writeString("Anything"));
-    DebugTestSupport.send(inspector, FlixelDebugProtocol.INSPECTOR_REQUEST_THUMBNAIL, w -> w.writeI32(1));
-    DebugTestSupport.send(inspector, 200, w -> {
+    DebugTestSupport.send(properties, FlixelDebugProtocol.PROPERTIES_SELECT_PATH, w -> w.writeString("Anything"));
+    DebugTestSupport.send(properties, FlixelDebugProtocol.PROPERTIES_REQUEST_THUMBNAIL, w -> w.writeI32(1));
+    DebugTestSupport.send(properties, 200, w -> {
     });
 
-    assertSame(sprite, inspector.getSelected());
+    assertSame(sprite, properties.getSelected());
   }
 
   @Test
   void updateBumpsTheRevisionOnlyWhileSomethingIsSelected() {
-    long idle = inspector.getRevision();
-    inspector.update(0.5f);
-    assertEquals(idle, inspector.getRevision());
+    long idle = properties.getRevision();
+    properties.update(0.5f);
+    assertEquals(idle, properties.getRevision());
 
-    inspector.select(new FlixelSprite());
-    long selected = inspector.getRevision();
-    inspector.update(0.5f);
-    assertTrue(inspector.getRevision() > selected);
+    properties.select(new FlixelSprite());
+    long selected = properties.getRevision();
+    properties.update(0.5f);
+    assertTrue(properties.getRevision() > selected);
   }
 
   @Test
@@ -666,7 +666,7 @@ class FlixelDebugInspectorTest {
     FlixelSprite sprite = new FlixelSprite();
     ids.idOf(sprite);
     sprite.destroy();
-    inspector.update(2f);
+    properties.update(2f);
     assertEquals(FlixelDebugObjectIds.NONE, ids.peek(sprite));
   }
 
@@ -674,13 +674,13 @@ class FlixelDebugInspectorTest {
   void builtInSectionsDescribeASprite() {
     FlixelDebugManager manager = new FlixelDebugManager();
     FlixelSprite sprite = new FlixelSprite(10f, 20f);
-    manager.inspector.select(sprite);
+    manager.properties.select(sprite);
 
-    State state = InspectorTestSupport.state(manager.inspector);
+    State state = PropertiesTestSupport.state(manager.properties);
 
     assertEquals(List.of("FlixelSprite", "FlixelObject", "FlixelBasic"), state.typeNames());
     assertEquals(List.of("Sprite", "Object", "Basic"),
-        state.sections().stream().map(InspectorTestSupport.Section::displayName).toList());
+        state.sections().stream().map(PropertiesTestSupport.Section::displayName).toList());
     Row id = row(state, "Basic", "ID");
     assertEquals(String.valueOf(sprite.id), id.value());
     assertFalse(id.editable());
@@ -697,8 +697,8 @@ class FlixelDebugInspectorTest {
   void builtInSectionsEditASprite() {
     FlixelDebugManager manager = new FlixelDebugManager();
     FlixelSprite sprite = new FlixelSprite(10f, 20f);
-    manager.inspector.select(sprite);
-    State state = InspectorTestSupport.state(manager.inspector);
+    manager.properties.select(sprite);
+    State state = PropertiesTestSupport.state(manager.properties);
     int id = state.selectedId();
     int objectSection = state.typeNames().indexOf("FlixelObject");
     int spriteSection = state.typeNames().indexOf("FlixelSprite");
@@ -706,11 +706,11 @@ class FlixelDebugInspectorTest {
     int colorIndex = indexOf(state, "Sprite", "Color");
     int alphaIndex = indexOf(state, "Sprite", "Alpha");
 
-    DebugTestSupport.send(manager.inspector, FlixelDebugProtocol.INSPECTOR_SET_PROPERTY,
+    DebugTestSupport.send(manager.properties, FlixelDebugProtocol.PROPERTIES_SET_PROPERTY,
         w -> w.writeI32(id).writeU16(objectSection).writeU16(xIndex).writeValue(99f));
-    DebugTestSupport.send(manager.inspector, FlixelDebugProtocol.INSPECTOR_SET_PROPERTY,
+    DebugTestSupport.send(manager.properties, FlixelDebugProtocol.PROPERTIES_SET_PROPERTY,
         w -> w.writeI32(id).writeU16(spriteSection).writeU16(colorIndex).writeValue("#FF000080"));
-    DebugTestSupport.send(manager.inspector, FlixelDebugProtocol.INSPECTOR_SET_PROPERTY,
+    DebugTestSupport.send(manager.properties, FlixelDebugProtocol.PROPERTIES_SET_PROPERTY,
         w -> w.writeI32(id).writeU16(spriteSection).writeU16(alphaIndex).writeValue(0.5f));
 
     assertEquals(99f, sprite.getX());
@@ -723,27 +723,27 @@ class FlixelDebugInspectorTest {
   void builtInSectionsDescribeTextAndCamera() {
     FlixelDebugManager manager = new FlixelDebugManager();
     FlixelText text = new FlixelText(0f, 0f, 100f, "Hello");
-    manager.inspector.select(text);
+    manager.properties.select(text);
 
-    State textState = InspectorTestSupport.state(manager.inspector);
+    State textState = PropertiesTestSupport.state(manager.properties);
     assertEquals(List.of("FlixelText", "FlixelSprite", "FlixelObject", "FlixelBasic"), textState.typeNames());
     assertEquals("Hello", row(textState, "Text", "Text").value());
     assertTrue(row(textState, "Text", "Text").editable());
 
     FlixelCamera camera = new FlixelCamera(400, 300);
-    manager.inspector.select(camera);
-    State cameraState = InspectorTestSupport.state(manager.inspector);
+    manager.properties.select(camera);
+    State cameraState = PropertiesTestSupport.state(manager.properties);
     assertEquals(List.of("FlixelCamera", "FlixelBasic"), cameraState.typeNames());
     assertEquals("1.0", row(cameraState, "Camera", "Zoom").value());
     assertEquals("#000000FF", row(cameraState, "Camera", "Background").value());
   }
 
   @Test
-  void managerRegistersTheInspectorAsKindInspector() {
+  void managerRegistersThePropertiesAsKindProperties() {
     FlixelDebugManager manager = new FlixelDebugManager();
-    assertSame(manager.inspector, manager.getFeed("inspector"));
-    assertEquals(FlixelDebugProtocol.KIND_INSPECTOR, manager.inspector.getKind());
-    assertSame(manager.ids, manager.inspector.getIds());
+    assertSame(manager.properties, manager.getFeed("properties"));
+    assertEquals(FlixelDebugProtocol.KIND_PROPERTIES, manager.properties.getKind());
+    assertSame(manager.ids, manager.properties.getIds());
   }
 
   @Test
@@ -752,27 +752,27 @@ class FlixelDebugInspectorTest {
     FlixelSpriteGroup group = new FlixelSpriteGroup();
     FlixelSprite sprite = new FlixelSprite();
     group.add(sprite);
-    manager.inspector.track(group, "Group");
-    manager.inspector.select(sprite);
+    manager.properties.track(group, "Group");
+    manager.properties.select(sprite);
 
     assertTrue(manager.console.execute("select.parent"));
-    assertSame(group, manager.inspector.getSelected());
+    assertSame(group, manager.properties.getSelected());
     assertTrue(manager.console.execute("select.clear"));
-    assertNull(manager.inspector.getSelected());
+    assertNull(manager.properties.getSelected());
     assertTrue(manager.console.has("select.clear"));
     assertTrue(manager.console.has("select.parent"));
   }
 
   private void set(int id, int section, int property,
       Consumer<FlixelDebugMessageWriter> value) {
-    DebugTestSupport.send(inspector, FlixelDebugProtocol.INSPECTOR_SET_PROPERTY, w -> {
+    DebugTestSupport.send(properties, FlixelDebugProtocol.PROPERTIES_SET_PROPERTY, w -> {
       w.writeI32(id).writeU16(section).writeU16(property);
       value.accept(w);
     });
   }
 
   private void registerThing() {
-    inspector.register(Thing.class, "Thing", b -> b
+    properties.register(Thing.class, "Thing", b -> b
         .boolProp("Flag", t -> t.flag, (t, v) -> t.flag = v)
         .intProp("Count", t -> t.count, (t, v) -> t.count = v)
         .longProp("Big", t -> t.big, (t, v) -> t.big = v)
@@ -784,7 +784,7 @@ class FlixelDebugInspectorTest {
   }
 
   private static Row row(State state, String sectionDisplayName, String rowName) {
-    for (InspectorTestSupport.Section section : state.sections()) {
+    for (PropertiesTestSupport.Section section : state.sections()) {
       if (section.displayName().equals(sectionDisplayName)) {
         for (Row row : section.rows()) {
           if (row.name().equals(rowName)) {
@@ -797,7 +797,7 @@ class FlixelDebugInspectorTest {
   }
 
   private static int indexOf(State state, String sectionDisplayName, String rowName) {
-    for (InspectorTestSupport.Section section : state.sections()) {
+    for (PropertiesTestSupport.Section section : state.sections()) {
       if (section.displayName().equals(sectionDisplayName)) {
         for (int i = 0; i < section.rows().size(); i++) {
           if (section.rows().get(i).name().equals(rowName)) {

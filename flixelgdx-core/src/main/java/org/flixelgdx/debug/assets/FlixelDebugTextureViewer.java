@@ -29,7 +29,7 @@ import org.flixelgdx.debug.FlixelDebugThumbnails;
 import org.flixelgdx.debug.feeds.FlixelDebugTextures;
 import org.flixelgdx.debug.ui.FlixelDebugImage;
 import org.flixelgdx.debug.ui.FlixelDebugLabel;
-import org.flixelgdx.debug.ui.FlixelDebugProperties;
+import org.flixelgdx.debug.ui.FlixelDebugPropertyGrid;
 import org.flixelgdx.debug.ui.FlixelDebugSlider;
 import org.flixelgdx.debug.ui.FlixelDebugUi;
 import org.flixelgdx.debug.ui.FlixelDebugWidget;
@@ -57,7 +57,7 @@ public class FlixelDebugTextureViewer implements FlixelDebugAssetViewer {
 
   private final FlixelDebugTextures textures;
   private final FlixelDebugThumbnails thumbnails = new FlixelDebugThumbnails();
-  private final FlixelDebugProperties info = new FlixelDebugProperties();
+  private final FlixelDebugPropertyGrid info = new FlixelDebugPropertyGrid();
   private final FlixelDebugImage image = new FlixelDebugImage();
   private final FlixelDebugLabel status = FlixelDebugUi.hint("");
   private final FlixelString text = new FlixelString(32);

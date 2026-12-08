@@ -25,7 +25,7 @@ package org.flixelgdx.debug.panels;
 
 import org.flixelgdx.debug.FlixelDebugManager;
 import org.flixelgdx.debug.FlixelDebugObjectIds;
-import org.flixelgdx.debug.feeds.FlixelDebugInspector;
+import org.flixelgdx.debug.feeds.FlixelDebugProperties;
 import org.flixelgdx.debug.feeds.FlixelDebugScene;
 import org.flixelgdx.debug.remote.FlixelDebugProtocol;
 import org.flixelgdx.debug.ui.FlixelDebugButton;
@@ -38,9 +38,9 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * The built-in "Scene" panel: the tree of the current state, its open sub states, their groups, and the objects added
- * with the inspector's {@code track()}.
+ * with the properties feed's {@code track()}.
  *
- * <p>Selecting a node selects its object in the inspector, and selecting an object anywhere else (with Alt + Click,
+ * <p>Selecting a node selects its object in the properties feed, and selecting an object anywhere else (with Alt + Click,
  * the viewport, or a tool) selects its node here. Nodes added with {@code track()} carry a "tracked" badge and objects
  * an AI agent touched carry an "agent" badge. The tree is rebuilt when the scene's shape changes, which the
  * {@linkplain FlixelDebugManager#scene scene feed} checks twice a second. A game can replace the panel under the id
@@ -51,7 +51,7 @@ public class FlixelDebugScenePanel extends FlixelDebugPanel {
   private long seenRevision = -1L;
 
   private final FlixelDebugScene scene;
-  private final FlixelDebugInspector inspector;
+  private final FlixelDebugProperties properties;
   private final FlixelDebugObjectIds ids;
   private final FlixelDebugTree tree = new FlixelDebugTree();
   private final FlixelDebugLabel empty =
@@ -67,7 +67,7 @@ public class FlixelDebugScenePanel extends FlixelDebugPanel {
   public FlixelDebugScenePanel(@NotNull FlixelDebugManager manager) {
     super(FlixelDebugDefaultPanels.SCENE, "Scene");
     this.scene = manager.scene;
-    this.inspector = manager.inspector;
+    this.properties = manager.properties;
     this.ids = manager.ids;
     setDock(FlixelDebugProtocol.DOCK_CENTER);
     FlixelDebugTextBox filter = FlixelDebugUi.textBox("Filter objects").setGrow(1f).setName("filter");
@@ -75,14 +75,14 @@ public class FlixelDebugScenePanel extends FlixelDebugPanel {
     tree.onSelect(id -> {
       Object object = id >= 0 ? ids.get((int) id) : null;
       if (object != null) {
-        inspector.select(object);
+        properties.select(object);
       }
     });
     tree.onActivate(id -> {
       Object object = ids.get((int) id);
       if (object != null) {
-        inspector.select(object);
-        inspector.goTo();
+        properties.select(object);
+        properties.goTo();
       }
     });
     setContent(FlixelDebugUi.column(
@@ -110,7 +110,7 @@ public class FlixelDebugScenePanel extends FlixelDebugPanel {
       tree.endNodes();
       empty.setVisible(count == 0);
     }
-    tree.setSelected(inspector.getSelectedId());
+    tree.setSelected(properties.getSelectedId());
   }
 
   @Override

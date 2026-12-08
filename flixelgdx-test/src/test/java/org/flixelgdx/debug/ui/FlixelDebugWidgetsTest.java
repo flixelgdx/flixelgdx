@@ -340,7 +340,7 @@ class FlixelDebugWidgetsTest {
   @Test
   void liveSectionsReadGettersAndApplyEdits() {
     float[] speed = { 2.5f };
-    FlixelDebugProperties grid = new FlixelDebugProperties().section("Player", s -> s
+    FlixelDebugPropertyGrid grid = new FlixelDebugPropertyGrid().section("Player", s -> s
         .floatProp("Speed", () -> speed[0], v -> speed[0] = v)
         .stringProp("Name", out -> out.concat("Kori")));
     FlixelDebugPanel panel = opened(new FlixelDebugPanel("p", "P", grid));
@@ -359,7 +359,7 @@ class FlixelDebugWidgetsTest {
   @Test
   void handWrittenSectionsReportEdits() {
     int[] edits = new int[3];
-    FlixelDebugProperties grid = new FlixelDebugProperties().onEdit((section, row, value) -> {
+    FlixelDebugPropertyGrid grid = new FlixelDebugPropertyGrid().onEdit((section, row, value) -> {
       edits[0] = section;
       edits[1] = row;
       edits[2] = value.asInt();

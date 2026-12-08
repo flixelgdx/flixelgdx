@@ -32,7 +32,7 @@ import org.flixelgdx.audio.FlixelSoundSource;
 import org.flixelgdx.debug.ui.FlixelDebugButton;
 import org.flixelgdx.debug.ui.FlixelDebugCheckbox;
 import org.flixelgdx.debug.ui.FlixelDebugProgress;
-import org.flixelgdx.debug.ui.FlixelDebugProperties;
+import org.flixelgdx.debug.ui.FlixelDebugPropertyGrid;
 import org.flixelgdx.debug.ui.FlixelDebugSlider;
 import org.flixelgdx.debug.ui.FlixelDebugUi;
 import org.flixelgdx.debug.ui.FlixelDebugWidget;
@@ -60,7 +60,7 @@ public class FlixelDebugSoundViewer implements FlixelDebugAssetViewer {
 
   private static final float MS_PER_SECOND = 1000f;
 
-  private final FlixelDebugProperties info = new FlixelDebugProperties();
+  private final FlixelDebugPropertyGrid info = new FlixelDebugPropertyGrid();
   private final FlixelDebugProgress progress = new FlixelDebugProgress();
   private final FlixelString text = new FlixelString(32);
   private FlixelSoundSource source;

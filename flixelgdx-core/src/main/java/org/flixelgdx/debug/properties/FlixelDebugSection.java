@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx.debug.inspector;
+package org.flixelgdx.debug.properties;
 
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.debug.remote.FlixelDebugMessageWriter;
@@ -34,7 +34,7 @@ import java.util.function.Function;
 /**
  * A titled group of {@linkplain FlixelDebugProperty properties} that belongs to one type of object.
  *
- * <p>Think of a section as one card in a character sheet: "Movement", "Appearance", "Animation". The inspector
+ * <p>Think of a section as one card in a character sheet: "Movement", "Appearance", "Animation". The properties
  * shows one card for every registered class in the selected object's family tree, and each card lists its own
  * rows.
  *
@@ -43,7 +43,7 @@ import java.util.function.Function;
  * of the selected object, and it is hidden when the finder returns {@code null}.
  *
  * <p>Sections are built with {@link FlixelSectionBuilder} and registered through
- * {@code Flixel.debug.inspector.register(...)}.
+ * {@code Flixel.debug.properties.register(...)}.
  *
  * @see FlixelSectionBuilder
  */

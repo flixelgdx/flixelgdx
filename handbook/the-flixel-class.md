@@ -54,7 +54,7 @@ and ask for what you need. The front desk always knows where everything is.
 | `Flixel.runtime`    | `FlixelRuntimeDevice`        | Facts about the running program: memory, mode, environment.            | [Window and Platform Services](window-and-platform-services.md) |
 | `Flixel.random`     | `FlixelRandom`               | Random numbers, booleans, and picks.                                   | [Math and Utilities](math-and-utilities.md) |
 | `Flixel.log`        | `FlixelLogger`               | The logger and its settings.                                           | [Logging](logging.md) |
-| `Flixel.debug`      | `FlixelDebugManager`         | Watches, console commands, the inspector, and debugger panels.         | [Debugging](debugging.md) |
+| `Flixel.debug`      | `FlixelDebugManager`         | Watches, console commands, the properties feed, and debugger panels.         | [Debugging](debugging.md) |
 | `Flixel.profiler`   | `FlixelProfiler`             | Named sections that show up in platform profilers.                     | [Optimization](optimization.md) |
 | `Flixel.boot`       | `FlixelBootManager`          | Callbacks that run before and after the framework starts.              | [The Boot Sequence](boot-sequence.md) |
 

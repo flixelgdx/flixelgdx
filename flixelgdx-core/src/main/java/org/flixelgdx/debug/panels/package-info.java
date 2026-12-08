@@ -1,5 +1,5 @@
 /**
- * The panels FlixelGDX ships with: stats, performance, logs, scene, viewport, inspector, assets, save, watches,
+ * The panels FlixelGDX ships with: stats, performance, logs, scene, viewport, properties, assets, save, watches,
  * controls, trackers, and console.
  *
  * <p>A debugger is only useful if it shows something the moment you open it. This package is that something: a
@@ -34,8 +34,8 @@
  *   <li>{@code "viewport"} ({@link org.flixelgdx.debug.panels.FlixelDebugViewportPanel FlixelDebugViewportPanel}):
  *       a live map of what a camera draws. Click to select, drag to move, right drag to pan, and scroll to zoom,
  *       even on a device without a mouse.</li>
- *   <li>{@code "inspector"}
- *       ({@link org.flixelgdx.debug.panels.FlixelDebugInspectorPanel FlixelDebugInspectorPanel}): the properties of
+ *   <li>{@code "properties"}
+ *       ({@link org.flixelgdx.debug.panels.FlixelDebugPropertiesPanel FlixelDebugPropertiesPanel}): the properties of
  *       the selected object, one section per class, with editors for values that can change.</li>
  *   <li>{@code "assets"} ({@link org.flixelgdx.debug.panels.FlixelDebugAssetsPanel FlixelDebugAssetsPanel}):
  *       every loaded asset with its kind, size, and reference count, and a view of the selected one. What the view
@@ -55,14 +55,14 @@
  * </ul>
  *
  * <p>Their first positions recreate a familiar layout: stats, performance, and logs on the left; scene, viewport,
- * inspector, assets, and save in the middle; watches, controls, and trackers on the right; and the console at the
+ * properties, assets, and save in the middle; watches, controls, and trackers on the right; and the console at the
  * bottom. After the first run, the app remembers wherever the person moved them.
  *
  * <h2>How they work</h2>
  *
  * <p>None of these panels keeps game logic of its own. Each one reads from and writes to a feed (see
  * {@link org.flixelgdx.debug.feeds.FlixelDebugFeed FlixelDebugFeed}), the same objects game code reaches as
- * {@code Flixel.debug.save}, {@code Flixel.debug.inspector}, and so on. When the person presses "Save now" in the save
+ * {@code Flixel.debug.save}, {@code Flixel.debug.properties}, and so on. When the person presses "Save now" in the save
  * panel, the panel calls {@link org.flixelgdx.debug.feeds.FlixelDebugSave#saveNow() saveNow()} on the save feed,
  * exactly what a tool request or your own code would call. That is why a hotkey, a panel, a console command, and an
  * AI agent always agree about the state of the game.
@@ -72,7 +72,7 @@
  * are where the data of your panels comes from. Your panels never need a feed.
  *
  * <p>When a tool such as an AI agent selects, moves, or edits an object, the scene panel shows an "agent" badge on
- * it and the inspector panel says the selection came from an agent, so a person can always follow along.
+ * it and the properties panel says the selection came from an agent, so a person can always follow along.
  *
  * <h2>Removing a panel</h2>
  *

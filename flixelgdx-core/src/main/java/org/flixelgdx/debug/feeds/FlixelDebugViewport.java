@@ -58,7 +58,7 @@ import org.jetbrains.annotations.Nullable;
  * {@code 0, 0} is the top left corner of what the camera shows, and the view is as wide and tall as the camera's
  * world size divided by its zoom. Because each object is placed with its own scroll factor, parallax layers and
  * screen-fixed objects land exactly where they appear. Each box has the object's
- * {@linkplain FlixelDebugObjectIds id} (the same id the scene and inspector panels use), its hitbox (measured
+ * {@linkplain FlixelDebugObjectIds id} (the same id the scene and properties panels use), its hitbox (measured
  * by {@link FlixelDebugPicker#measure(Object, FlixelCamera)} with {@linkplain #hitboxes hitbox mode} on,
  * so a box is exactly what a tap hits), its type name, and a few flags.
  *
@@ -124,7 +124,7 @@ public class FlixelDebugViewport extends FlixelDebugFeedBase {
   private final FlixelDebugPicker graphicPicker = new FlixelDebugPicker();
   private final FlixelDebugPicker.Visitor collector = this::collect;
   private final FlixelDebugControls controls;
-  private final FlixelDebugInspector inspector;
+  private final FlixelDebugProperties properties;
   private final FlixelDebugObjectIds ids;
 
   @Nullable
@@ -163,14 +163,14 @@ public class FlixelDebugViewport extends FlixelDebugFeedBase {
    * Creates the viewport panel.
    *
    * @param controls The controls panel whose free camera, pause, hitboxes, and sample rate this panel uses.
-   * @param inspector The inspector that picked objects are selected on. Its id registry names the boxes.
+   * @param properties The properties feed that picked objects are selected on. Its id registry names the boxes.
    */
   public FlixelDebugViewport(@NotNull FlixelDebugControls controls,
-      @NotNull FlixelDebugInspector inspector) {
+      @NotNull FlixelDebugProperties properties) {
     super("viewport", FlixelDebugProtocol.KIND_VIEWPORT);
     this.controls = controls;
-    this.inspector = inspector;
-    this.ids = inspector.getIds();
+    this.properties = properties;
+    this.ids = properties.getIds();
     picker.hitboxes = true;
   }
 
@@ -226,9 +226,9 @@ public class FlixelDebugViewport extends FlixelDebugFeedBase {
     Object hit = cam != null && Float.isFinite(viewX) && Float.isFinite(viewY)
         ? picker.pickInCamera(cam, viewX, viewY) : null;
     if (hit != null) {
-      inspector.select(hit);
+      properties.select(hit);
     } else {
-      inspector.clearSelection();
+      properties.clearSelection();
     }
     return hit;
   }
@@ -350,13 +350,13 @@ public class FlixelDebugViewport extends FlixelDebugFeedBase {
       case FlixelDebugProtocol.VIEWPORT_PICK -> {
         // Feed actions come from tools such as AI agents, so the picked or moved object is marked for the panels.
         if (pick(reader.readF32(), reader.readF32()) != null) {
-          inspector.markAgentSelection();
+          properties.markAgentSelection();
         }
       }
       case FlixelDebugProtocol.VIEWPORT_MOVE -> {
         int id = reader.readI32();
         if (move(id, reader.readF32(), reader.readF32())) {
-          inspector.getIds().markAgentTouched(inspector.getIds().get(id));
+          properties.getIds().markAgentTouched(properties.getIds().get(id));
         }
       }
       case FlixelDebugProtocol.VIEWPORT_PAN -> pan(reader.readF32(), reader.readF32());
@@ -388,7 +388,7 @@ public class FlixelDebugViewport extends FlixelDebugFeedBase {
     freeCam = controls.isFreeCam();
     paused = controls.isPaused();
     hitboxes = controls.isHitboxes();
-    selectedId = inspector.getSelectedId();
+    selectedId = properties.getSelectedId();
     actionCount = actions;
     boxCount = 0;
     if (cam != null) {
@@ -398,7 +398,7 @@ public class FlixelDebugViewport extends FlixelDebugFeedBase {
       scrollX = cam.scrollX;
       scrollY = cam.scrollY;
       ensureBoxes();
-      walkSelected = inspector.getSelected();
+      walkSelected = properties.getSelected();
       // Walk from the top down so that, when there are too many objects, the ones drawn on top are kept.
       picker.forEachDrawn(cam, true, collector);
       walkSelected = null;
@@ -715,7 +715,7 @@ public class FlixelDebugViewport extends FlixelDebugFeedBase {
   }
 
   /**
-   * Returns the id of the inspector's selection at the last sample.
+   * Returns the id of the properties feed's selection at the last sample.
    *
    * @return The id, or {@link FlixelDebugObjectIds#NONE}.
    */

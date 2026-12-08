@@ -69,7 +69,7 @@ import org.jetbrains.annotations.Nullable;
  * FlixelDebugPicker picker = new FlixelDebugPicker();
  * Object hit = picker.pickAt(Flixel.mouse.getScreenX(), Flixel.mouse.getScreenY());
  * if (hit != null) {
- *   Flixel.debug.inspector.select(hit);
+ *   Flixel.debug.properties.select(hit);
  * }
  * }</pre>
  *

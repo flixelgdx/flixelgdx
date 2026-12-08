@@ -23,8 +23,8 @@
  *       {@link org.flixelgdx.debug.FlixelDebugManager#watches Flixel.debug.watches}.</li>
  *   <li>Add a cheat or test command with {@link org.flixelgdx.debug.FlixelDebugManager#console Flixel.debug.console}.
  *       </li>
- *   <li>Show your own classes in the inspector with
- *       {@link org.flixelgdx.debug.FlixelDebugManager#inspector Flixel.debug.inspector}.</li>
+ *   <li>Show your own classes in the properties feed with
+ *       {@link org.flixelgdx.debug.FlixelDebugManager#properties Flixel.debug.properties}.</li>
  *   <li>Add a whole panel of your own to the app with
  *       {@link org.flixelgdx.debug.FlixelDebugManager#panels Flixel.debug.panels}.</li>
  * </ul>
@@ -39,7 +39,7 @@
  *   Flixel.info("God mode: " + player.invincible);
  * });
  *
- * Flixel.debug.inspector.register(Player.class, "Player", b -> b
+ * Flixel.debug.properties.register(Player.class, "Player", b -> b
  *     .intProp("Health", Player::getHealth, Player::setHealth)
  *     .boolProp("On ground", Player::isOnGround));
  * }</pre>
@@ -63,8 +63,8 @@
  *       {@link org.flixelgdx.debug.ui.FlixelDebugPanel FlixelDebugPanel}.</li>
  *   <li>{@code org.flixelgdx.debug.panels}: the panels FlixelGDX ships with, built with that same toolkit. See
  *       {@link org.flixelgdx.debug.panels.FlixelDebugDefaultPanels FlixelDebugDefaultPanels}.</li>
- *   <li>{@code org.flixelgdx.debug.inspector}: the building blocks for rows of values, used by the inspector and by
- *       property grids. See {@link org.flixelgdx.debug.inspector.FlixelSectionBuilder FlixelSectionBuilder}.</li>
+ *   <li>{@code org.flixelgdx.debug.properties}: the building blocks for rows of values, used by the properties feed and by
+ *       property grids. See {@link org.flixelgdx.debug.properties.FlixelSectionBuilder FlixelSectionBuilder}.</li>
  *   <li>{@code org.flixelgdx.debug.remote}: the wire protocol and the agent that carries messages between the game
  *       and the app. See {@link org.flixelgdx.debug.remote.FlixelDebugAgent FlixelDebugAgent}.</li>
  * </ul>
@@ -78,7 +78,7 @@
  * <p>Panels never need a feed of their own. The built-in panels read feeds only because that is where the framework
  * keeps the logic for its own systems; a panel you write reads your game code directly. Feeds cannot be added by
  * games, because the app has to know each feed's format ahead of time. To make your own data readable by tools, hand
- * it to a feed that already exists: register a watch, a tracker, a console command, or an inspector section.
+ * it to a feed that already exists: register a watch, a tracker, a console command, or a properties section.
  *
  * <h2>Connecting to the debugger app</h2>
  *
@@ -104,7 +104,7 @@
  *   <li>F2 shows and hides the hitbox of every object.</li>
  *   <li>F4 turns the free camera on and off. Fly it with W, A, S, D, the arrow keys, the mouse wheel, and the right
  *       mouse button, while the game does not react to those inputs.</li>
- *   <li>Alt plus a left click selects the object under the mouse in the inspector, and outlines it in yellow.</li>
+ *   <li>Alt plus a left click selects the object under the mouse in the properties feed, and outlines it in yellow.</li>
  * </ul>
  *
  * <pre>{@code
@@ -164,7 +164,7 @@
  *       {@link org.flixelgdx.backend.FlixelRuntimeDevice#queueMainThread Flixel.runtime.queueMainThread(...)}.
  *       </li>
  *   <li>The debugger runs every frame in debug mode, so its frame work never allocates. Getters you give it
- *       (watches, inspector rows, labels) are read every frame or every few frames, so keep them cheap and
+ *       (watches, properties rows, labels) are read every frame or every few frames, so keep them cheap and
  *       allocation free too.</li>
  *   <li>Panels only update while they are open in the app, and feeds only send data while the app subscribes to
  *       them, so a debugger nobody is looking at costs very little.</li>

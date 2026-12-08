@@ -17,29 +17,29 @@
  * <p>There are two builders, one for each place rows appear:
  *
  * <ul>
- *   <li>{@link org.flixelgdx.debug.inspector.FlixelSectionBuilder FlixelSectionBuilder} describes what the inspector
+ *   <li>{@link org.flixelgdx.debug.properties.FlixelSectionBuilder FlixelSectionBuilder} describes what the properties
  *       shows for one of <em>your classes</em>. Its getters take the selected object, so one description works for
  *       every instance. Register it with
- *       {@link org.flixelgdx.debug.feeds.FlixelDebugInspector#register(Class, String, java.util.function.Consumer) Flixel.debug.inspector.register(...)}.
+ *       {@link org.flixelgdx.debug.feeds.FlixelDebugProperties#register(Class, String, java.util.function.Consumer) Flixel.debug.properties.register(...)}.
  *       </li>
- *   <li>{@link org.flixelgdx.debug.inspector.FlixelPropertyBuilder FlixelPropertyBuilder} describes the live rows of
- *       one section of a {@link org.flixelgdx.debug.ui.FlixelDebugProperties FlixelDebugProperties} property grid in a
+ *   <li>{@link org.flixelgdx.debug.properties.FlixelPropertyBuilder FlixelPropertyBuilder} describes the live rows of
+ *       one section of a {@link org.flixelgdx.debug.ui.FlixelDebugPropertyGrid FlixelDebugPropertyGrid} property grid in a
  *       panel. Its getters take no arguments and read whatever the lambda captured.</li>
  * </ul>
  *
  * <p>Both builders create the same kind of row, a
- * {@link org.flixelgdx.debug.inspector.FlixelDebugProperty FlixelDebugProperty}. Inspector rows are grouped into a
- * {@link org.flixelgdx.debug.inspector.FlixelDebugSection FlixelDebugSection}, and an edit sent by the app arrives as
- * a {@link org.flixelgdx.debug.inspector.FlixelDebugValue FlixelDebugValue}. You rarely touch these three directly.
+ * {@link org.flixelgdx.debug.properties.FlixelDebugProperty FlixelDebugProperty}. Properties rows are grouped into a
+ * {@link org.flixelgdx.debug.properties.FlixelDebugSection FlixelDebugSection}, and an edit sent by the app arrives as
+ * a {@link org.flixelgdx.debug.properties.FlixelDebugValue FlixelDebugValue}. You rarely touch these three directly.
  *
- * <h2>Showing your class in the inspector</h2>
+ * <h2>Showing your class in the properties feed</h2>
  *
- * <p>When an object is selected, the inspector shows one section for every registered class in its family tree, most
+ * <p>When an object is selected, the properties feed shows one section for every registered class in its family tree, most
  * specific first. A {@code Player} that extends {@code FlixelSprite} shows a "Player" section, then the sections the
  * framework registers for sprites, objects, and the rest. You only describe what your own class adds:
  *
  * <pre>{@code
- * Flixel.debug.inspector.register(Player.class, "Player", b -> b
+ * Flixel.debug.properties.register(Player.class, "Player", b -> b
  *     .intProp("Health", Player::getHealth, Player::setHealth)  // With a setter, the row can be edited.
  *     .floatProp("Speed", Player::getSpeed)                     // Without one, it is read-only.
  *     .boolProp("On ground", Player::isOnGround)
@@ -47,15 +47,15 @@
  *     .enumProp("State", Player::getState)
  *     .intProp("Id", Player::getId).once());                    // Read once per selection.
  *
- * Flixel.debug.inspector.select(player); // Or pick it in the app.
+ * Flixel.debug.properties.select(player); // Or pick it in the app.
  * }</pre>
  *
  * <p>A section can also read from an object related to the selection, such as the player's weapon, with
- * {@link org.flixelgdx.debug.inspector.FlixelSectionBuilder#find(java.util.function.Function) find(...)}. Call it
+ * {@link org.flixelgdx.debug.properties.FlixelSectionBuilder#find(java.util.function.Function) find(...)}. Call it
  * before adding rows. When it returns {@code null}, the section is hidden for that selection:
  *
  * <pre>{@code
- * Flixel.debug.inspector.register(Player.class, "Weapon", b -> b
+ * Flixel.debug.properties.register(Player.class, "Weapon", b -> b
  *     .find(Player::getWeapon)
  *     .intProp("Ammo", Weapon::getAmmo, Weapon::setAmmo));
  * }</pre>
@@ -63,12 +63,12 @@
  * <h2>Live rows in a panel</h2>
  *
  * <p>For values that are not about one selected object, such as the state of a whole system, put a property grid in
- * a panel and describe its sections with {@link org.flixelgdx.debug.inspector.FlixelPropertyBuilder
+ * a panel and describe its sections with {@link org.flixelgdx.debug.properties.FlixelPropertyBuilder
  * FlixelPropertyBuilder}. The grid reads every getter each frame while the panel is open and sends only the values
  * that changed:
  *
  * <pre>{@code
- * FlixelDebugProperties grid = new FlixelDebugProperties()
+ * FlixelDebugPropertyGrid grid = new FlixelDebugPropertyGrid()
  *     .section("Enemy AI", s -> s
  *         .intProp("Active enemies", () -> enemies.countLiving())
  *         .floatProp("Aggression", () -> ai.aggression, v -> ai.aggression = v)
@@ -100,14 +100,14 @@
  *   <li>Register sections and build grids on the game's main thread. Getters and setters are also called there.</li>
  *   <li>Reading a row never boxes or allocates. Every row keeps its latest reading in a primitive field or a reused
  *       {@link org.flixelgdx.util.FlixelString FlixelString}, so your getters must not allocate either.</li>
- *   <li>Rows marked with {@code once()} are read once instead of on every refresh (in the inspector, once per
+ *   <li>Rows marked with {@code once()} are read once instead of on every refresh (in the properties feed, once per
  *       selection), and again after they are edited. That suits values that cannot change, such as an id.</li>
  *   <li>A getter that throws shows its message in place of the value, and the other rows keep working.</li>
  * </ul>
  *
- * @see org.flixelgdx.debug.inspector.FlixelSectionBuilder
- * @see org.flixelgdx.debug.inspector.FlixelPropertyBuilder
- * @see org.flixelgdx.debug.feeds.FlixelDebugInspector
- * @see org.flixelgdx.debug.ui.FlixelDebugProperties
+ * @see org.flixelgdx.debug.properties.FlixelSectionBuilder
+ * @see org.flixelgdx.debug.properties.FlixelPropertyBuilder
+ * @see org.flixelgdx.debug.feeds.FlixelDebugProperties
+ * @see org.flixelgdx.debug.ui.FlixelDebugPropertyGrid
  */
-package org.flixelgdx.debug.inspector;
+package org.flixelgdx.debug.properties;

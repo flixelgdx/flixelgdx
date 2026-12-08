@@ -25,7 +25,7 @@ package org.flixelgdx.debug.assets;
 
 import org.flixelgdx.asset.FlixelAsset;
 import org.flixelgdx.debug.ui.FlixelDebugLabel;
-import org.flixelgdx.debug.ui.FlixelDebugProperties;
+import org.flixelgdx.debug.ui.FlixelDebugPropertyGrid;
 import org.flixelgdx.debug.ui.FlixelDebugTextBox;
 import org.flixelgdx.debug.ui.FlixelDebugUi;
 import org.flixelgdx.debug.ui.FlixelDebugWidget;
@@ -47,7 +47,7 @@ public class FlixelDebugTextViewer implements FlixelDebugAssetViewer {
   /** The most characters the view shows. */
   public static final int MAX_CHARS = 16384;
 
-  private final FlixelDebugProperties info = new FlixelDebugProperties();
+  private final FlixelDebugPropertyGrid info = new FlixelDebugPropertyGrid();
   private final FlixelDebugTextBox box = new FlixelDebugTextBox();
   private final FlixelDebugLabel cut = FlixelDebugUi.hint("");
 

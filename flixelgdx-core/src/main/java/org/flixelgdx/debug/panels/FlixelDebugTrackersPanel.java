@@ -28,7 +28,7 @@ import org.flixelgdx.debug.feeds.FlixelDebugTrackers;
 import org.flixelgdx.debug.remote.FlixelDebugProtocol;
 import org.flixelgdx.debug.ui.FlixelDebugLabel;
 import org.flixelgdx.debug.ui.FlixelDebugPanel;
-import org.flixelgdx.debug.ui.FlixelDebugProperties;
+import org.flixelgdx.debug.ui.FlixelDebugPropertyGrid;
 import org.flixelgdx.debug.ui.FlixelDebugUi;
 import org.jetbrains.annotations.NotNull;
 
@@ -44,7 +44,7 @@ public class FlixelDebugTrackersPanel extends FlixelDebugPanel {
   public static final float REFRESH_INTERVAL = 0.1f;
 
   private final FlixelDebugTrackers trackers;
-  private final FlixelDebugProperties grid = new FlixelDebugProperties();
+  private final FlixelDebugPropertyGrid grid = new FlixelDebugPropertyGrid();
   private final FlixelDebugLabel empty =
       FlixelDebugUi.hint("No trackers yet. Add one with Flixel.debug.trackers.add(...).");
   private float timer = REFRESH_INTERVAL;

@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx.debug.inspector;
+package org.flixelgdx.debug.properties;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.debug.remote.FlixelDebugMessageWriter;
@@ -52,7 +52,7 @@ import java.util.function.ToLongFunction;
  * rows (like the radio volume) also have a knob you can turn. A property is exactly that: a getter that reads the
  * needle and, when the row is editable, a setter that turns the knob.
  *
- * <p>You never create these directly. The builders {@link FlixelSectionBuilder} (for the inspector) and
+ * <p>You never create these directly. The builders {@link FlixelSectionBuilder} (for the properties feed) and
  * {@link FlixelPropertyBuilder} (for property grids) create them through their {@code boolProp(...)},
  * {@code intProp(...)}, and similar methods.
  *
@@ -75,7 +75,7 @@ import java.util.function.ToLongFunction;
  */
 public abstract class FlixelDebugProperty<T> {
 
-  private static final String TAG = "Debugger/Inspector";
+  private static final String TAG = "Debugger/Properties";
 
   private long longValue;
   private double doubleValue;

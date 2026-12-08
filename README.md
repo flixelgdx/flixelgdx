@@ -174,7 +174,7 @@ Flixel.debug.console.register("godmode", "godmode <boolean>", "Toggle god mode f
 });
 
 // Register a class with custom properties to manipulate in the app or code in real time while your game runs.
-Flixel.debug.inspector.register(SwordItem.class, "Sword", b -> b
+Flixel.debug.properties.register(SwordItem.class, "Sword", b -> b
     .intProp("Strength", SwordItem::getStrength, SwordItem::setStrength)  // Make it readable and editable.
     .enumProp("Status", SwordItem::getStatus));  // Don't want it editable? Simple as not providing a setter and that's it. 
 ```

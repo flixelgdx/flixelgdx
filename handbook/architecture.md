@@ -266,7 +266,7 @@ If your own code uses threads (networking, heavy generation), hand results back 
 | `audio`                       | Sound manager, sounds, groups, sources.                                   |
 | `backend`                     | Seams for the window, host, runtime, haptics, alerts, profiler, boot, and the game runner. |
 | `collections`                 | Garbage-free lists, maps, sets, and pools.                                |
-| `debug`, `debug.*`            | The debugger: manager, feeds, panels, widget toolkit, inspector, remote protocol. |
+| `debug`, `debug.*`            | The debugger: manager, feeds, panels, widget toolkit, properties, remote protocol. |
 | `file`                        | File roots and handles.                                                   |
 | `functional`, `functional.*`  | Capability interfaces and primitive functional interfaces.                |
 | `graphics`                    | The graphics manager seam, textures, images, batch, render targets, shaders, viewports. |
