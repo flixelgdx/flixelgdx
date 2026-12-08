@@ -321,8 +321,9 @@ FlixelReverbEffect hall = new FlixelReverbEffect(0.85f, 0.1f); // A big stone ha
 
 A reverb costs more than the other effects, so when several groups share a space, put one reverb on its own group and
 send to it (see [Sends](#sends-sharing-one-effect-between-groups)). On desktop and Android every setting changes live.
-On the web the reverb is rebuilt when the room size, damping, or width changes, so avoid tweening those every frame
-there; tweening the mix is fine everywhere.
+On the web, damping, width, and mix change live too. A new room size needs a new impulse response, which the browser
+takes a while to prepare, so while the room size keeps changing (a tween or a dragged slider), the web reverb catches up
+about twice a second and lands on the final size once the changes stop.
 
 ### Compressor
 

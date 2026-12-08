@@ -60,7 +60,7 @@ final class FlixelWebAudioEffects {
       return new FlixelWebAudioAnalyzerPeer(context, analyzer, node);
     }
     if (effect instanceof FlixelReverbEffect reverb) {
-      return new FlixelWebAudioReverbPeer(context, reverb, context.createConvolver());
+      return FlixelWebAudioReverbPeer.create(context, reverb);
     }
     AudioNode processor = switch (effect) {
       case FlixelLowPassEffect _, FlixelHighPassEffect _, FlixelBandPassEffect _, FlixelEqEffect _ ->
