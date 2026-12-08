@@ -231,8 +231,12 @@ long javaHeap = Flixel.runtime.getJavaHeap();              // Bytes of Java memo
 long nativeHeap = Flixel.runtime.getNativeHeap();
 boolean packaged = Flixel.runtime.isRunningFromJar();
 boolean inIde = Flixel.runtime.isRunningInIDE();
-FlixelRunEnvironment env = Flixel.runtime.getEnvironment();
+FlixelRuntimeEnvironment env = Flixel.runtime.getEnvironment();
 ```
+
+`getEnvironment()` says how the game's code is laid out: `IDE`, `JAR`, `CLASSPATH`, `BROWSER`, or `UNKNOWN`. Like
+`FlixelPlatform`, `FlixelRuntimeEnvironment` is not an enum, so a custom backend can name its own layout with
+`FlixelRuntimeEnvironment.of("MyLauncher")`. Compare environments with `==`.
 
 It also owns the game's **main-thread queue**. Work that finishes on another thread (a network reply, a background
 loader, a clipboard paste) must not touch sprites, text, or the GPU directly, because the game may be using them at
