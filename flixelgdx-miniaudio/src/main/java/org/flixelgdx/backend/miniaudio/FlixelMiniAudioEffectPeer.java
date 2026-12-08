@@ -29,6 +29,7 @@ import org.flixelgdx.audio.FlixelDelayEffect;
 import org.flixelgdx.audio.FlixelEqEffect;
 import org.flixelgdx.audio.FlixelHighPassEffect;
 import org.flixelgdx.audio.FlixelLowPassEffect;
+import org.flixelgdx.audio.FlixelReverbEffect;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -79,6 +80,11 @@ public class FlixelMiniAudioEffectPeer implements FlixelAudioEffect.Peer {
       case FlixelDelayEffect e -> {
         binding.effectSetParam(handle, FlixelMiniAudioEffects.DELAY_TIME, e.getDelay());
         binding.effectSetParam(handle, FlixelMiniAudioEffects.DELAY_FEEDBACK, e.getFeedback());
+      }
+      case FlixelReverbEffect e -> {
+        binding.effectSetParam(handle, FlixelMiniAudioEffects.REVERB_ROOM_SIZE, e.getRoomSize());
+        binding.effectSetParam(handle, FlixelMiniAudioEffects.REVERB_DAMPING, e.getDamping());
+        binding.effectSetParam(handle, FlixelMiniAudioEffects.REVERB_WIDTH, e.getWidth());
       }
       default -> {
         // The node was built for a known type, so there is nothing else to push.

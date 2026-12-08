@@ -31,6 +31,7 @@ import org.flixelgdx.audio.FlixelDelayEffect;
 import org.flixelgdx.audio.FlixelEqEffect;
 import org.flixelgdx.audio.FlixelHighPassEffect;
 import org.flixelgdx.audio.FlixelLowPassEffect;
+import org.flixelgdx.audio.FlixelReverbEffect;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -44,6 +45,7 @@ final class FlixelMiniAudioEffects {
   static final int EFFECT_BIQUAD = 1;
   static final int EFFECT_DELAY = 2;
   static final int EFFECT_ANALYZER = 3;
+  static final int EFFECT_REVERB = 4;
 
   static final int PARAM_MIX = 14;
   static final int PARAM_ENABLED = 15;
@@ -55,6 +57,10 @@ final class FlixelMiniAudioEffects {
 
   static final int DELAY_TIME = 0;
   static final int DELAY_FEEDBACK = 1;
+
+  static final int REVERB_ROOM_SIZE = 0;
+  static final int REVERB_DAMPING = 1;
+  static final int REVERB_WIDTH = 2;
 
   static final int BIQUAD_LOWPASS = 0;
   static final int BIQUAD_HIGHPASS = 1;
@@ -81,6 +87,7 @@ final class FlixelMiniAudioEffects {
       case FlixelLowPassEffect _, FlixelHighPassEffect _, FlixelBandPassEffect _, FlixelEqEffect _ -> EFFECT_BIQUAD;
       case FlixelDelayEffect _ -> EFFECT_DELAY;
       case FlixelAudioAnalyzer _ -> EFFECT_ANALYZER;
+      case FlixelReverbEffect _ -> EFFECT_REVERB;
       default -> 0;
     };
     if (type == 0) {

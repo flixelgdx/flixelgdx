@@ -74,6 +74,7 @@ FMA_API void    fma_splitter_uninit(int64_t splitter);
 #define FMA_EFFECT_BIQUAD 1
 #define FMA_EFFECT_DELAY  2
 #define FMA_EFFECT_ANALYZER 3 /* Passes audio through untouched and records it for the fma_analyzer_* calls. */
+#define FMA_EFFECT_REVERB   4 /* Freeverb, through verblib. Needs 1 or 2 channels at 22050 Hz to 88200 Hz. */
 
 /* Shared parameters of every effect. */
 #define FMA_PARAM_MIX     14 /* Wet amount, 0 (dry only) to 1 (wet only). Default 1. */
@@ -97,6 +98,11 @@ FMA_API void    fma_splitter_uninit(int64_t splitter);
 /* FMA_EFFECT_DELAY parameters. The effect output is the echoes only; the mix blends in the dry signal. */
 #define FMA_DELAY_TIME     0 /* Seconds, up to the maxSeconds given at creation. Default 0.25. */
 #define FMA_DELAY_FEEDBACK 1 /* How much of each echo feeds the next, 0 to 0.95. Default 0.4. */
+
+/* FMA_EFFECT_REVERB parameters, each 0 to 1. The effect output is the reverb only; the mix blends in the dry signal. */
+#define FMA_REVERB_ROOM_SIZE 0 /* How long the reverb rings. Default 0.5. */
+#define FMA_REVERB_DAMPING   1 /* How quickly the highs fade from the tail. Default 0.25. */
+#define FMA_REVERB_WIDTH     2 /* Stereo spread. Default 1. */
 
 /*
  * size sizes an effect's buffers: the longest delay in seconds for FMA_EFFECT_DELAY, and the FFT

@@ -98,6 +98,9 @@ public class FlixelWebAudioFactory implements FlixelSoundFactory {
   @JSBody(params = { "source", "target" }, script = "source.connect(target);")
   static native void connect(AudioNode source, AudioNode target);
 
+  @JSBody(params = { "source", "target", "output", "input" }, script = "source.connect(target, output, input);")
+  static native void connect(AudioNode source, AudioNode target, int output, int input);
+
   @JSBody(params = "node", script = "try { node.disconnect(); } catch (e) {}")
   static native void disconnect(AudioNode node);
 
