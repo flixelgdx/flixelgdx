@@ -284,7 +284,7 @@ them on the widget, and the app carries them out locally:
 ## Replacing and removing built-in panels
 
 The built-in panels are ordinary panels in the same list as yours, with stable ids in `FlixelDebugDefaultPanels`:
-`STATS`, `PERFORMANCE`, `LOGS`, `SCENE`, `VIEWPORT`, `INSPECTOR`, `TEXTURES`, `SAVE`, `WATCHES`, `CONTROLS`,
+`STATS`, `PERFORMANCE`, `LOGS`, `SCENE`, `VIEWPORT`, `INSPECTOR`, `ASSETS`, `SAVE`, `WATCHES`, `CONTROLS`,
 `TRACKERS`, and `CONSOLE`.
 
 **Remove** one you do not need. Its feed keeps running, so tools can still read that data:

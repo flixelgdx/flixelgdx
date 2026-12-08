@@ -110,7 +110,7 @@ Finding out what your game is doing, and making it fast.
 |----|----------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
 | 27 | [Logging: Messages, Levels, Tags, and Sinks](logging.md) | Log levels, placeholders, tagged loggers, log files, and custom sinks. |
 | 28 | [Debugging and the Debugger App](debugging.md) | Debug mode, hotkeys, the debugger app and its panels, phones, browsers, and AI agents. |
-| 29 | [Extending the Debugger: Watches, Commands, Inspectors, and Trackers](debugger-extending.md) | Live values, console commands, inspector sections, trackers, and feeds. |
+| 29 | [Extending the Debugger: Watches, Commands, Inspectors, Trackers, and Assets](debugger-extending.md) | Live values, console commands, inspector sections, trackers, asset viewers, and feeds. |
 | 30 | [Custom Debugger Panels: The Widget Toolkit](debugger-panels.md) | Building panels, widgets, tables, graphs, events, and replacing built-in panels. |
 | 31 | [Optimization: Writing Fast, Garbage-Free Games](optimization.md) | Why garbage stutters, measuring, the seven habits, drawing, collisions, and memory. |
 

@@ -1,9 +1,9 @@
-# Extending the Debugger: Watches, Commands, Inspectors, and Trackers
+# Extending the Debugger: Watches, Commands, Inspectors, Trackers, and Assets
 
 The built-in debugger panels show what the framework knows about. This guide shows how to teach the debugger about
 *your* game: live values with watches, cheat and test commands with the console, your own classes in the inspector,
-grouped values with trackers, extra save files, custom hitboxes and scene children, and using the debugger's features
-from your own code.
+grouped values with trackers, your own kinds of assets in the Assets panel, extra save files, custom hitboxes and
+scene children, and using the debugger's features from your own code.
 
 To build entire panels of your own, see [Custom Debugger Panels](debugger-panels.md). For the basics of the debugger
 app, see [Debugging](debugging.md).
@@ -15,13 +15,14 @@ app, see [Debugging](debugging.md).
 3. [Console commands](#console-commands)
 4. [Your classes in the inspector](#your-classes-in-the-inspector)
 5. [Trackers: tidy tables of related values](#trackers-tidy-tables-of-related-values)
-6. [Showing extra save files](#showing-extra-save-files)
-7. [Custom hitboxes](#custom-hitboxes)
-8. [Objects with their own children](#objects-with-their-own-children)
-9. [Using the debugger from code](#using-the-debugger-from-code)
-10. [Feeds: the debugger for programs](#feeds-the-debugger-for-programs)
-11. [Rules for everything you register](#rules-for-everything-you-register)
-12. [Check your understanding](#check-your-understanding)
+6. [Your assets in the Assets panel](#your-assets-in-the-assets-panel)
+7. [Showing extra save files](#showing-extra-save-files)
+8. [Custom hitboxes](#custom-hitboxes)
+9. [Objects with their own children](#objects-with-their-own-children)
+10. [Using the debugger from code](#using-the-debugger-from-code)
+11. [Feeds: the debugger for programs](#feeds-the-debugger-for-programs)
+12. [Rules for everything you register](#rules-for-everything-you-register)
+13. [Check your understanding](#check-your-understanding)
 
 ## Where to register things
 
@@ -159,6 +160,114 @@ Flixel.debug.trackers.add(new EnemyTracker(enemyManager));
 
 Trackers are read about ten times a second, only in debug mode. Remove one with `Flixel.debug.trackers.remove(...)`.
 
+## Your assets in the Assets panel
+
+The Assets panel lists every asset the game has loaded: pictures, sounds, text files, graphics made in code, and
+anything your own loaders read. Selecting one shows it on the right side of the panel. What that side shows is decided
+by an **asset viewer**, a small class that knows one kind of asset.
+
+Think of a museum. The Assets panel is the catalog that lists every item in the building, and each viewer is the
+expert for one kind of item. The framework comes with experts for pictures (size, format, GPU memory, how many sprites
+show it, and a preview), sounds (Play, Pause, Stop, Loop, and volume), and text files (the text itself). Anything no
+expert claims still gets listed, with its path, content type, and reference count.
+
+### Writing a viewer
+
+Say your game loads levels from `.level` files with its own loader (see [Files and Assets](files-and-assets.md) for
+loaders), and the loaded content is a `LevelData` object. A viewer for it implements `FlixelDebugAssetViewer`:
+
+```java
+public final class LevelViewer implements FlixelDebugAssetViewer {
+
+  private final FlixelDebugProperties info = new FlixelDebugProperties();
+  private LevelData shown;
+
+  @Override
+  public boolean accepts(FlixelAsset<?> asset, Object content) {
+    return content instanceof LevelData; // "Is this mine?"
+  }
+
+  @Override
+  public FlixelDebugWidget<?> createView() {
+    // Built once, the first time the person selects a level, then reused.
+    return FlixelDebugUi.column(
+        info,
+        FlixelDebugUi.button("Play this level", () -> Flixel.switchState(new PlayState(shown))));
+  }
+
+  @Override
+  public void show(FlixelAsset<?> asset, Object content) {
+    // Called every time the person selects a level.
+    shown = (LevelData) content;
+    info.beginSections();
+    info.beginSection("Level", true);
+    info.row("Name", shown.name, false);
+    info.row("Enemies", shown.enemyCount, false);
+    info.row("Coins", shown.coinCount, false);
+    info.endSections();
+  }
+
+  @Override
+  public void hide() {
+    shown = null; // Let the level be freed if it gets unloaded.
+  }
+
+  @Override
+  public long getBytes(FlixelAsset<?> asset, Object content) {
+    return ((LevelData) content).tiles.length; // The Size column. Return -1 when you do not know.
+  }
+
+  @Override
+  public String getKind() {
+    return "Level"; // The Kind column and the kind filter.
+  }
+}
+
+Flixel.debug.assets.register(new LevelViewer());
+```
+
+The view is built from the same widgets as [custom panels](debugger-panels.md), so it can hold anything a panel can:
+property grids, buttons, images, tables. Buttons run in your game, so a viewer can do more than look: reload a file,
+start a level, or play a sound.
+
+What the panel calls, and when:
+
+| Method                    | When                                                                                   |
+|---------------------------|----------------------------------------------------------------------------------------|
+| `accepts(asset, content)` | About once a second for every listed asset, to pick its viewer. Keep it quick.         |
+| `getKind()`, `getBytes()` | Right after `accepts` says yes, for the Kind and Size columns.                         |
+| `createView()`            | Once, the first time one of its assets is selected.                                    |
+| `show(asset, content)`    | Every time one of its assets is selected.                                              |
+| `update(elapsed)`         | Every frame while its view is on screen, for live values. It must not allocate.        |
+| `hide()`                  | When the person selects something else, the asset is unloaded, or the panel closes.    |
+
+The *content* is what the loaded asset holds, the result of `asset.get()`: a `FlixelGraphic`, a `FlixelSoundSource`,
+a `String`, or whatever your loader made. Assets that are still loading are not listed, so it is never `null`.
+
+### Which viewer wins
+
+Viewers are asked newest first, and the first one that accepts an asset shows it. The built-in viewers are registered
+when the debugger is created, so every viewer your game registers is asked before them. That means you can also take
+over an asset a built-in viewer would show. Because `accepts` gets the asset too, a viewer can match by path when the
+content is a shared type:
+
+```java
+@Override
+public boolean accepts(FlixelAsset<?> asset, Object content) {
+  return content instanceof String && asset.getPath().endsWith(".csv"); // Only CSV files, not every text file.
+}
+```
+
+### Selecting an asset from code
+
+`Flixel.debug.assets.select("levels/cave.level")` makes the Assets panel show that asset, which is handy in a console
+command. Remove a viewer with `Flixel.debug.assets.unregister(viewer)`.
+
+> [!NOTE]
+> The sound viewer plays sounds on the device the game runs on, in a sound group of its own outside the master group.
+> That way you hear it even though the game pauses its sound when the debugger app takes the focus, but it also skips
+> the master volume and the master group's effects. On a phone, the sound comes out of the phone.
+
 ## Showing extra save files
 
 The save panel shows `Flixel.save` by default. If your game keeps other `FlixelSave` objects (a separate settings save,
@@ -260,6 +369,9 @@ Each field of `Flixel.debug` you used above is a feed: `stats`, `logs`, `watches
 their own; a "Save now" button calls `Flixel.debug.save.saveNow()`, exactly what an AI agent's request or your own
 code calls. So a person, a tool, and your code always agree about the state of the game.
 
+`Flixel.debug.assets` is not a feed. It is the list behind the Assets panel and the viewers registered with it, so
+it sends nothing to tools by itself. Tools still see textures through the `textures` feed.
+
 Feeds only send data while something subscribes to them, but they keep sampling either way, because panels read from
 them. To stop one entirely, call `setEnabled(false)` on it. The exact data format of every feed is documented in
 `DEBUG_PROTOCOL.md` at the repository root.
@@ -289,8 +401,11 @@ the watches, commands, inspector sections, and trackers from the sections above.
 1. Why does the inspector builder have `intProp` and `floatProp` instead of one `prop(...)` method?
 2. You want a command `give sword 3`. Which getters read `sword` and `3`?
 3. Your custom UI window's buttons do not show up in the scene tree. What should the window implement?
+4. Your game's `.csv` files load as plain text, and you want them shown as tables. How does your viewer claim them
+   without taking over every text file?
 
 (Answers: so each lambda has exactly one meaning, and numbers are read without boxing; `args.getString(0, ...)` and
-`args.getInt(1, 1)`; `FlixelDebugNode`, listing the buttons as children.)
+`args.getInt(1, 1)`; `FlixelDebugNode`, listing the buttons as children; check `asset.getPath().endsWith(".csv")` in
+`accepts`, and since your viewer is registered after the built-in ones, it is asked first.)
 
 **Next:** [Custom Debugger Panels](debugger-panels.md)
