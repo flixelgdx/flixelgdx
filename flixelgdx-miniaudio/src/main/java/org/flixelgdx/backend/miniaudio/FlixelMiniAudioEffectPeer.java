@@ -25,6 +25,7 @@ package org.flixelgdx.backend.miniaudio;
 
 import org.flixelgdx.audio.FlixelAudioEffect;
 import org.flixelgdx.audio.FlixelBandPassEffect;
+import org.flixelgdx.audio.FlixelCompressorEffect;
 import org.flixelgdx.audio.FlixelDelayEffect;
 import org.flixelgdx.audio.FlixelEqEffect;
 import org.flixelgdx.audio.FlixelHighPassEffect;
@@ -85,6 +86,13 @@ public class FlixelMiniAudioEffectPeer implements FlixelAudioEffect.Peer {
         binding.effectSetParam(handle, FlixelMiniAudioEffects.REVERB_ROOM_SIZE, e.getRoomSize());
         binding.effectSetParam(handle, FlixelMiniAudioEffects.REVERB_DAMPING, e.getDamping());
         binding.effectSetParam(handle, FlixelMiniAudioEffects.REVERB_WIDTH, e.getWidth());
+      }
+      case FlixelCompressorEffect e -> {
+        binding.effectSetParam(handle, FlixelMiniAudioEffects.COMPRESSOR_THRESHOLD, e.getThreshold());
+        binding.effectSetParam(handle, FlixelMiniAudioEffects.COMPRESSOR_KNEE, e.getKnee());
+        binding.effectSetParam(handle, FlixelMiniAudioEffects.COMPRESSOR_RATIO, e.getRatio());
+        binding.effectSetParam(handle, FlixelMiniAudioEffects.COMPRESSOR_ATTACK, e.getAttack());
+        binding.effectSetParam(handle, FlixelMiniAudioEffects.COMPRESSOR_RELEASE, e.getRelease());
       }
       default -> {
         // The node was built for a known type, so there is nothing else to push.

@@ -27,6 +27,7 @@ import org.flixelgdx.audio.FlixelAudioAnalyzer;
 import org.flixelgdx.audio.FlixelAudioEffect;
 import org.flixelgdx.audio.FlixelAudioNode;
 import org.flixelgdx.audio.FlixelBandPassEffect;
+import org.flixelgdx.audio.FlixelCompressorEffect;
 import org.flixelgdx.audio.FlixelDelayEffect;
 import org.flixelgdx.audio.FlixelEqEffect;
 import org.flixelgdx.audio.FlixelHighPassEffect;
@@ -46,6 +47,7 @@ final class FlixelMiniAudioEffects {
   static final int EFFECT_DELAY = 2;
   static final int EFFECT_ANALYZER = 3;
   static final int EFFECT_REVERB = 4;
+  static final int EFFECT_COMPRESSOR = 5;
 
   static final int PARAM_MIX = 14;
   static final int PARAM_ENABLED = 15;
@@ -61,6 +63,12 @@ final class FlixelMiniAudioEffects {
   static final int REVERB_ROOM_SIZE = 0;
   static final int REVERB_DAMPING = 1;
   static final int REVERB_WIDTH = 2;
+
+  static final int COMPRESSOR_THRESHOLD = 0;
+  static final int COMPRESSOR_KNEE = 1;
+  static final int COMPRESSOR_RATIO = 2;
+  static final int COMPRESSOR_ATTACK = 3;
+  static final int COMPRESSOR_RELEASE = 4;
 
   static final int BIQUAD_LOWPASS = 0;
   static final int BIQUAD_HIGHPASS = 1;
@@ -88,6 +96,7 @@ final class FlixelMiniAudioEffects {
       case FlixelDelayEffect _ -> EFFECT_DELAY;
       case FlixelAudioAnalyzer _ -> EFFECT_ANALYZER;
       case FlixelReverbEffect _ -> EFFECT_REVERB;
+      case FlixelCompressorEffect _ -> EFFECT_COMPRESSOR;
       default -> 0;
     };
     if (type == 0) {

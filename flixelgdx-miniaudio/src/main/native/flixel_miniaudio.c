@@ -196,6 +196,10 @@ typedef struct {
   verblib*  reverb;
   float*    reverbOut;      // Wet output for one block, before the mix.
   ma_uint32 reverbFrames;   // reverbOut's capacity, in frames.
+
+  // FMA_EFFECT_COMPRESSOR: settings in decibels and smoothing coefficients, and the envelope.
+  float compThreshold, compKnee, compRatio, compAttack, compRelease, compMakeup;
+  float compEnvelope;       // Current gain reduction in dB, 0 or below.
 } fma_effect;
 
 #define FMA_EFFECT(handle) ((fma_effect*) (intptr_t) (handle))
@@ -399,6 +403,57 @@ static void fma_reverb_process(fma_effect* e, const float* in, float* out, ma_ui
   }
 }
 
+// The static curve: how many decibels come out for a level going in, with a soft knee.
+static float fma_compressor_curve(const fma_effect* e, float inputDb) {
+  float over = inputDb - e->compThreshold;
+  float knee = e->compKnee;
+  if (2.0f * over < -knee) {
+    return inputDb;
+  }
+  if (knee > 0.0f && 2.0f * fabsf(over) <= knee) {
+    float x = over + knee / 2.0f;
+    return inputDb + (1.0f / e->compRatio - 1.0f) * x * x / (2.0f * knee);
+  }
+  return e->compThreshold + over / e->compRatio;
+}
+
+static float fma_coefficient(float seconds, ma_uint32 sampleRate) {
+  return seconds > 0.0f ? expf(-1.0f / (seconds * (float) sampleRate)) : 0.0f;
+}
+
+static void fma_compressor_apply(fma_effect* e) {
+  e->compThreshold = fma_clampf(e->params[FMA_COMPRESSOR_THRESHOLD], -100.0f, 0.0f);
+  e->compKnee = fma_clampf(e->params[FMA_COMPRESSOR_KNEE], 0.0f, 40.0f);
+  e->compRatio = fma_clampf(e->params[FMA_COMPRESSOR_RATIO], 1.0f, 20.0f);
+  e->compAttack = fma_coefficient(fma_clampf(e->params[FMA_COMPRESSOR_ATTACK], 0.0f, 1.0f), e->sampleRate);
+  e->compRelease = fma_coefficient(fma_clampf(e->params[FMA_COMPRESSOR_RELEASE], 0.0f, 1.0f), e->sampleRate);
+  // Like the Web Audio compressor, make up part of the reduction a full-scale signal would get.
+  e->compMakeup = -0.6f * fma_compressor_curve(e, 0.0f);
+}
+
+static void fma_compressor_process(fma_effect* e, const float* in, float* out, ma_uint32 frames, float mix) {
+  ma_uint32 channels = e->channels;
+  for (ma_uint32 i = 0; i < frames; i++) {
+    // Detect on the loudest channel so a stereo image does not shift.
+    float level = 0.0f;
+    for (ma_uint32 c = 0; c < channels; c++) {
+      float v = fabsf(in[i * channels + c]);
+      if (v > level) {
+        level = v;
+      }
+    }
+    float inputDb = level > 1e-6f ? 20.0f * log10f(level) : -120.0f;
+    float target = fma_compressor_curve(e, inputDb) - inputDb;
+    float coefficient = target < e->compEnvelope ? e->compAttack : e->compRelease;
+    e->compEnvelope = coefficient * e->compEnvelope + (1.0f - coefficient) * target;
+    float gain = powf(10.0f, (e->compEnvelope + e->compMakeup) / 20.0f);
+    for (ma_uint32 c = 0; c < channels; c++) {
+      float x = in[i * channels + c];
+      out[i * channels + c] = x + (x * gain - x) * mix;
+    }
+  }
+}
+
 static void fma_effect_apply(fma_effect* e) {
   if (e->type == FMA_EFFECT_BIQUAD) {
     fma_biquad_apply(e);
@@ -406,6 +461,8 @@ static void fma_effect_apply(fma_effect* e) {
     fma_delay_apply(e);
   } else if (e->type == FMA_EFFECT_REVERB) {
     fma_reverb_apply(e);
+  } else if (e->type == FMA_EFFECT_COMPRESSOR) {
+    fma_compressor_apply(e);
   }
 }
 
@@ -428,6 +485,11 @@ static void fma_effect_process(ma_node* node, const float** ppFramesIn, ma_uint3
     // An analyzer never changes the audio; it only records it.
     ma_copy_pcm_frames(out, in, frames, ma_format_f32, e->channels);
     fma_analyzer_capture(e, in, frames);
+    return;
+  }
+  if (e->type == FMA_EFFECT_COMPRESSOR) {
+    // The envelope keeps following the input while disabled, so turning it back on does not pump.
+    fma_compressor_process(e, in, out, frames, enabled ? mix : 0.0f);
     return;
   }
   if (e->type == FMA_EFFECT_REVERB) {
@@ -470,7 +532,7 @@ static void fma_effect_free(fma_effect* e) {
 
 FMA_API int64_t fma_effect_init(int64_t engineHandle, int32_t type, float size) {
   ma_engine* engine = FMA_ENGINE(engineHandle);
-  if (engine == NULL || type < FMA_EFFECT_BIQUAD || type > FMA_EFFECT_REVERB) {
+  if (engine == NULL || type < FMA_EFFECT_BIQUAD || type > FMA_EFFECT_COMPRESSOR) {
     return 0;
   }
   if (type == FMA_EFFECT_ANALYZER) {
@@ -503,6 +565,12 @@ FMA_API int64_t fma_effect_init(int64_t engineHandle, int32_t type, float size) 
     }
     e->pending[FMA_DELAY_TIME] = 0.25f;
     e->pending[FMA_DELAY_FEEDBACK] = 0.4f;
+  } else if (type == FMA_EFFECT_COMPRESSOR) {
+    e->pending[FMA_COMPRESSOR_THRESHOLD] = -24.0f;
+    e->pending[FMA_COMPRESSOR_KNEE] = 30.0f;
+    e->pending[FMA_COMPRESSOR_RATIO] = 12.0f;
+    e->pending[FMA_COMPRESSOR_ATTACK] = 0.003f;
+    e->pending[FMA_COMPRESSOR_RELEASE] = 0.25f;
   } else if (type == FMA_EFFECT_REVERB) {
     e->reverb = (verblib*) malloc(sizeof(verblib));
     e->reverbFrames = 4096;

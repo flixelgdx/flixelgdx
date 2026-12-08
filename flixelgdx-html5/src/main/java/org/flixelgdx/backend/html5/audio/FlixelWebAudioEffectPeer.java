@@ -26,6 +26,7 @@ package org.flixelgdx.backend.html5.audio;
 import org.flixelgdx.audio.FlixelAudioAnalyzer;
 import org.flixelgdx.audio.FlixelAudioEffect;
 import org.flixelgdx.audio.FlixelBandPassEffect;
+import org.flixelgdx.audio.FlixelCompressorEffect;
 import org.flixelgdx.audio.FlixelDelayEffect;
 import org.flixelgdx.audio.FlixelEqEffect;
 import org.flixelgdx.audio.FlixelHighPassEffect;
@@ -37,6 +38,7 @@ import org.teavm.jso.webaudio.AudioContext;
 import org.teavm.jso.webaudio.AudioNode;
 import org.teavm.jso.webaudio.BiquadFilterNode;
 import org.teavm.jso.webaudio.DelayNode;
+import org.teavm.jso.webaudio.DynamicsCompressorNode;
 import org.teavm.jso.webaudio.GainNode;
 
 /**
@@ -155,6 +157,14 @@ public class FlixelWebAudioEffectPeer implements FlixelAudioEffect.Peer {
         }
       }
       case FlixelAudioAnalyzer e -> ((AnalyserNode) processor).setSmoothingTimeConstant(e.getSmoothing());
+      case FlixelCompressorEffect e -> {
+        DynamicsCompressorNode compressor = (DynamicsCompressorNode) processor;
+        compressor.getThreshold().setValue(e.getThreshold());
+        compressor.getKnee().setValue(e.getKnee());
+        compressor.getRatio().setValue(e.getRatio());
+        compressor.getAttack().setValue(e.getAttack());
+        compressor.getRelease().setValue(e.getRelease());
+      }
       default -> {
         // The graph was built for a known type, so there is nothing else to push.
       }

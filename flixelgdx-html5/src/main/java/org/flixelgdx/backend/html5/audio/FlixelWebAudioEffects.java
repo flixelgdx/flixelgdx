@@ -27,6 +27,7 @@ import org.flixelgdx.audio.FlixelAudioAnalyzer;
 import org.flixelgdx.audio.FlixelAudioEffect;
 import org.flixelgdx.audio.FlixelAudioNode;
 import org.flixelgdx.audio.FlixelBandPassEffect;
+import org.flixelgdx.audio.FlixelCompressorEffect;
 import org.flixelgdx.audio.FlixelDelayEffect;
 import org.flixelgdx.audio.FlixelEqEffect;
 import org.flixelgdx.audio.FlixelHighPassEffect;
@@ -65,6 +66,7 @@ final class FlixelWebAudioEffects {
       case FlixelLowPassEffect _, FlixelHighPassEffect _, FlixelBandPassEffect _, FlixelEqEffect _ ->
         context.createBiquadFilter();
       case FlixelDelayEffect delay -> context.createDelay(delay.getMaxDelay());
+      case FlixelCompressorEffect _ -> context.createDynamicsCompressor();
       default -> null;
     };
     return processor != null ? new FlixelWebAudioEffectPeer(context, effect, processor) : null;
