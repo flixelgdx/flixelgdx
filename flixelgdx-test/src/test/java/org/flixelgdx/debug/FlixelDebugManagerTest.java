@@ -78,7 +78,7 @@ class FlixelDebugManagerTest {
     String[] ids = {
         FlixelDebugDefaultPanels.STATS, FlixelDebugDefaultPanels.PERFORMANCE, FlixelDebugDefaultPanels.LOGS,
         FlixelDebugDefaultPanels.SCENE, FlixelDebugDefaultPanels.VIEWPORT, FlixelDebugDefaultPanels.INSPECTOR,
-        FlixelDebugDefaultPanels.TEXTURES, FlixelDebugDefaultPanels.SAVE, FlixelDebugDefaultPanels.WATCHES,
+        FlixelDebugDefaultPanels.ASSETS, FlixelDebugDefaultPanels.SAVE, FlixelDebugDefaultPanels.WATCHES,
         FlixelDebugDefaultPanels.CONTROLS, FlixelDebugDefaultPanels.TRACKERS, FlixelDebugDefaultPanels.CONSOLE };
     FlixelDebugPanels panels = manager.panels;
     assertEquals(ids.length, panels.getCount());

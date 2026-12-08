@@ -1,5 +1,5 @@
 /**
- * The panels FlixelGDX ships with: stats, performance, logs, scene, viewport, inspector, textures, save, watches,
+ * The panels FlixelGDX ships with: stats, performance, logs, scene, viewport, inspector, assets, save, watches,
  * controls, trackers, and console.
  *
  * <p>A debugger is only useful if it shows something the moment you open it. This package is that something: a
@@ -37,8 +37,10 @@
  *   <li>{@code "inspector"}
  *       ({@link org.flixelgdx.debug.panels.FlixelDebugInspectorPanel FlixelDebugInspectorPanel}): the properties of
  *       the selected object, one section per class, with editors for values that can change.</li>
- *   <li>{@code "textures"} ({@link org.flixelgdx.debug.panels.FlixelDebugTexturesPanel FlixelDebugTexturesPanel}):
- *       every loaded texture with its size, memory, users, a duplicate mark, and a preview.</li>
+ *   <li>{@code "assets"} ({@link org.flixelgdx.debug.panels.FlixelDebugAssetsPanel FlixelDebugAssetsPanel}):
+ *       every loaded asset with its kind, size, and reference count, and a view of the selected one. What the view
+ *       shows comes from the asset's {@link org.flixelgdx.debug.assets.FlixelDebugAssetViewer FlixelDebugAssetViewer},
+ *       so games can add their own kinds of assets.</li>
  *   <li>{@code "save"} ({@link org.flixelgdx.debug.panels.FlixelDebugSavePanel FlixelDebugSavePanel}): a save
  *       editor that shows every value by its dotted path, highlights unsaved changes, and can set, remove, write, or
  *       erase values.</li>
@@ -53,7 +55,7 @@
  * </ul>
  *
  * <p>Their first positions recreate a familiar layout: stats, performance, and logs on the left; scene, viewport,
- * inspector, textures, and save in the middle; watches, controls, and trackers on the right; and the console at the
+ * inspector, assets, and save in the middle; watches, controls, and trackers on the right; and the console at the
  * bottom. After the first run, the app remembers wherever the person moved them.
  *
  * <h2>How they work</h2>

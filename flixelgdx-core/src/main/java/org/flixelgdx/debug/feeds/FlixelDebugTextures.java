@@ -41,7 +41,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The texture panel of the remote debugger: every texture the game has loaded, how big it is, how many sprites use
+ * The texture feed of the remote debugger: every texture the game has loaded, how big it is, how many sprites use
  * it, and a small picture of it.
  *
  * <p>Think of the inventory of a warehouse. The list tells you what is on the shelves and how much space each box
@@ -108,7 +108,7 @@ public class FlixelDebugTextures extends FlixelDebugFeedBase {
   private int lastUserRow;
 
   /**
-   * Creates the texture panel.
+   * Creates the texture feed.
    *
    * @param ids The registry that gives textures their ids.
    */
@@ -212,7 +212,7 @@ public class FlixelDebugTextures extends FlixelDebugFeedBase {
 
   /**
    * Starts making a preview picture of a listed texture for the listener of {@link #getThumbnails()}, such as the
-   * textures panel. It is not sent to tools.
+   * debugger panel. It is not sent to tools.
    *
    * @param id A texture id from the list.
    * @return {@code true} when a read was started. It is {@code false} for an unknown id or when the graphics

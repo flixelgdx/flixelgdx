@@ -47,7 +47,7 @@ import org.jetbrains.annotations.NotNull;
  * }</pre>
  *
  * <p>The order they are registered in is the order of the app's menu, and their dock positions recreate the classic
- * layout: stats, performance, and logs on the left, the scene, viewport, inspector, textures, and save editor in the
+ * layout: stats, performance, and logs on the left, the scene, viewport, inspector, assets, and save editor in the
  * middle, watches, controls, and trackers on the right, and the console at the bottom.
  */
 public final class FlixelDebugDefaultPanels {
@@ -70,8 +70,8 @@ public final class FlixelDebugDefaultPanels {
   /** The id of the inspector panel. */
   public static final String INSPECTOR = "inspector";
 
-  /** The id of the textures panel. */
-  public static final String TEXTURES = "textures";
+  /** The id of the assets panel. */
+  public static final String ASSETS = "assets";
 
   /** The id of the save editor panel. */
   public static final String SAVE = "save";
@@ -116,8 +116,8 @@ public final class FlixelDebugDefaultPanels {
     if (panels.indexOf(INSPECTOR) < 0) {
       panels.register(new FlixelDebugInspectorPanel(manager));
     }
-    if (panels.indexOf(TEXTURES) < 0) {
-      panels.register(new FlixelDebugTexturesPanel(manager));
+    if (panels.indexOf(ASSETS) < 0) {
+      panels.register(new FlixelDebugAssetsPanel(manager));
     }
     if (panels.indexOf(SAVE) < 0) {
       panels.register(new FlixelDebugSavePanel(manager));

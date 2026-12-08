@@ -28,6 +28,7 @@ import org.flixelgdx.asset.FlixelAsset;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.debug.FlixelDebugManager;
 import org.flixelgdx.debug.FlixelDebugObjectIds;
+import org.flixelgdx.debug.panels.FlixelDebugAssetsPanel;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -62,6 +63,7 @@ import org.jetbrains.annotations.NotNull;
  * }</pre>
  *
  * @see FlixelDebugAssetViewer
+ * @see FlixelDebugAssetsPanel
  */
 public class FlixelDebugAssets {
 
