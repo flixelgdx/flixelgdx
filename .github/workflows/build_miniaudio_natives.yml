@@ -1,0 +1,99 @@
+name: Build miniaudio natives
+
+# Builds the miniaudio library for every desktop target and Android ABI whenever its C sources or
+# build scripts change. Each target uploads its library as an artifact. Download the artifacts of a
+# run and commit the libraries to the branch that changed the C sources; the natives are never
+# built during a normal Gradle build.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'flixelgdx-miniaudio/src/main/native/**'
+      - 'scripts/build_miniaudio_natives.sh'
+      - 'scripts/build_android_natives.sh'
+      - '.github/workflows/build_miniaudio_natives.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: Desktop (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Ubuntu 22.04 keeps the glibc requirement at 2.34, so the library still loads on older
+          # distributions.
+          - os: ubuntu-22.04
+            target: linux-x86_64
+            file: libflixel_miniaudio.so
+          - os: ubuntu-22.04-arm
+            target: linux-arm64
+            file: libflixel_miniaudio.so
+          - os: windows-2025
+            target: windows-x86_64
+            file: flixel_miniaudio.dll
+            platform: x64
+          - os: windows-11-arm
+            target: windows-arm64
+            file: flixel_miniaudio.dll
+            platform: ARM64
+          - os: macos-15
+            target: macos
+            file: libflixel_miniaudio.dylib
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Desktop calls the library through the foreign function API, so no JDK is needed to build it.
+      - name: Build
+        shell: bash
+        env:
+          FLIXEL_NATIVES_TARGET: ${{ matrix.target }}
+          CMAKE_GENERATOR_PLATFORM: ${{ matrix.platform }}
+        run: ./scripts/build_miniaudio_natives.sh
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.target }}
+          path: flixelgdx-desktop/src/main/resources/org/flixelgdx/natives/${{ matrix.target }}/${{ matrix.file }}
+          if-no-files-found: error
+
+  android:
+    name: Android
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25 (Temurin)
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Install the NDK and CMake
+        shell: bash
+        run: |
+          # yes stops with a broken pipe once sdkmanager exits, which is expected.
+          (yes || true) | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install \
+            "ndk;28.2.13676358" "cmake;3.22.1" > /dev/null
+
+      - name: Build
+        shell: bash
+        run: ./scripts/build_android_natives.sh
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: flixelgdx-android/src/main/jniLibs/*/libflixel_miniaudio.so
+          if-no-files-found: error

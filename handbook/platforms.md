@@ -59,7 +59,7 @@ The second starts the game in debug mode (it passes `-Dflixel.mode=debug`).
 
 ### JVM settings
 
-- **Native access.** The renderer and SDL use Java's foreign function API, so the JVM must start with
+- **Native access.** The renderer, SDL, and the audio engine use Java's foreign function API, so the JVM must start with
   `--enable-native-access=ALL-UNNAMED`. Generated run tasks, the game jar's manifest, and packaged games set it for
   you; if you launch the game another way and see a warning about restricted methods, add the flag.
 - **Memory.** A run task may limit the heap with `-Xmx`, and that limit only applies to that task. Give packaged games

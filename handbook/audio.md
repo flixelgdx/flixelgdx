@@ -1,10 +1,14 @@
-# Audio: Sound Effects, Music, and Volume
+# Audio: Sounds, Music, Groups, and Effects
 
-This guide covers playing sound effects and music, controlling a sound after it starts (volume, pitch, pan, fades,
-seeking), reacting when a sound ends, keeping music playing across states, organizing sounds into groups for options
-menus, preloading audio, and the differences between platforms.
+This guide starts with the basics (playing a sound effect, playing music, changing the volume) and builds up to the
+whole audio system: the group tree behind every options menu, effect chains on sounds and groups, shared effect buses,
+reading the audio for visualizers, and reaching each platform's audio engine directly.
+
+You can stop reading at any section. The first half is all most games need.
 
 ## Table of contents
+
+**The basics**
 
 1. [How audio is organized](#how-audio-is-organized)
 2. [Playing a sound effect](#playing-a-sound-effect)
@@ -15,23 +19,61 @@ menus, preloading audio, and the differences between platforms.
 7. [Sounds and state switches](#sounds-and-state-switches)
 8. [Reusing sounds you play often](#reusing-sounds-you-play-often)
 9. [Master volume, pausing, and muting](#master-volume-pausing-and-muting)
-10. [Sound groups for options menus](#sound-groups-for-options-menus)
-11. [Preloading audio](#preloading-audio)
-12. [File formats and platforms](#file-formats-and-platforms)
-13. [Check your understanding](#check-your-understanding)
+
+**Groups**
+
+10. [The group tree](#the-group-tree)
+11. [Volume sliders for an options menu](#volume-sliders-for-an-options-menu)
+12. [Making your own groups](#making-your-own-groups)
+13. [Pausing, stopping, and moving groups](#pausing-stopping-and-moving-groups)
+14. [Destroying groups and resetting the session](#destroying-groups-and-resetting-the-session)
+
+**Nodes and effects**
+
+15. [Nodes and effect chains](#nodes-and-effect-chains)
+16. [Filters and equalizers](#filters-and-equalizers)
+17. [Echoes](#echoes)
+18. [Reverb](#reverb)
+19. [Compressor](#compressor)
+20. [Reading the audio: visualizers and beat pulses](#reading-the-audio-visualizers-and-beat-pulses)
+21. [Changing effects while audio plays](#changing-effects-while-audio-plays)
+22. [Sends: sharing one effect between groups](#sends-sharing-one-effect-between-groups)
+
+**Putting it together**
+
+23. [Recipes](#recipes)
+24. [Preloading audio](#preloading-audio)
+25. [File formats and platforms](#file-formats-and-platforms)
+26. [Performance](#performance)
+27. [Reaching the platform's audio engine](#reaching-the-platforms-audio-engine)
+28. [Check your understanding](#check-your-understanding)
 
 ## How audio is organized
 
-Think of a mixing desk at a concert. Each instrument has its own channel with a volume slider (a `FlixelSound`).
-Channels are grouped into buses, such as "drums" or "vocals," each with its own slider (a `FlixelSoundGroup`). And a
-master fader controls everything at once (`Flixel.sound`'s master volume).
+Think of a mixing desk at a concert. Each instrument has its own channel with a volume slider: that is a
+`FlixelSound`. Channels plug into buses, such as "drums" or "vocals," each with its own slider: that is a
+`FlixelSoundGroup`. Buses can plug into other buses, and at the top sits the master bus, whose fader controls
+everything at once. Between a channel and its bus you can plug in effect pedals, such as an echo or a filter.
 
-| Piece               | Role                                                                                      |
-|---------------------|-------------------------------------------------------------------------------------------|
-| `Flixel.sound`      | The `FlixelSoundManager`: plays sounds, owns the music slot, master volume, pause and resume. |
-| `FlixelSound`       | One playing (or ready-to-play) sound with its own volume, pitch, pan, and loop setting.   |
-| `FlixelSoundGroup`  | A category of sounds you can pause, resume, stop, and set the volume of together.         |
-| `FlixelSoundSource` | The decoded audio data, loaded once and shared by every sound that plays it.              |
+When the game starts, the tree looks like this:
+
+```
+master
+├── music     (playMusic(...) plays here)
+└── sfx       (play(...) and create(...) play here unless you pick a group)
+```
+
+| Piece                | Role                                                                                         |
+|----------------------|----------------------------------------------------------------------------------------------|
+| `Flixel.sound`       | The `FlixelSoundManager`: plays sounds, owns the music slot and the group tree.              |
+| `FlixelSound`        | One playing (or ready-to-play) sound with its own volume, pitch, pan, and loop setting.      |
+| `FlixelSoundGroup`   | A bus: a branch of the tree you can set the volume of, pause, stop, and move together.       |
+| `FlixelAudioEffect`  | An effect pedal, such as `FlixelLowPassEffect` or `FlixelReverbEffect`.                      |
+| `FlixelAudioNode`    | Anything that takes effects. Both sounds and groups are nodes.                               |
+| `FlixelSoundSource`  | The decoded audio data, loaded once and shared by every sound that plays it.                 |
+
+Audio flows from each sound, through its own effects, into its group; through the group's volume and effects, into the
+group above; and so on up to the master group and the speakers.
 
 ## Playing a sound effect
 
@@ -44,21 +86,26 @@ Flixel.sound.play(Flixel.files.internal("sounds/coin.ogg"), 0.5f);
 
 // Looping, until you stop it.
 FlixelSound engine = Flixel.sound.play(Flixel.files.internal("sounds/engine.ogg"), 0.8f, true);
+
+// Into a group other than sfx (see "Making your own groups").
+Flixel.sound.play(Flixel.files.internal("voice/hello.ogg"), 1f, false, voices);
 ```
 
 The first time a file is played, it is loaded and decoded; after that, the decoded data is cached and shared. To
-avoid the small hitch of that first load in the middle of gameplay, preload sounds (see below).
+avoid the small hitch of that first load in the middle of gameplay, preload sounds (see
+[Preloading audio](#preloading-audio)).
 
 ## Playing music
 
-Music gets its own slot. Only one music track plays at a time, and starting a new one stops the old one:
+Music gets its own slot, and it plays in the music group. Only one music track plays at a time, and starting a new one
+stops the old one:
 
 ```java
 Flixel.sound.playMusic(Flixel.files.internal("music/theme.ogg"));            // Loops, full volume.
 Flixel.sound.playMusic(Flixel.files.internal("music/boss.ogg"), 0.8f);       // Loops, 80% volume.
 Flixel.sound.playMusic(Flixel.files.internal("music/jingle.ogg"), 1f, false); // Plays once.
 
-Flixel.sound.getMusic().fadeOut(1f); // getMusic() always returns the current track.
+FlixelSound music = Flixel.sound.getMusic(); // The current track, or null when none is playing.
 ```
 
 ## Controlling a sound
@@ -111,10 +158,10 @@ Every sound has an `onComplete` signal that fires when it finishes (for a non-lo
 
 ```java
 FlixelSound line = Flixel.sound.play(Flixel.files.internal("voice/intro.ogg"));
-line.onComplete.add(data -> showNextDialogLine());
+line.onComplete.add(_ -> showNextDialogLine());
 ```
 
-The signal carries no data (its type is `Void`), so the parameter is always `null`.
+The signal carries no data (its type is `Void`), so the parameter is always `null`, which is why it is unnamed here.
 
 ## Sounds and state switches
 
@@ -129,6 +176,9 @@ theme.setPersist(true);
 
 When you later want it gone, fade it out and `destroy()` it, or start new music with `playMusic(...)`, which replaces
 it.
+
+Groups are not cleared on a state switch. Groups you create stay in the tree until you destroy them, so create them once
+(for example in your game class) rather than in every state's `create()`.
 
 ## Reusing sounds you play often
 
@@ -173,41 +223,328 @@ Flixel.sound.pause();   // Pause every sound.
 Flixel.sound.resume();  // Resume them.
 ```
 
+The master volume is the volume of the master group, so `Flixel.sound.getMasterGroup().setVolume(0.7f)` does the same
+thing. Pausing pauses the master group, and resuming brings back everything except groups you paused yourself.
+
 A mute toggle is a master volume of `0` that remembers the old value. Store the player's choice with
 [`Flixel.save`](saving.md).
 
 When the window loses focus, audio pauses automatically and resumes when focus returns, as long as `Flixel.autoPause`
-is `true` (the default). The debugger's pause (F3) also pauses audio.
+is `true` (the default). Pausing the game from the debugger (F3) pauses audio too.
 
-## Sound groups for options menus
+## The group tree
 
-Groups let you control a whole category of sounds at once, which is how "Music" and "Effects" sliders in an options
-menu work. Every sound goes into the manager's default SFX group unless you choose otherwise. Make your own groups
-through the platform's factory:
+Every sound plays through a group, and every group except the master has a parent. Three groups always exist:
+
+| Group                                | Getter                             | Holds                                              |
+|--------------------------------------|------------------------------------|----------------------------------------------------|
+| Master                               | `Flixel.sound.getMasterGroup()`    | Everything. Its volume is the master volume.       |
+| Music                                | `Flixel.sound.getMusicGroup()`     | The track `playMusic(...)` plays.                  |
+| SFX                                  | `Flixel.sound.getSfxGroup()`       | Sounds played or created without a group.          |
+
+Volumes multiply down the tree. A sound at 50% in the sfx group at 50%, with the master at 50%, plays at 12.5%. Pausing
+works the same way: a paused group silences everything below it.
+
+## Volume sliders for an options menu
+
+The built-in groups are exactly what "Music" and "Effects" sliders need:
+
+```java
+Flixel.sound.getMusicGroup().setVolume(musicSlider);
+Flixel.sound.getSfxGroup().setVolume(effectsSlider);
+Flixel.sound.setMasterVolume(masterSlider);
+```
+
+## Making your own groups
+
+`createGroup()` adds a group under the master group. Pass a parent to put it somewhere else:
 
 ```java
 // Once, at startup (for example on your game class).
-public static FlixelSoundGroup musicGroup;
-public static FlixelSoundGroup sfxGroup;
+public static FlixelSoundGroup voices;
+public static FlixelSoundGroup footsteps;
+public static FlixelSoundGroup ambience;
 
-musicGroup = Flixel.sound.getFactory().createGroup();
-sfxGroup = Flixel.sound.getSfxGroup();
+voices = Flixel.sound.createGroup(Flixel.sound.getSfxGroup());    // master > sfx > voices
+footsteps = Flixel.sound.createGroup(Flixel.sound.getSfxGroup()); // master > sfx > footsteps
+ambience = Flixel.sound.createGroup();                            // master > ambience
 
-// Play into a group with the four-argument play(...) or create(...).
-Flixel.sound.play(Flixel.files.internal("music/theme.ogg"), 1f, true, musicGroup);
+// Play into a group with the four-argument play(...), or with create(file, group).
+Flixel.sound.play(Flixel.files.internal("voice/grunt.ogg"), 1f, false, voices);
 
-// Options menu sliders:
-musicGroup.setVolume(musicSlider);
-sfxGroup.setVolume(effectsSlider);
-
-// Pause only the effects, for example during a cutscene.
-sfxGroup.pause();
-sfxGroup.resume();
+// A voice-volume slider:
+voices.setVolume(voiceSlider);
 ```
 
-A group has `pause()`, `resume()`, `stop()`, `getVolume()`, `setVolume(...)`, `add(sound)`, and `remove(sound)`. Note
-that `playMusic(...)` always uses the default SFX group; to put music in your own group, play it with
-`play(file, volume, true, musicGroup)` and keep the returned sound yourself.
+Putting voices and footsteps under sfx means the "Effects" slider still reaches them, and each also gets a slider of its
+own. A group directly under the master, like ambience above, is independent of the sfx slider.
+
+## Pausing, stopping, and moving groups
+
+```java
+voices.pause();    // Silences voices and every group below it. Sounds keep their place.
+voices.resume();   // Brings them back. A group below that you paused yourself stays paused.
+voices.stop();     // Stops every sound in voices and below, rewinding them.
+
+footsteps.setParent(voices);   // Move a group, with everything below it, at runtime.
+sound.setGroup(footsteps);     // Move a single sound.
+```
+
+`setParent(...)` refuses to make a loop (a group under itself, or under one of its own children) and throws an
+`IllegalArgumentException` instead. To walk the tree, a group lists its children with `getChildCount()` and
+`getChild(i)`, its sounds with `getSoundCount()` and `getSound(i)`, and its parent with `getParent()`.
+`isPausedInTree()` tells you whether the group or any group above it is paused.
+
+## Destroying groups and resetting the session
+
+Destroying a group destroys every group and sound below it, like unplugging a bus takes everything plugged into it
+along. Its effects are detached so you can reuse them, and every send into it is removed.
+
+```java
+ambience.destroy();
+```
+
+`Flixel.sound.resetSession()` destroys every sound and rebuilds the music and sfx groups, and with them every group you
+made under them. Groups you made directly under the master survive, and the master keeps its volume. Use it instead of
+tearing the whole audio engine down and up again.
+
+The manager does not rebuild the music and sfx groups on its own. If you move one of them under your own group and then
+destroy that group, the built-in group is destroyed too, and sounds played without a group fail until you call
+`resetSession()`. Destroy the groups you moved them under only after moving them back.
+
+## Nodes and effect chains
+
+Effects change how audio sounds: muffled behind a wall, thin over a radio, echoing in a cave. They work like guitar
+pedals plugged in a row. Sounds and groups are both `FlixelAudioNode`s, so both take effects, and audio runs through
+them in the order you add them before it reaches the group above.
+
+```java
+FlixelLowPassEffect muffle = new FlixelLowPassEffect(800f);  // Cutoff in hertz.
+Flixel.sound.getMusicGroup().addEffect(muffle);              // The whole music bus.
+
+FlixelSound radio = Flixel.sound.play(Flixel.files.internal("voice/report.ogg"));
+radio.addEffect(new FlixelBandPassEffect(1500f, 2f));        // Just this one sound.
+
+Flixel.sound.getMusicGroup().removeEffect(muffle);           // Back to normal.
+```
+
+Which node to put an effect on:
+
+- **On a group**, when many sounds should share it: muffle all music, add reverb to every voice line. One effect
+  processes the whole group, however many sounds play in it.
+- **On a sound**, when only that sound should change: one radio voice, one footstep in a puddle. Each sound runs its
+  own copy, so do not put effects on hundreds of short sounds.
+
+| Effect                   | What it does                                                           | Settings                                |
+|--------------------------|------------------------------------------------------------------------|-----------------------------------------|
+| `FlixelLowPassEffect`    | Keeps the lows, fades the highs. Muffled, underwater, next room.       | cutoff, resonance                       |
+| `FlixelHighPassEffect`   | Keeps the highs, fades the lows. Thin, phone call, small speaker.      | cutoff, resonance                       |
+| `FlixelBandPassEffect`   | Keeps a band around a frequency. Walkie-talkie, old telephone.         | frequency, Q                            |
+| `FlixelEqEffect`         | One equalizer band: `NOTCH`, `PEAKING`, `LOW_SHELF`, or `HIGH_SHELF`.  | type, frequency, gain (dB), Q           |
+| `FlixelDelayEffect`      | Echoes that repeat and fade. Canyons, caves, big halls.                | delay (s), feedback                     |
+| `FlixelReverbEffect`     | The ring of a room: small rooms to huge stone halls.                   | room size, damping, width               |
+| `FlixelCompressorEffect` | Turns loud moments down so the level stays even.                       | threshold, ratio, knee, attack, release |
+| `FlixelAudioAnalyzer`    | Changes nothing; reads the audio for visualizers and beat effects.     | size, smoothing                         |
+
+Every effect also has two shared settings:
+
+```java
+muffle.setEnabled(false); // Bypass it, keeping its place in the chain. Cheaper than removing and re-adding it.
+muffle.setMix(0.5f);      // Half processed, half untouched. 0 is fully dry, 1 is fully wet.
+```
+
+Rules for chains:
+
+- An effect belongs to one node at a time. Remove it before adding it somewhere else; adding it twice throws an
+  `IllegalStateException`. `getOwner()` tells you where it is.
+- `addEffect(effect, index)` places an effect at a position in the chain (0 runs first). `getEffectCount()` and
+  `getEffect(i)` list the chain, and `clearEffects()` empties it.
+- Destroying a sound or group detaches its effects, so they can be reused.
+- Values are clamped to a safe range: frequencies to 10 Hz through 22,000 Hz, Q to 0.0001 through 1000, gains to plus
+  or minus 40 dB, and the mix to 0 through 1.
+
+## Filters and equalizers
+
+The low-pass and high-pass filters take a cutoff in hertz and an optional resonance (0.7071 by default, a smooth
+curve; higher values add a peak at the cutoff). The band-pass takes a center frequency and a Q, where a higher Q keeps a
+narrower band.
+
+Chain a few `FlixelEqEffect`s for a full equalizer:
+
+```java
+FlixelSoundGroup music = Flixel.sound.getMusicGroup();
+music.addEffect(new FlixelEqEffect(FlixelEqEffect.Type.LOW_SHELF, 200f, 6f));    // More bass.
+music.addEffect(new FlixelEqEffect(FlixelEqEffect.Type.PEAKING, 1000f, -4f, 2f)); // A dip in the middle.
+music.addEffect(new FlixelEqEffect(FlixelEqEffect.Type.HIGH_SHELF, 4000f, -3f)); // Softer treble.
+```
+
+The filters use the same formulas on every platform (those of the Web Audio API), so a filter sounds the same on
+desktop, Android, and the web. Large boosts are loud on every platform: a +40 dB shelf on full-scale music clips.
+
+## Echoes
+
+`FlixelDelayEffect` repeats the audio after a delay. The feedback is how much of each echo comes back again: 0 gives one
+echo, and values close to 1 (up to 0.95) fade very slowly.
+
+```java
+FlixelDelayEffect cave = new FlixelDelayEffect(0.33f, 0.5f); // Echoes a third of a second apart.
+Flixel.sound.getSfxGroup().addEffect(cave);
+```
+
+A delay starts with a mix of 0.5, so the sound and its echoes are equally loud. The longest delay is fixed when the
+effect is created, because the memory for it is reserved up front: 2 seconds by default, or pass a third argument,
+such as `new FlixelDelayEffect(0.5f, 0.4f, 8f)`, to allow changing the delay up to 8 seconds later. Disabling a delay
+silences its echoes but keeps them running, so turning it back on does not replay old echoes.
+
+## Reverb
+
+`FlixelReverbEffect` makes audio sound like it is in a space. The room size (0 to 1) is how long it rings, the damping
+(0 to 1) is how fast the bright part fades (curtains damp a lot, bare stone very little), and the width (0 to 1) is how
+far it spreads between the speakers. It starts with a mix of 0.35.
+
+```java
+FlixelReverbEffect hall = new FlixelReverbEffect(0.85f, 0.1f); // A big stone hall: room size, damping.
+hall.setWidth(1f);
+```
+
+A reverb costs more than the other effects, so when several groups share a space, put one reverb on its own group and
+send to it (see [Sends](#sends-sharing-one-effect-between-groups)).
+
+On desktop and Android every setting changes live. On the web, damping, width, and mix change live too, but a new room
+size needs a new impulse response, which the browser takes a while to prepare. While the room size keeps changing (a
+tween or a dragged slider), the web reverb catches up about twice a second and lands on the final size once the changes
+stop.
+
+## Compressor
+
+`FlixelCompressorEffect` keeps the level even, like a sound engineer pulling the fader down whenever things get too
+loud. Audio above the threshold (in dB, -100 to 0) is turned down by the ratio (4 means 4 dB over comes out as 1 dB
+over). The knee softens the start, and the attack and release are how quickly it reacts and lets go. Like the Web Audio
+API's compressor, it then raises everything by a fixed amount, so compressed audio is not just quieter.
+
+```java
+// Keep explosions from drowning out everything else.
+Flixel.sound.getSfxGroup().addEffect(new FlixelCompressorEffect(-18f, 4f)); // Threshold, ratio.
+```
+
+The no-argument constructor uses the Web Audio API's defaults (threshold -24 dB, ratio 12, knee 30 dB, attack 3 ms,
+release 250 ms). `setKnee(...)`, `setAttack(...)`, and `setRelease(...)` change the rest.
+
+## Reading the audio: visualizers and beat pulses
+
+`FlixelAudioAnalyzer` is an effect that only listens. Put it on a group or sound, then read it every frame into arrays
+you allocated once:
+
+```java
+FlixelAudioAnalyzer analyzer = new FlixelAudioAnalyzer(1024);
+Flixel.sound.getMusicGroup().addEffect(analyzer);
+
+float[] bars = new float[analyzer.getBinCount()]; // 512 bands. Allocate once, not every frame.
+
+@Override
+public void update(float elapsed) {
+  super.update(elapsed);
+  analyzer.getFrequencies(bars);    // bars[0] is the lowest band. Each value is 0 to 1.
+  float pulse = analyzer.getPeak(); // 0 to 1: scale a sprite with it for a beat pulse.
+}
+```
+
+- `getFrequencies(out)` fills frequency levels from 0 to 1 (mapped from -100 dB to -30 dB, the same on every
+  platform), smoothed over time. `setSmoothing(...)` changes how calm the bars are: 0.8 by default, 0 for raw.
+- `getWaveform(out)` fills the latest samples from -1 to 1, mixed to mono, for an oscilloscope line.
+- `getPeak()` is the loudest recent sample.
+
+The size (a power of two from 32 to 32768, 2048 by default) is how many recent samples each read looks at. Larger sizes
+give more, narrower bands but react a little later. Each band is about `sampleRate / size` hertz wide, so 47 Hz at
+48,000 Hz with a size of 1024. An analyzer never changes the audio, so its mix and enabled settings do nothing.
+
+Where you put the analyzer decides what it hears: on the music group for a music visualizer, on the master group for
+everything the player hears.
+
+## Changing effects while audio plays
+
+Every setting can change at any time, even every frame, and setters do not allocate. That makes effects easy to
+animate:
+
+```java
+FlixelLowPassEffect underwater = new FlixelLowPassEffect(20000f);
+Flixel.sound.getSfxGroup().addEffect(underwater);
+
+// Each frame, muffle more the deeper the player dives:
+underwater.setCutoff(FlixelMath.lerp(20000f, 600f, depth));
+```
+
+The only setting that does not follow instantly everywhere is the web reverb's room size (see [Reverb](#reverb)).
+
+## Sends: sharing one effect between groups
+
+A group can send a copy of its audio to another group as well, at a chosen amount. The audio still goes to its parent as
+usual; the target gets an extra copy, taken after the group's volume and effects. The usual use is a shared effect bus,
+so several groups go through one reverb instead of each needing its own:
+
+```java
+FlixelSoundGroup reverbBus = Flixel.sound.createGroup();
+FlixelReverbEffect room = new FlixelReverbEffect(0.8f);
+room.setMix(1f);                     // The bus carries only the reverb; the dry sound reaches the speakers directly.
+reverbBus.addEffect(room);
+
+voices.addSend(reverbBus, 0.4f);     // 40% of the voices also go through the bus.
+footsteps.addSend(reverbBus, 0.2f);
+
+voices.addSend(reverbBus, 0.6f);     // Calling it again only changes the amount, so it can be tweened.
+voices.removeSend(reverbBus);
+```
+
+`getSendCount()`, `getSendTarget(i)`, and `getSendAmount(...)` list a group's sends. Sends that would make a loop are
+refused, the same way `setParent(...)` refuses one, and destroying a group removes every send into it.
+
+## Recipes
+
+**Muffle the music while the pause menu is open.** Keep one filter on the music group and switch it on and off:
+
+```java
+private static final FlixelLowPassEffect PAUSE_MUFFLE = new FlixelLowPassEffect(600f);
+
+// Once, at startup:
+PAUSE_MUFFLE.setEnabled(false);
+Flixel.sound.getMusicGroup().addEffect(PAUSE_MUFFLE);
+
+// When the pause substate opens and closes:
+PAUSE_MUFFLE.setEnabled(true);
+PAUSE_MUFFLE.setEnabled(false);
+```
+
+**Duck the music under dialog.** Fade it down while a line plays, and back up when the line ends:
+
+```java
+FlixelSound music = Flixel.sound.getMusic();
+music.fadeOut(0.3f, 0.25f);
+FlixelSound line = Flixel.sound.play(Flixel.files.internal("voice/line01.ogg"), 1f, false, voices);
+line.onComplete.add(_ -> music.fadeIn(0.5f, 0.25f, 1f));
+```
+
+**A radio voice.** A band-pass for the thin sound, plus a little compression to flatten it:
+
+```java
+FlixelSoundGroup radio = Flixel.sound.createGroup(voices);
+radio.addEffect(new FlixelBandPassEffect(1800f, 1.5f));
+radio.addEffect(new FlixelCompressorEffect(-30f, 8f));
+```
+
+**A cave level.** One reverb bus for the level, with sends from the groups that are "in" the cave. Turn the sends to 0
+(or remove them) when the player walks outside:
+
+```java
+voices.addSend(caveBus, 0.5f);
+footsteps.addSend(caveBus, 0.7f);
+```
+
+**A beat pulse.** An analyzer on the music group, and a sprite scaled by its peak:
+
+```java
+float pulse = beatAnalyzer.getPeak();
+speaker.setScale(1f + pulse * 0.2f);
+```
 
 ## Preloading audio
 
@@ -224,29 +561,82 @@ See [Files and Assets](files-and-assets.md) for loading screens.
 
 ## File formats and platforms
 
-| Format | Supported |
-|--------|-----------|
-| `.ogg` | Yes. A good default for both music and effects.            |
-| `.mp3` | Yes.                                                       |
-| `.wav` | Yes. Uncompressed, so best for very short effects.         |
-| `.flac`| Yes. Lossless and large; usually more than a game needs.   |
+| Format  | Supported                                                  |
+|---------|------------------------------------------------------------|
+| `.ogg`  | Yes. A good default for both music and effects.            |
+| `.mp3`  | Yes.                                                       |
+| `.wav`  | Yes. Uncompressed, so best for very short effects.         |
+| `.flac` | Yes. Lossless and large; usually more than a game needs.   |
 
-| Platform | Audio engine     | Notes                                                                                       |
-|----------|------------------|---------------------------------------------------------------------------------------------|
-| Desktop  | miniaudio        |                                                                                             |
-| Web      | Web Audio API    | Browsers do not allow sound until the player interacts with the page. The framework starts audio on the first click, tap, or key press by itself. A title screen with "click to start" hides this nicely. |
-| Android  | miniaudio        | With `Flixel.autoPause = false`, audio keeps playing when the app goes to the background.   |
+| Platform | Audio engine                                   | Notes                                                                                     |
+|----------|------------------------------------------------|-------------------------------------------------------------------------------------------|
+| Desktop  | miniaudio, through Java's foreign function API | Native access must be enabled (`--enable-native-access=ALL-UNNAMED`), as for the renderer. |
+| Android  | miniaudio, through JNI                         | With `Flixel.autoPause = false`, audio keeps playing when the app goes to the background. |
+| Web      | Web Audio API                                  | Browsers do not allow sound until the player interacts with the page. The framework starts audio on the first click, tap, or key press by itself. A title screen with "click to start" hides this nicely. |
+
+Every feature in this guide works on all three. Desktop and Android share the same native code, so they sound the same;
+the web builds the same effects from Web Audio nodes, using the same filter formulas.
 
 Keep file names lowercase and use forward slashes: the web and Android are case-sensitive.
+
+## Performance
+
+- **Setters are free to call often.** Volume, pitch, pan, and every effect setting can change every frame without
+  allocating. On desktop and Android a new value reaches the audio thread at its next block, without locks.
+- **Effects cost per node, not per sound.** An effect on a group runs once for the whole group. Prefer group effects
+  and send buses over the same effect on many sounds.
+- **Reverb is the most expensive effect.** Share one through a send bus. On the web, avoid changing the room size
+  continuously; the other settings are cheap.
+- **Reading an analyzer copies data.** Read it once per frame into arrays you allocated once, not several times.
+- **Disable instead of removing.** `setEnabled(false)` keeps an effect in place and costs almost nothing; removing and
+  re-adding rebuilds the routing.
+- **Clean up one-shots.** Use `setAutoDestroy(true)` or `create(...)` and replay, as in
+  [Reusing sounds you play often](#reusing-sounds-you-play-often).
+
+## Reaching the platform's audio engine
+
+Most games never need this. When a game does need something the framework does not offer, such as its own native DSP,
+the platform backends expose what they are built on:
+
+| Platform         | What you can reach                                                                                                       |
+|------------------|--------------------------------------------------------------------------------------------------------------------------|
+| Desktop, Android | `FlixelMiniAudioFactory`: `getEngine()` (the `ma_engine` pointer) and `getBinding()` (every native call).                |
+|                  | `FlixelMiniAudioSound.getHandle()`, `FlixelMiniAudioGroup.getHandle()`, and `FlixelMiniAudioEffectPeer.getHandle()`: miniaudio node pointers. |
+| Web              | `FlixelWebAudioFactory`: `getContext()` (the `AudioContext`) and `getOutputGain()` (the last node before the speakers).   |
+|                  | `FlixelWebAudioGroup.getGainNode()`, and `FlixelWebAudioSound.getGainNode()` and `getPanNode()`.                          |
+|                  | `FlixelWebAudioEffectPeer`: `getInput()`, `getOutput()`, and `getProcessor()` for an effect's nodes.                     |
+
+Reach an effect's backend side through `effect.getPeer()`, and check its type first, since it differs per platform. Do
+this in platform code (your desktop, Android, or web launcher module), since core code cannot see the backend classes:
+
+```java
+if (Flixel.sound.getFactory() instanceof FlixelMiniAudioFactory miniaudio) {
+  long engine = miniaudio.getEngine();
+  // Call your own native code with the engine, through the foreign function API on desktop.
+}
+```
+
+The miniaudio handles are plain pointers to miniaudio nodes, so native code can attach its own nodes between them. On
+desktop the library is called through Java's foreign function API (`FlixelMiniAudioFfm`), and on Android through JNI
+(`FlixelMiniAudioJni`). Both implement `FlixelMiniAudioBinding`, so a launcher can pass its own binding to
+`FlixelMiniAudioFactory.create(...)`.
+
+Write custom audio processing in native code, not in Java. Audio runs on its own thread with a deadline every few
+milliseconds, and a garbage collection pause there is an audible click.
 
 ## Check your understanding
 
 1. Your level's music stops when the pause substate opens. Is a state switch to blame?
 2. Your menu music cuts out when moving from the title screen to the options screen. What is the fix?
 3. A machine gun fires ten shots per second for minutes at a time. How should its sound be played?
+4. You pause the voices group during a cutscene, then the window loses and regains focus. Do the voices come back?
+5. Five groups should sound like they are in the same cathedral. How many reverbs do you need?
+6. You add one low-pass filter to both the music group and a sound. What happens?
 
 (Answers: no, opening a substate is not a switch; check whether the parent paused it, or whether `onFocusLost` and
 auto-pause did; call `setPersist(true)` on the music; create the sound once and call `play()` on it for each shot, or
-mark each one-shot with `setAutoDestroy(true)`.)
+mark each one-shot with `setAutoDestroy(true)`; no, focus only pauses and resumes the master group, and the voices
+group stays paused until you resume it; one, on its own group, with a send from each of the five; the second
+`addEffect(...)` throws, because an effect belongs to one node at a time, so make a second filter.)
 
 **Next:** [Tweens and Timers](tweens-and-timers.md)

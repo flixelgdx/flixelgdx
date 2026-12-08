@@ -38,10 +38,10 @@ import org.teavm.jso.webaudio.GainNode;
  * The web audio backend, built on the browser's Web Audio API.
  *
  * <p>This is the web counterpart of the desktop miniaudio factory. It owns a single
- * {@code AudioContext} (the browser's mixing graph) and a master {@code GainNode} that every sound
- * routes through, so {@link #setMasterVolume(float)} scales the whole game at once. Each
- * {@link FlixelSound} it creates decodes its bytes through the context and plays through its own
- * chain of gain and pan nodes.
+ * {@code AudioContext} (the browser's mixing graph) and an output {@code GainNode} wired to the
+ * speakers, which groups and sounds without a parent connect into. Each {@link FlixelSound} it
+ * creates decodes its bytes through the context and plays through its own chain of gain and pan
+ * nodes into its group.
  *
  * <p>Browsers start an {@code AudioContext} in a suspended state and only allow it to produce sound
  * after the user has interacted with the page. To handle that transparently, the factory installs
@@ -54,43 +54,40 @@ public class FlixelWebAudioFactory implements FlixelSoundFactory {
   private final AudioContext context;
 
   @NotNull
-  private final GainNode masterGain;
+  private final GainNode outputGain;
 
-  private FlixelWebAudioFactory(@NotNull AudioContext context, @NotNull GainNode masterGain) {
+  private FlixelWebAudioFactory(@NotNull AudioContext context, @NotNull GainNode outputGain) {
     this.context = context;
-    this.masterGain = masterGain;
+    this.outputGain = outputGain;
   }
 
   /**
-   * Builds a factory with a fresh audio context and master gain wired to the speakers.
+   * Builds a factory with a fresh audio context and an output gain wired to the speakers.
    *
    * @return A ready-to-use web audio factory.
    */
   @NotNull
   public static FlixelWebAudioFactory create() {
     AudioContext context = createContext();
-    GainNode masterGain = context.createGain();
-    connect(masterGain, context.getDestination());
+    GainNode outputGain = context.createGain();
+    connect(outputGain, context.getDestination());
     installResumeOnGesture(context);
-    return new FlixelWebAudioFactory(context, masterGain);
+    return new FlixelWebAudioFactory(context, outputGain);
   }
 
   @Override
   @NotNull
   public FlixelSound createSound(@NotNull FlixelSoundBuffer buffer, @Nullable FlixelSoundGroup group) {
-    FlixelWebAudioGroup webGroup = group instanceof FlixelWebAudioGroup g ? g : null;
-    return new FlixelWebAudioSound(context, masterGain, buffer, webGroup);
+    if (group != null && group.isDestroyed()) {
+      throw new IllegalArgumentException("Cannot create a sound in a destroyed group.");
+    }
+    return new FlixelWebAudioSound(context, outputGain, buffer, group);
   }
 
   @Override
   @NotNull
-  public FlixelSoundGroup createGroup() {
-    return new FlixelWebAudioGroup(context, masterGain);
-  }
-
-  @Override
-  public void setMasterVolume(float volume) {
-    masterGain.getGain().setValue(volume);
+  public FlixelSoundGroup createGroup(@Nullable FlixelSoundGroup parent) {
+    return new FlixelWebAudioGroup(context, outputGain, parent);
   }
 
   @Override
@@ -100,6 +97,12 @@ public class FlixelWebAudioFactory implements FlixelSoundFactory {
 
   @JSBody(params = { "source", "target" }, script = "source.connect(target);")
   static native void connect(AudioNode source, AudioNode target);
+
+  @JSBody(params = { "source", "target", "output", "input" }, script = "source.connect(target, output, input);")
+  static native void connect(AudioNode source, AudioNode target, int output, int input);
+
+  @JSBody(params = "node", script = "try { node.disconnect(); } catch (e) {}")
+  static native void disconnect(AudioNode node);
 
   @JSBody(params = "context", script = """
       try {
@@ -134,7 +137,7 @@ public class FlixelWebAudioFactory implements FlixelSoundFactory {
     return context;
   }
 
-  public GainNode getMasterGain() {
-    return masterGain;
+  public GainNode getOutputGain() {
+    return outputGain;
   }
 }

@@ -21,32 +21,37 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx.backend.miniaudio;
+package org.flixelgdx.audio;
 
-/**
- * Loads the miniaudio native library for the current platform.
- *
- * <p>Each platform backend supplies its own implementation and registers it once via
- * {@link FlixelMiniAudio#setLoader}. The desktop backend extracts the bundled library
- * to a temp file and calls {@code System.load}; the Android backend calls
- * {@code System.loadLibrary} against the packaged .so.
- *
- * <p>Implementations must be idempotent. Calling {@link #load} more than once is
- * safe, though {@link FlixelMiniAudio} will only call it once.
- *
- * <p>Example usage:
- * <pre>{@code
- * FlixelMiniAudio.setLoader(() -> System.loadLibrary("flixel_miniaudio"));
- * FlixelDefaultSoundManager.defaultFactory = FlixelMiniAudioFactory.create();
- * }</pre>
- */
-@FunctionalInterface
-public interface FlixelMiniAudioLoader {
+import org.junit.jupiter.api.Test;
 
-  /**
-   * Loads the native library.
-   *
-   * @throws Exception if the library cannot be loaded; the audio backend falls back to silent.
-   */
-  void load() throws Exception;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class FlixelReverbEffectTest {
+
+  @Test
+  void aNewReverbHasTheDefaults() {
+    FlixelReverbEffect reverb = new FlixelReverbEffect(0.6f);
+    assertEquals(0.6f, reverb.getRoomSize());
+    assertEquals(FlixelReverbEffect.DEFAULT_DAMPING, reverb.getDamping());
+    assertEquals(1f, reverb.getWidth());
+    assertEquals(0.35f, reverb.getMix());
+  }
+
+  @Test
+  void everySettingIsClampedToZeroAndOne() {
+    FlixelReverbEffect reverb = new FlixelReverbEffect(2f, -1f);
+    assertEquals(1f, reverb.getRoomSize());
+    assertEquals(0f, reverb.getDamping());
+    reverb.setRoomSize(-3f).setDamping(4f).setWidth(9f);
+    assertEquals(0f, reverb.getRoomSize());
+    assertEquals(1f, reverb.getDamping());
+    assertEquals(1f, reverb.getWidth());
+    reverb.setWidth(-1f);
+    assertEquals(0f, reverb.getWidth());
+    reverb.setRoomSize(0.3f).setDamping(0.7f).setWidth(0.5f);
+    assertEquals(0.3f, reverb.getRoomSize());
+    assertEquals(0.7f, reverb.getDamping());
+    assertEquals(0.5f, reverb.getWidth());
+  }
 }

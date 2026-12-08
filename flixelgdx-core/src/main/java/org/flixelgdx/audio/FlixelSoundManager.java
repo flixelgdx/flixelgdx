@@ -32,11 +32,14 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Central manager for all audio. {@link FlixelSound} instances, master volume,
- * sound groups (SFX and music), and focus-based pause/resume.
+ * sound groups (master, music, and SFX), and focus-based pause/resume.
  *
- * <p>Access via {@link Flixel#sound}. Supports
- * separate groups for sound effects and music, global master volume, and
- * automatic pause when the game loses focus (and resume when it regains focus).
+ * <p>Access via {@link Flixel#sound}. Every sound plays through a tree of {@link FlixelSoundGroup}s.
+ * The {@link #getMasterGroup() master} group is the root, and the manager creates a
+ * {@link #getMusicGroup() music} group and an {@link #getSfxGroup() SFX} group under it. Sounds go
+ * into the SFX group and music into the music group unless you choose otherwise, and
+ * {@link #createGroup(FlixelSoundGroup)} adds your own groups to the tree. Audio pauses
+ * automatically when the game loses focus (and resumes when it regains focus).
  *
  * <p>Until {@link Flixel#start} runs, {@code Flixel.sound} holds {@link FlixelNoopSoundManager}, which
  * plays nothing but still hands out silent {@link FlixelSound} objects, so audio calls made early never crash.
@@ -67,7 +70,11 @@ public interface FlixelSoundManager extends FlixelManager {
   }
 
   /**
-   * Stops session audio and rebuilds SFX and music groups on the existing engine.
+   * Stops session audio and rebuilds the SFX and music groups on the existing engine.
+   *
+   * <p>Every sound is destroyed, and so are the SFX and music groups along with every group below
+   * them; fresh ones take their place under the master group. Groups you created directly under
+   * the master group survive. The master group is resumed and keeps its volume.
    *
    * <p>Use this instead of {@link #destroy()} so the native backend is not torn down and re-created
    * in one frame (which can break PulseAudio and similar backends) unless you know for sure you don't want to
@@ -182,7 +189,7 @@ public interface FlixelSoundManager extends FlixelManager {
   FlixelSound play(@NotNull FlixelFile file, float volume, boolean looping, @Nullable FlixelSoundGroup group);
 
   /**
-   * Sets and plays the current music (SFX group), looping. Stops any previous music.
+   * Sets and plays the current music (music group), looping. Stops any previous music.
    *
    * <pre>{@code
    * Flixel.sound.playMusic(Flixel.files.internal("music/theme.ogg"));
@@ -220,17 +227,46 @@ public interface FlixelSoundManager extends FlixelManager {
   FlixelSound playMusic(@NotNull FlixelFile file, float volume, boolean looping);
 
   /**
-   * Pauses all currently playing sounds. Used when the game loses focus or
-   * is minimized. Only sounds that were playing are paused; they can be
-   * resumed with {@link #resume()}.
+   * Pauses all audio by pausing the {@link #getMasterGroup() master group}. Used when the game
+   * loses focus or is minimized; {@link #resume()} brings it back.
    */
   void pause();
 
   /**
-   * Resumes all sounds that were paused by {@link #pause()}. Called when the
-   * game regains focus.
+   * Resumes the {@link #getMasterGroup() master group} after {@link #pause()}. Called when the
+   * game regains focus. Groups you paused yourself stay paused.
    */
   void resume();
+
+  /**
+   * Creates a group under the {@link #getMasterGroup() master group}.
+   *
+   * <pre>{@code
+   * FlixelSoundGroup ambience = Flixel.sound.createGroup();
+   * ambience.setVolume(0.4f);
+   * Flixel.sound.play(Flixel.files.internal("sounds/wind.ogg"), 1f, true, ambience);
+   * }</pre>
+   *
+   * @return The new group.
+   */
+  @NotNull
+  default FlixelSoundGroup createGroup() {
+    return createGroup(null);
+  }
+
+  /**
+   * Creates a group under {@code parent}, so the parent's volume and pause apply to it as well.
+   *
+   * <pre>{@code
+   * FlixelSoundGroup footsteps = Flixel.sound.createGroup(Flixel.sound.getSfxGroup());
+   * }</pre>
+   *
+   * @param parent The group the new one plays through, or {@code null} for the master group.
+   * @return The new group.
+   * @throws IllegalArgumentException If {@code parent} was destroyed.
+   */
+  @NotNull
+  FlixelSoundGroup createGroup(@Nullable FlixelSoundGroup parent);
 
   /**
    * Returns the music that is playing, which {@link #playMusic(FlixelFile, float, boolean)} sets.
@@ -249,8 +285,26 @@ public interface FlixelSoundManager extends FlixelManager {
   FlixelSoundFactory getFactory();
 
   /**
-   * Returns the SFX group. Use for playing sounds or custom sounds
-   * that should be categorized as SFX.
+   * Returns the master group: the root of the group tree, whose volume and pause reach every sound
+   * that plays through a group.
+   *
+   * @return The master group.
+   */
+  @NotNull
+  FlixelSoundGroup getMasterGroup();
+
+  /**
+   * Returns the music group, which {@link #playMusic(FlixelFile, float, boolean)} plays into. It
+   * sits under the master group.
+   *
+   * @return The music group.
+   */
+  @NotNull
+  FlixelSoundGroup getMusicGroup();
+
+  /**
+   * Returns the SFX group, which sounds play into when no group is given. It sits under the master
+   * group.
    *
    * @return The SFX group.
    */
@@ -258,14 +312,14 @@ public interface FlixelSoundManager extends FlixelManager {
   FlixelSoundGroup getSfxGroup();
 
   /**
-   * Returns the current master volume.
+   * Returns the master group's volume.
    *
-   * @return Master volume in [0, 1].
+   * @return Master volume.
    */
   float getMasterVolume();
 
   /**
-   * Sets the global master volume applied to all sounds.
+   * Sets the master group's volume, which applies to all sounds.
    *
    * @param volume New master volume (values outside [0, 1] are clamped).
    * @return The clamped master volume.

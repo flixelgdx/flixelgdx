@@ -23,8 +23,10 @@
  */
 package org.flixelgdx.backend.html5.audio;
 
+import org.flixelgdx.audio.FlixelAudioEffect;
 import org.flixelgdx.audio.FlixelSound;
 import org.flixelgdx.audio.FlixelSoundBuffer;
+import org.flixelgdx.audio.FlixelSoundGroup;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.teavm.jso.JSBody;
@@ -35,6 +37,7 @@ import org.teavm.jso.typedarrays.Int8Array;
 import org.teavm.jso.webaudio.AudioBuffer;
 import org.teavm.jso.webaudio.AudioBufferSourceNode;
 import org.teavm.jso.webaudio.AudioContext;
+import org.teavm.jso.webaudio.AudioNode;
 import org.teavm.jso.webaudio.GainNode;
 import org.teavm.jso.webaudio.StereoPannerNode;
 
@@ -50,11 +53,8 @@ import org.teavm.jso.webaudio.StereoPannerNode;
  * saved position.
  *
  * <p>Volume and pan are steady controls, so they live on persistent gain and stereo-pan nodes that
- * every source connects through: {@code source -> pan -> gain -> master}. Pitch maps to the
+ * every source connects through: {@code source -> pan -> gain -> effects -> group}. Pitch maps to the
  * source's {@code playbackRate}.
- *
- * <p>The reverb, echo, and low-pass effects are not implemented on the web backend and return the
- * framework's shared no-op effects, so effect calls are silently ignored rather than failing.
  */
 public class FlixelWebAudioSound extends FlixelSound {
 
@@ -70,7 +70,9 @@ public class FlixelWebAudioSound extends FlixelSound {
   @NotNull
   private final StereoPannerNode panNode;
 
-  private final FlixelWebAudioGroup group;
+  /** Where the sound connects when it is in no group. */
+  @NotNull
+  private final AudioNode output;
 
   private AudioBuffer decodedBuffer;
   private AudioBufferSourceNode source;
@@ -88,23 +90,20 @@ public class FlixelWebAudioSound extends FlixelSound {
    * Creates a sound and begins decoding its bytes in the background.
    *
    * @param context The shared audio context.
-   * @param master The master gain node all sounds route into.
+   * @param output The node a sound in no group connects into.
    * @param buffer The encoded audio bytes and their source path.
-   * @param group The group this sound belongs to, or {@code null} for none.
+   * @param group The group this sound plays through, or {@code null} for none.
    */
-  public FlixelWebAudioSound(@NotNull AudioContext context, @NotNull GainNode master,
-      @NotNull FlixelSoundBuffer buffer, FlixelWebAudioGroup group) {
+  public FlixelWebAudioSound(@NotNull AudioContext context, @NotNull AudioNode output,
+      @NotNull FlixelSoundBuffer buffer, FlixelSoundGroup group) {
+    super(group);
     this.context = context;
-    this.group = group;
+    this.output = output;
     this.gainNode = context.createGain();
     this.panNode = context.createStereoPanner();
 
     FlixelWebAudioFactory.connect(panNode, gainNode);
-    FlixelWebAudioFactory.connect(gainNode, group != null ? group.getGainNode() : master);
-
-    if (group != null) {
-      group.add(this);
-    }
+    FlixelWebAudioFactory.connect(gainNode, FlixelWebAudioGroup.inputOf(group, output));
 
     decode(context, toArrayBuffer(buffer.data()), decoded -> {
       decodedBuffer = decoded;
@@ -120,6 +119,12 @@ public class FlixelWebAudioSound extends FlixelSound {
   @NotNull
   @Override
   public FlixelSound resume() {
+    FlixelSoundGroup group = getGroup();
+    if (group != null && group.isPausedInTree()) {
+      // A paused group holds the sound back; resumeForGroup() starts it once the group resumes.
+      suspendedByGroup = true;
+      return this;
+    }
     if (decodedBuffer == null) {
       pendingPlay = true;
       return this;
@@ -131,6 +136,8 @@ public class FlixelWebAudioSound extends FlixelSound {
   @NotNull
   @Override
   public FlixelSound pause() {
+    // Pausing on purpose cancels a group's hold, so the sound stays paused when the group resumes.
+    suspendedByGroup = false;
     if (playing) {
       cursorOffsetSeconds = currentCursor();
       stopSource();
@@ -242,11 +249,31 @@ public class FlixelWebAudioSound extends FlixelSound {
   }
 
   @Override
+  protected void onGroupChanged() {
+    FlixelSoundGroup group = getGroup();
+    FlixelWebAudioEffects.route(gainNode, this, FlixelWebAudioGroup.inputOf(group, output));
+    if (group != null && group.isPausedInTree()) {
+      suspendForGroup();
+    } else {
+      resumeForGroup();
+    }
+  }
+
+  @Nullable
+  @Override
+  protected FlixelAudioEffect.Peer createEffectPeer(@NotNull FlixelAudioEffect effect) {
+    return FlixelWebAudioEffects.createPeer(context, effect);
+  }
+
+  @Override
+  protected void onEffectsChanged() {
+    FlixelWebAudioEffects.route(gainNode, this, FlixelWebAudioGroup.inputOf(getGroup(), output));
+  }
+
+  @Override
   protected void disposeAudio() {
     stopSource();
-    if (group != null) {
-      group.remove(this);
-    }
+    FlixelWebAudioFactory.disconnect(gainNode);
   }
 
   /** Suspends this sound because its group was paused, remembering that the group did it. */
@@ -346,11 +373,6 @@ public class FlixelWebAudioSound extends FlixelSound {
 
   public StereoPannerNode getPanNode() {
     return panNode;
-  }
-
-  @Nullable
-  public FlixelWebAudioGroup getGroup() {
-    return group;
   }
 
   /** Receives the decoded audio buffer once the browser finishes decoding. */

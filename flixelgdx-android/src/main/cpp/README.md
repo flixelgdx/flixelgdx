@@ -4,7 +4,7 @@ The Android backend loads two native libraries of its own, plus the WebGPU libra
 
 | Library                  | Built from                                               | Loaded by                                          |
 |--------------------------|----------------------------------------------------------|----------------------------------------------------|
-| `libflixel_miniaudio.so` | `flixelgdx-miniaudio/src/main/native/flixel_miniaudio.c` | `FlixelAndroidLauncher`, through `FlixelMiniAudio` |
+| `libflixel_miniaudio.so` | `flixelgdx-miniaudio/src/main/native` (the C API and its JNI shim) | `FlixelAndroidLauncher`, through `FlixelMiniAudioJni` |
 | `libflixel_basisu.so`    | `flixel_basisu.cpp` and the Basis Universal transcoder   | `FlixelAndroidBasisTranscoder`, at launch          |
 | `libwebgpu_dawn.so`      | Dawn, inside the `jwebgpu-jni` AAR                       | `JWebGpuJni.install()` in `FlixelAndroidLauncher`  |
 | `libjwebgpu_jni.so`      | The JNI glue, inside the `jwebgpu-jni` AAR               | `JWebGpuJni.install()` in `FlixelAndroidLauncher`  |

@@ -30,7 +30,7 @@ import org.flixelgdx.audio.FlixelDefaultSoundManager;
 import org.flixelgdx.backend.FlixelGameRunner;
 import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.flixelgdx.backend.desktop.asset.FlixelDesktopAssetManager;
-import org.flixelgdx.backend.desktop.audio.FlixelDesktopMiniAudioLoader;
+import org.flixelgdx.backend.desktop.audio.FlixelMiniAudioFfm;
 import org.flixelgdx.backend.desktop.file.FlixelDesktopFiles;
 import org.flixelgdx.backend.desktop.graphics.FlixelStbImage;
 import org.flixelgdx.backend.desktop.input.FlixelDesktopInputDevice;
@@ -44,7 +44,6 @@ import org.flixelgdx.backend.desktop.save.FlixelDesktopSaveHandler;
 import org.flixelgdx.backend.desktop.text.FlixelStbFontRasterizer;
 import org.flixelgdx.backend.gpu.FlixelGpuGraphics;
 import org.flixelgdx.backend.jvm.FlixelJvmDebugger;
-import org.flixelgdx.backend.miniaudio.FlixelMiniAudio;
 import org.flixelgdx.backend.miniaudio.FlixelMiniAudioFactory;
 import org.flixelgdx.logging.FlixelLogger;
 import org.flixelgdx.save.FlixelSave;
@@ -239,8 +238,7 @@ public final class FlixelDesktopLauncher {
     Flixel.input = input;
     Flixel.graphics = graphics;
     FlixelSave.defaultHandler = new FlixelDesktopSaveHandler();
-    FlixelMiniAudio.setLoader(new FlixelDesktopMiniAudioLoader());
-    FlixelDefaultSoundManager.defaultFactory = FlixelMiniAudioFactory.create();
+    FlixelDefaultSoundManager.defaultFactory = FlixelMiniAudioFactory.create(new FlixelMiniAudioFfm());
     FlixelGameRunner runner = new FlixelDesktopRunner(window, input, graphics, gamepads,
         iconManager, host, width, height, icons);
 

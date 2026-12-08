@@ -1,8 +1,8 @@
 # Bundled desktop natives
 
-This folder holds the compiled miniaudio JNI libraries that the desktop audio backend loads at
+This folder holds the compiled miniaudio libraries that the desktop audio backend loads at
 runtime. Libraries live in per-platform subdirectories so the JAR can carry all targets at once.
-`FlixelDesktopMiniAudioLoader` detects the OS and CPU architecture at startup, extracts the
+`FlixelMiniAudioFfm` detects the OS and CPU architecture at startup, extracts the
 matching binary to a temp path, and loads it - packaged games need no extra setup.
 
 | Subdirectory       | File                        | Platform              |
@@ -13,10 +13,11 @@ matching binary to a temp path, and loads it - packaged games need no extra setu
 | `windows-arm64/`   | `flixel_miniaudio.dll`      | Windows (AArch64)     |
 | `macos/`           | `libflixel_miniaudio.dylib` | macOS (universal)     |
 
-Rebuild with the `Build miniaudio natives` GitHub Actions workflow
-(`.github/workflows/build_miniaudio_natives.yml`), or locally with
-`./scripts/build_miniaudio_natives.sh` from the repository root, whenever
-`flixelgdx-miniaudio/src/main/native/flixel_miniaudio.c` changes.
+Whenever `flixelgdx-miniaudio/src/main/native` or a native build script changes on any branch, the
+`Build miniaudio natives` GitHub Actions workflow (`.github/workflows/build_miniaudio_natives.yml`) rebuilds the
+library for every desktop target and Android ABI. Download its artifacts and commit them to the same branch. You can
+also start the workflow by hand, or build for your own machine with `./scripts/build_miniaudio_natives.sh` from the
+repository root.
 
 Dependency versions and SHA-256 hashes are pinned in
 `flixelgdx-miniaudio/src/main/native/deps.cmake`, which is the single source of truth for

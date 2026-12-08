@@ -54,7 +54,7 @@ public class FlixelDefaultSoundManager implements FlixelSoundManager {
    *
    * <p>Example (in a platform launcher, before {@link Flixel#start}):
    * <pre>{@code
-   * FlixelDefaultSoundManager.defaultFactory = FlixelMiniAudioFactory.create();
+   * FlixelDefaultSoundManager.defaultFactory = FlixelMiniAudioFactory.create(new FlixelMiniAudioFfm());
    * }</pre>
    */
   public static FlixelSoundFactory defaultFactory = FlixelNoopSoundFactory.INSTANCE;
@@ -66,9 +66,9 @@ public class FlixelDefaultSoundManager implements FlixelSoundManager {
   private final FlixelSoundFactory factory;
   private final FlixelArray<FlixelSound> activeSounds = new FlixelArray<>(false, 8);
 
+  private final FlixelSoundGroup masterGroup;
+  private FlixelSoundGroup musicGroup;
   private FlixelSoundGroup sfxGroup;
-
-  private float masterVolume = 1f;
 
   /**
    * Constructs a new audio manager using the given backend factory.
@@ -77,7 +77,9 @@ public class FlixelDefaultSoundManager implements FlixelSoundManager {
    */
   public FlixelDefaultSoundManager(@NotNull FlixelSoundFactory factory) {
     this.factory = factory;
-    sfxGroup = factory.createGroup();
+    masterGroup = factory.createGroup(null);
+    musicGroup = factory.createGroup(masterGroup);
+    sfxGroup = factory.createGroup(masterGroup);
     FlixelSoundSourceLoader loader = new FlixelSoundSourceLoader();
     for (String ext : AUDIO_EXTENSIONS) {
       Flixel.assets.registerLoader(ext, loader);
@@ -97,11 +99,11 @@ public class FlixelDefaultSoundManager implements FlixelSoundManager {
       }
     }
     activeSounds.clear();
-    if (sfxGroup != null) {
-      sfxGroup.destroy();
-    }
-    sfxGroup = factory.createGroup();
-    factory.setMasterVolume(masterVolume);
+    musicGroup.destroy();
+    sfxGroup.destroy();
+    musicGroup = factory.createGroup(masterGroup);
+    sfxGroup = factory.createGroup(masterGroup);
+    masterGroup.resume();
   }
 
   @Override
@@ -145,8 +147,14 @@ public class FlixelDefaultSoundManager implements FlixelSoundManager {
       music.destroy();
       music = null;
     }
-    music = createAndPlay(file, volume, looping, sfxGroup);
+    music = createAndPlay(file, volume, looping, musicGroup);
     return music;
+  }
+
+  @Override
+  @NotNull
+  public FlixelSoundGroup createGroup(@Nullable FlixelSoundGroup parent) {
+    return factory.createGroup(parent != null ? parent : masterGroup);
   }
 
   /**
@@ -253,18 +261,12 @@ public class FlixelDefaultSoundManager implements FlixelSoundManager {
 
   @Override
   public void pause() {
-    sfxGroup.pause();
-    if (music != null) {
-      music.pause();
-    }
+    masterGroup.pause();
   }
 
   @Override
   public void resume() {
-    sfxGroup.resume();
-    if (music != null) {
-      music.resume();
-    }
+    masterGroup.resume();
   }
 
   /** Pauses every sound through {@link #pause()} when the window loses focus and {@link Flixel#autoPause} is on. */
@@ -326,7 +328,7 @@ public class FlixelDefaultSoundManager implements FlixelSoundManager {
       }
     }
     activeSounds.clear();
-    sfxGroup.destroy();
+    masterGroup.destroy();
     factory.destroyEngine();
   }
 
@@ -344,20 +346,31 @@ public class FlixelDefaultSoundManager implements FlixelSoundManager {
 
   @Override
   @NotNull
+  public FlixelSoundGroup getMasterGroup() {
+    return masterGroup;
+  }
+
+  @Override
+  @NotNull
+  public FlixelSoundGroup getMusicGroup() {
+    return musicGroup;
+  }
+
+  @Override
+  @NotNull
   public FlixelSoundGroup getSfxGroup() {
     return sfxGroup;
   }
 
   @Override
   public float getMasterVolume() {
-    return masterVolume;
+    return masterGroup.getVolume();
   }
 
   @Override
   public float setMasterVolume(float volume) {
     float clamped = Math.max(0f, Math.min(1f, volume));
-    factory.setMasterVolume(clamped);
-    masterVolume = clamped;
+    masterGroup.setVolume(clamped);
     return clamped;
   }
 }

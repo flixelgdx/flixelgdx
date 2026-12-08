@@ -41,17 +41,14 @@ public enum FlixelNoopSoundFactory implements FlixelSoundFactory {
   @NotNull
   @Override
   public FlixelSound createSound(@NotNull FlixelSoundBuffer buffer, @Nullable FlixelSoundGroup group) {
-    return new NoopSound();
+    return new NoopSound(group);
   }
 
   @NotNull
   @Override
-  public FlixelSoundGroup createGroup() {
-    return new NoopGroup();
+  public FlixelSoundGroup createGroup(@Nullable FlixelSoundGroup parent) {
+    return new NoopGroup(parent);
   }
-
-  @Override
-  public void setMasterVolume(float volume) {}
 
   @Override
   public void destroyEngine() {}
@@ -66,6 +63,12 @@ public enum FlixelNoopSoundFactory implements FlixelSoundFactory {
 
     private boolean looping;
     private boolean playing;
+
+    NoopSound() {}
+
+    NoopSound(@Nullable FlixelSoundGroup group) {
+      super(group);
+    }
 
     @NotNull
     @Override
@@ -158,33 +161,35 @@ public enum FlixelNoopSoundFactory implements FlixelSoundFactory {
     protected void disposeAudio() {}
   }
 
-  /** A group that tracks nothing. */
-  static final class NoopGroup implements FlixelSoundGroup {
+  /** A group with no bus behind it; it keeps the tree and its volume, and nothing is heard. */
+  static final class NoopGroup extends FlixelSoundGroup {
 
-    @Override
-    public void pause() {}
+    private float volume = 1f;
 
-    @Override
-    public void resume() {}
-
-    @Override
-    public void stop() {}
-
-    @Override
-    public float getVolume() {
-      return 1f;
+    NoopGroup(@Nullable FlixelSoundGroup parent) {
+      super(parent);
     }
 
     @Override
-    public void setVolume(float volume) {}
+    public float getVolume() {
+      return volume;
+    }
 
     @Override
-    public void add(@NotNull FlixelSound sound) {}
+    public void setVolume(float volume) {
+      this.volume = volume;
+    }
 
     @Override
-    public void remove(@NotNull FlixelSound sound) {}
+    protected void onPause() {}
 
     @Override
-    public void destroy() {}
+    protected void onResume() {}
+
+    @Override
+    protected void onParentChanged(@Nullable FlixelSoundGroup oldParent) {}
+
+    @Override
+    protected void disposeGroup() {}
   }
 }
