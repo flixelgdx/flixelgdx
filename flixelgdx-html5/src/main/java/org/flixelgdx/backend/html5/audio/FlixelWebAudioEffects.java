@@ -31,6 +31,7 @@ import org.flixelgdx.audio.FlixelDelayEffect;
 import org.flixelgdx.audio.FlixelEqEffect;
 import org.flixelgdx.audio.FlixelHighPassEffect;
 import org.flixelgdx.audio.FlixelLowPassEffect;
+import org.flixelgdx.audio.FlixelReverbEffect;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.teavm.jso.webaudio.AnalyserNode;
@@ -56,6 +57,9 @@ final class FlixelWebAudioEffects {
       AnalyserNode node = context.createAnalyser();
       node.setFftSize(analyzer.getSize());
       return new FlixelWebAudioAnalyzerPeer(context, analyzer, node);
+    }
+    if (effect instanceof FlixelReverbEffect reverb) {
+      return new FlixelWebAudioReverbPeer(context, reverb, context.createConvolver());
     }
     AudioNode processor = switch (effect) {
       case FlixelLowPassEffect _, FlixelHighPassEffect _, FlixelBandPassEffect _, FlixelEqEffect _ ->
