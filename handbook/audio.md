@@ -235,6 +235,26 @@ sound.setGroup(footsteps);     // Move a single sound.
 `setParent(...)` refuses to make a loop (a group under itself, or under one of its own children). A group's children
 are listed by `getChildCount()` and `getChild(i)`, and its sounds by `getSoundCount()` and `getSound(i)`.
 
+### Sends: sharing one effect between groups
+
+A group can send a copy of its audio to another group as well, at a chosen amount. The audio still goes to its parent
+as usual; the target gets an extra copy, taken after the group's volume and effects. The usual use is a shared effect
+bus, so several groups go through one reverb instead of each needing its own:
+
+```java
+FlixelSoundGroup reverbBus = Flixel.sound.createGroup();
+reverbBus.addEffect(new FlixelDelayEffect(0.3f, 0.6f));
+
+voices.addSend(reverbBus, 0.4f);     // 40% of the voices also go through the bus.
+footsteps.addSend(reverbBus, 0.2f);
+
+voices.addSend(reverbBus, 0.6f);     // Calling it again only changes the amount, so it can be tweened.
+voices.removeSend(reverbBus);
+```
+
+`getSendCount()`, `getSendTarget(i)`, and `getSendAmount(...)` list a group's sends. Sends that would make a loop are
+refused, the same way `setParent(...)` refuses one, and destroying a group removes every send into it.
+
 Destroying a group destroys every group and sound below it, like unplugging a bus takes everything plugged into it
 along. `Flixel.sound.resetSession()` destroys and rebuilds the music and sfx groups (and so every group you made under
 them), but keeps groups you made directly under the master.

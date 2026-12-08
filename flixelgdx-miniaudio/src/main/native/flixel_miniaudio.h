@@ -57,6 +57,13 @@ FMA_API void    fma_engine_set_volume(int64_t engine, float volume);
 
 /* Nodes. Routes node's output into target's input, or into the output device when target is 0. */
 FMA_API int32_t fma_node_attach(int64_t engine, int64_t node, int64_t target);
+/* The same for one output bus of a node with several, such as a splitter. */
+FMA_API int32_t fma_node_attach_bus(int64_t engine, int64_t node, int32_t outputBus, int64_t target);
+FMA_API void    fma_node_set_output_volume(int64_t node, int32_t outputBus, float volume);
+
+/* Splitters copy their one input to every output bus. Used for sends. outputs is 1 to 254. */
+FMA_API int64_t fma_splitter_init(int64_t engine, int32_t outputs);
+FMA_API void    fma_splitter_uninit(int64_t splitter);
 
 /*
  * Effects. An effect is a miniaudio node that sits between a sound or group and where it plays

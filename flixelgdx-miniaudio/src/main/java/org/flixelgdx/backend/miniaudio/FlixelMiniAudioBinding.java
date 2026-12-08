@@ -91,6 +91,42 @@ public interface FlixelMiniAudioBinding {
   boolean nodeAttach(long engine, long node, long target);
 
   /**
+   * Routes one output bus of a node with several outputs, such as a splitter.
+   *
+   * @param engine The engine handle.
+   * @param node The node whose output moves.
+   * @param outputBus Which of the node's outputs, starting at 0.
+   * @param target The node to route into, or {@code 0} for the output device.
+   * @return {@code true} on success.
+   */
+  boolean nodeAttachBus(long engine, long node, int outputBus, long target);
+
+  /**
+   * Sets the volume of one output bus of a node.
+   *
+   * @param node The node.
+   * @param outputBus Which of the node's outputs, starting at 0.
+   * @param volume The volume, where {@code 1} is unchanged.
+   */
+  void nodeSetOutputVolume(long node, int outputBus, float volume);
+
+  /**
+   * Creates a splitter, which copies its one input to every output. Sends use one.
+   *
+   * @param engine The engine handle.
+   * @param outputs How many outputs, from 1 to 254.
+   * @return The splitter handle, or {@code 0} on failure.
+   */
+  long splitterInit(long engine, int outputs);
+
+  /**
+   * Frees a splitter, detaching it from everything.
+   *
+   * @param splitter The splitter handle.
+   */
+  void splitterUninit(long splitter);
+
+  /**
    * Creates an effect node. Route audio through it with {@link #nodeAttach(long, long, long)}.
    *
    * @param engine The engine handle.

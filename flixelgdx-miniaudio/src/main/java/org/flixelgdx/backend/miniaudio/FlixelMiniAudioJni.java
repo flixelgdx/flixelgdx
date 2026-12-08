@@ -67,6 +67,26 @@ public class FlixelMiniAudioJni implements FlixelMiniAudioBinding {
   }
 
   @Override
+  public boolean nodeAttachBus(long engine, long node, int outputBus, long target) {
+    return nNodeAttachBus(engine, node, outputBus, target);
+  }
+
+  @Override
+  public void nodeSetOutputVolume(long node, int outputBus, float volume) {
+    nNodeSetOutputVolume(node, outputBus, volume);
+  }
+
+  @Override
+  public long splitterInit(long engine, int outputs) {
+    return nSplitterInit(engine, outputs);
+  }
+
+  @Override
+  public void splitterUninit(long splitter) {
+    nSplitterUninit(splitter);
+  }
+
+  @Override
   public long effectInit(long engine, int type, float maxSeconds) {
     return nEffectInit(engine, type, maxSeconds);
   }
@@ -198,6 +218,14 @@ public class FlixelMiniAudioJni implements FlixelMiniAudioBinding {
   private static native void nEngineSetVolume(long engine, float volume);
 
   private static native boolean nNodeAttach(long engine, long node, long target);
+
+  private static native boolean nNodeAttachBus(long engine, long node, int outputBus, long target);
+
+  private static native void nNodeSetOutputVolume(long node, int outputBus, float volume);
+
+  private static native long nSplitterInit(long engine, int outputs);
+
+  private static native void nSplitterUninit(long splitter);
 
   private static native long nEffectInit(long engine, int type, float maxSeconds);
 

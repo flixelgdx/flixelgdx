@@ -96,15 +96,52 @@ FMA_API void fma_engine_set_volume(int64_t engineHandle, float volume) {
 }
 
 FMA_API int32_t fma_node_attach(int64_t engineHandle, int64_t nodeHandle, int64_t targetHandle) {
+  return fma_node_attach_bus(engineHandle, nodeHandle, 0, targetHandle);
+}
+
+FMA_API int32_t fma_node_attach_bus(int64_t engineHandle, int64_t nodeHandle, int32_t outputBus, int64_t targetHandle) {
   ma_engine* engine = FMA_ENGINE(engineHandle);
   ma_node* node = FMA_NODE(nodeHandle);
-  if (engine == NULL || node == NULL) {
+  if (engine == NULL || node == NULL || outputBus < 0) {
     return 0;
   }
   ma_node* target = targetHandle != 0 ? FMA_NODE(targetHandle) : ma_engine_get_endpoint(engine);
   // Attaching replaces whatever the output was attached to before, and miniaudio makes it safe to
   // do while the audio thread is mixing.
-  return ma_node_attach_output_bus(node, 0, target, 0) == MA_SUCCESS ? 1 : 0;
+  return ma_node_attach_output_bus(node, (ma_uint32) outputBus, target, 0) == MA_SUCCESS ? 1 : 0;
+}
+
+FMA_API void fma_node_set_output_volume(int64_t nodeHandle, int32_t outputBus, float volume) {
+  ma_node* node = FMA_NODE(nodeHandle);
+  if (node != NULL && outputBus >= 0) {
+    ma_node_set_output_bus_volume(node, (ma_uint32) outputBus, volume);
+  }
+}
+
+FMA_API int64_t fma_splitter_init(int64_t engineHandle, int32_t outputs) {
+  ma_engine* engine = FMA_ENGINE(engineHandle);
+  if (engine == NULL || outputs < 1 || outputs > MA_MAX_NODE_BUS_COUNT) {
+    return 0;
+  }
+  ma_splitter_node* splitter = (ma_splitter_node*) malloc(sizeof(ma_splitter_node));
+  if (splitter == NULL) {
+    return 0;
+  }
+  ma_splitter_node_config config = ma_splitter_node_config_init(ma_engine_get_channels(engine));
+  config.outputBusCount = (ma_uint32) outputs;
+  if (ma_splitter_node_init(ma_engine_get_node_graph(engine), &config, NULL, splitter) != MA_SUCCESS) {
+    free(splitter);
+    return 0;
+  }
+  return FMA_HANDLE(splitter);
+}
+
+FMA_API void fma_splitter_uninit(int64_t splitterHandle) {
+  ma_splitter_node* splitter = (ma_splitter_node*) (intptr_t) splitterHandle;
+  if (splitter != NULL) {
+    ma_splitter_node_uninit(splitter, NULL);
+    free(splitter);
+  }
 }
 
 // Effects.
