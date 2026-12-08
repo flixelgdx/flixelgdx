@@ -243,7 +243,7 @@ bus, so several groups go through one reverb instead of each needing its own:
 
 ```java
 FlixelSoundGroup reverbBus = Flixel.sound.createGroup();
-reverbBus.addEffect(new FlixelDelayEffect(0.3f, 0.6f));
+reverbBus.addEffect(new FlixelReverbEffect(0.8f));
 
 voices.addSend(reverbBus, 0.4f);     // 40% of the voices also go through the bus.
 footsteps.addSend(reverbBus, 0.2f);
@@ -282,6 +282,7 @@ Flixel.sound.getMusicGroup().removeEffect(muffle);           // Back to normal.
 | `FlixelBandPassEffect` | Keeps a band around a frequency. Walkie-talkie, old telephone.       | frequency, Q                   |
 | `FlixelEqEffect`       | One equalizer band: `NOTCH`, `PEAKING`, `LOW_SHELF`, or `HIGH_SHELF`. | type, frequency, gain (dB), Q  |
 | `FlixelDelayEffect`    | Echoes that repeat and fade. Canyons, caves, big halls.              | delay (s), feedback            |
+| `FlixelReverbEffect`   | The ring of a room: small rooms to huge stone halls.                 | room size, damping, width      |
 | `FlixelAudioAnalyzer`  | Changes nothing; reads the audio for visualizers and beat effects.   | size, smoothing                |
 
 Chain a few `FlixelEqEffect`s for a full equalizer:
@@ -306,6 +307,21 @@ A delay starts with a mix of 0.5, so the sound and its echoes are equally loud. 
 effect is created, because the memory for it is reserved up front: 2 seconds by default, or pass a third argument,
 such as `new FlixelDelayEffect(0.5f, 0.4f, 8f)`, to allow changing the delay up to 8 seconds later. Disabling a delay
 silences its echoes but keeps them running, so turning it back on does not replay old echoes.
+
+### Reverb
+
+`FlixelReverbEffect` makes audio sound like it is in a space. The room size (0 to 1) is how long it rings, the damping
+(0 to 1) is how fast the bright part fades (curtains damp a lot, bare stone very little), and the width (0 to 1) is how
+far it spreads between the speakers. It starts with a mix of 0.35.
+
+```java
+FlixelReverbEffect hall = new FlixelReverbEffect(0.85f, 0.1f); // A big stone hall.
+```
+
+A reverb costs more than the other effects, so when several groups share a space, put one reverb on its own group and
+send to it (see [Sends](#sends-sharing-one-effect-between-groups)). On desktop and Android every setting changes live.
+On the web the reverb is rebuilt when the room size, damping, or width changes, so avoid tweening those every frame
+there; tweening the mix is fine everywhere.
 
 ### Reading the audio: visualizers and beat pulses
 
