@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.backend.html5.audio;
 
+import org.flixelgdx.audio.FlixelAudioEffect;
 import org.flixelgdx.audio.FlixelSoundGroup;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -34,14 +35,18 @@ import org.teavm.jso.webaudio.GainNode;
  * A web audio group: a bus that sounds and other groups play through.
  *
  * <p>Each group owns a {@code GainNode}. Member sounds and child groups connect into it, and it
- * connects into its parent's gain node, or into the factory's output when it has no parent, so the
- * gain nodes form the same tree as the groups and volumes multiply down it on their own.
+ * connects through the group's effects into its parent's gain node, or into the factory's output
+ * when it has no parent, so the gain nodes form the same tree as the groups and volumes multiply down
+ * it on their own.
  *
  * <p>Web Audio has no transport control for a whole branch of the graph, so pausing walks the
  * subtree and suspends each playing sound, remembering which ones it suspended. Resuming walks it
  * again and restarts only those, skipping any group that is still paused on its own.
  */
 public class FlixelWebAudioGroup extends FlixelSoundGroup {
+
+  @NotNull
+  private final AudioContext context;
 
   @NotNull
   private final GainNode gainNode;
@@ -59,6 +64,7 @@ public class FlixelWebAudioGroup extends FlixelSoundGroup {
    */
   FlixelWebAudioGroup(@NotNull AudioContext context, @NotNull AudioNode output, @Nullable FlixelSoundGroup parent) {
     super(parent);
+    this.context = context;
     this.output = output;
     this.gainNode = context.createGain();
     FlixelWebAudioFactory.connect(gainNode, inputOf(parent, output));
@@ -88,13 +94,23 @@ public class FlixelWebAudioGroup extends FlixelSoundGroup {
 
   @Override
   protected void onParentChanged(@Nullable FlixelSoundGroup oldParent) {
-    FlixelWebAudioFactory.disconnect(gainNode);
-    FlixelWebAudioFactory.connect(gainNode, inputOf(getParent(), output));
+    FlixelWebAudioEffects.route(gainNode, this, inputOf(getParent(), output));
     if (isPausedInTree()) {
       suspendTree();
     } else {
       resumeTree();
     }
+  }
+
+  @Nullable
+  @Override
+  protected FlixelAudioEffect.Peer createEffectPeer(@NotNull FlixelAudioEffect effect) {
+    return FlixelWebAudioEffects.createPeer(context, effect);
+  }
+
+  @Override
+  protected void onEffectsChanged() {
+    FlixelWebAudioEffects.route(gainNode, this, inputOf(getParent(), output));
   }
 
   @Override
