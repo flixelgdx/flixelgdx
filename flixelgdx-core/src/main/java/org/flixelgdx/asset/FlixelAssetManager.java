@@ -314,6 +314,10 @@ public interface FlixelAssetManager extends FlixelManager {
    * queued; it stalls the frame for as long as the load takes. Prefer {@link #load(String)}
    * plus {@link #update()} in a loading state.
    *
+   * <p>When {@code path} was already queued with {@link #load(String)} but {@link #update()} has
+   * not finished it yet, that queued load is finished right away instead of a second one being
+   * started, so the asset is only ever loaded once.
+   *
    * @param path Normalized asset path.
    * @return The finished raw content; never {@code null}.
    * @throws IllegalArgumentException if no loader is registered for the path's extension.

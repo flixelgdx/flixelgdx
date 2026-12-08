@@ -222,18 +222,7 @@ public class FlixelBaseAssetManager implements FlixelAssetManager {
 
   @Override
   public void finishLoadingAsset(@NotNull String path) {
-    String key = normalizeForLoad(path);
-    while (isQueued(key)) {
-      for (int i = 0; i < pending.getSize(); i++) {
-        PendingLoad task = pending.get(i);
-        if (task.path.equals(key) && task.done) {
-          pending.removeIndex(i);
-          finishTask(task);
-          return;
-        }
-      }
-      waitForLoads();
-    }
+    finishQueued(normalizeForLoad(path));
   }
 
   @Override
@@ -300,6 +289,15 @@ public class FlixelBaseAssetManager implements FlixelAssetManager {
     Object cached = rawCache.get(key);
     if (cached != null) {
       return cached;
+    }
+    // A queued load for the same path is finished instead of started again, so the asset is
+    // never loaded twice and the queued result never replaces (and leaks) a synchronous one.
+    if (isQueued(key)) {
+      finishQueued(key);
+      cached = rawCache.get(key);
+      if (cached != null) {
+        return cached;
+      }
     }
     FlixelAssetLoader<?> loader = loaderFor(key);
     try {
@@ -383,6 +381,27 @@ public class FlixelBaseAssetManager implements FlixelAssetManager {
    * override this to yield or sleep.
    */
   protected void waitForLoads() {}
+
+  /**
+   * Waits for the queued load of {@code key} to finish stage one, then applies stage two.
+   *
+   * <p>Does nothing when no load for {@code key} is queued.
+   *
+   * @param key The normalized key the load was queued under.
+   */
+  private void finishQueued(@NotNull String key) {
+    while (isQueued(key)) {
+      for (int i = 0; i < pending.getSize(); i++) {
+        PendingLoad task = pending.get(i);
+        if (task.path.equals(key) && task.done) {
+          pending.removeIndex(i);
+          finishTask(task);
+          return;
+        }
+      }
+      waitForLoads();
+    }
+  }
 
   /** Applies stage two of a completed load and stores its result in the raw cache. */
   private void finishTask(@NotNull PendingLoad task) {
