@@ -24,6 +24,7 @@
 package org.flixelgdx.audio;
 
 import org.flixelgdx.collections.FlixelArray;
+import org.flixelgdx.collections.FlixelFloatArray;
 import org.flixelgdx.functional.FlixelDestroyable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -55,7 +56,9 @@ import org.jetbrains.annotations.Nullable;
  * }</pre>
  *
  * <p>A group is also a {@link FlixelAudioNode}, so it can carry effects that apply to everything
- * playing through it, such as a low-pass filter that muffles the whole music bus.
+ * playing through it, such as a low-pass filter that muffles the whole music bus. And a group can
+ * {@link #addSend(FlixelSoundGroup, float) send} a copy of its audio to other groups, which is how
+ * several buses share one reverb.
  *
  * <p>Create groups with {@link FlixelSoundManager#createGroup(FlixelSoundGroup)
  * Flixel.sound.createGroup(...)}. Each audio backend extends this class: the tree and its rules live
@@ -72,6 +75,13 @@ public abstract class FlixelSoundGroup implements FlixelDestroyable, FlixelAudio
 
   private final FlixelArray<FlixelSoundGroup> children = new FlixelArray<>(false, 4);
   private final FlixelArray<FlixelSound> sounds = new FlixelArray<>(false, 8);
+
+  /** Groups this one sends to, in the order the sends were added. Matches {@link #sendAmounts}. */
+  private final FlixelArray<FlixelSoundGroup> sendTargets = new FlixelArray<>(true, 2);
+  private final FlixelFloatArray sendAmounts = new FlixelFloatArray(true, 2);
+
+  /** Groups that send to this one, so their sends can be removed when this group is destroyed. */
+  private final FlixelArray<FlixelSoundGroup> sendSources = new FlixelArray<>(false, 2);
 
   private boolean paused;
   private boolean destroyed;
@@ -256,8 +266,8 @@ public abstract class FlixelSoundGroup implements FlixelDestroyable, FlixelAudio
    * @param parent The new parent, or {@code null} to play straight to the output device, skipping
    *     the master volume.
    * @throws IllegalStateException If this group was destroyed.
-   * @throws IllegalArgumentException If {@code parent} was destroyed, is this group, or is below this
-   *     group, since that would make a loop.
+   * @throws IllegalArgumentException If {@code parent} was destroyed, is this group, is below this
+   *     group, or receives this group's audio through a send, since that would make a loop.
    */
   public void setParent(@Nullable FlixelSoundGroup parent) {
     if (destroyed) {
@@ -270,8 +280,9 @@ public abstract class FlixelSoundGroup implements FlixelDestroyable, FlixelAudio
       if (parent.destroyed) {
         throw new IllegalArgumentException("Cannot move a group under a destroyed group.");
       }
-      if (parent == this || isAncestorOf(parent)) {
-        throw new IllegalArgumentException("Cannot move a group under itself or under a group below it.");
+      if (reaches(parent, this)) {
+        throw new IllegalArgumentException(
+            "Cannot move a group under itself, under a group below it, or under a group it receives sends from.");
       }
     }
     FlixelSoundGroup oldParent = this.parent;
@@ -283,6 +294,113 @@ public abstract class FlixelSoundGroup implements FlixelDestroyable, FlixelAudio
     }
     this.parent = parent;
     onParentChanged(oldParent);
+  }
+
+  /**
+   * Sends a copy of this group's audio to another group as well, at {@code amount} of its volume.
+   *
+   * <p>A mixing desk's sends work the same way. The audio still goes to this group's parent as
+   * usual, and the target receives an extra copy, taken after this group's volume and effects. The
+   * usual use is a shared effect bus, so several groups go through one reverb instead of one each:
+   *
+   * <pre>{@code
+   * FlixelSoundGroup reverbBus = Flixel.sound.createGroup();
+   * reverbBus.addEffect(new FlixelReverbEffect(0.8f));
+   *
+   * voices.addSend(reverbBus, 0.4f);    // 40% of the voices also go through the reverb.
+   * footsteps.addSend(reverbBus, 0.2f);
+   * }</pre>
+   *
+   * <p>Calling this again for the same target only changes the amount, so it is cheap enough to tween.
+   *
+   * @param target The group to send to.
+   * @param amount How much to send, from 0 to 1. Clamped to that range.
+   * @throws IllegalStateException If this group was destroyed.
+   * @throws IllegalArgumentException If {@code target} was destroyed, is this group, or already
+   *     feeds into this group through its parents or sends, since that would make a loop.
+   */
+  public void addSend(@NotNull FlixelSoundGroup target, float amount) {
+    if (destroyed) {
+      throw new IllegalStateException("Cannot add a send to a destroyed group.");
+    }
+    float clamped = Math.max(0f, Math.min(1f, amount));
+    int index = sendTargets.indexOf(target, true);
+    if (index >= 0) {
+      sendAmounts.set(index, clamped);
+      onSendAmountChanged(index);
+      return;
+    }
+    if (target.destroyed) {
+      throw new IllegalArgumentException("Cannot send to a destroyed group.");
+    }
+    if (reaches(target, this)) {
+      throw new IllegalArgumentException("Cannot send to this group, or to a group that feeds into it.");
+    }
+    sendTargets.add(target);
+    sendAmounts.add(clamped);
+    target.sendSources.add(this);
+    onSendsChanged();
+  }
+
+  /**
+   * Stops sending to {@code target}.
+   *
+   * @param target The group to stop sending to.
+   * @return {@code true} if this group was sending to it.
+   */
+  public boolean removeSend(@NotNull FlixelSoundGroup target) {
+    int index = sendTargets.indexOf(target, true);
+    if (index < 0) {
+      return false;
+    }
+    sendTargets.removeIndex(index);
+    sendAmounts.removeIndex(index);
+    target.sendSources.removeValue(this, true);
+    onSendsChanged();
+    return true;
+  }
+
+  /**
+   * Returns how much of this group's audio goes to {@code target}.
+   *
+   * @param target A group.
+   * @return The send amount, or 0 if this group does not send to {@code target}.
+   */
+  public float getSendAmount(@NotNull FlixelSoundGroup target) {
+    int index = sendTargets.indexOf(target, true);
+    return index >= 0 ? sendAmounts.get(index) : 0f;
+  }
+
+  /**
+   * Returns the amount of one send, in the order the sends were added.
+   *
+   * @param index The index, from 0 to {@link #getSendCount()} minus 1.
+   * @return The amount, from 0 to 1.
+   * @throws IndexOutOfBoundsException If {@code index} is out of range.
+   */
+  public float getSendAmount(int index) {
+    return sendAmounts.get(index);
+  }
+
+  /**
+   * Returns how many groups this one sends to.
+   *
+   * @return The number of sends.
+   */
+  public int getSendCount() {
+    return sendTargets.getSize();
+  }
+
+  /**
+   * Returns the target of one send, in the order the sends were added.
+   *
+   * @param index The index, from 0 to {@link #getSendCount()} minus 1.
+   * @return The group the send goes to.
+   * @throws IndexOutOfBoundsException If {@code index} is out of range.
+   */
+  @NotNull
+  public FlixelSoundGroup getSendTarget(int index) {
+    return sendTargets.get(index);
   }
 
   /**
@@ -304,6 +422,15 @@ public abstract class FlixelSoundGroup implements FlixelDestroyable, FlixelAudio
     for (int i = sounds.getSize() - 1; i >= 0; i--) {
       sounds.get(i).destroy();
     }
+    // Groups sending here stop, and this group's own sends end with it.
+    for (int i = sendSources.getSize() - 1; i >= 0; i--) {
+      sendSources.get(i).removeSend(this);
+    }
+    for (int i = 0; i < sendTargets.getSize(); i++) {
+      sendTargets.get(i).sendSources.removeValue(this, true);
+    }
+    sendTargets.clear();
+    sendAmounts.clear();
     if (parent != null) {
       parent.children.removeValue(this, true);
       parent = null;
@@ -330,6 +457,21 @@ public abstract class FlixelSoundGroup implements FlixelDestroyable, FlixelAudio
 
   /** Lets the backend free its native resources. Called once, at the end of {@link #destroy()}. */
   protected abstract void disposeGroup();
+
+  /**
+   * Lets the backend route this group's sends again after one was added or removed. Read them with
+   * {@link #getSendCount()}, {@link #getSendTarget(int)}, and {@link #getSendAmount(int)}. Does
+   * nothing by default.
+   */
+  protected void onSendsChanged() {}
+
+  /**
+   * Lets the backend apply a new amount to an existing send, without rerouting. Does nothing by
+   * default.
+   *
+   * @param index The send whose amount changed.
+   */
+  protected void onSendAmountChanged(int index) {}
 
   /**
    * Lets the backend build its side of an effect that was just added. Returns {@code null} by
@@ -366,6 +508,28 @@ public abstract class FlixelSoundGroup implements FlixelDestroyable, FlixelAudio
    */
   void removeSound(@NotNull FlixelSound sound) {
     sounds.removeValue(sound, true);
+  }
+
+  /**
+   * Tells whether audio leaving {@code from} can end up in {@code to}, following parents and sends.
+   *
+   * @param from Where the audio starts.
+   * @param to Where it might arrive.
+   * @return {@code true} if {@code from} is {@code to} or feeds into it.
+   */
+  private static boolean reaches(@NotNull FlixelSoundGroup from, @NotNull FlixelSoundGroup to) {
+    if (from == to) {
+      return true;
+    }
+    if (from.parent != null && reaches(from.parent, to)) {
+      return true;
+    }
+    for (int i = 0; i < from.sendTargets.getSize(); i++) {
+      if (reaches(from.sendTargets.get(i), to)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /**
