@@ -39,8 +39,20 @@ import org.teavm.jso.webaudio.ConvolverNode;
  * tail loses its highs, and the width decides how different the left and right channels are. It is
  * only rebuilt when one of those three settings changes; the mix and enabled settings are just
  * gains.
+ *
+ * <p>The browser's own loudness matching ({@code ConvolverNode.normalize}) is turned off. It scales
+ * the impulse by its overall loudness, so a heavily damped impulse, which has lost its highs, was
+ * boosted until its bass played far louder than the dry sound and clipped. Instead, the impulse is
+ * scaled by how loud it would be without damping, so damping only takes treble away, and the level
+ * stays close to the desktop reverb at every room size.
  */
 public class FlixelWebAudioReverbPeer extends FlixelWebAudioEffectPeer {
+
+  /**
+   * The energy of an undamped impulse, which sets how loud the reverb is: white noise comes out at
+   * about this fraction of its power, 3 dB below the dry sound, as on desktop.
+   */
+  private static final double TARGET_ENERGY = 0.5;
 
   /** The shortest and longest tail, in seconds, for a room size of 0 and 1. */
   private static final float MIN_SECONDS = 0.3f;
@@ -73,6 +85,7 @@ public class FlixelWebAudioReverbPeer extends FlixelWebAudioEffectPeer {
     this.context = context;
     this.convolver = convolver;
     this.reverb = reverb;
+    convolver.setNormalize(false);
   }
 
   @Override
@@ -98,7 +111,16 @@ public class FlixelWebAudioReverbPeer extends FlixelWebAudioEffectPeer {
     AudioBuffer buffer = context.createBuffer(2, length, sampleRate);
     Float32Array left = buffer.getChannelData(0);
     Float32Array right = buffer.getChannelData(1);
+    // Falls by 60 dB over the tail. The envelope is applied one step at a time, so the loop needs
+    // no exp() per sample.
+    double decay = Math.exp(-6.9 / length);
+    // The undamped impulse is uniform noise (mean square 1/3) under the envelope, so its energy is a
+    // geometric series. Scaling to the target before damping keeps damping from changing the bass.
+    double decaySquared = decay * decay;
+    double envelopeEnergy = (1.0 - Math.pow(decaySquared, length)) / (1.0 - decaySquared);
+    double envelope = Math.sqrt(TARGET_ENERGY / (envelopeEnergy / 3.0));
     // A one-pole low-pass on the noise: the more damping, the more each sample leans on the last one.
+    // It passes low frequencies at full level and only removes highs.
     float smooth = damping * 0.95f;
     // A fixed seed keeps the same settings sounding the same every time they are built.
     int seed = 0x2545F491;
@@ -112,10 +134,9 @@ public class FlixelWebAudioReverbPeer extends FlixelWebAudioEffectPeer {
       noiseRight = noiseLeft + (noiseRight - noiseLeft) * width;
       lowLeft += (noiseLeft - lowLeft) * (1f - smooth);
       lowRight += (noiseRight - lowRight) * (1f - smooth);
-      // Falls by 60 dB over the tail.
-      float envelope = (float) Math.exp(-6.9 * i / length);
-      left.set(i, lowLeft * envelope);
-      right.set(i, lowRight * envelope);
+      left.set(i, (float) (lowLeft * envelope));
+      right.set(i, (float) (lowRight * envelope));
+      envelope *= decay;
     }
     return buffer;
   }
