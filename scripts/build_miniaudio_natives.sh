@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Builds the miniaudio JNI native library for the host desktop platform and drops the result into
+# Builds the miniaudio native library for the host desktop platform and drops the result into
 # the desktop module's bundled-native resources. Run from the repository root:
 #
 #   ./scripts/build_miniaudio_natives.sh
@@ -14,7 +14,6 @@
 # Requirements:
 #   - cmake 3.21+ on PATH.
 #   - A C compiler for the target platform (gcc, clang, or MSVC via cmake's generator).
-#   - A JDK 25+ install; set JAVA_HOME or let cmake's FindJNI probe it.
 #
 # Dependency versions, download URLs, and SHA-256 hashes are pinned in:
 #   flixelgdx-miniaudio/src/main/native/deps.cmake
@@ -22,7 +21,7 @@
 # never duplicated.
 #
 # Every produced library is committed so packaged games run with no extra setup. Only rebuild
-# when flixelgdx-miniaudio/src/main/native/flixel_miniaudio.c or deps.cmake changes.
+# when a file in flixelgdx-miniaudio/src/main/native changes.
 set -euo pipefail
 
 NATIVE_DIR="flixelgdx-miniaudio/src/main/native"
@@ -34,21 +33,6 @@ if ! command -v cmake >/dev/null 2>&1; then
   echo "cmake not found; install cmake 3.21+ and re-run." >&2
   exit 1
 fi
-
-# Locate JNI headers.
-if [ -z "${JAVA_HOME:-}" ]; then
-  for candidate in /opt/graalvm-jdk-17 /usr/lib/jvm/java-17-openjdk-amd64 /usr/lib/jvm/default-java; do
-    if [ -f "${candidate}/include/jni.h" ]; then
-      JAVA_HOME="${candidate}"
-      break
-    fi
-  done
-fi
-if [ -z "${JAVA_HOME:-}" ] || [ ! -f "${JAVA_HOME}/include/jni.h" ]; then
-  echo "Could not find jni.h. Set JAVA_HOME to a JDK 25 install." >&2
-  exit 1
-fi
-echo "Using JNI headers from: ${JAVA_HOME}/include"
 
 # Determine output subdirectory for this host.
 OS="$(uname -s)"
@@ -112,7 +96,6 @@ fi
 
 cmake -S "${NATIVE_DIR}" -B "${BUILD_DIR}" \
   -DFLIXEL_MINIAUDIO_BUILD_SHARED=ON \
-  -DJAVA_HOME="${JAVA_HOME}" \
   -DCMAKE_BUILD_TYPE=Release \
   "${CMAKE_EXTRA[@]}"
 
