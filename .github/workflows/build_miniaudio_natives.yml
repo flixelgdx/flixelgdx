@@ -43,6 +43,9 @@ jobs:
             target: windows-arm64
             file: flixel_miniaudio.dll
             platform: ARM64
+            # Temurin has no Windows on Arm build of JDK 25. Only the JNI headers are needed, and
+            # they are the same for every CPU, so the x64 JDK is used.
+            java-arch: x64
           - os: macos-15
             target: macos
             file: libflixel_miniaudio.dylib
@@ -56,13 +59,19 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
+          architecture: ${{ matrix.java-arch }}
 
       - name: Build
         shell: bash
         env:
           FLIXEL_NATIVES_TARGET: ${{ matrix.target }}
           CMAKE_GENERATOR_PLATFORM: ${{ matrix.platform }}
-        run: ./scripts/build_miniaudio_natives.sh
+        run: |
+          # CMake reads backslashes in a Windows path as escapes, so hand it forward slashes.
+          if command -v cygpath >/dev/null 2>&1; then
+            export JAVA_HOME="$(cygpath -m "${JAVA_HOME}")"
+          fi
+          ./scripts/build_miniaudio_natives.sh
 
       - name: Upload
         uses: actions/upload-artifact@v4
@@ -88,7 +97,8 @@ jobs:
       - name: Install the NDK and CMake
         shell: bash
         run: |
-          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install \
+          # yes stops with a broken pipe once sdkmanager exits, which is expected.
+          (yes || true) | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install \
             "ndk;28.2.13676358" "cmake;3.22.1" > /dev/null
 
       - name: Build
