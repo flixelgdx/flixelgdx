@@ -222,7 +222,16 @@ A HUD camera with `defaultDrawTarget = false`, or `setScrollFactor(0f, 0f)` for 
 `Flixel.sound.getMusic().fadeOut(1f);`
 
 **...offer separate music and effects volume?**
-Two sound groups, one per slider. ([Audio](audio.md#sound-groups-for-options-menus))
+`Flixel.sound.getMusicGroup().setVolume(music)` and `Flixel.sound.getSfxGroup().setVolume(effects)`.
+([Audio](audio.md#volume-sliders-for-an-options-menu))
+
+**...muffle the music, for a pause menu or underwater?**
+`Flixel.sound.getMusicGroup().addEffect(new FlixelLowPassEffect(600f));`, then `setEnabled(...)` to switch it.
+([Audio](audio.md#recipes))
+
+**...put several groups in the same echoing room?**
+One reverb on its own group, and `addSend(reverbBus, amount)` from each group.
+([Audio](audio.md#sends-sharing-one-effect-between-groups))
 
 **...play a sound many times per second?**
 `create(...)` it once and call `play()` each time. ([Audio](audio.md#reusing-sounds-you-play-often))
