@@ -40,6 +40,9 @@ class FlixelRuntimeEnvironmentTest {
     assertSame(FlixelRuntimeEnvironment.CLASSPATH, FlixelRuntimeEnvironment.of("Classpath"));
     assertSame(FlixelRuntimeEnvironment.BROWSER, FlixelRuntimeEnvironment.of("Browser"));
     assertSame(FlixelRuntimeEnvironment.UNKNOWN, FlixelRuntimeEnvironment.of("Unknown"));
+    assertSame(FlixelRuntimeEnvironment.BUNDLED, FlixelRuntimeEnvironment.of("Bundled"));
+    assertSame(FlixelRuntimeEnvironment.NATIVE_IMAGE, FlixelRuntimeEnvironment.of("NativeImage"));
+    assertSame(FlixelRuntimeEnvironment.APK, FlixelRuntimeEnvironment.of("APK"));
   }
 
   @Test
@@ -71,7 +74,7 @@ class FlixelRuntimeEnvironmentTest {
   }
 
   @Test
-  void theNoopRuntimeDeviceReportsUnknown() {
-    assertSame(FlixelRuntimeEnvironment.UNKNOWN, FlixelNoopRuntimeDevice.INSTANCE.getEnvironment());
+  void theNoopHostReportsUnknown() {
+    assertSame(FlixelRuntimeEnvironment.UNKNOWN, FlixelNoopHostIntegration.INSTANCE.getEnvironment());
   }
 }

@@ -32,7 +32,7 @@ import java.util.Objects;
  * Describes how the game's code is being loaded, using an open, extensible ID string.
  *
  * <p>This describes the shape of the running program (is it a loose classpath, a packaged JAR, an
- * IDE launch), which is a separate question from {@link FlixelRuntimeMode}. {@code FlixelRuntimeMode}
+ * IDE launch, a native executable), which is a separate question from {@link FlixelRuntimeMode}. {@code FlixelRuntimeMode}
  * says whether the game was started in test, debug, or release; this class says how the classes and
  * assets are physically laid out on the current platform.
  *
@@ -42,13 +42,13 @@ import java.util.Objects;
  * common environments as constants, and anyone can mint a new one with {@link #of(String)} without
  * the framework needing to know it exists.
  *
- * <p>Read the current environment from {@link FlixelRuntimeDevice#getEnvironment()}. Every ID is
+ * <p>Read the current environment from {@link FlixelHostIntegration#getEnvironment() Flixel.host.getEnvironment()}. Every ID is
  * interned, so the same ID always yields the exact same instance, and you can compare with
  * {@code ==}:
  *
  * <pre>{@code
- * if (Flixel.runtime.getEnvironment() == FlixelRuntimeEnvironment.JAR) {
- *   // Loading from a packaged distribution.
+ * if (Flixel.host.getEnvironment() == FlixelRuntimeEnvironment.BUNDLED) {
+ *   // Running from a self-contained build that ships its own Java runtime.
  * }
  * }</pre>
  *
@@ -60,7 +60,7 @@ import java.util.Objects;
  *
  * <p>Platforms that cannot classify their layout report {@link #UNKNOWN}.
  *
- * @see FlixelRuntimeDevice#getEnvironment()
+ * @see FlixelHostIntegration#getEnvironment()
  */
 public final class FlixelRuntimeEnvironment {
 
@@ -70,8 +70,20 @@ public final class FlixelRuntimeEnvironment {
   /** The game is running from an IDE launch (IntelliJ, Eclipse, and similar). */
   public static final FlixelRuntimeEnvironment IDE = of("IDE");
 
-  /** The game is running from a packaged distribution JAR. */
+  /** The game is running from a packaged distribution JAR on a Java runtime installed separately. */
   public static final FlixelRuntimeEnvironment JAR = of("JAR");
+
+  /**
+   * The game is running from a self-contained build that ships its own Java runtime next to the game
+   * JAR, such as the output of the {@code packagr} Gradle plugin.
+   */
+  public static final FlixelRuntimeEnvironment BUNDLED = of("Bundled");
+
+  /** The game was compiled ahead of time into a native executable, such as a GraalVM native image. */
+  public static final FlixelRuntimeEnvironment NATIVE_IMAGE = of("NativeImage");
+
+  /** The game is running as an installed Android app package. */
+  public static final FlixelRuntimeEnvironment APK = of("APK");
 
   /** The game is running from a plain classpath (loose class output, no packaging). */
   public static final FlixelRuntimeEnvironment CLASSPATH = of("Classpath");

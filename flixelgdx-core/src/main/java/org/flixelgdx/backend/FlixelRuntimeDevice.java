@@ -47,14 +47,13 @@ import java.time.ZoneId;
  * <p>Example:
  *
  * <pre>{@code
- * if (Flixel.runtime.getEnvironment() == FlixelRuntimeEnvironment.JAR) {
+ * if (Flixel.runtime.isRunningFromJar()) {
  *   // Loading from a packaged distribution.
  * }
  * long heapUsed = Flixel.runtime.getJavaHeapBytes();
  * }</pre>
  *
  * @see FlixelNoopRuntimeDevice
- * @see FlixelRuntimeEnvironment
  */
 public interface FlixelRuntimeDevice {
 
@@ -152,16 +151,6 @@ public interface FlixelRuntimeDevice {
   @Nullable
   default String getDefaultLogsFolderPath() {
     return null;
-  }
-
-  /**
-   * Classifies how the game's code is being loaded on this platform.
-   *
-   * @return The detected environment; {@link FlixelRuntimeEnvironment#UNKNOWN} when the platform cannot
-   *     classify its layout.
-   */
-  default FlixelRuntimeEnvironment getEnvironment() {
-    return FlixelRuntimeEnvironment.UNKNOWN;
   }
 
   /**
