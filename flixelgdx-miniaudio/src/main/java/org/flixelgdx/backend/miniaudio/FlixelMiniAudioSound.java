@@ -24,7 +24,9 @@
 package org.flixelgdx.backend.miniaudio;
 
 import org.flixelgdx.audio.FlixelSound;
+import org.flixelgdx.audio.FlixelSoundGroup;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A {@link FlixelSound} backed by one miniaudio voice.
@@ -35,13 +37,14 @@ import org.jetbrains.annotations.NotNull;
  */
 public class FlixelMiniAudioSound extends FlixelSound {
 
+  /** Native miniaudio engine handle. */
+  private final long engine;
+
   /** Native miniaudio sound handle, or {@code 0} once disposed. */
   private long handle;
 
   @NotNull
   private final FlixelMiniAudioBinding binding;
-
-  private final FlixelMiniAudioGroup group;
 
   /**
    * The sound's length in milliseconds, read once when the sound is created.
@@ -60,20 +63,20 @@ public class FlixelMiniAudioSound extends FlixelSound {
   private float pan = 0f;
 
   /**
-   * Wraps a native sound handle and registers with its group.
+   * Wraps a native sound handle that was already loaded into {@code group}.
    *
    * @param binding How to call the native library.
+   * @param engine The engine handle.
    * @param handle The native handle from {@link FlixelMiniAudioBinding#soundLoad}.
-   * @param group The group this sound belongs to, or {@code null} for none.
+   * @param group The group this sound plays through, or {@code null} for none.
    */
-  FlixelMiniAudioSound(@NotNull FlixelMiniAudioBinding binding, long handle, FlixelMiniAudioGroup group) {
+  FlixelMiniAudioSound(@NotNull FlixelMiniAudioBinding binding, long engine, long handle,
+      @Nullable FlixelSoundGroup group) {
+    super(group);
     this.binding = binding;
+    this.engine = engine;
     this.handle = handle;
-    this.group = group;
     this.length = handle == 0L ? 0f : binding.soundGetLength(handle) * 1000f;
-    if (group != null) {
-      group.add(this);
-    }
   }
 
   @NotNull
@@ -184,10 +187,14 @@ public class FlixelMiniAudioSound extends FlixelSound {
   }
 
   @Override
-  protected void disposeAudio() {
-    if (group != null) {
-      group.remove(this);
+  protected void onGroupChanged() {
+    if (handle != 0L) {
+      binding.nodeAttach(engine, handle, FlixelMiniAudioGroup.handleOf(getGroup()));
     }
+  }
+
+  @Override
+  protected void disposeAudio() {
     if (handle != 0L) {
       binding.soundUninit(handle);
       handle = 0L;

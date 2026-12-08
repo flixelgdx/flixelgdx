@@ -77,12 +77,27 @@ public interface FlixelMiniAudioBinding {
   void engineSetVolume(long engine, float volume);
 
   /**
+   * Routes a node's output into another node, or into the output device.
+   *
+   * <p>Sound and group handles are nodes, so this moves a sound into another group or a group under
+   * another parent. Whatever the node was routed into before is replaced. It is safe to call while
+   * audio is playing.
+   *
+   * @param engine The engine handle.
+   * @param node The node whose output moves.
+   * @param target The node to route into, or {@code 0} for the output device.
+   * @return {@code true} on success.
+   */
+  boolean nodeAttach(long engine, long node, long target);
+
+  /**
    * Creates a sound group.
    *
    * @param engine The engine handle.
+   * @param parent The group the new one plays through, or {@code 0} for the output device.
    * @return The group handle, or {@code 0} on failure.
    */
-  long groupInit(long engine);
+  long groupInit(long engine, long parent);
 
   /**
    * Frees a group.

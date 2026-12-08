@@ -90,25 +90,21 @@ public class FlixelMiniAudioFactory implements FlixelSoundFactory {
   @NotNull
   @Override
   public FlixelSound createSound(@NotNull FlixelSoundBuffer buffer, @Nullable FlixelSoundGroup group) {
-    FlixelMiniAudioGroup miniGroup = group instanceof FlixelMiniAudioGroup g ? g : null;
-    long groupHandle = miniGroup != null ? miniGroup.getHandle() : 0L;
+    if (group != null && group.isDestroyed()) {
+      throw new IllegalArgumentException("Cannot create a sound in a destroyed group.");
+    }
     byte[] data = buffer.data();
-    long handle = binding.soundLoad(engine, data, data.length, groupHandle);
+    long handle = binding.soundLoad(engine, data, data.length, FlixelMiniAudioGroup.handleOf(group));
     if (handle == 0L) {
       LOG.warn("Could not decode audio '{}'.", buffer.path());
     }
-    return new FlixelMiniAudioSound(binding, handle, miniGroup);
+    return new FlixelMiniAudioSound(binding, engine, handle, group);
   }
 
   @NotNull
   @Override
-  public FlixelSoundGroup createGroup() {
-    return new FlixelMiniAudioGroup(binding, binding.groupInit(engine));
-  }
-
-  @Override
-  public void setMasterVolume(float volume) {
-    binding.engineSetVolume(engine, volume);
+  public FlixelSoundGroup createGroup(@Nullable FlixelSoundGroup parent) {
+    return new FlixelMiniAudioGroup(binding, engine, parent);
   }
 
   @Override

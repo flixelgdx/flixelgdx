@@ -62,8 +62,13 @@ public class FlixelMiniAudioJni implements FlixelMiniAudioBinding {
   }
 
   @Override
-  public long groupInit(long engine) {
-    return nGroupInit(engine);
+  public boolean nodeAttach(long engine, long node, long target) {
+    return nNodeAttach(engine, node, target);
+  }
+
+  @Override
+  public long groupInit(long engine, long parent) {
+    return nGroupInit(engine, parent);
   }
 
   @Override
@@ -177,7 +182,9 @@ public class FlixelMiniAudioJni implements FlixelMiniAudioBinding {
 
   private static native void nEngineSetVolume(long engine, float volume);
 
-  private static native long nGroupInit(long engine);
+  private static native boolean nNodeAttach(long engine, long node, long target);
+
+  private static native long nGroupInit(long engine, long parent);
 
   private static native void nGroupUninit(long group);
 
