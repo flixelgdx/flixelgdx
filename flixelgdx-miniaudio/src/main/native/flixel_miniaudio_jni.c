@@ -58,6 +58,30 @@ JNIEXPORT jboolean JNICALL FMA_JNI(nNodeAttach)(JNIEnv* env, jclass clazz, jlong
   return fma_node_attach(engine, node, target) != 0 ? JNI_TRUE : JNI_FALSE;
 }
 
+JNIEXPORT jboolean JNICALL FMA_JNI(nNodeAttachBus)(JNIEnv* env, jclass clazz, jlong engine, jlong node, jint outputBus, jlong target) {
+  (void) env;
+  (void) clazz;
+  return fma_node_attach_bus(engine, node, outputBus, target) != 0 ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT void JNICALL FMA_JNI(nNodeSetOutputVolume)(JNIEnv* env, jclass clazz, jlong node, jint outputBus, jfloat volume) {
+  (void) env;
+  (void) clazz;
+  fma_node_set_output_volume(node, outputBus, volume);
+}
+
+JNIEXPORT jlong JNICALL FMA_JNI(nSplitterInit)(JNIEnv* env, jclass clazz, jlong engine, jint outputs) {
+  (void) env;
+  (void) clazz;
+  return (jlong) fma_splitter_init(engine, outputs);
+}
+
+JNIEXPORT void JNICALL FMA_JNI(nSplitterUninit)(JNIEnv* env, jclass clazz, jlong splitter) {
+  (void) env;
+  (void) clazz;
+  fma_splitter_uninit(splitter);
+}
+
 JNIEXPORT jlong JNICALL FMA_JNI(nEffectInit)(JNIEnv* env, jclass clazz, jlong engine, jint type, jfloat maxSeconds) {
   (void) env;
   (void) clazz;
