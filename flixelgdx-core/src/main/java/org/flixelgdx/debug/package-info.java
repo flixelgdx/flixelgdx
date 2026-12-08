@@ -147,11 +147,13 @@
  * other object. {@link org.flixelgdx.debug.FlixelDebugNodes FlixelDebugNodes} is the helper that reads children from
  * either kind.
  *
- * <h2>Grouped values and textures</h2>
+ * <h2>Grouped values, assets, and textures</h2>
  *
  * <p>For a tidy, always current table of related values (an inventory, an AI state machine, spawn weights), extend
  * {@link org.flixelgdx.debug.FlixelDebugTrackerEntry FlixelDebugTrackerEntry} and add it with
- * {@code Flixel.debug.trackers.add(...)}. For pictures of textures,
+ * {@code Flixel.debug.trackers.add(...)}. To show your own kinds of loaded assets in the Assets panel, implement
+ * {@link org.flixelgdx.debug.assets.FlixelDebugAssetViewer FlixelDebugAssetViewer} and register it with
+ * {@code Flixel.debug.assets.register(...)}. For pictures of textures,
  * {@link org.flixelgdx.debug.FlixelDebugThumbnails FlixelDebugThumbnails} reads pixels back from the graphics card
  * and turns them into small PNG files on request, when the graphics backend supports it.
  *

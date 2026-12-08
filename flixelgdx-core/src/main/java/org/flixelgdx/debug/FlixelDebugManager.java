@@ -27,6 +27,8 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelGame;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.collections.FlixelArray;
+import org.flixelgdx.debug.assets.FlixelDebugAssetViewer;
+import org.flixelgdx.debug.assets.FlixelDebugAssets;
 import org.flixelgdx.debug.feeds.FlixelDebugCapture;
 import org.flixelgdx.debug.feeds.FlixelDebugConsole;
 import org.flixelgdx.debug.feeds.FlixelDebugControls;
@@ -120,6 +122,11 @@ import org.jetbrains.annotations.Nullable;
  * // Replace a built-in panel with your own design under the same id.
  * Flixel.debug.panels.replace(new MySavePanel());
  * }</pre>
+ *
+ * <h2>Assets</h2>
+ *
+ * <p>{@link #assets} lists every loaded asset for the Assets panel. Each kind of asset is shown by a
+ * {@link FlixelDebugAssetViewer}, and a game can register viewers for its own kinds of assets.
  *
  * <p>Feeds and panels are only updated while the game runs in debug mode, so they cost nothing in release builds.
  *
@@ -219,6 +226,16 @@ public class FlixelDebugManager implements FlixelManager {
   public final FlixelDebugTextures textures;
 
   /**
+   * The asset list of the Assets panel: every loaded asset, and the viewers that show each kind. Register a
+   * {@link FlixelDebugAssetViewer} here to show your own kinds of assets.
+   * <pre>{@code
+   * Flixel.debug.assets.register(new LevelViewer());
+   * Flixel.debug.assets.select("levels/cave.level");
+   * }</pre>
+   */
+  public final FlixelDebugAssets assets;
+
+  /**
    * The control feed: pause, step, hitboxes, the free camera, picking, and debugger settings.
    * <pre>{@code
    * Flixel.debug.controls.setPaused(true);
@@ -297,6 +314,7 @@ public class FlixelDebugManager implements FlixelManager {
     watches = new FlixelDebugWatches();
     trackers = new FlixelDebugTrackers();
     textures = new FlixelDebugTextures(ids);
+    assets = new FlixelDebugAssets(ids);
     console = new FlixelDebugConsole(this);
     save = new FlixelDebugSave();
     scene = new FlixelDebugScene(ids, inspector);
@@ -456,6 +474,7 @@ public class FlixelDebugManager implements FlixelManager {
     for (int i = 0, n = feeds.getSize(); i < n; i++) {
       feeds.get(i).reset();
     }
+    assets.reset();
     panels.closeAll();
   }
 
