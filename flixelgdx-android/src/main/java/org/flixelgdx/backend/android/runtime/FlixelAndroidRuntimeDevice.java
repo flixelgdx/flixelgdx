@@ -25,8 +25,8 @@ package org.flixelgdx.backend.android.runtime;
 
 import org.flixelgdx.backend.FlixelCrashHandler;
 import org.flixelgdx.backend.FlixelMainThreadQueue;
-import org.flixelgdx.backend.FlixelRunEnvironment;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
+import org.flixelgdx.backend.FlixelRuntimeEnvironment;
 import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -78,8 +78,8 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
   }
 
   @Override
-  public FlixelRunEnvironment getEnvironment() {
-    return FlixelRunEnvironment.JAR;
+  public FlixelRuntimeEnvironment getEnvironment() {
+    return FlixelRuntimeEnvironment.JAR;
   }
 
   @Override
