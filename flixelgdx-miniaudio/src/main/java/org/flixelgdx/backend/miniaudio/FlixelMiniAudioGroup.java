@@ -23,19 +23,22 @@
  */
 package org.flixelgdx.backend.miniaudio;
 
-import org.flixelgdx.audio.FlixelSound;
 import org.flixelgdx.audio.FlixelSoundGroup;
-import org.flixelgdx.collections.FlixelArray;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A {@link FlixelSoundGroup} backed by one miniaudio sound group.
  *
- * <p>Groups let the framework pause, resume, stop, and volume-control whole categories of audio
- * (such as sound effects or music) at once. Member sounds register themselves on construction and
- * deregister on disposal, so the group always reflects the live set.
+ * <p>A miniaudio sound group is a node in miniaudio's mixing graph, so nesting maps straight onto
+ * it: each group's output is routed into its parent's input, and the master group's into the output
+ * device. Pausing stops the group's node, and miniaudio then stops pulling audio from everything
+ * routed into it, so the whole subtree falls silent and keeps its place.
  */
-public class FlixelMiniAudioGroup implements FlixelSoundGroup {
+public class FlixelMiniAudioGroup extends FlixelSoundGroup {
+
+  /** Native miniaudio engine handle. */
+  private final long engine;
 
   /** Native miniaudio group handle, or {@code 0} once destroyed. */
   private long handle;
@@ -43,41 +46,18 @@ public class FlixelMiniAudioGroup implements FlixelSoundGroup {
   @NotNull
   private final FlixelMiniAudioBinding binding;
 
-  private final FlixelArray<FlixelSound> sounds = new FlixelArray<>();
-
   /**
-   * Wraps a native group handle.
+   * Creates a native group under {@code parent}.
    *
    * @param binding How to call the native library.
-   * @param handle The native handle from {@link FlixelMiniAudioBinding#groupInit}.
+   * @param engine The engine handle.
+   * @param parent The group to play through, or {@code null} for the output device.
    */
-  FlixelMiniAudioGroup(@NotNull FlixelMiniAudioBinding binding, long handle) {
+  FlixelMiniAudioGroup(@NotNull FlixelMiniAudioBinding binding, long engine, @Nullable FlixelSoundGroup parent) {
+    super(parent);
     this.binding = binding;
-    this.handle = handle;
-  }
-
-  @Override
-  public void pause() {
-    if (handle != 0L) {
-      binding.groupStop(handle);
-    }
-  }
-
-  @Override
-  public void resume() {
-    if (handle != 0L) {
-      binding.groupStart(handle);
-    }
-  }
-
-  @Override
-  public void stop() {
-    if (handle != 0L) {
-      binding.groupStop(handle);
-    }
-    for (int i = 0; i < sounds.getSize(); i++) {
-      sounds.get(i).setTime(0f);
-    }
+    this.engine = engine;
+    this.handle = binding.groupInit(engine, handleOf(parent));
   }
 
   @Override
@@ -93,24 +73,42 @@ public class FlixelMiniAudioGroup implements FlixelSoundGroup {
   }
 
   @Override
-  public void add(@NotNull FlixelSound sound) {
-    if (!sounds.contains(sound, true)) {
-      sounds.add(sound);
+  protected void onPause() {
+    if (handle != 0L) {
+      binding.groupStop(handle);
     }
   }
 
   @Override
-  public void remove(@NotNull FlixelSound sound) {
-    sounds.removeValue(sound, true);
+  protected void onResume() {
+    if (handle != 0L) {
+      binding.groupStart(handle);
+    }
   }
 
   @Override
-  public void destroy() {
+  protected void onParentChanged(@Nullable FlixelSoundGroup oldParent) {
+    if (handle != 0L) {
+      binding.nodeAttach(engine, handle, handleOf(getParent()));
+    }
+  }
+
+  @Override
+  protected void disposeGroup() {
     if (handle != 0L) {
       binding.groupUninit(handle);
       handle = 0L;
     }
-    sounds.clear();
+  }
+
+  /**
+   * Returns the native handle of a group, or {@code 0} for the output device.
+   *
+   * @param group A miniaudio group, or {@code null}.
+   * @return The group's handle, or {@code 0} if it is {@code null} or not a miniaudio group.
+   */
+  static long handleOf(@Nullable FlixelSoundGroup group) {
+    return group instanceof FlixelMiniAudioGroup g ? g.handle : 0L;
   }
 
   /**

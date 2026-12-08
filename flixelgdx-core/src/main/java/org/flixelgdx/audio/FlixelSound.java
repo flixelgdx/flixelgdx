@@ -64,6 +64,9 @@ public abstract class FlixelSound extends FlixelBasic implements FlixelAsset<Fli
   private FlixelSoundManager manager;
 
   @Nullable
+  private FlixelSoundGroup group;
+
+  @Nullable
   private FlixelAsset<FlixelSoundSource> sourceAsset;
 
   private int refCount;
@@ -92,12 +95,30 @@ public abstract class FlixelSound extends FlixelBasic implements FlixelAsset<Fli
   private boolean completeFired;
 
   /**
-   * Creates a new sound. Backends call this from their constructor.
+   * Creates a new sound outside every group. Backends call this from their constructor.
    */
   protected FlixelSound() {
     super();
     this.path = "__flixel_sound__/" + id;
     retain();
+  }
+
+  /**
+   * Creates a new sound that plays through {@code group}. Backends call this from their constructor,
+   * after routing their native voice into the group's.
+   *
+   * @param group The group to join, or {@code null} for none.
+   * @throws IllegalArgumentException If {@code group} was destroyed.
+   */
+  protected FlixelSound(@Nullable FlixelSoundGroup group) {
+    this();
+    if (group != null) {
+      if (group.isDestroyed()) {
+        throw new IllegalArgumentException("Cannot create a sound in a destroyed group.");
+      }
+      group.addSound(this);
+      this.group = group;
+    }
   }
 
   @NotNull
@@ -510,6 +531,48 @@ public abstract class FlixelSound extends FlixelBasic implements FlixelAsset<Fli
   }
 
   /**
+   * Returns the group this sound plays through.
+   *
+   * @return The group, or {@code null} when the sound plays straight to the output device.
+   */
+  @Nullable
+  public FlixelSoundGroup getGroup() {
+    return group;
+  }
+
+  /**
+   * Moves this sound to another group, so that group's volume, pause, and effects apply to it.
+   *
+   * <pre>{@code
+   * FlixelSound radio = Flixel.sound.play(Flixel.files.internal("music/radio.ogg"));
+   * radio.setGroup(Flixel.sound.getMusicGroup()); // Follows the music slider from now on.
+   * }</pre>
+   *
+   * @param group The new group, or {@code null} to play straight to the output device, ignoring
+   *     every group volume.
+   * @return {@code this} for chaining.
+   * @throws IllegalArgumentException If {@code group} was destroyed.
+   */
+  @NotNull
+  public FlixelSound setGroup(@Nullable FlixelSoundGroup group) {
+    if (group == this.group) {
+      return this;
+    }
+    if (group != null && group.isDestroyed()) {
+      throw new IllegalArgumentException("Cannot move a sound into a destroyed group.");
+    }
+    if (this.group != null) {
+      this.group.removeSound(this);
+    }
+    this.group = group;
+    if (group != null) {
+      group.addSound(this);
+    }
+    onGroupChanged();
+    return this;
+  }
+
+  /**
    * Attaches the backing {@link FlixelAsset} handle for the {@link FlixelSoundSource} that was
    * retained when this sound was created through {@link FlixelSoundManager}. The handle is
    * released in {@link #destroy()} so the source asset's reference count is decremented.
@@ -567,6 +630,10 @@ public abstract class FlixelSound extends FlixelBasic implements FlixelAsset<Fli
     persist = false;
     completeFired = false;
     disposeAudio();
+    if (group != null) {
+      group.removeSound(this);
+      group = null;
+    }
   }
 
   /**
@@ -587,6 +654,12 @@ public abstract class FlixelSound extends FlixelBasic implements FlixelAsset<Fli
 
   /** Releases the backend voice's native resources. Called at the end of {@link #destroy()}. */
   protected abstract void disposeAudio();
+
+  /**
+   * Lets the backend route this sound's voice into its new group. Called by
+   * {@link #setGroup(FlixelSoundGroup)} after the membership has changed. Does nothing by default.
+   */
+  protected void onGroupChanged() {}
 
   private void cancelFadeTween() {
     if (fadeTween != null) {

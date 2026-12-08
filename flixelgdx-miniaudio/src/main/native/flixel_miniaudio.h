@@ -30,6 +30,8 @@
  * flixel_miniaudio_jni.c forwards to it on Android. Every handle is a native pointer stored in a
  * 64-bit integer, and 0 means "no object". Booleans are 32-bit integers where 0 is false.
  *
+ * Sound and group handles are also miniaudio nodes, so fma_node_attach() can route either one.
+ *
  * All functions must be called from one thread. The framework only calls audio from the main
  * thread; miniaudio mixes on its own audio thread behind the scenes.
  */
@@ -53,8 +55,11 @@ FMA_API int64_t fma_engine_init(void);
 FMA_API void    fma_engine_uninit(int64_t engine);
 FMA_API void    fma_engine_set_volume(int64_t engine, float volume);
 
-/* Sound groups. */
-FMA_API int64_t fma_group_init(int64_t engine);
+/* Nodes. Routes node's output into target's input, or into the output device when target is 0. */
+FMA_API int32_t fma_node_attach(int64_t engine, int64_t node, int64_t target);
+
+/* Sound groups. parent is the group this one plays through, or 0 for the output device. */
+FMA_API int64_t fma_group_init(int64_t engine, int64_t parent);
 FMA_API void    fma_group_uninit(int64_t group);
 FMA_API void    fma_group_stop(int64_t group);
 FMA_API void    fma_group_start(int64_t group);

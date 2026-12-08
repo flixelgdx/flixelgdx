@@ -52,10 +52,16 @@ JNIEXPORT void JNICALL FMA_JNI(nEngineSetVolume)(JNIEnv* env, jclass clazz, jlon
   fma_engine_set_volume(engine, volume);
 }
 
-JNIEXPORT jlong JNICALL FMA_JNI(nGroupInit)(JNIEnv* env, jclass clazz, jlong engine) {
+JNIEXPORT jboolean JNICALL FMA_JNI(nNodeAttach)(JNIEnv* env, jclass clazz, jlong engine, jlong node, jlong target) {
   (void) env;
   (void) clazz;
-  return (jlong) fma_group_init(engine);
+  return fma_node_attach(engine, node, target) != 0 ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jlong JNICALL FMA_JNI(nGroupInit)(JNIEnv* env, jclass clazz, jlong engine, jlong parent) {
+  (void) env;
+  (void) clazz;
+  return (jlong) fma_group_init(engine, parent);
 }
 
 JNIEXPORT void JNICALL FMA_JNI(nGroupUninit)(JNIEnv* env, jclass clazz, jlong group) {

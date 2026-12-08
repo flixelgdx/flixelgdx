@@ -30,8 +30,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The audio backend's entry point: creates sounds and groups and controls the engine.
  *
- * <p>One implementation is installed in {@link FlixelDefaultSoundManager#defaultFactory} per platform (miniaudio via
- * JNI on desktop and Android, the Web Audio API on web) before
+ * <p>One implementation is installed in {@link FlixelDefaultSoundManager#defaultFactory} per platform (miniaudio on
+ * desktop and Android, the Web Audio API on web) before
  * {@link Flixel#start} runs. Game code rarely touches the factory
  * directly; it plays audio through {@code Flixel.sound.play(...)} and
  * {@code Flixel.sound.playMusic(...)}, or creates silent-until-played instances with
@@ -47,26 +47,27 @@ public interface FlixelSoundFactory {
    * {@link FlixelSound#play()} to hear it.
    *
    * @param buffer The encoded audio file contents.
-   * @param group The group the sound belongs to, or {@code null} for the backend default.
+   * @param group The group the sound plays through, or {@code null} to play straight to the output
+   *     device.
    * @return A new backend sound; never {@code null}.
+   * @throws IllegalArgumentException If {@code group} was destroyed.
    */
   @NotNull
   FlixelSound createSound(@NotNull FlixelSoundBuffer buffer, @Nullable FlixelSoundGroup group);
 
   /**
-   * Creates a new sound group for batch pause/resume control.
+   * Creates a new sound group.
    *
+   * <p>Unlike {@link FlixelSoundManager#createGroup(FlixelSoundGroup)}, a {@code null} parent here
+   * really means no parent: the manager uses that to build its master group, the root of the tree.
+   *
+   * @param parent The group the new one plays through, or {@code null} to play straight to the
+   *     output device.
    * @return A new group; never {@code null}.
+   * @throws IllegalArgumentException If {@code parent} was destroyed.
    */
   @NotNull
-  FlixelSoundGroup createGroup();
-
-  /**
-   * Sets the global master volume for the audio engine.
-   *
-   * @param volume Master volume in [0, 1].
-   */
-  void setMasterVolume(float volume);
+  FlixelSoundGroup createGroup(@Nullable FlixelSoundGroup parent);
 
   /** Shuts the underlying audio engine down and releases all native resources. */
   void destroyEngine();

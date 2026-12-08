@@ -23,70 +23,45 @@
  */
 package org.flixelgdx.backend.html5.audio;
 
-import org.flixelgdx.audio.FlixelSound;
 import org.flixelgdx.audio.FlixelSoundGroup;
-import org.flixelgdx.collections.FlixelArray;
-import org.flixelgdx.collections.FlixelList;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.teavm.jso.webaudio.AudioContext;
+import org.teavm.jso.webaudio.AudioNode;
 import org.teavm.jso.webaudio.GainNode;
 
 /**
- * A web audio group: a set of sounds that can be paused, resumed, stopped, and volume-controlled
- * together.
+ * A web audio group: a bus that sounds and other groups play through.
  *
- * <p>Web Audio has no native concept of a group, so this class manages membership itself. Each
- * sound created for this group registers on construction and deregisters on disposal. Group-wide
- * volume is applied through a shared {@code GainNode} that every member routes through before
- * reaching the master output, so one {@link #setVolume(float)} call scales all members at once.
- * Pause and stop walk the member list and suspend or reset each one individually, because Web Audio
- * has no group-level transport control.
+ * <p>Each group owns a {@code GainNode}. Member sounds and child groups connect into it, and it
+ * connects into its parent's gain node, or into the factory's output when it has no parent, so the
+ * gain nodes form the same tree as the groups and volumes multiply down it on their own.
+ *
+ * <p>Web Audio has no transport control for a whole branch of the graph, so pausing walks the
+ * subtree and suspends each playing sound, remembering which ones it suspended. Resuming walks it
+ * again and restarts only those, skipping any group that is still paused on its own.
  */
-public class FlixelWebAudioGroup implements FlixelSoundGroup {
+public class FlixelWebAudioGroup extends FlixelSoundGroup {
 
-  private final FlixelArray<FlixelWebAudioSound> sounds = new FlixelArray<>();
-
+  @NotNull
   private final GainNode gainNode;
 
+  /** Where the group connects when it has no parent. */
+  @NotNull
+  private final AudioNode output;
+
   /**
-   * Creates a group and connects its volume node to the master output.
+   * Creates a group and connects its gain node under {@code parent}.
    *
    * @param context The shared audio context.
-   * @param master The master gain node all groups route into.
+   * @param output The node a group without a parent connects into.
+   * @param parent The group to play through, or {@code null} for {@code output}.
    */
-  FlixelWebAudioGroup(AudioContext context, GainNode master) {
+  FlixelWebAudioGroup(@NotNull AudioContext context, @NotNull AudioNode output, @Nullable FlixelSoundGroup parent) {
+    super(parent);
+    this.output = output;
     this.gainNode = context.createGain();
-    FlixelWebAudioFactory.connect(gainNode, master);
-  }
-
-  /**
-   * Returns the group's gain node, used by member sounds for their audio routing.
-   *
-   * @return The group's volume node.
-   */
-  public GainNode getGainNode() {
-    return gainNode;
-  }
-
-  @Override
-  public void pause() {
-    for (int i = 0; i < sounds.getSize(); i++) {
-      sounds.get(i).suspendForGroup();
-    }
-  }
-
-  @Override
-  public void resume() {
-    for (int i = 0; i < sounds.getSize(); i++) {
-      sounds.get(i).resumeForGroup();
-    }
-  }
-
-  @Override
-  public void stop() {
-    for (int i = 0; i < sounds.getSize(); i++) {
-      sounds.get(i).stop();
-    }
+    FlixelWebAudioFactory.connect(gainNode, inputOf(parent, output));
   }
 
   @Override
@@ -100,45 +75,83 @@ public class FlixelWebAudioGroup implements FlixelSoundGroup {
   }
 
   @Override
-  public void add(@NotNull FlixelSound sound) {
-    if (sound instanceof FlixelWebAudioSound s) {
-      register(s);
+  protected void onPause() {
+    suspendTree();
+  }
+
+  @Override
+  protected void onResume() {
+    if (!isPausedInTree()) {
+      resumeTree();
     }
   }
 
   @Override
-  public void remove(@NotNull FlixelSound sound) {
-    if (sound instanceof FlixelWebAudioSound s) {
-      unregister(s);
+  protected void onParentChanged(@Nullable FlixelSoundGroup oldParent) {
+    FlixelWebAudioFactory.disconnect(gainNode);
+    FlixelWebAudioFactory.connect(gainNode, inputOf(getParent(), output));
+    if (isPausedInTree()) {
+      suspendTree();
+    } else {
+      resumeTree();
     }
   }
 
   @Override
-  public void destroy() {
-    sounds.clear();
+  protected void disposeGroup() {
+    FlixelWebAudioFactory.disconnect(gainNode);
   }
 
   /**
-   * Adds a sound to this group. Called by the sound during construction.
+   * Returns the node a sound or child group connects into to play through {@code group}.
    *
-   * @param sound The sound to track.
+   * @param group A web audio group, or {@code null}.
+   * @param output The node to use when {@code group} is {@code null} or not a web audio group.
+   * @return The group's gain node, or {@code output}.
    */
-  void register(FlixelWebAudioSound sound) {
-    if (!sounds.contains(sound, true)) {
-      sounds.add(sound);
+  @NotNull
+  static AudioNode inputOf(@Nullable FlixelSoundGroup group, @NotNull AudioNode output) {
+    return group instanceof FlixelWebAudioGroup g ? g.gainNode : output;
+  }
+
+  /** Suspends every playing sound in this group and in every group below it. */
+  void suspendTree() {
+    for (int i = 0; i < getSoundCount(); i++) {
+      if (getSound(i) instanceof FlixelWebAudioSound sound) {
+        sound.suspendForGroup();
+      }
+    }
+    for (int i = 0; i < getChildCount(); i++) {
+      if (getChild(i) instanceof FlixelWebAudioGroup child) {
+        child.suspendTree();
+      }
+    }
+  }
+
+  /** Restarts the sounds {@link #suspendTree()} suspended, skipping groups paused on their own. */
+  void resumeTree() {
+    if (isPaused()) {
+      return;
+    }
+    for (int i = 0; i < getSoundCount(); i++) {
+      if (getSound(i) instanceof FlixelWebAudioSound sound) {
+        sound.resumeForGroup();
+      }
+    }
+    for (int i = 0; i < getChildCount(); i++) {
+      if (getChild(i) instanceof FlixelWebAudioGroup child) {
+        child.resumeTree();
+      }
     }
   }
 
   /**
-   * Removes a sound from this group. Called when a sound is disposed.
+   * Returns the group's gain node, which member sounds and child groups connect into.
    *
-   * @param sound The sound to stop tracking.
+   * @return The group's volume node.
    */
-  void unregister(FlixelWebAudioSound sound) {
-    sounds.removeValue(sound, true);
-  }
-
-  public FlixelList<FlixelWebAudioSound> getSounds() {
-    return sounds;
+  @NotNull
+  public GainNode getGainNode() {
+    return gainNode;
   }
 }

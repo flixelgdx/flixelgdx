@@ -15,7 +15,7 @@ menus, preloading audio, and the differences between platforms.
 7. [Sounds and state switches](#sounds-and-state-switches)
 8. [Reusing sounds you play often](#reusing-sounds-you-play-often)
 9. [Master volume, pausing, and muting](#master-volume-pausing-and-muting)
-10. [Sound groups for options menus](#sound-groups-for-options-menus)
+10. [Sound groups and options menus](#sound-groups-and-options-menus)
 11. [Preloading audio](#preloading-audio)
 12. [File formats and platforms](#file-formats-and-platforms)
 13. [Check your understanding](#check-your-understanding)
@@ -23,14 +23,20 @@ menus, preloading audio, and the differences between platforms.
 ## How audio is organized
 
 Think of a mixing desk at a concert. Each instrument has its own channel with a volume slider (a `FlixelSound`).
-Channels are grouped into buses, such as "drums" or "vocals," each with its own slider (a `FlixelSoundGroup`). And a
-master fader controls everything at once (`Flixel.sound`'s master volume).
+Channels are plugged into buses, such as "drums" or "vocals," each with its own slider (a `FlixelSoundGroup`). Buses
+can be plugged into other buses, and at the top sits the master bus, whose fader controls everything at once.
+
+```
+master
+├── music     (playMusic(...) plays here)
+└── sfx       (play(...) and create(...) play here unless you pick a group)
+```
 
 | Piece               | Role                                                                                      |
 |---------------------|-------------------------------------------------------------------------------------------|
-| `Flixel.sound`      | The `FlixelSoundManager`: plays sounds, owns the music slot, master volume, pause and resume. |
+| `Flixel.sound`      | The `FlixelSoundManager`: plays sounds, owns the music slot and the group tree, pause and resume. |
 | `FlixelSound`       | One playing (or ready-to-play) sound with its own volume, pitch, pan, and loop setting.   |
-| `FlixelSoundGroup`  | A category of sounds you can pause, resume, stop, and set the volume of together.         |
+| `FlixelSoundGroup`  | A bus: a branch of the tree you can pause, resume, stop, and set the volume of together.  |
 | `FlixelSoundSource` | The decoded audio data, loaded once and shared by every sound that plays it.              |
 
 ## Playing a sound effect
@@ -51,7 +57,8 @@ avoid the small hitch of that first load in the middle of gameplay, preload soun
 
 ## Playing music
 
-Music gets its own slot. Only one music track plays at a time, and starting a new one stops the old one:
+Music gets its own slot, and it plays in the music group. Only one music track plays at a time, and starting a new
+one stops the old one:
 
 ```java
 Flixel.sound.playMusic(Flixel.files.internal("music/theme.ogg"));            // Loops, full volume.
@@ -173,41 +180,63 @@ Flixel.sound.pause();   // Pause every sound.
 Flixel.sound.resume();  // Resume them.
 ```
 
+The master volume is the volume of the master group, so `Flixel.sound.getMasterGroup().setVolume(0.7f)` does the same
+thing. Pausing pauses the master group, and resuming brings back everything except groups you paused yourself.
+
 A mute toggle is a master volume of `0` that remembers the old value. Store the player's choice with
 [`Flixel.save`](saving.md).
 
 When the window loses focus, audio pauses automatically and resumes when focus returns, as long as `Flixel.autoPause`
 is `true` (the default). The debugger's pause (F3) also pauses audio.
 
-## Sound groups for options menus
+## Sound groups and options menus
 
-Groups let you control a whole category of sounds at once, which is how "Music" and "Effects" sliders in an options
-menu work. Every sound goes into the manager's default SFX group unless you choose otherwise. Make your own groups
-through the platform's factory:
+Groups let you control a whole branch of sounds at once, which is how "Music" and "Effects" sliders in an options
+menu work. The manager already has the groups those sliders need:
+
+```java
+Flixel.sound.getMusicGroup().setVolume(musicSlider);
+Flixel.sound.getSfxGroup().setVolume(effectsSlider);
+```
+
+Volumes multiply down the tree. A sound at 50% in the sfx group at 50%, with the master at 50%, plays at 12.5%.
+
+### Making your own groups
+
+`createGroup()` adds a group under the master group. Pass a parent to put it somewhere else:
 
 ```java
 // Once, at startup (for example on your game class).
-public static FlixelSoundGroup musicGroup;
-public static FlixelSoundGroup sfxGroup;
+public static FlixelSoundGroup voices;
+public static FlixelSoundGroup footsteps;
 
-musicGroup = Flixel.sound.getFactory().createGroup();
-sfxGroup = Flixel.sound.getSfxGroup();
+voices = Flixel.sound.createGroup(Flixel.sound.getSfxGroup());  // master > sfx > voices
+footsteps = Flixel.sound.createGroup(Flixel.sound.getSfxGroup()); // master > sfx > footsteps
 
 // Play into a group with the four-argument play(...) or create(...).
-Flixel.sound.play(Flixel.files.internal("music/theme.ogg"), 1f, true, musicGroup);
+Flixel.sound.play(Flixel.files.internal("voice/grunt.ogg"), 1f, false, voices);
 
-// Options menu sliders:
-musicGroup.setVolume(musicSlider);
-sfxGroup.setVolume(effectsSlider);
-
-// Pause only the effects, for example during a cutscene.
-sfxGroup.pause();
-sfxGroup.resume();
+// A voice-volume slider:
+voices.setVolume(voiceSlider);
 ```
 
-A group has `pause()`, `resume()`, `stop()`, `getVolume()`, `setVolume(...)`, `add(sound)`, and `remove(sound)`. Note
-that `playMusic(...)` always uses the default SFX group; to put music in your own group, play it with
-`play(file, volume, true, musicGroup)` and keep the returned sound yourself.
+### Pausing, stopping, and moving
+
+```java
+voices.pause();    // Silences voices and every group below it. Sounds keep their place.
+voices.resume();   // Brings them back. A group below that you paused yourself stays paused.
+voices.stop();     // Stops every sound in voices and below, rewinding them.
+
+footsteps.setParent(voices);   // Move a group, with everything below it, at runtime.
+sound.setGroup(footsteps);     // Move a single sound.
+```
+
+`setParent(...)` refuses to make a loop (a group under itself, or under one of its own children). A group's children
+are listed by `getChildCount()` and `getChild(i)`, and its sounds by `getSoundCount()` and `getSound(i)`.
+
+Destroying a group destroys every group and sound below it, like unplugging a bus takes everything plugged into it
+along. `Flixel.sound.resetSession()` destroys and rebuilds the music and sfx groups (and so every group you made under
+them), but keeps groups you made directly under the master.
 
 ## Preloading audio
 
@@ -244,9 +273,11 @@ Keep file names lowercase and use forward slashes: the web and Android are case-
 1. Your level's music stops when the pause substate opens. Is a state switch to blame?
 2. Your menu music cuts out when moving from the title screen to the options screen. What is the fix?
 3. A machine gun fires ten shots per second for minutes at a time. How should its sound be played?
+4. You pause the voices group during a cutscene, then the window loses and regains focus. Do the voices come back?
 
 (Answers: no, opening a substate is not a switch; check whether the parent paused it, or whether `onFocusLost` and
 auto-pause did; call `setPersist(true)` on the music; create the sound once and call `play()` on it for each shot, or
-mark each one-shot with `setAutoDestroy(true)`.)
+mark each one-shot with `setAutoDestroy(true)`; no, focus only pauses and resumes the master group, and the voices
+group stays paused until you resume it.)
 
 **Next:** [Tweens and Timers](tweens-and-timers.md)

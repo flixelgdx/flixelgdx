@@ -43,6 +43,10 @@
 #define STB_VORBIS_NO_STDIO
 #include "stb_vorbis.c"
 
+// The ma_sound inside a flixel_sound is its first member, and a ma_sound_group is a ma_sound, which
+// itself starts with a ma_node_base. So a sound handle and a group handle both point at a miniaudio
+// node and can be passed to the node API as they are.
+//
 // A loaded sound owns whichever data source is live for the voice's lifetime. WAV, MP3, and FLAC
 // play from a miniaudio decoder over a private copy of the encoded bytes (the memory decoder
 // references that buffer rather than copying it). Ogg Vorbis plays from an audio buffer over the
@@ -60,6 +64,7 @@ typedef struct {
 #define FMA_ENGINE(handle) ((ma_engine*) (intptr_t) (handle))
 #define FMA_GROUP(handle)  ((ma_sound_group*) (intptr_t) (handle))
 #define FMA_SOUND(handle)  ((flixel_sound*) (intptr_t) (handle))
+#define FMA_NODE(handle)   ((ma_node*) (intptr_t) (handle))
 #define FMA_HANDLE(ptr)    ((int64_t) (intptr_t) (ptr))
 
 FMA_API int64_t fma_engine_init(void) {
@@ -89,7 +94,19 @@ FMA_API void fma_engine_set_volume(int64_t engineHandle, float volume) {
   }
 }
 
-FMA_API int64_t fma_group_init(int64_t engineHandle) {
+FMA_API int32_t fma_node_attach(int64_t engineHandle, int64_t nodeHandle, int64_t targetHandle) {
+  ma_engine* engine = FMA_ENGINE(engineHandle);
+  ma_node* node = FMA_NODE(nodeHandle);
+  if (engine == NULL || node == NULL) {
+    return 0;
+  }
+  ma_node* target = targetHandle != 0 ? FMA_NODE(targetHandle) : ma_engine_get_endpoint(engine);
+  // Attaching replaces whatever the output was attached to before, and miniaudio makes it safe to
+  // do while the audio thread is mixing.
+  return ma_node_attach_output_bus(node, 0, target, 0) == MA_SUCCESS ? 1 : 0;
+}
+
+FMA_API int64_t fma_group_init(int64_t engineHandle, int64_t parentHandle) {
   ma_engine* engine = FMA_ENGINE(engineHandle);
   if (engine == NULL) {
     return 0;
@@ -98,7 +115,7 @@ FMA_API int64_t fma_group_init(int64_t engineHandle) {
   if (group == NULL) {
     return 0;
   }
-  if (ma_sound_group_init(engine, 0, NULL, group) != MA_SUCCESS) {
+  if (ma_sound_group_init(engine, 0, FMA_GROUP(parentHandle), group) != MA_SUCCESS) {
     free(group);
     return 0;
   }
