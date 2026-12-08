@@ -452,34 +452,196 @@ release 250 ms). `setKnee(...)`, `setAttack(...)`, and `setRelease(...)` change 
 
 ## Reading the audio: visualizers and beat pulses
 
-`FlixelAudioAnalyzer` is an effect that only listens. Put it on a group or sound, then read it every frame into arrays
-you allocated once:
+`FlixelAudioAnalyzer` is an effect that only listens. It never changes the audio; it lets your game look at the sound
+while it plays, so visuals can react to it: equalizer bars that dance to the music, an oscilloscope line, a speaker that
+thumps on every kick drum, or a character's mouth that opens when they talk.
+
+Think of it as a microphone clipped onto one bus of the mixing desk. Whatever flows through that group, the microphone
+hears; everything else, it does not.
+
+### What it gives you
+
+| Method               | Fills or returns                                        | Values          | Good for                                     |
+|----------------------|---------------------------------------------------------|-----------------|----------------------------------------------|
+| `getFrequencies(out)` | How loud each frequency band is, lowest band first     | 0 to 1 per band | Equalizer bars, detecting bass or a kick drum |
+| `getWaveform(out)`    | The latest samples, oldest first, mixed to mono        | -1 to 1         | Oscilloscope lines, measuring loudness       |
+| `getPeak()`           | The loudest of the latest samples                      | 0 to 1          | A quick beat pulse or a volume meter         |
+
+### Setting one up
 
 ```java
+// The size decides how many recent samples each read looks at (see below). 1024 is a good start for visuals.
 FlixelAudioAnalyzer analyzer = new FlixelAudioAnalyzer(1024);
-Flixel.sound.getMusicGroup().addEffect(analyzer);
+analyzer.setSmoothing(0.7f); // How calm the frequency bars are: 0 is raw and jumpy, up to 0.99 is very slow.
 
-float[] bars = new float[analyzer.getBinCount()]; // 512 bands. Allocate once, not every frame.
+// Clip the microphone onto the bus you want to hear.
+Flixel.sound.getMusicGroup().addEffect(analyzer);
+```
+
+Where you put it decides what it hears: on the music group for a music visualizer, on a voices group for lip sync, on
+the master group for everything the player hears. To listen somewhere else later, move it like any effect:
+
+```java
+analyzer.getOwner().removeEffect(analyzer);
+Flixel.sound.getMasterGroup().addEffect(analyzer);
+```
+
+Create the analyzer and its arrays once (for example in `create()`), then read it every frame in `update(...)`. Reading
+fills arrays you already own, so it does not allocate.
+
+### Example: equalizer bars
+
+The analyzer has `getBinCount()` bands (half its size, so 512 for a size of 1024), spread evenly from 0 Hz up to half
+the sample rate. Evenly spread bands crowd all the interesting low notes into the first few, so a visualizer usually
+groups them: a few bands per bar for the lows, many per bar for the highs. This draws 32 bars that grow upward:
+
+```java
+private static final int BAR_COUNT = 32;
+private static final int BAR_HEIGHT = 200;
+
+private FlixelAudioAnalyzer analyzer;
+private float[] bands;
+private final FlixelSprite[] bars = new FlixelSprite[BAR_COUNT];
+
+@Override
+public void create() {
+  super.create();
+  analyzer = new FlixelAudioAnalyzer(1024);
+  Flixel.sound.getMusicGroup().addEffect(analyzer);
+  bands = new float[analyzer.getBinCount()];
+
+  for (int i = 0; i < BAR_COUNT; i++) {
+    FlixelSprite bar = new FlixelSprite().makeGraphic(10, BAR_HEIGHT, FlixelColor.CYAN);
+    bar.setOrigin(0f, BAR_HEIGHT); // Scale from the bottom edge, so bars grow upward.
+    bar.setPosition(20f + i * 12f, 100f);
+    add(bar);
+    bars[i] = bar;
+  }
+}
 
 @Override
 public void update(float elapsed) {
   super.update(elapsed);
-  analyzer.getFrequencies(bars);    // bars[0] is the lowest band. Each value is 0 to 1.
-  float pulse = analyzer.getPeak(); // 0 to 1: scale a sprite with it for a beat pulse.
+  int count = analyzer.getFrequencies(bands);
+  for (int i = 0; i < BAR_COUNT; i++) {
+    // Each bar covers a range of bands that grows toward the highs (a rough log scale).
+    int from = (int) (count * Math.pow(i / (float) BAR_COUNT, 2.5));
+    int to = Math.max(from + 1, (int) (count * Math.pow((i + 1) / (float) BAR_COUNT, 2.5)));
+    float level = 0f;
+    for (int b = from; b < to && b < count; b++) {
+      level = Math.max(level, bands[b]);
+    }
+    bars[i].setScale(1f, level);
+  }
 }
 ```
 
-- `getFrequencies(out)` fills frequency levels from 0 to 1 (mapped from -100 dB to -30 dB, the same on every
-  platform), smoothed over time. `setSmoothing(...)` changes how calm the bars are: 0.8 by default, 0 for raw.
-- `getWaveform(out)` fills the latest samples from -1 to 1, mixed to mono, for an oscilloscope line.
-- `getPeak()` is the loudest recent sample.
+The levels are already scaled from 0 to 1 (from -100 dB to -30 dB, the same way on every platform) and already
+smoothed, so they can go straight into a scale, an alpha, or a color.
 
-The size (a power of two from 32 to 32768, 2048 by default) is how many recent samples each read looks at. Larger sizes
-give more, narrower bands but react a little later. Each band is about `sampleRate / size` hertz wide, so 47 Hz at
-48,000 Hz with a size of 1024. An analyzer never changes the audio, so its mix and enabled settings do nothing.
+### Example: an oscilloscope line
 
-Where you put the analyzer decides what it hears: on the music group for a music visualizer, on the master group for
-everything the player hears.
+`getWaveform(out)` fills `out.length` of the newest samples. A few hundred samples is only a few milliseconds of sound,
+so read a longer stretch and draw every few samples. This places 128 dots along a line:
+
+```java
+private final float[] wave = new float[1024];      // About 21 ms of sound at 48,000 Hz.
+private final FlixelSprite[] dots = new FlixelSprite[128];
+
+// In create(): one small sprite per dot.
+for (int i = 0; i < dots.length; i++) {
+  dots[i] = new FlixelSprite().makeGraphic(2, 2, FlixelColor.YELLOW);
+  add(dots[i]);
+}
+
+// In update(...):
+analyzer.getWaveform(wave);
+int step = wave.length / dots.length;
+for (int i = 0; i < dots.length; i++) {
+  float sample = wave[i * step];                   // -1 to 1.
+  dots[i].setPosition(20f + i * 3f, 360f - sample * 60f);
+}
+```
+
+The waveform is mixed to mono, so a stereo track draws one line.
+
+### Example: a speaker that thumps on the kick drum
+
+A kick drum lives in the lowest bands. Average them, and treat a sudden jump above the recent level as a hit:
+
+```java
+private float bass;        // The smoothed bass level.
+private float thump;       // How far the speaker is pushed out, fading back to 0.
+
+// In update(...):
+int count = analyzer.getFrequencies(bands);
+int lowBands = Math.max(1, count / 64);           // Roughly the bottom 375 Hz at a size of 1024.
+float now = 0f;
+for (int b = 0; b < lowBands; b++) {
+  now += bands[b];
+}
+now /= lowBands;
+
+if (now > bass + 0.15f) {                          // A sharp rise: a hit.
+  thump = 1f;
+}
+bass += (now - bass) * 0.2f;                       // Follow the bass level slowly.
+thump = Math.max(0f, thump - elapsed * 6f);        // Spring back over about a sixth of a second.
+speaker.setScale(1f + thump * 0.15f);
+```
+
+Tune the `0.15f` threshold to your music: lower catches softer hits, higher only the strongest. For the simplest pulse,
+`speaker.setScale(1f + analyzer.getPeak() * 0.2f)` already looks good on most tracks.
+
+### Example: a talking character's mouth
+
+For lip sync, put an analyzer on the group the character's voice plays in, and open the mouth with how loud the voice is
+right now. The loudness of a stretch of samples is its root mean square (RMS), which follows what the ear hears better
+than the peak does:
+
+```java
+private final FlixelAudioAnalyzer voiceMeter = new FlixelAudioAnalyzer(512);
+private final float[] voiceWave = new float[512];
+
+// In create():
+voices.addEffect(voiceMeter);
+
+// In update(...):
+voiceMeter.getWaveform(voiceWave);
+float sum = 0f;
+for (float sample : voiceWave) {
+  sum += sample * sample;
+}
+float loudness = (float) Math.sqrt(sum / voiceWave.length); // 0 for silence; speech is often 0.05 to 0.3.
+float open = Math.min(1f, loudness * 5f);
+mouth.setScale(1f, 0.2f + open * 0.8f);
+```
+
+Give each talking character their own group and analyzer if several can speak at once.
+
+### Choosing a size
+
+The size is a power of two from 32 to 32768, 2048 by default. It is how many recent samples each read looks at:
+
+| Size   | Bands | Each band (at 48,000 Hz) | Reacts                | Good for                         |
+|--------|-------|--------------------------|-----------------------|----------------------------------|
+| 256    | 128   | about 190 Hz             | Very quickly          | Peaks, loudness, lip sync        |
+| 1024   | 512   | about 47 Hz              | Quickly               | Most visualizers                 |
+| 2048   | 1024  | about 23 Hz              | In about 40 ms        | Detailed spectrums (the default) |
+| 8192   | 4096  | about 6 Hz               | Noticeably later      | Telling close notes apart        |
+
+Each band is about `sampleRate / size` hertz wide, and band `i` covers roughly `i * sampleRate / size` hertz. Most
+devices run at 44,100 or 48,000 Hz.
+
+### Things to know
+
+- **Pass an array as long as `getBinCount()` to `getFrequencies(out)`.** A shorter array gets only the lowest bands, not
+  a squeezed-down version of all of them. Group the bands yourself, as in the bar example.
+- **Read once per frame** and reuse the result for everything that frame; every read copies data from the audio engine.
+- **Silence reads as zeros**, and so does the web before the player's first click or key press, since browsers keep
+  audio off until then.
+- **The mix and enabled settings do nothing** on an analyzer, because it never changes the audio.
+- **Read in `update(...)`, not in `draw(...)`**, so visuals and game logic see the same values.
 
 ## Changing effects while audio plays
 
