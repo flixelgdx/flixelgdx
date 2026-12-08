@@ -25,8 +25,8 @@ package org.flixelgdx.backend.html5;
 
 import org.flixelgdx.backend.FlixelCrashHandler;
 import org.flixelgdx.backend.FlixelMainThreadQueue;
-import org.flixelgdx.backend.FlixelRunEnvironment;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
+import org.flixelgdx.backend.FlixelRuntimeEnvironment;
 import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.flixelgdx.util.FlixelExceptionUtil;
 import org.jetbrains.annotations.NotNull;
@@ -68,8 +68,8 @@ public class FlixelHtml5RuntimeDevice implements FlixelRuntimeDevice {
   }
 
   @Override
-  public FlixelRunEnvironment getEnvironment() {
-    return FlixelRunEnvironment.BROWSER;
+  public FlixelRuntimeEnvironment getEnvironment() {
+    return FlixelRuntimeEnvironment.BROWSER;
   }
 
   @Override
