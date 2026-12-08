@@ -231,12 +231,7 @@ long javaHeap = Flixel.runtime.getJavaHeap();              // Bytes of Java memo
 long nativeHeap = Flixel.runtime.getNativeHeap();
 boolean packaged = Flixel.runtime.isRunningFromJar();
 boolean inIde = Flixel.runtime.isRunningInIDE();
-FlixelRuntimeEnvironment env = Flixel.runtime.getEnvironment();
 ```
-
-`getEnvironment()` says how the game's code is laid out: `IDE`, `JAR`, `CLASSPATH`, `BROWSER`, or `UNKNOWN`. Like
-`FlixelPlatform`, `FlixelRuntimeEnvironment` is not an enum, so a custom backend can name its own layout with
-`FlixelRuntimeEnvironment.of("MyLauncher")`. Compare environments with `==`.
 
 It also owns the game's **main-thread queue**. Work that finishes on another thread (a network reply, a background
 loader, a clipboard paste) must not touch sprites, text, or the GPU directly, because the game may be using them at
@@ -266,6 +261,27 @@ quitButton.visible = platform == FlixelPlatform.DESKTOP;
 The values are `DESKTOP`, `HTML`, `ANDROID`, `IOS`, and `UNKNOWN`. `FlixelPlatform` is an open type, so a custom
 backend can define its own. Prefer the `supports...()` checks when they exist: they keep working if a platform gains a
 feature later.
+
+To find out how the game was launched, ask the host for its environment:
+
+```java
+FlixelRuntimeEnvironment env = Flixel.host.getEnvironment();
+boolean shipped = env == FlixelRuntimeEnvironment.BUNDLED || env == FlixelRuntimeEnvironment.NATIVE_IMAGE;
+```
+
+| Environment    | Meaning                                                                          |
+|----------------|----------------------------------------------------------------------------------|
+| `IDE`          | Launched from an IDE such as IntelliJ or Eclipse.                                |
+| `CLASSPATH`    | Launched from loose class files, with no packaging.                              |
+| `JAR`          | A runnable JAR on a Java runtime that was installed separately.                  |
+| `BUNDLED`      | A JAR that ships with its own Java runtime, such as a packagr or jpackage build. |
+| `NATIVE_IMAGE` | Compiled ahead of time into a native executable, such as a GraalVM native image. |
+| `APK`          | An installed Android app.                                                        |
+| `BROWSER`      | Running in a browser tab.                                                        |
+| `UNKNOWN`      | The platform cannot tell.                                                        |
+
+Like `FlixelPlatform`, `FlixelRuntimeEnvironment` is an open type, so a custom backend can name its own layout with
+`FlixelRuntimeEnvironment.of("MyLauncher")`. Compare environments with `==`.
 
 For a human-readable description of the machine (the OS and Java version on desktop, the phone model on Android, or the
 browser on the web), useful in bug reports, ask the host too:
