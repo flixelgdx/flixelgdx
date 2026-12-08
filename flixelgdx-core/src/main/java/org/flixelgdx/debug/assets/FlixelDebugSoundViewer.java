@@ -27,6 +27,7 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.asset.FlixelAsset;
 import org.flixelgdx.audio.FlixelSound;
 import org.flixelgdx.audio.FlixelSoundBuffer;
+import org.flixelgdx.audio.FlixelSoundGroup;
 import org.flixelgdx.audio.FlixelSoundSource;
 import org.flixelgdx.debug.ui.FlixelDebugButton;
 import org.flixelgdx.debug.ui.FlixelDebugCheckbox;
@@ -43,12 +44,14 @@ import org.jetbrains.annotations.Nullable;
  * Shows a loaded sound file ({@link FlixelSoundSource}): its size and format, with buttons that play it in the game.
  *
  * <p>Its kind is {@value #KIND}. The preview plays on the device the game runs on, through the game's own sound
- * system and its sound effects group, so it sounds exactly like it does in the game, works with every format the game
- * can play, and works the same on desktop, Android, and the web. On a phone, that means the sound comes out of the
- * phone, not the computer running the debugger app.
+ * system, so it works with every format the game can play and works the same on desktop, Android, and the web. On a
+ * phone, that means the sound comes out of the phone, not the computer running the debugger app.
  *
  * <p>The preview is a {@link FlixelSound} of its own, made the first time the person presses Play and destroyed when
- * the person selects another asset or closes the panel, so it never touches the sounds the game is playing.
+ * the person selects another asset or closes the panel, so it never touches the sounds the game is playing. It plays
+ * in a {@linkplain #getGroup() group of its own} that is not under the master group. That way it is heard while the
+ * game is paused or has lost focus to the debugger app (which pauses every sound when {@link Flixel#autoPause} is
+ * on), but it also skips the master volume and the master group's effects.
  */
 public class FlixelDebugSoundViewer implements FlixelDebugAssetViewer {
 
@@ -62,6 +65,7 @@ public class FlixelDebugSoundViewer implements FlixelDebugAssetViewer {
   private final FlixelString text = new FlixelString(32);
   private FlixelSoundSource source;
   private FlixelSound preview;
+  private FlixelSoundGroup group;
   private float volume = 1f;
 
   private boolean looped;
@@ -131,7 +135,11 @@ public class FlixelDebugSoundViewer implements FlixelDebugAssetViewer {
       return;
     }
     if (preview == null) {
-      preview = source.create();
+      if (group == null || group.isDestroyed()) {
+        group = Flixel.sound.createGroup();
+        group.setParent(null); // Outside the master group, so pausing the game does not silence the preview.
+      }
+      preview = source.create(group);
       preview.setVolume(volume);
       preview.setLooped(looped);
     }
@@ -230,6 +238,16 @@ public class FlixelDebugSoundViewer implements FlixelDebugAssetViewer {
   @Nullable
   public FlixelSound getPreview() {
     return preview;
+  }
+
+  /**
+   * Returns the group the preview plays in, which is not under the master group.
+   *
+   * @return The group, or {@code null} before the first press of Play.
+   */
+  @Nullable
+  public FlixelSoundGroup getGroup() {
+    return group;
   }
 
   public float getVolume() {
