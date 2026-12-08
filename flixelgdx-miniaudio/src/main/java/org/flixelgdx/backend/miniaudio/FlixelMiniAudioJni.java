@@ -172,28 +172,52 @@ public class FlixelMiniAudioJni implements FlixelMiniAudioBinding {
   }
 
   private static native long nEngineInit();
+
   private static native void nEngineUninit(long engine);
+
   private static native void nEngineSetVolume(long engine, float volume);
+
   private static native long nGroupInit(long engine);
+
   private static native void nGroupUninit(long group);
+
   private static native void nGroupStop(long group);
+
   private static native void nGroupStart(long group);
+
   private static native float nGroupGetVolume(long group);
+
   private static native void nGroupSetVolume(long group, float volume);
+
   private static native long nSoundLoad(long engine, byte[] data, int length, long group);
+
   private static native void nSoundUninit(long sound);
+
   private static native void nSoundStart(long sound);
+
   private static native void nSoundStop(long sound);
+
   private static native boolean nSoundIsPlaying(long sound);
+
   private static native boolean nSoundIsAtEnd(long sound);
+
   private static native float nSoundGetVolume(long sound);
+
   private static native void nSoundSetVolume(long sound, float volume);
+
   private static native void nSoundSetPitch(long sound, float pitch);
+
   private static native void nSoundSetPan(long sound, float pan);
+
   private static native float nSoundGetCursor(long sound);
+
   private static native void nSoundSeek(long sound, float seconds);
+
   private static native float nSoundGetLength(long sound);
+
   private static native boolean nSoundIsLooping(long sound);
+
   private static native void nSoundSetLooping(long sound, boolean looping);
+
   private static native void nSoundSetPosition(long sound, float x, float y, float z);
 }

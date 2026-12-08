@@ -73,13 +73,15 @@ public class FlixelMiniAudioFfm implements FlixelMiniAudioBinding {
 
   private static final FunctionDescriptor J = FunctionDescriptor.of(JAVA_LONG);
   private static final FunctionDescriptor J_J = FunctionDescriptor.of(JAVA_LONG, JAVA_LONG);
-  private static final FunctionDescriptor J_JAIJ = FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, ADDRESS, JAVA_INT, JAVA_LONG);
+  private static final FunctionDescriptor J_JAIJ =
+      FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, ADDRESS, JAVA_INT, JAVA_LONG);
   private static final FunctionDescriptor F_J = FunctionDescriptor.of(JAVA_FLOAT, JAVA_LONG);
   private static final FunctionDescriptor I_J = FunctionDescriptor.of(JAVA_INT, JAVA_LONG);
   private static final FunctionDescriptor V_J = FunctionDescriptor.ofVoid(JAVA_LONG);
   private static final FunctionDescriptor V_JF = FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_FLOAT);
   private static final FunctionDescriptor V_JI = FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_INT);
-  private static final FunctionDescriptor V_JFFF = FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT);
+  private static final FunctionDescriptor V_JFFF =
+      FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT);
 
   /** Every function shape this binding calls, for {@link #getDescriptors()}. */
   private static final FunctionDescriptor[] DESCRIPTORS = { J, J_J, J_JAIJ, F_J, I_J, V_J, V_JF, V_JI, V_JFFF };
