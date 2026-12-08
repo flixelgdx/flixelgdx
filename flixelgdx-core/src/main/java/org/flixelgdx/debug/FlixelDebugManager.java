@@ -29,6 +29,9 @@ import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.debug.assets.FlixelDebugAssetViewer;
 import org.flixelgdx.debug.assets.FlixelDebugAssets;
+import org.flixelgdx.debug.assets.FlixelDebugSoundViewer;
+import org.flixelgdx.debug.assets.FlixelDebugTextViewer;
+import org.flixelgdx.debug.assets.FlixelDebugTextureViewer;
 import org.flixelgdx.debug.feeds.FlixelDebugCapture;
 import org.flixelgdx.debug.feeds.FlixelDebugConsole;
 import org.flixelgdx.debug.feeds.FlixelDebugControls;
@@ -226,8 +229,10 @@ public class FlixelDebugManager implements FlixelManager {
   public final FlixelDebugTextures textures;
 
   /**
-   * The asset list of the Assets panel: every loaded asset, and the viewers that show each kind. Register a
-   * {@link FlixelDebugAssetViewer} here to show your own kinds of assets.
+   * The asset list of the Assets panel: every loaded asset, and the viewers that show each kind. It comes with
+   * viewers for pictures ({@link FlixelDebugTextureViewer}), sounds ({@link FlixelDebugSoundViewer}), and text
+   * ({@link FlixelDebugTextViewer}). Register a {@link FlixelDebugAssetViewer} here to show your own kinds of
+   * assets.
    * <pre>{@code
    * Flixel.debug.assets.register(new LevelViewer());
    * Flixel.debug.assets.select("levels/cave.level");
@@ -315,6 +320,9 @@ public class FlixelDebugManager implements FlixelManager {
     trackers = new FlixelDebugTrackers();
     textures = new FlixelDebugTextures(ids);
     assets = new FlixelDebugAssets(ids);
+    assets.register(new FlixelDebugTextViewer());
+    assets.register(new FlixelDebugSoundViewer());
+    assets.register(new FlixelDebugTextureViewer(textures));
     console = new FlixelDebugConsole(this);
     save = new FlixelDebugSave();
     scene = new FlixelDebugScene(ids, inspector);
