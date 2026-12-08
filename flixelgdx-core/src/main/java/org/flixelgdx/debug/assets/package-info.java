@@ -6,6 +6,17 @@
  * {@link org.flixelgdx.debug.assets.FlixelDebugAssetViewer FlixelDebugAssetViewer} that accepts it, newest first,
  * and by {@link org.flixelgdx.debug.assets.FlixelDebugFallbackViewer FlixelDebugFallbackViewer} when none does.
  *
+ * <p>The built-in viewers cover what the asset manager loads by default:
+ *
+ * <ul>
+ *   <li>{@link org.flixelgdx.debug.assets.FlixelDebugTextureViewer FlixelDebugTextureViewer}: pictures, with their
+ *       size, format, GPU memory, sprite count, and a preview.</li>
+ *   <li>{@link org.flixelgdx.debug.assets.FlixelDebugSoundViewer FlixelDebugSoundViewer}: sounds, with buttons that
+ *       play them on the device the game runs on.</li>
+ *   <li>{@link org.flixelgdx.debug.assets.FlixelDebugTextViewer FlixelDebugTextViewer}: text files, such as
+ *       {@code .json} and {@code .xml}, with their contents.</li>
+ * </ul>
+ *
  * <p>Think of a museum catalog and its experts: the list says what is in the building, and each viewer is the expert
  * who knows how to present one kind of item. To show a kind of asset your game loads with its own loader, implement
  * a viewer and register it:

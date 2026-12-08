@@ -53,7 +53,10 @@ import org.jetbrains.annotations.NotNull;
  *
  * <p>Viewers are asked newest first, and the first one whose
  * {@link FlixelDebugAssetViewer#accepts(FlixelAsset, Object)} returns {@code true} shows the asset. When none does,
- * the {@linkplain #getFallback() fallback viewer} shows it. Register a viewer for your own kind of asset like this:
+ * the {@linkplain #getFallback() fallback viewer} shows it. The debug manager registers the built-in viewers for
+ * pictures ({@link FlixelDebugTextureViewer}), sounds ({@link FlixelDebugSoundViewer}), and text
+ * ({@link FlixelDebugTextViewer}) first, so any viewer your game registers is asked before them. Register a viewer
+ * for your own kind of asset like this:
  *
  * <pre>{@code
  * Flixel.debug.assets.register(new LevelViewer());
