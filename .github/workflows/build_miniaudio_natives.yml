@@ -1,18 +1,12 @@
 name: Build miniaudio natives
 
-# Builds the miniaudio library for every desktop target and Android ABI whenever its C sources or
-# build scripts change. Each target uploads its library as an artifact. Download the artifacts of a
-# run and commit the libraries to the branch that changed the C sources; the natives are never
-# built during a normal Gradle build.
+# Builds the miniaudio library for every desktop target and Android ABI. It only runs when started
+# by hand, so run it on the branch that changed the C sources or build scripts. Each target uploads
+# its library as an artifact. Download the artifacts of a run and commit the libraries to that
+# branch; the natives are never built during a normal Gradle build.
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'flixelgdx-miniaudio/src/main/native/**'
-      - 'scripts/build_miniaudio_natives.sh'
-      - 'scripts/build_android_natives.sh'
-      - '.github/workflows/build_miniaudio_natives.yml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
