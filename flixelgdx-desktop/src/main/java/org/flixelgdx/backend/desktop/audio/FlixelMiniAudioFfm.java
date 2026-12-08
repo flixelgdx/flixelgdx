@@ -78,6 +78,9 @@ public class FlixelMiniAudioFfm implements FlixelMiniAudioBinding {
   private static final FunctionDescriptor J_JAIJ =
       FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, ADDRESS, JAVA_INT, JAVA_LONG);
   private static final FunctionDescriptor F_J = FunctionDescriptor.of(JAVA_FLOAT, JAVA_LONG);
+  private static final FunctionDescriptor I_JAI = FunctionDescriptor.of(JAVA_INT, JAVA_LONG, ADDRESS, JAVA_INT);
+  private static final FunctionDescriptor I_JAIF =
+      FunctionDescriptor.of(JAVA_INT, JAVA_LONG, ADDRESS, JAVA_INT, JAVA_FLOAT);
   private static final FunctionDescriptor I_J = FunctionDescriptor.of(JAVA_INT, JAVA_LONG);
   private static final FunctionDescriptor I_JJIJ =
       FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_LONG, JAVA_INT, JAVA_LONG);
@@ -91,10 +94,16 @@ public class FlixelMiniAudioFfm implements FlixelMiniAudioBinding {
 
   /** Every function shape this binding calls, for {@link #getDescriptors()}. */
   private static final FunctionDescriptor[] DESCRIPTORS =
-      { J, J_JI, J_JIF, J_JJ, J_JAIJ, F_J, I_J, I_JJIJ, I_JJJ, V_J, V_JF, V_JI, V_JIF, V_JFFF };
+      { J, J_JI, J_JIF, J_JJ, J_JAIJ, F_J, I_J, I_JAI, I_JAIF, I_JJIJ, I_JJJ, V_J, V_JF, V_JI, V_JIF, V_JFFF };
 
   /** The opened library, or {@code null} before {@link #load()}. */
   private static volatile SymbolLookup library;
+
+  /**
+   * Native memory analyzer reads write into before they are copied to the caller's array. It only
+   * grows, so reading every frame does not allocate. Audio is only called from one thread.
+   */
+  private MemorySegment scratch = MemorySegment.NULL;
 
   /**
    * Extracts the bundled library for this OS and CPU and opens it.
@@ -197,9 +206,9 @@ public class FlixelMiniAudioFfm implements FlixelMiniAudioBinding {
   }
 
   @Override
-  public long effectInit(long engine, int type, float maxSeconds) {
+  public long effectInit(long engine, int type, float size) {
     try {
-      return (long) Handles.EFFECT_INIT.invokeExact(engine, type, maxSeconds);
+      return (long) Handles.EFFECT_INIT.invokeExact(engine, type, size);
     } catch (Throwable t) {
       throw fail("fma_effect_init", t);
     }
@@ -220,6 +229,39 @@ public class FlixelMiniAudioFfm implements FlixelMiniAudioBinding {
       Handles.EFFECT_SET_PARAM.invokeExact(effect, index, value);
     } catch (Throwable t) {
       throw fail("fma_effect_set_param", t);
+    }
+  }
+
+  @Override
+  public int analyzerGetWaveform(long effect, float[] out, int count) {
+    int length = Math.min(count, out.length);
+    try {
+      int written = (int) Handles.ANALYZER_GET_WAVEFORM.invokeExact(effect, scratch(length), length);
+      MemorySegment.copy(scratch, JAVA_FLOAT, 0L, out, 0, written);
+      return written;
+    } catch (Throwable t) {
+      throw fail("fma_analyzer_get_waveform", t);
+    }
+  }
+
+  @Override
+  public int analyzerGetFrequencies(long effect, float[] out, int count, float smoothing) {
+    int length = Math.min(count, out.length);
+    try {
+      int written = (int) Handles.ANALYZER_GET_FREQUENCIES.invokeExact(effect, scratch(length), length, smoothing);
+      MemorySegment.copy(scratch, JAVA_FLOAT, 0L, out, 0, written);
+      return written;
+    } catch (Throwable t) {
+      throw fail("fma_analyzer_get_frequencies", t);
+    }
+  }
+
+  @Override
+  public float analyzerGetPeak(long effect) {
+    try {
+      return (float) Handles.ANALYZER_GET_PEAK.invokeExact(effect);
+    } catch (Throwable t) {
+      throw fail("fma_analyzer_get_peak", t);
     }
   }
 
@@ -413,6 +455,21 @@ public class FlixelMiniAudioFfm implements FlixelMiniAudioBinding {
   }
 
   /**
+   * Returns native memory that holds at least {@code floats} floats, growing it if needed.
+   *
+   * @param floats How many floats the next call writes.
+   * @return The scratch segment.
+   */
+  @NotNull
+  private MemorySegment scratch(int floats) {
+    long bytes = Math.max(1L, floats) * Float.BYTES;
+    if (scratch.byteSize() < bytes) {
+      scratch = Arena.ofAuto().allocate(bytes, Float.BYTES);
+    }
+    return scratch;
+  }
+
+  /**
    * Returns every function shape this binding calls.
    *
    * <p>GraalVM native images only allow foreign calls whose shapes were registered at build time,
@@ -514,6 +571,9 @@ public class FlixelMiniAudioFfm implements FlixelMiniAudioBinding {
     static final MethodHandle EFFECT_INIT = bind("fma_effect_init", J_JIF);
     static final MethodHandle EFFECT_UNINIT = bind("fma_effect_uninit", V_J);
     static final MethodHandle EFFECT_SET_PARAM = bind("fma_effect_set_param", V_JIF);
+    static final MethodHandle ANALYZER_GET_WAVEFORM = bind("fma_analyzer_get_waveform", I_JAI);
+    static final MethodHandle ANALYZER_GET_FREQUENCIES = bind("fma_analyzer_get_frequencies", I_JAIF);
+    static final MethodHandle ANALYZER_GET_PEAK = bind("fma_analyzer_get_peak", F_J);
     static final MethodHandle GROUP_INIT = bind("fma_group_init", J_JJ);
     static final MethodHandle GROUP_UNINIT = bind("fma_group_uninit", V_J);
     static final MethodHandle GROUP_STOP = bind("fma_group_stop", V_J);

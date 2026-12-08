@@ -131,10 +131,11 @@ public interface FlixelMiniAudioBinding {
    *
    * @param engine The engine handle.
    * @param type The effect type, such as {@code FMA_EFFECT_BIQUAD} in {@code flixel_miniaudio.h}.
-   * @param maxSeconds How long the buffers of a time-based effect must be; others ignore it.
+   * @param size Sizes the effect's buffers: the longest delay in seconds for a delay, the FFT size for
+   *     an analyzer. Other effects ignore it.
    * @return The effect handle, or {@code 0} if the type is unknown or creation failed.
    */
-  long effectInit(long engine, int type, float maxSeconds);
+  long effectInit(long engine, int type, float size);
 
   /**
    * Frees an effect node, detaching it from wherever it was routed.
@@ -151,6 +152,35 @@ public interface FlixelMiniAudioBinding {
    * @param value The new value.
    */
   void effectSetParam(long effect, int index, float value);
+
+  /**
+   * Writes an analyzer's latest samples, mixed to mono, oldest first.
+   *
+   * @param effect An analyzer effect handle.
+   * @param out Where to write, each value from -1 to 1.
+   * @param count How many values to write, at most {@code out.length}.
+   * @return How many values were written; {@code 0} if the handle is not an analyzer.
+   */
+  int analyzerGetWaveform(long effect, float[] out, int count);
+
+  /**
+   * Writes an analyzer's frequency levels, each from 0 to 1.
+   *
+   * @param effect An analyzer effect handle.
+   * @param out Where to write. Index 0 is the lowest frequency.
+   * @param count How many values to write, at most {@code out.length}.
+   * @param smoothing How much to smooth over time, from 0 to just under 1.
+   * @return How many values were written; {@code 0} if the handle is not an analyzer.
+   */
+  int analyzerGetFrequencies(long effect, float[] out, int count, float smoothing);
+
+  /**
+   * Returns the loudest of an analyzer's latest samples.
+   *
+   * @param effect An analyzer effect handle.
+   * @return The peak, from 0; {@code 0} if the handle is not an analyzer.
+   */
+  float analyzerGetPeak(long effect);
 
   /**
    * Creates a sound group.

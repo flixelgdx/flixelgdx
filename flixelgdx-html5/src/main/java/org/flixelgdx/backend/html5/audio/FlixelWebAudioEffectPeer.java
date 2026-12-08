@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.backend.html5.audio;
 
+import org.flixelgdx.audio.FlixelAudioAnalyzer;
 import org.flixelgdx.audio.FlixelAudioEffect;
 import org.flixelgdx.audio.FlixelBandPassEffect;
 import org.flixelgdx.audio.FlixelDelayEffect;
@@ -31,6 +32,7 @@ import org.flixelgdx.audio.FlixelHighPassEffect;
 import org.flixelgdx.audio.FlixelLowPassEffect;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.teavm.jso.webaudio.AnalyserNode;
 import org.teavm.jso.webaudio.AudioContext;
 import org.teavm.jso.webaudio.AudioNode;
 import org.teavm.jso.webaudio.BiquadFilterNode;
@@ -111,7 +113,8 @@ public class FlixelWebAudioEffectPeer implements FlixelAudioEffect.Peer {
 
   @Override
   public void update() {
-    float mix = effect.isEnabled() ? effect.getMix() : 0f;
+    // An analyzer only listens, so the audio always takes the dry path past it.
+    float mix = effect.isEnabled() && !(effect instanceof FlixelAudioAnalyzer) ? effect.getMix() : 0f;
     dry.getGain().setValue(1f - mix);
     wet.getGain().setValue(mix);
     switch (effect) {
@@ -130,6 +133,7 @@ public class FlixelWebAudioEffectPeer implements FlixelAudioEffect.Peer {
           feedback.getGain().setValue(e.getFeedback());
         }
       }
+      case FlixelAudioAnalyzer e -> ((AnalyserNode) processor).setSmoothingTimeConstant(e.getSmoothing());
       default -> {
         // The graph was built for a known type, so there is nothing else to push.
       }

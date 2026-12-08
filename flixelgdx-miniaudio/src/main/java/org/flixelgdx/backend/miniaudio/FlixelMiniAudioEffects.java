@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.backend.miniaudio;
 
+import org.flixelgdx.audio.FlixelAudioAnalyzer;
 import org.flixelgdx.audio.FlixelAudioEffect;
 import org.flixelgdx.audio.FlixelAudioNode;
 import org.flixelgdx.audio.FlixelBandPassEffect;
@@ -42,6 +43,7 @@ final class FlixelMiniAudioEffects {
 
   static final int EFFECT_BIQUAD = 1;
   static final int EFFECT_DELAY = 2;
+  static final int EFFECT_ANALYZER = 3;
 
   static final int PARAM_MIX = 14;
   static final int PARAM_ENABLED = 15;
@@ -78,14 +80,25 @@ final class FlixelMiniAudioEffects {
     int type = switch (effect) {
       case FlixelLowPassEffect _, FlixelHighPassEffect _, FlixelBandPassEffect _, FlixelEqEffect _ -> EFFECT_BIQUAD;
       case FlixelDelayEffect _ -> EFFECT_DELAY;
+      case FlixelAudioAnalyzer _ -> EFFECT_ANALYZER;
       default -> 0;
     };
     if (type == 0) {
       return null;
     }
-    float maxSeconds = effect instanceof FlixelDelayEffect delay ? delay.getMaxDelay() : 0f;
-    long handle = binding.effectInit(engine, type, maxSeconds);
-    return handle != 0L ? new FlixelMiniAudioEffectPeer(binding, handle, effect) : null;
+    float size = switch (effect) {
+      case FlixelDelayEffect delay -> delay.getMaxDelay();
+      case FlixelAudioAnalyzer analyzer -> analyzer.getSize();
+      default -> 0f;
+    };
+    long handle = binding.effectInit(engine, type, size);
+    if (handle == 0L) {
+      return null;
+    }
+    if (effect instanceof FlixelAudioAnalyzer analyzer) {
+      return new FlixelMiniAudioAnalyzerPeer(binding, handle, analyzer);
+    }
+    return new FlixelMiniAudioEffectPeer(binding, handle, effect);
   }
 
   /**

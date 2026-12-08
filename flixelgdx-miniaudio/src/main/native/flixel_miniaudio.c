@@ -174,6 +174,16 @@ typedef struct {
   ma_uint32 delayWrite;     // Next frame to write.
   ma_uint32 delayFrames;    // Current delay, in frames.
   float     delayFeedback;
+
+  // FMA_EFFECT_ANALYZER: a mono ring buffer the audio thread fills, and FFT scratch space the game
+  // thread uses when it reads. All of it is allocated once, at creation.
+  float*    ring;
+  ma_uint32 ringSize;       // The FFT size, a power of two.
+  ma_uint32 ringWrite;      // Audio thread only.
+  ma_uint32 ringPublished;  // The write position as of the last finished block.
+  float*    fftRe;
+  float*    fftIm;
+  float*    smoothed;       // One value per frequency bin.
 } fma_effect;
 
 #define FMA_EFFECT(handle) ((fma_effect*) (intptr_t) (handle))
@@ -286,6 +296,71 @@ static void fma_delay_process(fma_effect* e, const float* in, float* out, ma_uin
   }
 }
 
+static void fma_analyzer_capture(fma_effect* e, const float* in, ma_uint32 frames) {
+  ma_uint32 channels = e->channels;
+  ma_uint32 mask = e->ringSize - 1;
+  ma_uint32 write = e->ringWrite;
+  for (ma_uint32 i = 0; i < frames; i++) {
+    float sum = 0.0f;
+    for (ma_uint32 c = 0; c < channels; c++) {
+      sum += in[i * channels + c];
+    }
+    e->ring[write & mask] = sum / (float) channels;
+    write++;
+  }
+  e->ringWrite = write;
+  ma_atomic_exchange_32(&e->ringPublished, write);
+}
+
+// Copies the latest ringSize samples, oldest first. The audio thread may be writing the oldest end
+// at the same moment; for a visualizer that is harmless.
+static void fma_analyzer_snapshot(fma_effect* e, float* out) {
+  ma_uint32 mask = e->ringSize - 1;
+  ma_uint32 end = ma_atomic_load_32(&e->ringPublished);
+  ma_uint32 start = end - e->ringSize;
+  for (ma_uint32 n = 0; n < e->ringSize; n++) {
+    out[n] = e->ring[(start + n) & mask];
+  }
+}
+
+// An in-place radix-2 FFT. n must be a power of two.
+static void fma_fft(float* re, float* im, ma_uint32 n) {
+  for (ma_uint32 i = 1, j = 0; i < n; i++) {
+    ma_uint32 bit = n >> 1;
+    for (; j & bit; bit >>= 1) {
+      j ^= bit;
+    }
+    j ^= bit;
+    if (i < j) {
+      float t = re[i]; re[i] = re[j]; re[j] = t;
+      t = im[i]; im[i] = im[j]; im[j] = t;
+    }
+  }
+  for (ma_uint32 length = 2; length <= n; length <<= 1) {
+    double angle = -2.0 * FMA_PI / (double) length;
+    double stepRe = cos(angle);
+    double stepIm = sin(angle);
+    ma_uint32 half = length / 2;
+    for (ma_uint32 i = 0; i < n; i += length) {
+      double wRe = 1.0;
+      double wIm = 0.0;
+      for (ma_uint32 k = 0; k < half; k++) {
+        ma_uint32 a = i + k;
+        ma_uint32 b = a + half;
+        float vRe = (float) (re[b] * wRe - im[b] * wIm);
+        float vIm = (float) (re[b] * wIm + im[b] * wRe);
+        re[b] = re[a] - vRe;
+        im[b] = im[a] - vIm;
+        re[a] += vRe;
+        im[a] += vIm;
+        double nextRe = wRe * stepRe - wIm * stepIm;
+        wIm = wRe * stepIm + wIm * stepRe;
+        wRe = nextRe;
+      }
+    }
+  }
+}
+
 static void fma_effect_apply(fma_effect* e) {
   if (e->type == FMA_EFFECT_BIQUAD) {
     fma_biquad_apply(e);
@@ -309,6 +384,12 @@ static void fma_effect_process(ma_node* node, const float** ppFramesIn, ma_uint3
   float mix = fma_clampf(e->params[FMA_PARAM_MIX], 0.0f, 1.0f);
   int enabled = e->params[FMA_PARAM_ENABLED] != 0.0f;
 
+  if (e->type == FMA_EFFECT_ANALYZER) {
+    // An analyzer never changes the audio; it only records it.
+    ma_copy_pcm_frames(out, in, frames, ma_format_f32, e->channels);
+    fma_analyzer_capture(e, in, frames);
+    return;
+  }
   if (e->type == FMA_EFFECT_DELAY) {
     // The delay line keeps running while disabled or fully dry, so echoes already in flight are
     // not frozen and replayed later; only what is heard changes.
@@ -331,10 +412,25 @@ static ma_node_vtable g_fma_effect_vtable = {
   MA_NODE_FLAG_CONTINUOUS_PROCESSING
 };
 
-FMA_API int64_t fma_effect_init(int64_t engineHandle, int32_t type, float maxSeconds) {
+static void fma_effect_free(fma_effect* e) {
+  free(e->delayBuffer);
+  free(e->ring);
+  free(e->fftRe);
+  free(e->fftIm);
+  free(e->smoothed);
+  free(e);
+}
+
+FMA_API int64_t fma_effect_init(int64_t engineHandle, int32_t type, float size) {
   ma_engine* engine = FMA_ENGINE(engineHandle);
-  if (engine == NULL || (type != FMA_EFFECT_BIQUAD && type != FMA_EFFECT_DELAY)) {
+  if (engine == NULL || type < FMA_EFFECT_BIQUAD || type > FMA_EFFECT_ANALYZER) {
     return 0;
+  }
+  if (type == FMA_EFFECT_ANALYZER) {
+    ma_uint32 n = (ma_uint32) size;
+    if (n < 32 || n > 32768 || (n & (n - 1)) != 0) {
+      return 0;
+    }
   }
   fma_effect* e = (fma_effect*) calloc(1, sizeof(fma_effect));
   if (e == NULL) {
@@ -349,17 +445,27 @@ FMA_API int64_t fma_effect_init(int64_t engineHandle, int32_t type, float maxSec
     e->pending[FMA_BIQUAD_FREQUENCY] = 1000.0f;
     e->pending[FMA_BIQUAD_Q] = 0.7071f;
     e->pending[FMA_BIQUAD_KIND] = (float) FMA_BIQUAD_LOWPASS;
-  } else {
+  } else if (type == FMA_EFFECT_DELAY) {
     // Allocate the whole ring buffer up front: the audio thread never allocates.
-    float seconds = fma_clampf(maxSeconds, 0.01f, 60.0f);
+    float seconds = fma_clampf(size, 0.01f, 60.0f);
     e->delayCapacity = (ma_uint32) (seconds * (float) e->sampleRate) + 2;
     e->delayBuffer = (float*) calloc((size_t) e->delayCapacity * e->channels, sizeof(float));
     if (e->delayBuffer == NULL) {
-      free(e);
+      fma_effect_free(e);
       return 0;
     }
     e->pending[FMA_DELAY_TIME] = 0.25f;
     e->pending[FMA_DELAY_FEEDBACK] = 0.4f;
+  } else {
+    e->ringSize = (ma_uint32) size;
+    e->ring = (float*) calloc(e->ringSize, sizeof(float));
+    e->fftRe = (float*) calloc(e->ringSize, sizeof(float));
+    e->fftIm = (float*) calloc(e->ringSize, sizeof(float));
+    e->smoothed = (float*) calloc(e->ringSize / 2, sizeof(float));
+    if (e->ring == NULL || e->fftRe == NULL || e->fftIm == NULL || e->smoothed == NULL) {
+      fma_effect_free(e);
+      return 0;
+    }
   }
   // Compute the starting state here, before the audio thread can see the node.
   memcpy(e->params, e->pending, sizeof(e->params));
@@ -370,8 +476,7 @@ FMA_API int64_t fma_effect_init(int64_t engineHandle, int32_t type, float maxSec
   config.pInputChannels = &e->channels;
   config.pOutputChannels = &e->channels;
   if (ma_node_init(ma_engine_get_node_graph(engine), &config, NULL, &e->base) != MA_SUCCESS) {
-    free(e->delayBuffer);
-    free(e);
+    fma_effect_free(e);
     return 0;
   }
   return FMA_HANDLE(e);
@@ -381,8 +486,7 @@ FMA_API void fma_effect_uninit(int64_t effectHandle) {
   fma_effect* e = FMA_EFFECT(effectHandle);
   if (e != NULL) {
     ma_node_uninit(&e->base, NULL);
-    free(e->delayBuffer);
-    free(e);
+    fma_effect_free(e);
   }
 }
 
@@ -394,6 +498,63 @@ FMA_API void fma_effect_set_param(int64_t effectHandle, int32_t index, float val
   e->pending[index] = value;
   // The exchange is a full barrier, so the audio thread sees the new value once it sees the flag.
   ma_atomic_exchange_32(&e->dirty, 1);
+}
+
+FMA_API int32_t fma_analyzer_get_waveform(int64_t effectHandle, float* out, int32_t count) {
+  fma_effect* e = FMA_EFFECT(effectHandle);
+  if (e == NULL || e->type != FMA_EFFECT_ANALYZER || out == NULL || count <= 0) {
+    return 0;
+  }
+  fma_analyzer_snapshot(e, e->fftRe);
+  ma_uint32 n = (ma_uint32) count < e->ringSize ? (ma_uint32) count : e->ringSize;
+  // Hand back the newest samples when fewer than a full window are asked for.
+  memcpy(out, e->fftRe + (e->ringSize - n), n * sizeof(float));
+  return (int32_t) n;
+}
+
+FMA_API int32_t fma_analyzer_get_frequencies(int64_t effectHandle, float* out, int32_t count, float smoothing) {
+  fma_effect* e = FMA_EFFECT(effectHandle);
+  if (e == NULL || e->type != FMA_EFFECT_ANALYZER || out == NULL || count <= 0) {
+    return 0;
+  }
+  ma_uint32 size = e->ringSize;
+  fma_analyzer_snapshot(e, e->fftRe);
+  // A Blackman window, as the Web Audio AnalyserNode uses.
+  for (ma_uint32 i = 0; i < size; i++) {
+    double phase = 2.0 * FMA_PI * (double) i / (double) size;
+    e->fftRe[i] *= (float) (0.42 - 0.5 * cos(phase) + 0.08 * cos(2.0 * phase));
+    e->fftIm[i] = 0.0f;
+  }
+  fma_fft(e->fftRe, e->fftIm, size);
+
+  float keep = fma_clampf(smoothing, 0.0f, 0.999f);
+  ma_uint32 bins = size / 2;
+  ma_uint32 n = (ma_uint32) count < bins ? (ma_uint32) count : bins;
+  for (ma_uint32 k = 0; k < bins; k++) {
+    float magnitude = sqrtf(e->fftRe[k] * e->fftRe[k] + e->fftIm[k] * e->fftIm[k]) / (float) size;
+    e->smoothed[k] = keep * e->smoothed[k] + (1.0f - keep) * magnitude;
+    if (k < n) {
+      float decibels = e->smoothed[k] > 0.0f ? 20.0f * log10f(e->smoothed[k]) : -1000.0f;
+      out[k] = fma_clampf((decibels + 100.0f) / 70.0f, 0.0f, 1.0f);
+    }
+  }
+  return (int32_t) n;
+}
+
+FMA_API float fma_analyzer_get_peak(int64_t effectHandle) {
+  fma_effect* e = FMA_EFFECT(effectHandle);
+  if (e == NULL || e->type != FMA_EFFECT_ANALYZER) {
+    return 0.0f;
+  }
+  fma_analyzer_snapshot(e, e->fftRe);
+  float peak = 0.0f;
+  for (ma_uint32 i = 0; i < e->ringSize; i++) {
+    float value = fabsf(e->fftRe[i]);
+    if (value > peak) {
+      peak = value;
+    }
+  }
+  return peak;
 }
 
 FMA_API int64_t fma_group_init(int64_t engineHandle, int64_t parentHandle) {

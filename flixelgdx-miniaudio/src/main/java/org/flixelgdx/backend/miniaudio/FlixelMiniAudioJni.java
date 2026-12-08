@@ -87,8 +87,8 @@ public class FlixelMiniAudioJni implements FlixelMiniAudioBinding {
   }
 
   @Override
-  public long effectInit(long engine, int type, float maxSeconds) {
-    return nEffectInit(engine, type, maxSeconds);
+  public long effectInit(long engine, int type, float size) {
+    return nEffectInit(engine, type, size);
   }
 
   @Override
@@ -99,6 +99,21 @@ public class FlixelMiniAudioJni implements FlixelMiniAudioBinding {
   @Override
   public void effectSetParam(long effect, int index, float value) {
     nEffectSetParam(effect, index, value);
+  }
+
+  @Override
+  public int analyzerGetWaveform(long effect, float[] out, int count) {
+    return nAnalyzerGetWaveform(effect, out, count);
+  }
+
+  @Override
+  public int analyzerGetFrequencies(long effect, float[] out, int count, float smoothing) {
+    return nAnalyzerGetFrequencies(effect, out, count, smoothing);
+  }
+
+  @Override
+  public float analyzerGetPeak(long effect) {
+    return nAnalyzerGetPeak(effect);
   }
 
   @Override
@@ -227,11 +242,17 @@ public class FlixelMiniAudioJni implements FlixelMiniAudioBinding {
 
   private static native void nSplitterUninit(long splitter);
 
-  private static native long nEffectInit(long engine, int type, float maxSeconds);
+  private static native long nEffectInit(long engine, int type, float size);
 
   private static native void nEffectUninit(long effect);
 
   private static native void nEffectSetParam(long effect, int index, float value);
+
+  private static native int nAnalyzerGetWaveform(long effect, float[] out, int count);
+
+  private static native int nAnalyzerGetFrequencies(long effect, float[] out, int count, float smoothing);
+
+  private static native float nAnalyzerGetPeak(long effect);
 
   private static native long nGroupInit(long engine, long parent);
 

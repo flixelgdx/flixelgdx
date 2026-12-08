@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.backend.html5.audio;
 
+import org.flixelgdx.audio.FlixelAudioAnalyzer;
 import org.flixelgdx.audio.FlixelAudioEffect;
 import org.flixelgdx.audio.FlixelAudioNode;
 import org.flixelgdx.audio.FlixelBandPassEffect;
@@ -32,6 +33,7 @@ import org.flixelgdx.audio.FlixelHighPassEffect;
 import org.flixelgdx.audio.FlixelLowPassEffect;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.teavm.jso.webaudio.AnalyserNode;
 import org.teavm.jso.webaudio.AudioContext;
 import org.teavm.jso.webaudio.AudioNode;
 import org.teavm.jso.webaudio.BiquadFilterNode;
@@ -50,6 +52,11 @@ final class FlixelWebAudioEffects {
    */
   @Nullable
   static FlixelAudioEffect.Peer createPeer(@NotNull AudioContext context, @NotNull FlixelAudioEffect effect) {
+    if (effect instanceof FlixelAudioAnalyzer analyzer) {
+      AnalyserNode node = context.createAnalyser();
+      node.setFftSize(analyzer.getSize());
+      return new FlixelWebAudioAnalyzerPeer(context, analyzer, node);
+    }
     AudioNode processor = switch (effect) {
       case FlixelLowPassEffect _, FlixelHighPassEffect _, FlixelBandPassEffect _, FlixelEqEffect _ ->
         context.createBiquadFilter();
