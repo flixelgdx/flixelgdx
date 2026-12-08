@@ -29,6 +29,7 @@
  */
 #include "flixel_miniaudio.h"
 
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -104,6 +105,203 @@ FMA_API int32_t fma_node_attach(int64_t engineHandle, int64_t nodeHandle, int64_
   // Attaching replaces whatever the output was attached to before, and miniaudio makes it safe to
   // do while the audio thread is mixing.
   return ma_node_attach_output_bus(node, 0, target, 0) == MA_SUCCESS ? 1 : 0;
+}
+
+// Effects.
+//
+// Every effect is one custom miniaudio node type. The game thread writes parameters into pending[]
+// and raises the dirty flag; the audio thread swaps the flag back at the start of each block and,
+// if it was raised, copies pending[] into params[] and recomputes whatever depends on them. Only
+// the audio thread ever touches params[] and the DSP state, so changing a parameter never races
+// with processing, and nothing is allocated on the audio thread.
+
+#define FMA_MAX_CHANNELS 8
+
+typedef struct {
+  ma_node_base base;
+  int32_t      type;
+  ma_uint32    channels;
+  ma_uint32    sampleRate;
+  ma_uint32    dirty;
+  float        pending[FMA_PARAM_COUNT];
+  float        params[FMA_PARAM_COUNT];
+
+  // FMA_EFFECT_BIQUAD: normalized coefficients and the transposed direct form II state.
+  float b0, b1, b2, a1, a2;
+  float z1[FMA_MAX_CHANNELS];
+  float z2[FMA_MAX_CHANNELS];
+} fma_effect;
+
+#define FMA_EFFECT(handle) ((fma_effect*) (intptr_t) (handle))
+#define FMA_PI 3.14159265358979323846
+
+static float fma_clampf(float value, float min, float max) {
+  return value < min ? min : (value > max ? max : value);
+}
+
+// Computes the biquad coefficients from the Audio EQ Cookbook, using the same variants as the Web
+// Audio BiquadFilterNode so a filter sounds the same on every platform.
+static void fma_biquad_apply(fma_effect* e) {
+  double sampleRate = (double) e->sampleRate;
+  double frequency = fma_clampf(e->params[FMA_BIQUAD_FREQUENCY], 1.0f, (float) (sampleRate * 0.49));
+  double q = fma_clampf(e->params[FMA_BIQUAD_Q], 0.0001f, 1000.0f);
+  double gain = e->params[FMA_BIQUAD_GAIN];
+  int kind = (int) e->params[FMA_BIQUAD_KIND];
+
+  double w0 = 2.0 * FMA_PI * frequency / sampleRate;
+  double cosW = cos(w0);
+  double sinW = sin(w0);
+  double alpha = sinW / (2.0 * q);
+  double a = pow(10.0, gain / 40.0);
+  // The shelves use a fixed slope of 1, as the Web Audio API does.
+  double alphaS = sinW / 2.0 * sqrt(2.0);
+  double sqrtA2 = 2.0 * sqrt(a) * alphaS;
+
+  double b0 = 1.0, b1 = 0.0, b2 = 0.0, a0 = 1.0, a1 = 0.0, a2 = 0.0;
+  switch (kind) {
+    case FMA_BIQUAD_HIGHPASS:
+      b0 = (1.0 + cosW) / 2.0; b1 = -(1.0 + cosW); b2 = (1.0 + cosW) / 2.0;
+      a0 = 1.0 + alpha; a1 = -2.0 * cosW; a2 = 1.0 - alpha;
+      break;
+    case FMA_BIQUAD_BANDPASS:
+      b0 = alpha; b1 = 0.0; b2 = -alpha;
+      a0 = 1.0 + alpha; a1 = -2.0 * cosW; a2 = 1.0 - alpha;
+      break;
+    case FMA_BIQUAD_NOTCH:
+      b0 = 1.0; b1 = -2.0 * cosW; b2 = 1.0;
+      a0 = 1.0 + alpha; a1 = -2.0 * cosW; a2 = 1.0 - alpha;
+      break;
+    case FMA_BIQUAD_PEAKING:
+      b0 = 1.0 + alpha * a; b1 = -2.0 * cosW; b2 = 1.0 - alpha * a;
+      a0 = 1.0 + alpha / a; a1 = -2.0 * cosW; a2 = 1.0 - alpha / a;
+      break;
+    case FMA_BIQUAD_LOWSHELF:
+      b0 = a * ((a + 1.0) - (a - 1.0) * cosW + sqrtA2);
+      b1 = 2.0 * a * ((a - 1.0) - (a + 1.0) * cosW);
+      b2 = a * ((a + 1.0) - (a - 1.0) * cosW - sqrtA2);
+      a0 = (a + 1.0) + (a - 1.0) * cosW + sqrtA2;
+      a1 = -2.0 * ((a - 1.0) + (a + 1.0) * cosW);
+      a2 = (a + 1.0) + (a - 1.0) * cosW - sqrtA2;
+      break;
+    case FMA_BIQUAD_HIGHSHELF:
+      b0 = a * ((a + 1.0) + (a - 1.0) * cosW + sqrtA2);
+      b1 = -2.0 * a * ((a - 1.0) + (a + 1.0) * cosW);
+      b2 = a * ((a + 1.0) + (a - 1.0) * cosW - sqrtA2);
+      a0 = (a + 1.0) - (a - 1.0) * cosW + sqrtA2;
+      a1 = 2.0 * ((a - 1.0) - (a + 1.0) * cosW);
+      a2 = (a + 1.0) - (a - 1.0) * cosW - sqrtA2;
+      break;
+    default:  // FMA_BIQUAD_LOWPASS
+      b0 = (1.0 - cosW) / 2.0; b1 = 1.0 - cosW; b2 = (1.0 - cosW) / 2.0;
+      a0 = 1.0 + alpha; a1 = -2.0 * cosW; a2 = 1.0 - alpha;
+      break;
+  }
+  e->b0 = (float) (b0 / a0);
+  e->b1 = (float) (b1 / a0);
+  e->b2 = (float) (b2 / a0);
+  e->a1 = (float) (a1 / a0);
+  e->a2 = (float) (a2 / a0);
+}
+
+static void fma_biquad_process(fma_effect* e, const float* in, float* out, ma_uint32 frames, float mix) {
+  ma_uint32 channels = e->channels;
+  for (ma_uint32 i = 0; i < frames; i++) {
+    for (ma_uint32 c = 0; c < channels; c++) {
+      float x = in[i * channels + c];
+      float y = e->b0 * x + e->z1[c];
+      e->z1[c] = e->b1 * x - e->a1 * y + e->z2[c];
+      e->z2[c] = e->b2 * x - e->a2 * y;
+      out[i * channels + c] = x + (y - x) * mix;
+    }
+  }
+}
+
+static void fma_effect_apply(fma_effect* e) {
+  if (e->type == FMA_EFFECT_BIQUAD) {
+    fma_biquad_apply(e);
+  }
+}
+
+static void fma_effect_process(ma_node* node, const float** ppFramesIn, ma_uint32* pFrameCountIn,
+                               float** ppFramesOut, ma_uint32* pFrameCountOut) {
+  (void) pFrameCountIn;
+  fma_effect* e = (fma_effect*) node;
+  if (ma_atomic_exchange_32(&e->dirty, 0) != 0) {
+    memcpy(e->params, e->pending, sizeof(e->params));
+    fma_effect_apply(e);
+  }
+
+  ma_uint32 frames = *pFrameCountOut;
+  const float* in = ppFramesIn[0];
+  float* out = ppFramesOut[0];
+  float mix = fma_clampf(e->params[FMA_PARAM_MIX], 0.0f, 1.0f);
+  int enabled = e->params[FMA_PARAM_ENABLED] != 0.0f;
+
+  if (enabled && mix > 0.0f && e->channels <= FMA_MAX_CHANNELS && e->type == FMA_EFFECT_BIQUAD) {
+    fma_biquad_process(e, in, out, frames, mix);
+    return;
+  }
+  ma_copy_pcm_frames(out, in, frames, ma_format_f32, e->channels);
+}
+
+static ma_node_vtable g_fma_effect_vtable = {
+  fma_effect_process,
+  NULL,
+  1,  // One input bus.
+  1,  // One output bus.
+  // Keep processing while the input is silent, so tails (echoes, reverb) play out.
+  MA_NODE_FLAG_CONTINUOUS_PROCESSING
+};
+
+FMA_API int64_t fma_effect_init(int64_t engineHandle, int32_t type, float maxSeconds) {
+  (void) maxSeconds;
+  ma_engine* engine = FMA_ENGINE(engineHandle);
+  if (engine == NULL || type != FMA_EFFECT_BIQUAD) {
+    return 0;
+  }
+  fma_effect* e = (fma_effect*) calloc(1, sizeof(fma_effect));
+  if (e == NULL) {
+    return 0;
+  }
+  e->type = type;
+  e->channels = ma_engine_get_channels(engine);
+  e->sampleRate = ma_engine_get_sample_rate(engine);
+  e->pending[FMA_PARAM_MIX] = 1.0f;
+  e->pending[FMA_PARAM_ENABLED] = 1.0f;
+  e->pending[FMA_BIQUAD_FREQUENCY] = 1000.0f;
+  e->pending[FMA_BIQUAD_Q] = 0.7071f;
+  e->pending[FMA_BIQUAD_KIND] = (float) FMA_BIQUAD_LOWPASS;
+  // Compute the starting state here, before the audio thread can see the node.
+  memcpy(e->params, e->pending, sizeof(e->params));
+  fma_effect_apply(e);
+
+  ma_node_config config = ma_node_config_init();
+  config.vtable = &g_fma_effect_vtable;
+  config.pInputChannels = &e->channels;
+  config.pOutputChannels = &e->channels;
+  if (ma_node_init(ma_engine_get_node_graph(engine), &config, NULL, &e->base) != MA_SUCCESS) {
+    free(e);
+    return 0;
+  }
+  return FMA_HANDLE(e);
+}
+
+FMA_API void fma_effect_uninit(int64_t effectHandle) {
+  fma_effect* e = FMA_EFFECT(effectHandle);
+  if (e != NULL) {
+    ma_node_uninit(&e->base, NULL);
+    free(e);
+  }
+}
+
+FMA_API void fma_effect_set_param(int64_t effectHandle, int32_t index, float value) {
+  fma_effect* e = FMA_EFFECT(effectHandle);
+  if (e == NULL || index < 0 || index >= FMA_PARAM_COUNT) {
+    return;
+  }
+  e->pending[index] = value;
+  // The exchange is a full barrier, so the audio thread sees the new value once it sees the flag.
+  ma_atomic_exchange_32(&e->dirty, 1);
 }
 
 FMA_API int64_t fma_group_init(int64_t engineHandle, int64_t parentHandle) {

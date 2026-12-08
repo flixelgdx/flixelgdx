@@ -58,6 +58,38 @@ FMA_API void    fma_engine_set_volume(int64_t engine, float volume);
 /* Nodes. Routes node's output into target's input, or into the output device when target is 0. */
 FMA_API int32_t fma_node_attach(int64_t engine, int64_t node, int64_t target);
 
+/*
+ * Effects. An effect is a miniaudio node that sits between a sound or group and where it plays
+ * into; fma_node_attach() places it. Parameters are written from the game thread and picked up by
+ * the audio thread at the start of its next block, so every parameter can change while audio
+ * plays. Unknown types and indices are ignored.
+ */
+#define FMA_EFFECT_BIQUAD 1
+
+/* Shared parameters of every effect. */
+#define FMA_PARAM_MIX     14 /* Wet amount, 0 (dry only) to 1 (wet only). Default 1. */
+#define FMA_PARAM_ENABLED 15 /* 0 passes audio through untouched. Default 1. */
+#define FMA_PARAM_COUNT   16
+
+/* FMA_EFFECT_BIQUAD parameters. The kinds and formulas follow the Web Audio BiquadFilterNode. */
+#define FMA_BIQUAD_FREQUENCY 0 /* Hz. Default 1000. */
+#define FMA_BIQUAD_Q         1 /* Linear Q. Default 0.7071. Ignored by the shelves. */
+#define FMA_BIQUAD_GAIN      2 /* dB. Default 0. Used by peaking and the shelves. */
+#define FMA_BIQUAD_KIND      3 /* One of the FMA_BIQUAD_* kinds below. Default low-pass. */
+
+#define FMA_BIQUAD_LOWPASS   0
+#define FMA_BIQUAD_HIGHPASS  1
+#define FMA_BIQUAD_BANDPASS  2
+#define FMA_BIQUAD_NOTCH     3
+#define FMA_BIQUAD_PEAKING   4
+#define FMA_BIQUAD_LOWSHELF  5
+#define FMA_BIQUAD_HIGHSHELF 6
+
+/* maxSeconds sizes the buffers of time-based effects; other effects ignore it. */
+FMA_API int64_t fma_effect_init(int64_t engine, int32_t type, float maxSeconds);
+FMA_API void    fma_effect_uninit(int64_t effect);
+FMA_API void    fma_effect_set_param(int64_t effect, int32_t index, float value);
+
 /* Sound groups. parent is the group this one plays through, or 0 for the output device. */
 FMA_API int64_t fma_group_init(int64_t engine, int64_t parent);
 FMA_API void    fma_group_uninit(int64_t group);

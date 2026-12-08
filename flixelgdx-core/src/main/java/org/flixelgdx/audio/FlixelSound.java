@@ -38,6 +38,9 @@ import org.jetbrains.annotations.Nullable;
  * <p>Provides volume, pitch, pan, play/pause/stop/resume, fade-in/fade-out,
  * position (time), and an {@link #onComplete} signal when the sound finishes (for non-looping sounds).
  *
+ * <p>A sound is also a {@link FlixelAudioNode}, so it can carry its own {@link FlixelAudioEffect}s,
+ * which run before the effects of the group it plays through.
+ *
  * <p>Backends (miniaudio on native platforms, the Web Audio API on web) extend this class and
  * implement the abstract methods directly; all the gameplay-facing behavior
  * (fades, completion signals, effect-chain bookkeeping, persistence rules) lives here so it
@@ -51,7 +54,7 @@ import org.jetbrains.annotations.Nullable;
  * {@link #release()}s to balance it. Use extra {@link #retain()} / {@link #release()} for
  * advanced sharing. {@link #isPersist() persist} controls state-switch behavior.
  */
-public abstract class FlixelSound extends FlixelBasic implements FlixelAsset<FlixelSound> {
+public abstract class FlixelSound extends FlixelBasic implements FlixelAsset<FlixelSound>, FlixelAudioNode {
 
   /** Signal dispatched when the sound reaches its end (non-looping). */
   @NotNull
@@ -59,6 +62,9 @@ public abstract class FlixelSound extends FlixelBasic implements FlixelAsset<Fli
 
   @NotNull
   private final String path;
+
+  @NotNull
+  private final FlixelEffectChain effects = new FlixelEffectChain(this);
 
   @Nullable
   private FlixelSoundManager manager;
@@ -159,6 +165,28 @@ public abstract class FlixelSound extends FlixelBasic implements FlixelAsset<Fli
     }
     refCount--;
     return this;
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public void addEffect(@NotNull FlixelAudioEffect effect) {
+    addEffect(effect, effects.size());
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public void addEffect(@NotNull FlixelAudioEffect effect, int index) {
+    effects.add(effect, index);
+  }
+
+  @Override
+  public boolean removeEffect(@NotNull FlixelAudioEffect effect) {
+    return effects.remove(effect);
+  }
+
+  @Override
+  public void clearEffects() {
+    effects.clear();
   }
 
   /**
@@ -530,6 +558,17 @@ public abstract class FlixelSound extends FlixelBasic implements FlixelAsset<Fli
     return this;
   }
 
+  @Override
+  public int getEffectCount() {
+    return effects.size();
+  }
+
+  @NotNull
+  @Override
+  public FlixelAudioEffect getEffect(int index) {
+    return effects.get(index);
+  }
+
   /**
    * Returns the group this sound plays through.
    *
@@ -629,6 +668,7 @@ public abstract class FlixelSound extends FlixelBasic implements FlixelAsset<Fli
     autoDestroy = false;
     persist = false;
     completeFired = false;
+    effects.detachAll();
     disposeAudio();
     if (group != null) {
       group.removeSound(this);
@@ -660,6 +700,25 @@ public abstract class FlixelSound extends FlixelBasic implements FlixelAsset<Fli
    * {@link #setGroup(FlixelSoundGroup)} after the membership has changed. Does nothing by default.
    */
   protected void onGroupChanged() {}
+
+  /**
+   * Lets the backend build its side of an effect that was just added. Returns {@code null} by
+   * default, which lets audio through unchanged.
+   *
+   * @param effect The effect being added.
+   * @return The backend's effect, or {@code null} if this backend does not support it.
+   */
+  @Nullable
+  protected FlixelAudioEffect.Peer createEffectPeer(@NotNull FlixelAudioEffect effect) {
+    return null;
+  }
+
+  /**
+   * Lets the backend route audio through the effect chain again after an effect was added or
+   * removed. Read the chain with {@link #getEffectCount()} and {@link #getEffect(int)}. Does nothing
+   * by default.
+   */
+  protected void onEffectsChanged() {}
 
   private void cancelFadeTween() {
     if (fadeTween != null) {

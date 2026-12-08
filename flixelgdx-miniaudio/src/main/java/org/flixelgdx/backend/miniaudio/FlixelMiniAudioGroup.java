@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.backend.miniaudio;
 
+import org.flixelgdx.audio.FlixelAudioEffect;
 import org.flixelgdx.audio.FlixelSoundGroup;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -31,8 +32,8 @@ import org.jetbrains.annotations.Nullable;
  * A {@link FlixelSoundGroup} backed by one miniaudio sound group.
  *
  * <p>A miniaudio sound group is a node in miniaudio's mixing graph, so nesting maps straight onto
- * it: each group's output is routed into its parent's input, and the master group's into the output
- * device. Pausing stops the group's node, and miniaudio then stops pulling audio from everything
+ * it: each group's output is routed through its effects into its parent's input, and the master
+ * group's into the output device. Pausing stops the group's node, and miniaudio then stops pulling audio from everything
  * routed into it, so the whole subtree falls silent and keeps its place.
  */
 public class FlixelMiniAudioGroup extends FlixelSoundGroup {
@@ -88,9 +89,18 @@ public class FlixelMiniAudioGroup extends FlixelSoundGroup {
 
   @Override
   protected void onParentChanged(@Nullable FlixelSoundGroup oldParent) {
-    if (handle != 0L) {
-      binding.nodeAttach(engine, handle, handleOf(getParent()));
-    }
+    FlixelMiniAudioEffects.route(binding, engine, handle, this, handleOf(getParent()));
+  }
+
+  @Nullable
+  @Override
+  protected FlixelAudioEffect.Peer createEffectPeer(@NotNull FlixelAudioEffect effect) {
+    return handle != 0L ? FlixelMiniAudioEffects.createPeer(binding, engine, effect) : null;
+  }
+
+  @Override
+  protected void onEffectsChanged() {
+    FlixelMiniAudioEffects.route(binding, engine, handle, this, handleOf(getParent()));
   }
 
   @Override

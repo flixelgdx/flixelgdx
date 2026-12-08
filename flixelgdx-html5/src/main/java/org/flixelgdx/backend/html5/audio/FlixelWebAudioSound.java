@@ -23,10 +23,12 @@
  */
 package org.flixelgdx.backend.html5.audio;
 
+import org.flixelgdx.audio.FlixelAudioEffect;
 import org.flixelgdx.audio.FlixelSound;
 import org.flixelgdx.audio.FlixelSoundBuffer;
 import org.flixelgdx.audio.FlixelSoundGroup;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.JSFunctor;
 import org.teavm.jso.JSObject;
@@ -51,7 +53,7 @@ import org.teavm.jso.webaudio.StereoPannerNode;
  * saved position.
  *
  * <p>Volume and pan are steady controls, so they live on persistent gain and stereo-pan nodes that
- * every source connects through: {@code source -> pan -> gain -> group}. Pitch maps to the
+ * every source connects through: {@code source -> pan -> gain -> effects -> group}. Pitch maps to the
  * source's {@code playbackRate}.
  */
 public class FlixelWebAudioSound extends FlixelSound {
@@ -248,14 +250,24 @@ public class FlixelWebAudioSound extends FlixelSound {
 
   @Override
   protected void onGroupChanged() {
-    FlixelWebAudioFactory.disconnect(gainNode);
     FlixelSoundGroup group = getGroup();
-    FlixelWebAudioFactory.connect(gainNode, FlixelWebAudioGroup.inputOf(group, output));
+    FlixelWebAudioEffects.route(gainNode, this, FlixelWebAudioGroup.inputOf(group, output));
     if (group != null && group.isPausedInTree()) {
       suspendForGroup();
     } else {
       resumeForGroup();
     }
+  }
+
+  @Nullable
+  @Override
+  protected FlixelAudioEffect.Peer createEffectPeer(@NotNull FlixelAudioEffect effect) {
+    return FlixelWebAudioEffects.createPeer(context, effect);
+  }
+
+  @Override
+  protected void onEffectsChanged() {
+    FlixelWebAudioEffects.route(gainNode, this, FlixelWebAudioGroup.inputOf(getGroup(), output));
   }
 
   @Override

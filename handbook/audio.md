@@ -16,9 +16,10 @@ menus, preloading audio, and the differences between platforms.
 8. [Reusing sounds you play often](#reusing-sounds-you-play-often)
 9. [Master volume, pausing, and muting](#master-volume-pausing-and-muting)
 10. [Sound groups and options menus](#sound-groups-and-options-menus)
-11. [Preloading audio](#preloading-audio)
-12. [File formats and platforms](#file-formats-and-platforms)
-13. [Check your understanding](#check-your-understanding)
+11. [Effects](#effects)
+12. [Preloading audio](#preloading-audio)
+13. [File formats and platforms](#file-formats-and-platforms)
+14. [Check your understanding](#check-your-understanding)
 
 ## How audio is organized
 
@@ -237,6 +238,69 @@ are listed by `getChildCount()` and `getChild(i)`, and its sounds by `getSoundCo
 Destroying a group destroys every group and sound below it, like unplugging a bus takes everything plugged into it
 along. `Flixel.sound.resetSession()` destroys and rebuilds the music and sfx groups (and so every group you made under
 them), but keeps groups you made directly under the master.
+
+## Effects
+
+Effects change how audio sounds: muffled behind a wall, thin over a radio, with more bass. They work like guitar
+pedals plugged in a row. Both sounds and groups take them, and audio runs through them in the order you add them
+before it reaches the group above.
+
+```java
+FlixelLowPassEffect muffle = new FlixelLowPassEffect(800f);  // Cutoff in hertz.
+Flixel.sound.getMusicGroup().addEffect(muffle);              // The whole music bus.
+
+FlixelSound radio = Flixel.sound.play(Flixel.files.internal("voice/report.ogg"));
+radio.addEffect(new FlixelBandPassEffect(1500f, 2f));         // Just this one sound.
+
+Flixel.sound.getMusicGroup().removeEffect(muffle);           // Back to normal.
+```
+
+| Effect                 | What it does                                                         | Settings                       |
+|------------------------|----------------------------------------------------------------------|--------------------------------|
+| `FlixelLowPassEffect`  | Keeps the lows, fades the highs. Muffled, underwater, next room.     | cutoff, resonance              |
+| `FlixelHighPassEffect` | Keeps the highs, fades the lows. Thin, phone call, small speaker.    | cutoff, resonance              |
+| `FlixelBandPassEffect` | Keeps a band around a frequency. Walkie-talkie, old telephone.       | frequency, Q                   |
+| `FlixelEqEffect`       | One equalizer band: `NOTCH`, `PEAKING`, `LOW_SHELF`, or `HIGH_SHELF`. | type, frequency, gain (dB), Q  |
+
+Chain a few `FlixelEqEffect`s for a full equalizer:
+
+```java
+FlixelSoundGroup music = Flixel.sound.getMusicGroup();
+music.addEffect(new FlixelEqEffect(FlixelEqEffect.Type.LOW_SHELF, 200f, 6f));    // More bass.
+music.addEffect(new FlixelEqEffect(FlixelEqEffect.Type.HIGH_SHELF, 4000f, -3f)); // Softer treble.
+```
+
+### Changing effects while audio plays
+
+Every setting can change at any time, even every frame, and setters do not allocate. That makes effects easy to
+animate:
+
+```java
+FlixelLowPassEffect underwater = new FlixelLowPassEffect(20000f);
+Flixel.sound.getSfxGroup().addEffect(underwater);
+
+// Each frame, muffle more the deeper the player dives:
+underwater.setCutoff(FlixelMath.lerp(20000f, 600f, depth));
+```
+
+Every effect also has two shared settings:
+
+```java
+underwater.setEnabled(false); // Bypass it, keeping its place in the chain. Cheaper than removing it.
+underwater.setMix(0.5f);      // Half processed, half untouched. 0 is fully dry, 1 is fully wet.
+```
+
+### Rules
+
+- An effect belongs to one sound or group at a time. Remove it before adding it somewhere else.
+- `addEffect(effect, index)` places an effect at a position in the chain (0 runs first). `getEffectCount()` and
+  `getEffect(i)` list the chain, and `clearEffects()` empties it.
+- Destroying a sound or group detaches its effects, so they can be reused.
+- Values are clamped to a safe range: frequencies to 10 Hz through 22,000 Hz, Q to 0.0001 through 1000, gains to plus
+  or minus 40 dB, and the mix to 0 through 1.
+
+The filters use the same formulas on every platform (those of the Web Audio API), so a filter sounds the same on
+desktop, Android, and the web.
 
 ## Preloading audio
 
