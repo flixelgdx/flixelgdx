@@ -65,6 +65,7 @@ FMA_API int32_t fma_node_attach(int64_t engine, int64_t node, int64_t target);
  * plays. Unknown types and indices are ignored.
  */
 #define FMA_EFFECT_BIQUAD 1
+#define FMA_EFFECT_DELAY  2
 
 /* Shared parameters of every effect. */
 #define FMA_PARAM_MIX     14 /* Wet amount, 0 (dry only) to 1 (wet only). Default 1. */
@@ -84,6 +85,10 @@ FMA_API int32_t fma_node_attach(int64_t engine, int64_t node, int64_t target);
 #define FMA_BIQUAD_PEAKING   4
 #define FMA_BIQUAD_LOWSHELF  5
 #define FMA_BIQUAD_HIGHSHELF 6
+
+/* FMA_EFFECT_DELAY parameters. The effect output is the echoes only; the mix blends in the dry signal. */
+#define FMA_DELAY_TIME     0 /* Seconds, up to the maxSeconds given at creation. Default 0.25. */
+#define FMA_DELAY_FEEDBACK 1 /* How much of each echo feeds the next, 0 to 0.95. Default 0.4. */
 
 /* maxSeconds sizes the buffers of time-based effects; other effects ignore it. */
 FMA_API int64_t fma_effect_init(int64_t engine, int32_t type, float maxSeconds);

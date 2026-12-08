@@ -130,6 +130,13 @@ typedef struct {
   float b0, b1, b2, a1, a2;
   float z1[FMA_MAX_CHANNELS];
   float z2[FMA_MAX_CHANNELS];
+
+  // FMA_EFFECT_DELAY: an interleaved ring buffer allocated once, at creation.
+  float*    delayBuffer;
+  ma_uint32 delayCapacity;  // In frames.
+  ma_uint32 delayWrite;     // Next frame to write.
+  ma_uint32 delayFrames;    // Current delay, in frames.
+  float     delayFeedback;
 } fma_effect;
 
 #define FMA_EFFECT(handle) ((fma_effect*) (intptr_t) (handle))
@@ -216,9 +223,37 @@ static void fma_biquad_process(fma_effect* e, const float* in, float* out, ma_ui
   }
 }
 
+static void fma_delay_apply(fma_effect* e) {
+  float seconds = fma_clampf(e->params[FMA_DELAY_TIME], 0.0f, 3600.0f);
+  ma_uint32 frames = (ma_uint32) (seconds * (float) e->sampleRate);
+  // The ring buffer holds delayCapacity frames, so the longest delay it can give is one less.
+  if (frames >= e->delayCapacity) {
+    frames = e->delayCapacity - 1;
+  }
+  e->delayFrames = frames < 1 ? 1 : frames;
+  e->delayFeedback = fma_clampf(e->params[FMA_DELAY_FEEDBACK], 0.0f, 0.95f);
+}
+
+static void fma_delay_process(fma_effect* e, const float* in, float* out, ma_uint32 frames, float mix) {
+  ma_uint32 channels = e->channels;
+  ma_uint32 capacity = e->delayCapacity;
+  for (ma_uint32 i = 0; i < frames; i++) {
+    ma_uint32 read = (e->delayWrite + capacity - e->delayFrames) % capacity;
+    for (ma_uint32 c = 0; c < channels; c++) {
+      float x = in[i * channels + c];
+      float echo = e->delayBuffer[read * channels + c];
+      e->delayBuffer[e->delayWrite * channels + c] = x + echo * e->delayFeedback;
+      out[i * channels + c] = x + (echo - x) * mix;
+    }
+    e->delayWrite = (e->delayWrite + 1) % capacity;
+  }
+}
+
 static void fma_effect_apply(fma_effect* e) {
   if (e->type == FMA_EFFECT_BIQUAD) {
     fma_biquad_apply(e);
+  } else if (e->type == FMA_EFFECT_DELAY) {
+    fma_delay_apply(e);
   }
 }
 
@@ -237,6 +272,12 @@ static void fma_effect_process(ma_node* node, const float** ppFramesIn, ma_uint3
   float mix = fma_clampf(e->params[FMA_PARAM_MIX], 0.0f, 1.0f);
   int enabled = e->params[FMA_PARAM_ENABLED] != 0.0f;
 
+  if (e->type == FMA_EFFECT_DELAY) {
+    // The delay line keeps running while disabled or fully dry, so echoes already in flight are
+    // not frozen and replayed later; only what is heard changes.
+    fma_delay_process(e, in, out, frames, enabled ? mix : 0.0f);
+    return;
+  }
   if (enabled && mix > 0.0f && e->channels <= FMA_MAX_CHANNELS && e->type == FMA_EFFECT_BIQUAD) {
     fma_biquad_process(e, in, out, frames, mix);
     return;
@@ -254,9 +295,8 @@ static ma_node_vtable g_fma_effect_vtable = {
 };
 
 FMA_API int64_t fma_effect_init(int64_t engineHandle, int32_t type, float maxSeconds) {
-  (void) maxSeconds;
   ma_engine* engine = FMA_ENGINE(engineHandle);
-  if (engine == NULL || type != FMA_EFFECT_BIQUAD) {
+  if (engine == NULL || (type != FMA_EFFECT_BIQUAD && type != FMA_EFFECT_DELAY)) {
     return 0;
   }
   fma_effect* e = (fma_effect*) calloc(1, sizeof(fma_effect));
@@ -268,9 +308,22 @@ FMA_API int64_t fma_effect_init(int64_t engineHandle, int32_t type, float maxSec
   e->sampleRate = ma_engine_get_sample_rate(engine);
   e->pending[FMA_PARAM_MIX] = 1.0f;
   e->pending[FMA_PARAM_ENABLED] = 1.0f;
-  e->pending[FMA_BIQUAD_FREQUENCY] = 1000.0f;
-  e->pending[FMA_BIQUAD_Q] = 0.7071f;
-  e->pending[FMA_BIQUAD_KIND] = (float) FMA_BIQUAD_LOWPASS;
+  if (type == FMA_EFFECT_BIQUAD) {
+    e->pending[FMA_BIQUAD_FREQUENCY] = 1000.0f;
+    e->pending[FMA_BIQUAD_Q] = 0.7071f;
+    e->pending[FMA_BIQUAD_KIND] = (float) FMA_BIQUAD_LOWPASS;
+  } else {
+    // Allocate the whole ring buffer up front: the audio thread never allocates.
+    float seconds = fma_clampf(maxSeconds, 0.01f, 60.0f);
+    e->delayCapacity = (ma_uint32) (seconds * (float) e->sampleRate) + 2;
+    e->delayBuffer = (float*) calloc((size_t) e->delayCapacity * e->channels, sizeof(float));
+    if (e->delayBuffer == NULL) {
+      free(e);
+      return 0;
+    }
+    e->pending[FMA_DELAY_TIME] = 0.25f;
+    e->pending[FMA_DELAY_FEEDBACK] = 0.4f;
+  }
   // Compute the starting state here, before the audio thread can see the node.
   memcpy(e->params, e->pending, sizeof(e->params));
   fma_effect_apply(e);
@@ -280,6 +333,7 @@ FMA_API int64_t fma_effect_init(int64_t engineHandle, int32_t type, float maxSec
   config.pInputChannels = &e->channels;
   config.pOutputChannels = &e->channels;
   if (ma_node_init(ma_engine_get_node_graph(engine), &config, NULL, &e->base) != MA_SUCCESS) {
+    free(e->delayBuffer);
     free(e);
     return 0;
   }
@@ -290,6 +344,7 @@ FMA_API void fma_effect_uninit(int64_t effectHandle) {
   fma_effect* e = FMA_EFFECT(effectHandle);
   if (e != NULL) {
     ma_node_uninit(&e->base, NULL);
+    free(e->delayBuffer);
     free(e);
   }
 }

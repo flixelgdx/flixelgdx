@@ -25,13 +25,16 @@ package org.flixelgdx.backend.html5.audio;
 
 import org.flixelgdx.audio.FlixelAudioEffect;
 import org.flixelgdx.audio.FlixelBandPassEffect;
+import org.flixelgdx.audio.FlixelDelayEffect;
 import org.flixelgdx.audio.FlixelEqEffect;
 import org.flixelgdx.audio.FlixelHighPassEffect;
 import org.flixelgdx.audio.FlixelLowPassEffect;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.teavm.jso.webaudio.AudioContext;
 import org.teavm.jso.webaudio.AudioNode;
 import org.teavm.jso.webaudio.BiquadFilterNode;
+import org.teavm.jso.webaudio.DelayNode;
 import org.teavm.jso.webaudio.GainNode;
 
 /**
@@ -47,6 +50,8 @@ import org.teavm.jso.webaudio.GainNode;
  * input -> dry gain -------------> output
  * input -> processor -> wet gain -> output
  * }</pre>
+ *
+ * <p>A delay adds a feedback loop around its processor: {@code processor -> feedback gain -> processor}.
  */
 public class FlixelWebAudioEffectPeer implements FlixelAudioEffect.Peer {
 
@@ -64,6 +69,10 @@ public class FlixelWebAudioEffectPeer implements FlixelAudioEffect.Peer {
 
   @NotNull
   private final AudioNode processor;
+
+  /** The gain that feeds a delay's output back into it, or {@code null} for other effects. */
+  @Nullable
+  private final GainNode feedback;
 
   @NotNull
   private final FlixelAudioEffect effect;
@@ -88,6 +97,16 @@ public class FlixelWebAudioEffectPeer implements FlixelAudioEffect.Peer {
     FlixelWebAudioFactory.connect(input, processor);
     FlixelWebAudioFactory.connect(processor, wet);
     FlixelWebAudioFactory.connect(wet, output);
+    // Decide by the effect, not with "processor instanceof DelayNode": Web Audio nodes are JavaScript
+    // objects with no Java type, so that check is true for every node and gave every effect a
+    // feedback loop at full gain.
+    if (effect instanceof FlixelDelayEffect) {
+      feedback = context.createGain();
+      FlixelWebAudioFactory.connect(processor, feedback);
+      FlixelWebAudioFactory.connect(feedback, processor);
+    } else {
+      feedback = null;
+    }
   }
 
   @Override
@@ -105,6 +124,12 @@ public class FlixelWebAudioEffectPeer implements FlixelAudioEffect.Peer {
       case FlixelBandPassEffect e -> biquad(BiquadFilterNode.TYPE_BAND_PASS, e.getFrequency(), e.getQ(), 0f);
       case FlixelEqEffect e ->
         biquad(FlixelWebAudioEffects.typeOf(e.getType()), e.getFrequency(), e.getQ(), e.getGain());
+      case FlixelDelayEffect e -> {
+        ((DelayNode) processor).getDelayTime().setValue(e.getDelay());
+        if (feedback != null) {
+          feedback.getGain().setValue(e.getFeedback());
+        }
+      }
       default -> {
         // The graph was built for a known type, so there is nothing else to push.
       }
@@ -116,6 +141,9 @@ public class FlixelWebAudioEffectPeer implements FlixelAudioEffect.Peer {
     FlixelWebAudioFactory.disconnect(input);
     FlixelWebAudioFactory.disconnect(dry);
     FlixelWebAudioFactory.disconnect(processor);
+    if (feedback != null) {
+      FlixelWebAudioFactory.disconnect(feedback);
+    }
     FlixelWebAudioFactory.disconnect(wet);
     FlixelWebAudioFactory.disconnect(output);
   }

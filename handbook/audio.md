@@ -261,6 +261,7 @@ Flixel.sound.getMusicGroup().removeEffect(muffle);           // Back to normal.
 | `FlixelHighPassEffect` | Keeps the highs, fades the lows. Thin, phone call, small speaker.    | cutoff, resonance              |
 | `FlixelBandPassEffect` | Keeps a band around a frequency. Walkie-talkie, old telephone.       | frequency, Q                   |
 | `FlixelEqEffect`       | One equalizer band: `NOTCH`, `PEAKING`, `LOW_SHELF`, or `HIGH_SHELF`. | type, frequency, gain (dB), Q  |
+| `FlixelDelayEffect`    | Echoes that repeat and fade. Canyons, caves, big halls.              | delay (s), feedback            |
 
 Chain a few `FlixelEqEffect`s for a full equalizer:
 
@@ -269,6 +270,21 @@ FlixelSoundGroup music = Flixel.sound.getMusicGroup();
 music.addEffect(new FlixelEqEffect(FlixelEqEffect.Type.LOW_SHELF, 200f, 6f));    // More bass.
 music.addEffect(new FlixelEqEffect(FlixelEqEffect.Type.HIGH_SHELF, 4000f, -3f)); // Softer treble.
 ```
+
+### Echoes
+
+`FlixelDelayEffect` repeats the audio after a delay. The feedback is how much of each echo comes back again: 0 gives
+one echo, and values close to 1 (up to 0.95) fade very slowly.
+
+```java
+FlixelDelayEffect cave = new FlixelDelayEffect(0.33f, 0.5f); // Echoes a third of a second apart.
+Flixel.sound.getSfxGroup().addEffect(cave);
+```
+
+A delay starts with a mix of 0.5, so the sound and its echoes are equally loud. The longest delay is fixed when the
+effect is created, because the memory for it is reserved up front: 2 seconds by default, or pass a third argument,
+such as `new FlixelDelayEffect(0.5f, 0.4f, 8f)`, to allow changing the delay up to 8 seconds later. Disabling a delay
+silences its echoes but keeps them running, so turning it back on does not replay old echoes.
 
 ### Changing effects while audio plays
 

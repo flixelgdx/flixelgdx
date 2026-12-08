@@ -26,6 +26,7 @@ package org.flixelgdx.backend.miniaudio;
 import org.flixelgdx.audio.FlixelAudioEffect;
 import org.flixelgdx.audio.FlixelAudioNode;
 import org.flixelgdx.audio.FlixelBandPassEffect;
+import org.flixelgdx.audio.FlixelDelayEffect;
 import org.flixelgdx.audio.FlixelEqEffect;
 import org.flixelgdx.audio.FlixelHighPassEffect;
 import org.flixelgdx.audio.FlixelLowPassEffect;
@@ -40,6 +41,7 @@ import org.jetbrains.annotations.Nullable;
 final class FlixelMiniAudioEffects {
 
   static final int EFFECT_BIQUAD = 1;
+  static final int EFFECT_DELAY = 2;
 
   static final int PARAM_MIX = 14;
   static final int PARAM_ENABLED = 15;
@@ -48,6 +50,9 @@ final class FlixelMiniAudioEffects {
   static final int BIQUAD_Q = 1;
   static final int BIQUAD_GAIN = 2;
   static final int BIQUAD_KIND = 3;
+
+  static final int DELAY_TIME = 0;
+  static final int DELAY_FEEDBACK = 1;
 
   static final int BIQUAD_LOWPASS = 0;
   static final int BIQUAD_HIGHPASS = 1;
@@ -72,12 +77,14 @@ final class FlixelMiniAudioEffects {
       @NotNull FlixelAudioEffect effect) {
     int type = switch (effect) {
       case FlixelLowPassEffect _, FlixelHighPassEffect _, FlixelBandPassEffect _, FlixelEqEffect _ -> EFFECT_BIQUAD;
+      case FlixelDelayEffect _ -> EFFECT_DELAY;
       default -> 0;
     };
     if (type == 0) {
       return null;
     }
-    long handle = binding.effectInit(engine, type, 0f);
+    float maxSeconds = effect instanceof FlixelDelayEffect delay ? delay.getMaxDelay() : 0f;
+    long handle = binding.effectInit(engine, type, maxSeconds);
     return handle != 0L ? new FlixelMiniAudioEffectPeer(binding, handle, effect) : null;
   }
 
