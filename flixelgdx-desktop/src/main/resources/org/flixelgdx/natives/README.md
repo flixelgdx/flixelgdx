@@ -13,11 +13,11 @@ matching binary to a temp path, and loads it - packaged games need no extra setu
 | `windows-arm64/`   | `flixel_miniaudio.dll`      | Windows (AArch64)     |
 | `macos/`           | `libflixel_miniaudio.dylib` | macOS (universal)     |
 
-Whenever `flixelgdx-miniaudio/src/main/native` or a native build script changes on any branch, the
-`Build miniaudio natives` GitHub Actions workflow (`.github/workflows/build_miniaudio_natives.yml`) rebuilds the
-library for every desktop target and Android ABI. Download its artifacts and commit them to the same branch. You can
-also start the workflow by hand, or build for your own machine with `./scripts/build_miniaudio_natives.sh` from the
-repository root.
+When `flixelgdx-miniaudio/src/main/native` or a native build script changes on a branch, start the
+`Build miniaudio natives` GitHub Actions workflow (`.github/workflows/build_miniaudio_natives.yml`) by hand on that
+branch. It rebuilds the library for every desktop target and Android ABI. Download its artifacts and commit them to
+the same branch. The workflow never runs on its own. You can also build for your own machine with
+`./scripts/build_miniaudio_natives.sh` from the repository root.
 
 Dependency versions and SHA-256 hashes are pinned in
 `flixelgdx-miniaudio/src/main/native/deps.cmake`, which is the single source of truth for
