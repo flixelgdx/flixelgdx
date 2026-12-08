@@ -25,6 +25,7 @@ package org.flixelgdx.backend.miniaudio;
 
 import org.flixelgdx.audio.FlixelAudioEffect;
 import org.flixelgdx.audio.FlixelBandPassEffect;
+import org.flixelgdx.audio.FlixelDelayEffect;
 import org.flixelgdx.audio.FlixelEqEffect;
 import org.flixelgdx.audio.FlixelHighPassEffect;
 import org.flixelgdx.audio.FlixelLowPassEffect;
@@ -75,6 +76,10 @@ public class FlixelMiniAudioEffectPeer implements FlixelAudioEffect.Peer {
       case FlixelBandPassEffect e -> biquad(FlixelMiniAudioEffects.BIQUAD_BANDPASS, e.getFrequency(), e.getQ(), 0f);
       case FlixelEqEffect e ->
         biquad(FlixelMiniAudioEffects.kindOf(e.getType()), e.getFrequency(), e.getQ(), e.getGain());
+      case FlixelDelayEffect e -> {
+        binding.effectSetParam(handle, FlixelMiniAudioEffects.DELAY_TIME, e.getDelay());
+        binding.effectSetParam(handle, FlixelMiniAudioEffects.DELAY_FEEDBACK, e.getFeedback());
+      }
       default -> {
         // The node was built for a known type, so there is nothing else to push.
       }
