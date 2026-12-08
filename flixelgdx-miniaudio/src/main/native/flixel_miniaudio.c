@@ -44,6 +44,13 @@
 #define STB_VORBIS_NO_STDIO
 #include "stb_vorbis.c"
 
+// verblib (a Freeverb port, MIT-0 or public domain) ships with miniaudio's extras. Its buffers are
+// sized for the highest sample rate it supports, so twice 44.1 kHz keeps each reverb near 200 KB
+// while still covering every common output rate.
+#define verblib_max_sample_rate_multiplier 2
+#define VERBLIB_IMPLEMENTATION
+#include "nodes/ma_reverb_node/verblib.h"
+
 // The ma_sound inside a flixel_sound is its first member, and a ma_sound_group is a ma_sound, which
 // itself starts with a ma_node_base. So a sound handle and a group handle both point at a miniaudio
 // node and can be passed to the node API as they are.
@@ -184,6 +191,11 @@ typedef struct {
   float*    fftRe;
   float*    fftIm;
   float*    smoothed;       // One value per frequency bin.
+
+  // FMA_EFFECT_REVERB: allocated once, at creation, since it is large.
+  verblib*  reverb;
+  float*    reverbOut;      // Wet output for one block, before the mix.
+  ma_uint32 reverbFrames;   // reverbOut's capacity, in frames.
 } fma_effect;
 
 #define FMA_EFFECT(handle) ((fma_effect*) (intptr_t) (handle))
@@ -361,11 +373,39 @@ static void fma_fft(float* re, float* im, ma_uint32 n) {
   }
 }
 
+static void fma_reverb_apply(fma_effect* e) {
+  verblib_set_room_size(e->reverb, fma_clampf(e->params[FMA_REVERB_ROOM_SIZE], 0.0f, 1.0f));
+  verblib_set_damping(e->reverb, fma_clampf(e->params[FMA_REVERB_DAMPING], 0.0f, 1.0f));
+  verblib_set_width(e->reverb, fma_clampf(e->params[FMA_REVERB_WIDTH], 0.0f, 1.0f));
+}
+
+static void fma_reverb_process(fma_effect* e, const float* in, float* out, ma_uint32 frames, float mix) {
+  ma_uint32 channels = e->channels;
+  // The node graph hands over blocks of a fixed size, but split anyway in case one is larger than
+  // the scratch buffer.
+  ma_uint32 done = 0;
+  while (done < frames) {
+    ma_uint32 count = frames - done;
+    if (count > e->reverbFrames) {
+      count = e->reverbFrames;
+    }
+    const float* x = in + done * channels;
+    float* y = out + done * channels;
+    verblib_process(e->reverb, x, e->reverbOut, count);
+    for (ma_uint32 i = 0; i < count * channels; i++) {
+      y[i] = x[i] + (e->reverbOut[i] - x[i]) * mix;
+    }
+    done += count;
+  }
+}
+
 static void fma_effect_apply(fma_effect* e) {
   if (e->type == FMA_EFFECT_BIQUAD) {
     fma_biquad_apply(e);
   } else if (e->type == FMA_EFFECT_DELAY) {
     fma_delay_apply(e);
+  } else if (e->type == FMA_EFFECT_REVERB) {
+    fma_reverb_apply(e);
   }
 }
 
@@ -388,6 +428,11 @@ static void fma_effect_process(ma_node* node, const float** ppFramesIn, ma_uint3
     // An analyzer never changes the audio; it only records it.
     ma_copy_pcm_frames(out, in, frames, ma_format_f32, e->channels);
     fma_analyzer_capture(e, in, frames);
+    return;
+  }
+  if (e->type == FMA_EFFECT_REVERB) {
+    // Like the delay, the reverb keeps running while silent so its tail is never frozen.
+    fma_reverb_process(e, in, out, frames, enabled ? mix : 0.0f);
     return;
   }
   if (e->type == FMA_EFFECT_DELAY) {
@@ -418,12 +463,14 @@ static void fma_effect_free(fma_effect* e) {
   free(e->fftRe);
   free(e->fftIm);
   free(e->smoothed);
+  free(e->reverb);
+  free(e->reverbOut);
   free(e);
 }
 
 FMA_API int64_t fma_effect_init(int64_t engineHandle, int32_t type, float size) {
   ma_engine* engine = FMA_ENGINE(engineHandle);
-  if (engine == NULL || type < FMA_EFFECT_BIQUAD || type > FMA_EFFECT_ANALYZER) {
+  if (engine == NULL || type < FMA_EFFECT_BIQUAD || type > FMA_EFFECT_REVERB) {
     return 0;
   }
   if (type == FMA_EFFECT_ANALYZER) {
@@ -456,6 +503,21 @@ FMA_API int64_t fma_effect_init(int64_t engineHandle, int32_t type, float size) 
     }
     e->pending[FMA_DELAY_TIME] = 0.25f;
     e->pending[FMA_DELAY_FEEDBACK] = 0.4f;
+  } else if (type == FMA_EFFECT_REVERB) {
+    e->reverb = (verblib*) malloc(sizeof(verblib));
+    e->reverbFrames = 4096;
+    e->reverbOut = (float*) malloc((size_t) e->reverbFrames * e->channels * sizeof(float));
+    if (e->reverb == NULL || e->reverbOut == NULL
+        || verblib_initialize(e->reverb, e->sampleRate, e->channels) == 0) {
+      fma_effect_free(e);
+      return 0;
+    }
+    // The node mixes dry and wet itself, so verblib outputs only the wet signal.
+    verblib_set_dry(e->reverb, 0.0f);
+    verblib_set_wet(e->reverb, verblib_initialwet);
+    e->pending[FMA_REVERB_ROOM_SIZE] = 0.5f;
+    e->pending[FMA_REVERB_DAMPING] = 0.25f;
+    e->pending[FMA_REVERB_WIDTH] = 1.0f;
   } else {
     e->ringSize = (ma_uint32) size;
     e->ring = (float*) calloc(e->ringSize, sizeof(float));
