@@ -72,6 +72,7 @@ public class FlixelMiniAudioFfm implements FlixelMiniAudioBinding {
   private static final String NATIVES_ROOT = "/org/flixelgdx/natives/";
 
   private static final FunctionDescriptor J = FunctionDescriptor.of(JAVA_LONG);
+  private static final FunctionDescriptor J_JIF = FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_INT, JAVA_FLOAT);
   private static final FunctionDescriptor J_JJ = FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG);
   private static final FunctionDescriptor J_JAIJ =
       FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, ADDRESS, JAVA_INT, JAVA_LONG);
@@ -81,11 +82,13 @@ public class FlixelMiniAudioFfm implements FlixelMiniAudioBinding {
   private static final FunctionDescriptor V_J = FunctionDescriptor.ofVoid(JAVA_LONG);
   private static final FunctionDescriptor V_JF = FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_FLOAT);
   private static final FunctionDescriptor V_JI = FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_INT);
+  private static final FunctionDescriptor V_JIF = FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_INT, JAVA_FLOAT);
   private static final FunctionDescriptor V_JFFF =
       FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT);
 
   /** Every function shape this binding calls, for {@link #getDescriptors()}. */
-  private static final FunctionDescriptor[] DESCRIPTORS = { J, J_JJ, J_JAIJ, F_J, I_J, I_JJJ, V_J, V_JF, V_JI, V_JFFF };
+  private static final FunctionDescriptor[] DESCRIPTORS =
+      { J, J_JIF, J_JJ, J_JAIJ, F_J, I_J, I_JJJ, V_J, V_JF, V_JI, V_JIF, V_JFFF };
 
   /** The opened library, or {@code null} before {@link #load()}. */
   private static volatile SymbolLookup library;
@@ -151,6 +154,33 @@ public class FlixelMiniAudioFfm implements FlixelMiniAudioBinding {
       return (int) Handles.NODE_ATTACH.invokeExact(engine, node, target) != 0;
     } catch (Throwable t) {
       throw fail("fma_node_attach", t);
+    }
+  }
+
+  @Override
+  public long effectInit(long engine, int type, float maxSeconds) {
+    try {
+      return (long) Handles.EFFECT_INIT.invokeExact(engine, type, maxSeconds);
+    } catch (Throwable t) {
+      throw fail("fma_effect_init", t);
+    }
+  }
+
+  @Override
+  public void effectUninit(long effect) {
+    try {
+      Handles.EFFECT_UNINIT.invokeExact(effect);
+    } catch (Throwable t) {
+      throw fail("fma_effect_uninit", t);
+    }
+  }
+
+  @Override
+  public void effectSetParam(long effect, int index, float value) {
+    try {
+      Handles.EFFECT_SET_PARAM.invokeExact(effect, index, value);
+    } catch (Throwable t) {
+      throw fail("fma_effect_set_param", t);
     }
   }
 
@@ -438,6 +468,9 @@ public class FlixelMiniAudioFfm implements FlixelMiniAudioBinding {
     static final MethodHandle ENGINE_UNINIT = bind("fma_engine_uninit", V_J);
     static final MethodHandle ENGINE_SET_VOLUME = bind("fma_engine_set_volume", V_JF);
     static final MethodHandle NODE_ATTACH = bind("fma_node_attach", I_JJJ);
+    static final MethodHandle EFFECT_INIT = bind("fma_effect_init", J_JIF);
+    static final MethodHandle EFFECT_UNINIT = bind("fma_effect_uninit", V_J);
+    static final MethodHandle EFFECT_SET_PARAM = bind("fma_effect_set_param", V_JIF);
     static final MethodHandle GROUP_INIT = bind("fma_group_init", J_JJ);
     static final MethodHandle GROUP_UNINIT = bind("fma_group_uninit", V_J);
     static final MethodHandle GROUP_STOP = bind("fma_group_stop", V_J);

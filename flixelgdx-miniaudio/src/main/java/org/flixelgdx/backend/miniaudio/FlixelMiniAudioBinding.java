@@ -91,6 +91,32 @@ public interface FlixelMiniAudioBinding {
   boolean nodeAttach(long engine, long node, long target);
 
   /**
+   * Creates an effect node. Route audio through it with {@link #nodeAttach(long, long, long)}.
+   *
+   * @param engine The engine handle.
+   * @param type The effect type, such as {@code FMA_EFFECT_BIQUAD} in {@code flixel_miniaudio.h}.
+   * @param maxSeconds How long the buffers of a time-based effect must be; others ignore it.
+   * @return The effect handle, or {@code 0} if the type is unknown or creation failed.
+   */
+  long effectInit(long engine, int type, float maxSeconds);
+
+  /**
+   * Frees an effect node, detaching it from wherever it was routed.
+   *
+   * @param effect The effect handle.
+   */
+  void effectUninit(long effect);
+
+  /**
+   * Sets one parameter of an effect. The audio thread picks it up at the start of its next block.
+   *
+   * @param effect The effect handle.
+   * @param index The parameter, such as {@code FMA_PARAM_MIX} in {@code flixel_miniaudio.h}.
+   * @param value The new value.
+   */
+  void effectSetParam(long effect, int index, float value);
+
+  /**
    * Creates a sound group.
    *
    * @param engine The engine handle.

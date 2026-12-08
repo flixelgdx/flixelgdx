@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.backend.miniaudio;
 
+import org.flixelgdx.audio.FlixelAudioEffect;
 import org.flixelgdx.audio.FlixelSound;
 import org.flixelgdx.audio.FlixelSoundGroup;
 import org.jetbrains.annotations.NotNull;
@@ -188,9 +189,18 @@ public class FlixelMiniAudioSound extends FlixelSound {
 
   @Override
   protected void onGroupChanged() {
-    if (handle != 0L) {
-      binding.nodeAttach(engine, handle, FlixelMiniAudioGroup.handleOf(getGroup()));
-    }
+    FlixelMiniAudioEffects.route(binding, engine, handle, this, FlixelMiniAudioGroup.handleOf(getGroup()));
+  }
+
+  @Nullable
+  @Override
+  protected FlixelAudioEffect.Peer createEffectPeer(@NotNull FlixelAudioEffect effect) {
+    return handle != 0L ? FlixelMiniAudioEffects.createPeer(binding, engine, effect) : null;
+  }
+
+  @Override
+  protected void onEffectsChanged() {
+    FlixelMiniAudioEffects.route(binding, engine, handle, this, FlixelMiniAudioGroup.handleOf(getGroup()));
   }
 
   @Override
