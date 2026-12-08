@@ -73,6 +73,7 @@ FMA_API void    fma_splitter_uninit(int64_t splitter);
  */
 #define FMA_EFFECT_BIQUAD 1
 #define FMA_EFFECT_DELAY  2
+#define FMA_EFFECT_ANALYZER 3 /* Passes audio through untouched and records it for the fma_analyzer_* calls. */
 
 /* Shared parameters of every effect. */
 #define FMA_PARAM_MIX     14 /* Wet amount, 0 (dry only) to 1 (wet only). Default 1. */
@@ -97,10 +98,24 @@ FMA_API void    fma_splitter_uninit(int64_t splitter);
 #define FMA_DELAY_TIME     0 /* Seconds, up to the maxSeconds given at creation. Default 0.25. */
 #define FMA_DELAY_FEEDBACK 1 /* How much of each echo feeds the next, 0 to 0.95. Default 0.4. */
 
-/* maxSeconds sizes the buffers of time-based effects; other effects ignore it. */
-FMA_API int64_t fma_effect_init(int64_t engine, int32_t type, float maxSeconds);
+/*
+ * size sizes an effect's buffers: the longest delay in seconds for FMA_EFFECT_DELAY, and the FFT
+ * size in frames (a power of two from 32 to 32768) for FMA_EFFECT_ANALYZER. Others ignore it.
+ */
+FMA_API int64_t fma_effect_init(int64_t engine, int32_t type, float size);
 FMA_API void    fma_effect_uninit(int64_t effect);
 FMA_API void    fma_effect_set_param(int64_t effect, int32_t index, float value);
+
+/*
+ * Analyzer reads, made on the game thread from the latest FFT-size frames the audio thread recorded
+ * (mixed to mono). Each writes up to count values into out and returns how many it wrote.
+ * The waveform is in -1 to 1. Frequencies are levels in 0 to 1, mapped from -100 dB to -30 dB like
+ * the Web Audio AnalyserNode's byte data, after a Blackman window and smoothing over time (0 to just
+ * under 1; 0.8 matches the Web Audio default). The peak is the largest absolute sample.
+ */
+FMA_API int32_t fma_analyzer_get_waveform(int64_t effect, float* out, int32_t count);
+FMA_API int32_t fma_analyzer_get_frequencies(int64_t effect, float* out, int32_t count, float smoothing);
+FMA_API float   fma_analyzer_get_peak(int64_t effect);
 
 /* Sound groups. parent is the group this one plays through, or 0 for the output device. */
 FMA_API int64_t fma_group_init(int64_t engine, int64_t parent);

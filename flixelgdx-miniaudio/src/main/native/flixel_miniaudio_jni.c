@@ -82,10 +82,45 @@ JNIEXPORT void JNICALL FMA_JNI(nSplitterUninit)(JNIEnv* env, jclass clazz, jlong
   fma_splitter_uninit(splitter);
 }
 
-JNIEXPORT jlong JNICALL FMA_JNI(nEffectInit)(JNIEnv* env, jclass clazz, jlong engine, jint type, jfloat maxSeconds) {
+JNIEXPORT jlong JNICALL FMA_JNI(nEffectInit)(JNIEnv* env, jclass clazz, jlong engine, jint type, jfloat size) {
   (void) env;
   (void) clazz;
-  return (jlong) fma_effect_init(engine, type, maxSeconds);
+  return (jlong) fma_effect_init(engine, type, size);
+}
+
+JNIEXPORT jint JNICALL FMA_JNI(nAnalyzerGetWaveform)(JNIEnv* env, jclass clazz, jlong effect, jfloatArray out, jint count) {
+  (void) clazz;
+  if (out == NULL || count > (*env)->GetArrayLength(env, out)) {
+    return 0;
+  }
+  // The call is short and never calls back into Java, so the array is pinned rather than copied.
+  float* values = (float*) (*env)->GetPrimitiveArrayCritical(env, out, NULL);
+  if (values == NULL) {
+    return 0;
+  }
+  int32_t written = fma_analyzer_get_waveform(effect, values, count);
+  (*env)->ReleasePrimitiveArrayCritical(env, out, values, 0);
+  return written;
+}
+
+JNIEXPORT jint JNICALL FMA_JNI(nAnalyzerGetFrequencies)(JNIEnv* env, jclass clazz, jlong effect, jfloatArray out, jint count, jfloat smoothing) {
+  (void) clazz;
+  if (out == NULL || count > (*env)->GetArrayLength(env, out)) {
+    return 0;
+  }
+  float* values = (float*) (*env)->GetPrimitiveArrayCritical(env, out, NULL);
+  if (values == NULL) {
+    return 0;
+  }
+  int32_t written = fma_analyzer_get_frequencies(effect, values, count, smoothing);
+  (*env)->ReleasePrimitiveArrayCritical(env, out, values, 0);
+  return written;
+}
+
+JNIEXPORT jfloat JNICALL FMA_JNI(nAnalyzerGetPeak)(JNIEnv* env, jclass clazz, jlong effect) {
+  (void) env;
+  (void) clazz;
+  return fma_analyzer_get_peak(effect);
 }
 
 JNIEXPORT void JNICALL FMA_JNI(nEffectUninit)(JNIEnv* env, jclass clazz, jlong effect) {
