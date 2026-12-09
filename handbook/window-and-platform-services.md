@@ -248,6 +248,37 @@ new Thread(() -> {
 Screen density is on the host: `Flixel.host.getDensity()` and `Flixel.host.getPpi()`, useful for sizing touch controls
 on phones.
 
+### Launch options
+
+A desktop game gets command-line arguments, an Android game gets extras on the intent that opened it, and a web game
+gets the query string at the end of its URL. `getLaunchArgs()` reads all three the same way:
+
+```java
+FlixelLaunchArgs args = Flixel.runtime.getLaunchArgs();
+int level = Integer.parseInt(args.get("level", "1"));
+boolean fullscreen = args.has("fullscreen");
+```
+
+| Platform | How to pass `level=3` and `fullscreen`                  |
+|----------|---------------------------------------------------------|
+| Desktop  | `--level=3 --fullscreen`                                |
+| Android  | `adb shell am start -e level 3 -e fullscreen true ...`  |
+| Web      | `index.html?level=3&fullscreen`                         |
+
+On desktop, hand the arguments to the launcher first, since `launch(...)` already uses its string arguments for window
+icons:
+
+```java
+public static void main(String[] args) {
+  FlixelDesktopLauncher.setLaunchArgs(args);
+  FlixelDesktopLauncher.launch(new MyGame());
+}
+```
+
+Desktop arguments that are not `--name` or `--name=value` (such as a file path) are positional: read them with
+`getPositionalCount()` and `getPositional(index)`. On Android, the intent's data URI is the first positional argument,
+and only string extras are read.
+
 ## Which platform am I on?
 
 Most code should never need to ask: the whole point of the framework is that the same code works everywhere. When you
