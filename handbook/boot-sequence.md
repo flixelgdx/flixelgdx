@@ -90,8 +90,8 @@ desktop, `FlixelDesktopLauncher.launch(game)`:
 3. **Runs the `beforeStart` boot callbacks.**
 4. **Stores the game** in `Flixel.game`.
 5. **Creates the core managers:** `Flixel.keys`, `Flixel.save`, `Flixel.mouse`, `Flixel.touches`, `Flixel.gamepads`,
-   and `Flixel.sound` (built from the platform's sound factory). `Flixel.debug` already exists, so it is kept as it is,
-   with anything registered on it early.
+   and `Flixel.sound` (built from the platform's sound factory) replace the no-op stand-ins they held until now.
+   `Flixel.debug` already exists, so it is kept as it is, with anything registered on it early.
 6. **Registers every tween type** with the tween pools.
 7. **Marks the framework as initialized.** From now on, boot callbacks can no longer be added.
 8. **Runs the `afterStart` boot callbacks.** This is the place to replace a service before anything uses it.

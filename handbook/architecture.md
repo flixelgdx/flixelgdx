@@ -107,6 +107,11 @@ two benefits:
 
 - `Flixel.graphics`, `Flixel.window`, and friends are never `null`, so early code and missing platform features never
   crash. A backend that does not support haptics simply leaves the no-op in place.
+- The core managers work the same way until `Flixel.start(...)` creates the real ones: `Flixel.keys`, `Flixel.mouse`,
+  `Flixel.touches`, `Flixel.gamepads`, and `Flixel.sound` start as `FlixelNoopKeyInputManager`,
+  `FlixelNoopMouseInputManager`, `FlixelNoopTouchManager`, `FlixelNoopGamepadInputManager`, and
+  `FlixelNoopSoundManager`, and `Flixel.save` starts as a save that uses `FlixelNoopSaveHandler`. `Flixel.debug` is
+  created right away and simply stays idle until the game runs in debug mode.
 - Unit tests can run the framework headless (`FlixelGameRunner.NOOP`), with no window or GPU.
 
 The core managers work the same way until `Flixel.start(...)` creates the real ones:
