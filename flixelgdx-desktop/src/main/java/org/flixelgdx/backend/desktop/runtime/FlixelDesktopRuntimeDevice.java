@@ -34,6 +34,7 @@ import org.jetbrains.annotations.Nullable;
 import java.io.File;
 import java.lang.management.BufferPoolMXBean;
 import java.lang.management.ManagementFactory;
+import java.lang.management.RuntimeMXBean;
 import java.net.URI;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -51,8 +52,10 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
 
   private FlixelRuntimeMode mode = FlixelRuntimeMode.RELEASE;
   private BufferPoolMXBean[] bufferPools;
+  private RuntimeMXBean runtimeBean;
 
   private boolean runtimeModeSet = false;
+  private boolean runtimeBeanChecked;
 
   @Override
   public long getJavaHeap() {
@@ -85,6 +88,24 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
       }
     }
     return total;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this is when the Java runtime started, from its runtime bean. A runtime without
+   * management support falls back to when the framework loaded.
+   */
+  @Override
+  public long getStartTimeMillis() {
+    RuntimeMXBean bean = loadRuntimeBean();
+    return bean != null ? bean.getStartTime() : FlixelRuntimeDevice.super.getStartTimeMillis();
+  }
+
+  @Override
+  public long getUptimeMillis() {
+    RuntimeMXBean bean = loadRuntimeBean();
+    return bean != null ? Math.max(0L, bean.getUptime()) : FlixelRuntimeDevice.super.getUptimeMillis();
   }
 
   @Override
@@ -234,6 +255,20 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
    * {@code user.dir}. Rejects unrelated folders (for example a lone framework module on the classpath while the game
    * runs from another directory).
    */
+  @Nullable
+  private RuntimeMXBean loadRuntimeBean() {
+    if (!runtimeBeanChecked) {
+      runtimeBeanChecked = true;
+      try {
+        runtimeBean = ManagementFactory.getRuntimeMXBean();
+      } catch (RuntimeException | LinkageError e) {
+        // Some runtimes (such as a native image without management support) do not expose the runtime bean.
+        runtimeBean = null;
+      }
+    }
+    return runtimeBean;
+  }
+
   private static BufferPoolMXBean[] loadBufferPools() {
     try {
       return ManagementFactory.getPlatformMXBeans(BufferPoolMXBean.class).toArray(new BufferPoolMXBean[0]);
