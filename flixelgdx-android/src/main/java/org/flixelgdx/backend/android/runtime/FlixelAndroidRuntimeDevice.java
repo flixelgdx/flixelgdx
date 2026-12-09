@@ -42,6 +42,13 @@ import android.os.Debug;
  */
 public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
 
+  /** How long garbage collector readings stay fresh, because reading them builds new strings. */
+  private static final long GC_REFRESH_NANOS = 1_000_000_000L;
+
+  private long gcCheckedAt;
+  private long gcCount = -1L;
+  private long gcTime = -1L;
+
   @NotNull
   private final File logsFolder;
 
@@ -55,6 +62,7 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
   private FlixelCrashHandler crashHandler;
 
   private boolean runtimeModeSet = false;
+  private boolean gcChecked;
 
   /**
    * Creates a runtime device for the given Android context.
@@ -74,6 +82,61 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
   @Override
   public long getNativeHeap() {
     return Debug.getNativeHeapAllocatedSize();
+  }
+
+  @Override
+  public long getMaxJavaHeap() {
+    long max = Runtime.getRuntime().maxMemory();
+    return max == Long.MAX_VALUE ? 0L : max;
+  }
+
+  @Override
+  public long getCommittedJavaHeap() {
+    return Runtime.getRuntime().totalMemory();
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On Android this comes from the ART runtime's statistics, refreshed at most once per second.
+   */
+  @Override
+  public long getGcCount() {
+    refreshGcStats();
+    return gcCount;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On Android this comes from the ART runtime's statistics, refreshed at most once per second.
+   */
+  @Override
+  public long getGcTimeMillis() {
+    refreshGcStats();
+    return gcTime;
+  }
+
+  private void refreshGcStats() {
+    long now = System.nanoTime();
+    if (gcChecked && now - gcCheckedAt < GC_REFRESH_NANOS) {
+      return;
+    }
+    gcChecked = true;
+    gcCheckedAt = now;
+    gcCount = parseStat(Debug.getRuntimeStat("art.gc.gc-count"));
+    gcTime = parseStat(Debug.getRuntimeStat("art.gc.gc-time"));
+  }
+
+  private static long parseStat(String value) {
+    if (value == null || value.isEmpty()) {
+      return -1L;
+    }
+    try {
+      return Long.parseLong(value.trim());
+    } catch (NumberFormatException e) {
+      return -1L;
+    }
   }
 
   @Override
