@@ -132,6 +132,20 @@ public interface FlixelRuntimeDevice {
   }
 
   /**
+   * Returns the options the game was launched with: command-line arguments on desktop, intent extras on Android,
+   * and the URL query string on the web.
+   *
+   * <p>See {@link FlixelLaunchArgs} for how each platform's options are read and how to use them. The answer does
+   * not change while the game runs.
+   *
+   * @return The launch arguments; never {@code null}. Defaults to {@link FlixelLaunchArgs#EMPTY}.
+   */
+  @NotNull
+  default FlixelLaunchArgs getLaunchArgs() {
+    return FlixelLaunchArgs.EMPTY;
+  }
+
+  /**
    * Returns the working directory of the game (its code source location: class output directory or
    * JAR path).
    *
