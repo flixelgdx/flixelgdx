@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.backend;
 
+import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,9 +43,26 @@ public enum FlixelNoopRuntimeDevice implements FlixelRuntimeDevice {
   /** Shared no-op instance. */
   INSTANCE;
 
+  private final FlixelHeapWatcher heapWatcher = new FlixelHeapWatcher();
   private FlixelRuntimeMode runtimeMode = FlixelRuntimeMode.RELEASE;
 
   private boolean runtimeModeSet = false;
+
+  @Override
+  @NotNull
+  public FlixelSignal<Void> onHeapNearlyFull() {
+    return heapWatcher.getSignal();
+  }
+
+  @Override
+  public int getHeapWarningThreshold() {
+    return heapWatcher.getThreshold();
+  }
+
+  @Override
+  public void setHeapWarningThreshold(int percent) {
+    heapWatcher.setThreshold(percent);
+  }
 
   @Override
   @NotNull

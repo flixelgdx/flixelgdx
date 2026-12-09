@@ -270,6 +270,21 @@ its numbers about once per second), it reports their average.
 If `getGcCount()` climbs quickly during gameplay, something is creating short-lived objects every frame. Desktop and
 Android report all of these; the web has no access to its heap and reports `0` or `-1`.
 
+### Before the heap runs out
+
+When the Java heap fills up and the garbage collector cannot free enough space, the game crashes with an
+`OutOfMemoryError`. `onHeapNearlyFull()` warns you first, on the main thread, so you can drop caches in time:
+
+```java
+Flixel.runtime.setHeapWarningThreshold(85);                    // Percent of the heap limit. The default is 90.
+Flixel.runtime.onHeapNearlyFull().add(data -> levelCache.clear());
+```
+
+It fires once, and fires again only after the heap drops 10 points below the threshold, so a heap that hovers at the
+edge does not fire it over and over. Desktop and Android watch the heap about once per second; the web cannot see its
+heap, so the signal never fires there. For the whole machine running low on memory, use the host's low-memory signal
+instead.
+
 ## Which platform am I on?
 
 Most code should never need to ask: the whole point of the framework is that the same code works everywhere. When you

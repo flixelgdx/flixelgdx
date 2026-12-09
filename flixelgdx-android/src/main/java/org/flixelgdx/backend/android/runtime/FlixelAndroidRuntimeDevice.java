@@ -25,10 +25,12 @@ package org.flixelgdx.backend.android.runtime;
 
 import org.flixelgdx.backend.FlixelCrashHandler;
 import org.flixelgdx.backend.FlixelGcTracker;
+import org.flixelgdx.backend.FlixelHeapWatcher;
 import org.flixelgdx.backend.FlixelMainThreadQueue;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.backend.FlixelRuntimeEnvironment;
 import org.flixelgdx.backend.FlixelRuntimeMode;
+import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -56,6 +58,7 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
 
   private final FlixelMainThreadQueue mainThreadQueue = new FlixelMainThreadQueue();
   private final FlixelGcTracker gcTracker = new FlixelGcTracker();
+  private final FlixelHeapWatcher heapWatcher = new FlixelHeapWatcher();
 
   @NotNull
   private FlixelRuntimeMode mode = FlixelRuntimeMode.RELEASE;
@@ -192,6 +195,25 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
     mainThreadQueue.run();
     refreshGcStats();
     gcTracker.update(gcCount, gcTime);
+    // This runs once per frame on the main thread, so it is also where the heap watcher gets its numbers.
+    Runtime runtime = Runtime.getRuntime();
+    heapWatcher.update(System.nanoTime(), runtime.totalMemory() - runtime.freeMemory(), runtime.maxMemory());
+  }
+
+  @NotNull
+  @Override
+  public FlixelSignal<Void> onHeapNearlyFull() {
+    return heapWatcher.getSignal();
+  }
+
+  @Override
+  public int getHeapWarningThreshold() {
+    return heapWatcher.getThreshold();
+  }
+
+  @Override
+  public void setHeapWarningThreshold(int percent) {
+    heapWatcher.setThreshold(percent);
   }
 
   /**
