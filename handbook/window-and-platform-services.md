@@ -248,6 +248,28 @@ new Thread(() -> {
 Screen density is on the host: `Flixel.host.getDensity()` and `Flixel.host.getPpi()`, useful for sizing touch controls
 on phones.
 
+### Java heap and garbage collection
+
+Every object the game creates lives on the Java heap. The runtime reports how full it is and how hard the garbage
+collector has been working, which helps track down stutters:
+
+```java
+long used = Flixel.runtime.getJavaHeap();               // Bytes in use.
+long committed = Flixel.runtime.getCommittedJavaHeap(); // Bytes claimed from the system so far.
+long max = Flixel.runtime.getMaxJavaHeap();             // The limit, or 0 when unknown or unlimited.
+
+long collections = Flixel.runtime.getGcCount();         // -1 when unknown.
+long gcMillis = Flixel.runtime.getGcTimeMillis();       // Total so far, or -1 when unknown.
+long lastGc = Flixel.runtime.getLastGcTimeMillis();     // The latest collection alone, or -1 when unknown.
+```
+
+`getGcCount()` and `getGcTimeMillis()` are running totals, so they only ever go up. To see how long a single
+collection took, use `getLastGcTimeMillis()`. If several collections finish between two checks (Android only refreshes
+its numbers about once per second), it reports their average.
+
+If `getGcCount()` climbs quickly during gameplay, something is creating short-lived objects every frame. Desktop and
+Android report all of these; the web has no access to its heap and reports `0` or `-1`.
+
 ## Which platform am I on?
 
 Most code should never need to ask: the whole point of the framework is that the same code works everywhere. When you

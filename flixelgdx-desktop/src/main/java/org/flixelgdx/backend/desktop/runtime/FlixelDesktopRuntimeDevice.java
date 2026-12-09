@@ -24,6 +24,7 @@
 package org.flixelgdx.backend.desktop.runtime;
 
 import org.flixelgdx.backend.FlixelCrashHandler;
+import org.flixelgdx.backend.FlixelGcTracker;
 import org.flixelgdx.backend.FlixelMainThreadQueue;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.backend.FlixelRuntimeEnvironment;
@@ -34,6 +35,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.lang.management.BufferPoolMXBean;
+import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 import java.net.URI;
 import java.nio.file.InvalidPathException;
@@ -50,12 +52,68 @@ import java.util.jar.JarFile;
 public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
 
   private final FlixelMainThreadQueue mainThreadQueue = new FlixelMainThreadQueue();
+  private final FlixelGcTracker gcTracker = new FlixelGcTracker();
 
   private FlixelRuntimeMode mode = FlixelRuntimeMode.RELEASE;
   private BufferPoolMXBean[] bufferPools;
+  private GarbageCollectorMXBean[] collectors;
   private FlixelRuntimeEnvironment environment;
 
   private boolean runtimeModeSet = false;
+
+  @Override
+  public long getMaxJavaHeap() {
+    long max = Runtime.getRuntime().maxMemory();
+    return max == Long.MAX_VALUE ? 0L : max;
+  }
+
+  @Override
+  public long getCommittedJavaHeap() {
+    return Runtime.getRuntime().totalMemory();
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this adds up every garbage collector the Java runtime reports (most runtimes run one for
+   * young objects and one for old objects). The collectors are looked up once, so later calls do not allocate.
+   */
+  @Override
+  public long getGcCount() {
+    GarbageCollectorMXBean[] beans = loadCollectors();
+    if (beans.length == 0) {
+      return -1L;
+    }
+    long total = 0L;
+    for (GarbageCollectorMXBean bean : beans) {
+      long count = bean.getCollectionCount();
+      if (count > 0L) {
+        total += count;
+      }
+    }
+    return total;
+  }
+
+  @Override
+  public long getGcTimeMillis() {
+    GarbageCollectorMXBean[] beans = loadCollectors();
+    if (beans.length == 0) {
+      return -1L;
+    }
+    long total = 0L;
+    for (GarbageCollectorMXBean bean : beans) {
+      long time = bean.getCollectionTime();
+      if (time > 0L) {
+        total += time;
+      }
+    }
+    return total;
+  }
+
+  @Override
+  public long getLastGcTimeMillis() {
+    return gcTracker.getLastMillis();
+  }
 
   @Override
   public long getJavaHeap() {
@@ -251,6 +309,7 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
   @Override
   public void runMainThreadTasks() {
     mainThreadQueue.run();
+    gcTracker.update(getGcCount(), getGcTimeMillis());
   }
 
   /**
@@ -258,6 +317,20 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
    * {@code user.dir}. Rejects unrelated folders (for example a lone framework module on the classpath while the game
    * runs from another directory).
    */
+  private GarbageCollectorMXBean[] loadCollectors() {
+    GarbageCollectorMXBean[] beans = collectors;
+    if (beans == null) {
+      try {
+        beans = ManagementFactory.getGarbageCollectorMXBeans().toArray(new GarbageCollectorMXBean[0]);
+      } catch (RuntimeException | LinkageError e) {
+        // Some runtimes (such as a native image without management support) do not expose the collectors.
+        beans = new GarbageCollectorMXBean[0];
+      }
+      collectors = beans;
+    }
+    return beans;
+  }
+
   private static BufferPoolMXBean[] loadBufferPools() {
     try {
       return ManagementFactory.getPlatformMXBeans(BufferPoolMXBean.class).toArray(new BufferPoolMXBean[0]);

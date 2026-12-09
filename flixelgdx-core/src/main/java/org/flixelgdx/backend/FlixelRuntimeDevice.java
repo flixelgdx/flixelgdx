@@ -79,6 +79,85 @@ public interface FlixelRuntimeDevice {
   }
 
   /**
+   * Returns the largest size the managed (Java) heap is allowed to grow to, in bytes.
+   *
+   * <p>The Java heap is where every object your game creates lives. It starts small and grows as needed, up to
+   * this limit (set on desktop with the {@code -Xmx} option). When the heap is full and the garbage collector
+   * cannot free enough space, the game crashes with an {@code OutOfMemoryError}, so comparing
+   * {@link #getJavaHeap()} with this value tells you how close the game is to that edge.
+   *
+   * <p>Desktop and Android report it. The web cannot, and returns {@code 0}. A desktop Java runtime started with
+   * no limit also returns {@code 0}.
+   *
+   * @return The heap limit in bytes, or {@code 0} when there is no limit or the platform cannot tell.
+   */
+  default long getMaxJavaHeap() {
+    return 0L;
+  }
+
+  /**
+   * Returns how much memory the managed (Java) heap has claimed from the system so far, in bytes.
+   *
+   * <p>This sits between {@link #getJavaHeap()} (what is in use) and {@link #getMaxJavaHeap()} (the limit). The
+   * runtime claims memory ahead of time so that new objects have room, and the space it has claimed but not
+   * filled yet is still taken from the system. Desktop and Android report it; the web returns {@code 0}.
+   *
+   * @return The claimed heap size in bytes, or {@code 0} when the platform cannot tell.
+   */
+  default long getCommittedJavaHeap() {
+    return 0L;
+  }
+
+  /**
+   * Returns how many times the garbage collector has run since the game started.
+   *
+   * <p>The garbage collector frees objects the game no longer uses. Each run takes time, and a run in the middle
+   * of a frame can cause a visible stutter. If this number climbs quickly while the game is running, something is
+   * creating many short-lived objects every frame. Desktop and Android report it.
+   *
+   * @return The number of collections, or {@code -1} when the platform cannot tell.
+   */
+  default long getGcCount() {
+    return -1L;
+  }
+
+  /**
+   * Returns the total time the garbage collector has spent working since the game started, in milliseconds.
+   *
+   * <p>Pair it with {@link #getGcCount()} to see how long collections take on average. Desktop and Android report
+   * it. The value may be approximate, because some collectors do part of their work alongside the game.
+   *
+   * @return The total collection time in milliseconds, or {@code -1} when the platform cannot tell.
+   */
+  default long getGcTimeMillis() {
+    return -1L;
+  }
+
+  /**
+   * Returns how long the most recent garbage collection took, in milliseconds.
+   *
+   * <p>Unlike {@link #getGcTimeMillis()}, which keeps adding up, this is the time of the latest collection alone,
+   * so it is the number to watch when looking for stutters. It is worked out from the two running totals once per
+   * frame. If several collections finish before the next check, this is their average: on the desktop a check
+   * happens every frame, while Android refreshes its totals about once per second. Like the total, it includes work
+   * some collectors do alongside the game, so it can be longer than the pause the player actually sees.
+   *
+   * <p>Example:
+   *
+   * <pre>{@code
+   * if (Flixel.runtime.getLastGcTimeMillis() > 16) {
+   *   Flixel.log.warn("A garbage collection took longer than a frame.");
+   * }
+   * }</pre>
+   *
+   * @return The time of the latest collection in milliseconds, {@code 0} before any collection has been seen, or
+   *     {@code -1} when the platform cannot tell.
+   */
+  default long getLastGcTimeMillis() {
+    return -1L;
+  }
+
+  /**
    * Returns how far the local time zone is from UTC at the given moment, in milliseconds.
    *
    * <p>Log timestamps, and anything else that shows a clock time to a person, need to know the
