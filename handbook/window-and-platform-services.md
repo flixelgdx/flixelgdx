@@ -290,6 +290,28 @@ browser on the web), useful in bug reports, ask the host too:
 String device = Flixel.host.getDeviceDescription();
 ```
 
+## Language and clock style
+
+The host reports the languages the player prefers, most preferred first, as language tags such as `"en-US"` or
+`"pt-BR"`, and whether their clock shows 24-hour time:
+
+```java
+String language = Flixel.host.getSystemLocale();               // "en-US", or "und" when unknown.
+FlixelList<String> languages = Flixel.host.getPreferredLanguages();
+boolean clock24 = Flixel.host.uses24HourClock();               // 17:30 instead of 5:30 PM.
+```
+
+This is the player's system setting, not the language your game shows: that lives on `Flixel.locale` (see
+[Localization](localization.md)). When the player changes their language or clock style while the game runs,
+`onLocaleChanged()` fires on the main thread, after the getters already return the new values:
+
+```java
+Flixel.host.onLocaleChanged().add(data -> Flixel.locale.setLocale(Flixel.host.getSystemLocale()));
+```
+
+Desktop, Android, and the web all report the languages. Android reads the player's own 24-hour setting; the desktop and
+the web use the usual clock style of the player's language.
+
 ## Check your understanding
 
 1. Your "Paste level code" button never fills in the text box, but there are no errors. What is missing?
