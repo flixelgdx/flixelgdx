@@ -311,6 +311,10 @@ if (Flixel.host.isPowerSaveMode() || Flixel.host.getThermalState() == FlixelTher
 The battery level is always a whole number from 0 to 100, on every platform. The values are refreshed every few
 seconds, so reading them each frame costs nothing.
 
+On the web, a computer with no battery (like most desktop PCs) is reported as a full battery on the charger, and the
+browser gives no way to tell that apart from a laptop that is plugged in and fully charged. The web backend reports
+`-1` and `FlixelBatteryState.UNKNOWN` for both, so your game never thinks a desktop PC is a laptop.
+
 | Fact              | Desktop | Android                       | Web                    |
 |-------------------|---------|-------------------------------|------------------------|
 | Battery level     | Yes     | Yes                           | Chromium browsers only |

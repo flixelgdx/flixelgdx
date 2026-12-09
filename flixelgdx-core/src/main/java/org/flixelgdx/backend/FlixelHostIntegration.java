@@ -527,7 +527,9 @@ public interface FlixelHostIntegration {
    * refreshed every few seconds rather than on every call, so it is cheap enough to read each frame.
    *
    * <p>Desktop and Android report it. On the web, only Chromium-based browsers have the Battery API; other
-   * browsers report {@code -1}. A desktop browser with no battery usually reports {@code 100}.
+   * browsers report {@code -1}. A browser with no battery to read pretends there is a full battery on the
+   * charger, which looks exactly like a laptop that is plugged in and fully charged, so the web reports
+   * {@code -1} for both.
    *
    * <p>Example:
    *
@@ -549,9 +551,10 @@ public interface FlixelHostIntegration {
    * Returns whether the device runs on battery, is charging, or has no battery at all.
    *
    * <p>Like {@link #getBatteryLevel()}, the value is refreshed every few seconds and is cheap to read.
-   * Desktop and Android report it, and so do Chromium-based browsers. A desktop browser with no battery
-   * usually reports {@link FlixelBatteryState#CHARGED}, because the Battery API cannot tell it apart from
-   * a full battery that is plugged in.
+   * Desktop and Android report it, and so do Chromium-based browsers. A browser with no battery to read
+   * pretends there is a full battery on the charger, and the Battery API cannot tell that apart from a
+   * laptop that is plugged in and fully charged, so the web reports {@link FlixelBatteryState#UNKNOWN}
+   * for both.
    *
    * @return The current battery state; never {@code null}. Defaults to {@link FlixelBatteryState#UNKNOWN}.
    */

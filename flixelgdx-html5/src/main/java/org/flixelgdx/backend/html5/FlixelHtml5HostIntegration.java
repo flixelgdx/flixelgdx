@@ -295,7 +295,14 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
     });
   }
 
-  private void onBatteryChanged(double level, boolean charging) {
+  private void onBatteryChanged(double level, boolean charging, double chargingTime, double dischargingTime) {
+    // The Battery API reports a full battery on the charger when there is no battery to read. A full laptop
+    // on the charger looks the same, so neither can be trusted.
+    if (charging && level >= 1.0 && chargingTime == 0.0 && Double.isInfinite(dischargingTime)) {
+      batteryLevel = -1;
+      batteryState = FlixelBatteryState.UNKNOWN;
+      return;
+    }
     batteryLevel = Math.max(0, Math.min(100, (int) Math.round(level * 100.0)));
     if (!charging) {
       batteryState = FlixelBatteryState.DISCHARGING;
@@ -309,7 +316,7 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
   @JSBody(params = "callback", script = """
       if (navigator.getBattery) {
         navigator.getBattery().then(function(b) {
-          var send = function() { callback(b.level, b.charging); };
+          var send = function() { callback(b.level, b.charging, b.chargingTime, b.dischargingTime); };
           send();
           b.addEventListener('levelchange', send);
           b.addEventListener('chargingchange', send);
@@ -478,10 +485,10 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
     void accept(String text);
   }
 
-  /** Receives the battery level (0.0 to 1.0) and charging flag from the browser's Battery API. */
+  /** Receives the battery level (0.0 to 1.0), charging flag, and time estimates from the browser's Battery API. */
   @JSFunctor
   private interface BatteryCallback extends JSObject {
-    void accept(double level, boolean charging);
+    void accept(double level, boolean charging, double chargingTime, double dischargingTime);
   }
 
   /** Receives the names and raw bytes of the files the browser file input produced. */
