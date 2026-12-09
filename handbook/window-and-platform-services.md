@@ -290,6 +290,38 @@ browser on the web), useful in bug reports, ask the host too:
 String device = Flixel.host.getDeviceDescription();
 ```
 
+## Battery, power saving, and heat
+
+A game can be kinder to a phone or laptop by doing less work when the battery is low, when the player has turned on
+power saving, or when the device is getting hot. The host reports all three:
+
+```java
+int battery = Flixel.host.getBatteryLevel();          // 0 to 100, or -1 when unknown or there is no battery.
+FlixelBatteryState state = Flixel.host.getBatteryState();
+
+if (battery >= 0 && battery < 20 && state == FlixelBatteryState.DISCHARGING) {
+  lowBatteryIcon.visible = true;
+}
+
+if (Flixel.host.isPowerSaveMode() || Flixel.host.getThermalState() == FlixelThermalState.CRITICAL) {
+  rainEmitter.kill(); // Skip the optional rain effect.
+}
+```
+
+The battery level is always a whole number from 0 to 100, on every platform. The values are refreshed every few
+seconds, so reading them each frame costs nothing.
+
+On the web, a computer with no battery (like most desktop PCs) is reported as a full battery on the charger, and the
+browser gives no way to tell that apart from a laptop that is plugged in and fully charged. The web backend reports
+`-1` and `FlixelBatteryState.UNKNOWN` for both, so your game never thinks a desktop PC is a laptop.
+
+| Fact              | Desktop | Android                       | Web                    |
+|-------------------|---------|-------------------------------|------------------------|
+| Battery level     | Yes     | Yes                           | Chromium browsers only |
+| Battery state     | Yes     | Yes                           | Chromium browsers only |
+| Power-saving mode | No      | Yes                           | No                     |
+| Thermal state     | No      | Android 10 (API 29) and newer | No                     |
+
 ## Check your understanding
 
 1. Your "Paste level code" button never fills in the text box, but there are no errors. What is missing?

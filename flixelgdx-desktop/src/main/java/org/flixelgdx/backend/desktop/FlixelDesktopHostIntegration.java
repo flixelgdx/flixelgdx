@@ -24,6 +24,7 @@
 package org.flixelgdx.backend.desktop;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.backend.FlixelBatteryState;
 import org.flixelgdx.backend.FlixelHostIntegration;
 import org.flixelgdx.backend.FlixelMonitor;
 import org.flixelgdx.backend.FlixelNoopMonitor;
@@ -40,12 +41,15 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.sdl.SDLClipboard;
 import org.lwjgl.sdl.SDLDialog;
+import org.lwjgl.sdl.SDLPower;
 import org.lwjgl.sdl.SDL_DialogFileCallback;
 import org.lwjgl.sdl.SDL_DialogFileFilter;
+import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.IntBuffer;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -66,12 +70,21 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
    */
   public static final int MAX_NOTIFY_ARG_LEN = 6000;
 
+  /** How long a battery reading stays fresh, because SDL's power query is slow on some systems. */
+  private static final long POWER_REFRESH_NANOS = 5_000_000_000L;
+
   private static final String OS = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+
+  private long powerCheckedAt;
 
   final FlixelArray<FlixelMonitor> monitors = new FlixelArray<>(FlixelMonitor[]::new);
 
   private final FlixelLogger log = Flixel.log.tagged("Host/Desktop");
   private final FlixelSignal<String> onTextPasted = new FlixelSignal<>();
+  private FlixelBatteryState batteryState = FlixelBatteryState.UNKNOWN;
+  private int batteryLevel = -1;
+
+  private boolean powerChecked;
 
   @Override
   public void sendNotification(@Nullable String title, @NotNull String message) {
@@ -192,6 +205,51 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
       pb.start();
     } catch (Exception e) {
       log.error("Failed to open URL.", e);
+    }
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this comes from SDL, which asks the operating system at most once every five seconds.
+   */
+  @Override
+  public int getBatteryLevel() {
+    refreshPower();
+    return batteryLevel;
+  }
+
+  @NotNull
+  @Override
+  public FlixelBatteryState getBatteryState() {
+    refreshPower();
+    return batteryState;
+  }
+
+  private void refreshPower() {
+    long now = System.nanoTime();
+    if (powerChecked && now - powerCheckedAt < POWER_REFRESH_NANOS) {
+      return;
+    }
+    powerChecked = true;
+    powerCheckedAt = now;
+    try (MemoryStack stack = MemoryStack.stackPush()) {
+      IntBuffer percent = stack.mallocInt(1);
+      int state = SDLPower.SDL_GetPowerInfo(null, percent);
+      batteryState = switch (state) {
+        case SDLPower.SDL_POWERSTATE_ON_BATTERY -> FlixelBatteryState.DISCHARGING;
+        case SDLPower.SDL_POWERSTATE_NO_BATTERY -> FlixelBatteryState.NO_BATTERY;
+        case SDLPower.SDL_POWERSTATE_CHARGING -> FlixelBatteryState.CHARGING;
+        case SDLPower.SDL_POWERSTATE_CHARGED -> FlixelBatteryState.CHARGED;
+        default -> FlixelBatteryState.UNKNOWN;
+      };
+      int level = percent.get(0);
+      boolean hasBattery = batteryState != FlixelBatteryState.NO_BATTERY && batteryState != FlixelBatteryState.UNKNOWN;
+      batteryLevel = hasBattery && level >= 0 ? Math.min(level, 100) : -1;
+    } catch (Throwable e) {
+      // Power information is best-effort; SDL may not be loaded yet.
+      batteryState = FlixelBatteryState.UNKNOWN;
+      batteryLevel = -1;
     }
   }
 
