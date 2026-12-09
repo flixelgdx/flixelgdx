@@ -262,10 +262,10 @@ The values are `DESKTOP`, `HTML`, `ANDROID`, `IOS`, and `UNKNOWN`. `FlixelPlatfo
 backend can define its own. Prefer the `supports...()` checks when they exist: they keep working if a platform gains a
 feature later.
 
-To find out how the game was launched, ask the host for its environment:
+To find out how the game was launched, ask the runtime for its environment:
 
 ```java
-FlixelRuntimeEnvironment env = Flixel.host.getEnvironment();
+FlixelRuntimeEnvironment env = Flixel.runtime.getEnvironment();
 boolean shipped = env == FlixelRuntimeEnvironment.BUNDLED || env == FlixelRuntimeEnvironment.NATIVE_IMAGE;
 ```
 
@@ -289,6 +289,78 @@ browser on the web), useful in bug reports, ask the host too:
 ```java
 String device = Flixel.host.getDeviceDescription();
 ```
+
+## System memory
+
+The host reports the machine's memory (RAM), which is separate from the game's own Java heap on `Flixel.runtime`:
+
+```java
+long total = Flixel.host.getTotalMemory();         // Bytes, or 0 when unknown.
+long available = Flixel.host.getAvailableMemory(); // Bytes free right now, or 0 when unknown.
+
+boolean smallDevice = total > 0 && total < 3L * 1024 * 1024 * 1024;
+```
+
+When the operating system warns that memory is running low, `onLowMemory()` fires on the main thread. Free anything
+you can rebuild later, or the system may close the game to get its memory back:
+
+```java
+Flixel.host.onLowMemory().add(data -> levelCache.clear());
+```
+
+| Fact             | Desktop     | Android | Web                             |
+|------------------|-------------|---------|---------------------------------|
+| Total memory     | Yes         | Yes     | Chromium browsers only, rounded |
+| Available memory | Yes         | Yes     | No                              |
+| Low-memory alert | Rarely sent | Yes     | Never                           |
+
+## Battery, power saving, and heat
+
+A game can be kinder to a phone or laptop by doing less work when the battery is low, when the player has turned on
+power saving, or when the device is getting hot. The host reports all three:
+
+```java
+int battery = Flixel.host.getBatteryLevel();          // 0 to 100, or -1 when unknown or there is no battery.
+FlixelBatteryState state = Flixel.host.getBatteryState();
+
+if (battery >= 0 && battery < 20 && state == FlixelBatteryState.DISCHARGING) {
+  lowBatteryIcon.visible = true;
+}
+
+if (Flixel.host.isPowerSaveMode() || Flixel.host.getThermalState() == FlixelThermalState.CRITICAL) {
+  rainEmitter.kill(); // Skip the optional rain effect.
+}
+```
+
+The battery level is always a whole number from 0 to 100, on every platform. The values are refreshed every few
+seconds, so reading them each frame costs nothing.
+
+On the web, a computer with no battery (like most desktop PCs) is reported as a full battery on the charger, and the
+browser gives no way to tell that apart from a laptop that is plugged in and fully charged. The web backend reports
+`-1` and `FlixelBatteryState.UNKNOWN` for both, so your game never thinks a desktop PC is a laptop.
+
+| Fact              | Desktop | Android                       | Web                    |
+|-------------------|---------|-------------------------------|------------------------|
+| Battery level     | Yes     | Yes                           | Chromium browsers only |
+| Battery state     | Yes     | Yes                           | Chromium browsers only |
+| Power-saving mode | No      | Yes                           | No                     |
+| Thermal state     | No      | Android 10 (API 29) and newer | No                     |
+
+## Processor
+
+The host reports how many processor cores the machine has and what kind of processor it is:
+
+```java
+int cores = Flixel.host.getCpuCores();                      // Logical cores, or -1 when unknown.
+FlixelCpuArchitecture arch = Flixel.host.getCpuArchitecture();
+
+int workers = cores > 1 ? cores - 1 : 1;                    // Leave one core for the game loop.
+```
+
+The common architectures are `X86_64`, `X86`, `AARCH64`, `ARM`, `RISCV64`, and `UNKNOWN`. `FlixelCpuArchitecture` is an
+open type like `FlixelPlatform`: a processor the framework does not know keeps its own name instead of becoming
+`UNKNOWN`. Compare architectures with `==`. Browsers report the core count but never the processor, so the web always
+reports `UNKNOWN` for the architecture.
 
 ## Language and clock style
 
