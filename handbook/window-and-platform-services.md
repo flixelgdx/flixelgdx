@@ -279,6 +279,28 @@ Desktop arguments that are not `--name` or `--name=value` (such as a file path) 
 `getPositionalCount()` and `getPositional(index)`. On Android, the intent's data URI is the first positional argument,
 and only string extras are read.
 
+### Only one copy at a time
+
+To stop the player from opening the game twice, ask early, before loading anything heavy. A second copy hands its
+launch options to the first one and should quit:
+
+```java
+if (!Flixel.runtime.requestSingleInstance("com.example.mygame")) {
+  Flixel.quit();
+  return;
+}
+Flixel.runtime.onSecondLaunch().add(args -> {
+  if (args.getPositionalCount() > 0) {
+    openSaveFile(args.getPositional(0)); // For example, a file the player double-clicked.
+  }
+});
+```
+
+Use an ID that belongs to your game, such as its package name. Only the desktop enforces this. Android already keeps one
+copy open when the game's activity has `android:launchMode="singleTask"`; forward its new launches by calling
+`FlixelAndroidLauncher.handleNewIntent(intent)` from the activity's `onNewIntent(...)`. A browser cannot see other tabs,
+so the web always answers `true`.
+
 ## Which platform am I on?
 
 Most code should never need to ask: the whole point of the framework is that the same code works everywhere. When you
