@@ -533,4 +533,30 @@ public interface FlixelHostIntegration {
   default String getDeviceDescription() {
     return "Unknown";
   }
+
+  /**
+   * Returns how many processor cores (logical CPUs) the machine has.
+   *
+   * <p>Logical cores count each hardware thread, so a 4-core processor with hyper-threading reports
+   * {@code 8}. Use this to decide how many worker threads are worth starting for background work such as
+   * loading or path finding. Desktop, Android, and the web all report it.
+   *
+   * @return The number of logical cores, or {@code -1} when the platform cannot tell.
+   */
+  default int getCpuCores() {
+    return -1;
+  }
+
+  /**
+   * Returns the kind of processor the machine has.
+   *
+   * <p>See {@link FlixelCpuArchitecture} for the common values. Desktop and Android report it. Browsers do not
+   * say which processor they run on, so the web reports {@link FlixelCpuArchitecture#UNKNOWN}.
+   *
+   * @return The processor architecture; never {@code null}.
+   */
+  @NotNull
+  default FlixelCpuArchitecture getCpuArchitecture() {
+    return FlixelCpuArchitecture.UNKNOWN;
+  }
 }
