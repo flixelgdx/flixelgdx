@@ -66,6 +66,21 @@ public class FlixelHtml5RuntimeDevice implements FlixelRuntimeDevice {
     return usedHeapBytes();
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the web this is when the page started loading, from {@code performance.timeOrigin}.
+   */
+  @Override
+  public long getStartTimeMillis() {
+    return (long) timeOrigin();
+  }
+
+  @Override
+  public long getUptimeMillis() {
+    return Math.max(0L, (long) performanceNow());
+  }
+
   @Override
   public int getUtcOffsetMillis(long epochMillis) {
     return (int) utcOffset((double) epochMillis);
@@ -140,6 +155,12 @@ public class FlixelHtml5RuntimeDevice implements FlixelRuntimeDevice {
   public void runMainThreadTasks() {
     mainThreadQueue.run();
   }
+
+  @JSBody(script = "return performance.timeOrigin || (Date.now() - performance.now());")
+  private static native double timeOrigin();
+
+  @JSBody(script = "return performance.now();")
+  private static native double performanceNow();
 
   /**
    * Returns the crash handler installed by {@link #setCrashHandler}.
