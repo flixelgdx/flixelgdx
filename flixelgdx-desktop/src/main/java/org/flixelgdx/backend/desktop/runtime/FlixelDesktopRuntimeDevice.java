@@ -26,6 +26,7 @@ package org.flixelgdx.backend.desktop.runtime;
 import org.flixelgdx.backend.FlixelCrashHandler;
 import org.flixelgdx.backend.FlixelMainThreadQueue;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
+import org.flixelgdx.backend.FlixelRuntimeKind;
 import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.flixelgdx.collections.FlixelArray;
 import org.jetbrains.annotations.NotNull;
@@ -85,6 +86,33 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
       }
     }
     return total;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this is {@link FlixelRuntimeKind#NATIVE_IMAGE} inside a GraalVM native executable and
+   * {@link FlixelRuntimeKind#JVM} otherwise.
+   */
+  @NotNull
+  @Override
+  public FlixelRuntimeKind getKind() {
+    // GraalVM sets this property to "runtime" inside a native executable.
+    return "runtime".equals(System.getProperty("org.graalvm.nativeimage.imagecode"))
+        ? FlixelRuntimeKind.NATIVE_IMAGE
+        : FlixelRuntimeKind.JVM;
+  }
+
+  @Nullable
+  @Override
+  public String getJavaVersion() {
+    return System.getProperty("java.version");
+  }
+
+  @Nullable
+  @Override
+  public String getJavaVendor() {
+    return System.getProperty("java.vendor");
   }
 
   @Override
