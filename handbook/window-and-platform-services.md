@@ -302,13 +302,12 @@ boolean fullscreen = args.has("fullscreen");
 | Android  | `adb shell am start -e level 3 -e fullscreen true ...`  |
 | Web      | `index.html?level=3&fullscreen`                         |
 
-On desktop, hand the arguments to the launcher first, since `launch(...)` already uses its string arguments for window
-icons:
+On desktop, pass the arguments your `main` method received as the first argument of `launch(...)`. They come before
+the game, so they are never mistaken for window icons:
 
 ```java
 public static void main(String[] args) {
-  FlixelDesktopLauncher.setLaunchArgs(args);
-  FlixelDesktopLauncher.launch(new MyGame());
+  FlixelDesktopLauncher.launch(args, new MyGame());
 }
 ```
 

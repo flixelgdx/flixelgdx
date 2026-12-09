@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.backend.desktop.runtime;
 
+import org.flixelgdx.FlixelGame;
 import org.flixelgdx.backend.FlixelCrashHandler;
 import org.flixelgdx.backend.FlixelGcTracker;
 import org.flixelgdx.backend.FlixelHeapWatcher;
@@ -730,7 +731,8 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
 
   /**
    * Sets the launch arguments this device reports. {@link FlixelDesktopLauncher} calls this with the arguments
-   * given to {@link FlixelDesktopLauncher#setLaunchArgs(String...)}.
+   * given to {@link FlixelDesktopLauncher#launch(String[], FlixelGame)} or one of its other {@code launch(...)}
+   * methods that take them.
    *
    * @param launchArgs The launch arguments.
    * @throws NullPointerException If {@code launchArgs} is {@code null}.
