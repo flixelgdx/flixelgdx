@@ -26,6 +26,7 @@ package org.flixelgdx.backend.android.runtime;
 import org.flixelgdx.backend.FlixelCrashHandler;
 import org.flixelgdx.backend.FlixelMainThreadQueue;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
+import org.flixelgdx.backend.FlixelRuntimeKind;
 import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -74,6 +75,18 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
   @Override
   public long getNativeHeap() {
     return Debug.getNativeHeapAllocatedSize();
+  }
+
+  @NotNull
+  @Override
+  public FlixelRuntimeKind getKind() {
+    return FlixelRuntimeKind.ART;
+  }
+
+  @Nullable
+  @Override
+  public String getJavaVendor() {
+    return System.getProperty("java.vendor");
   }
 
   @Override
