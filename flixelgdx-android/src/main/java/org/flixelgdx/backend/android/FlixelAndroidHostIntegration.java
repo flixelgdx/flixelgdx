@@ -25,6 +25,7 @@ package org.flixelgdx.backend.android;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.backend.FlixelBatteryState;
+import org.flixelgdx.backend.FlixelCpuArchitecture;
 import org.flixelgdx.backend.FlixelHostIntegration;
 import org.flixelgdx.backend.FlixelMonitor;
 import org.flixelgdx.backend.FlixelPlatform;
@@ -78,6 +79,9 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
 
   /** How long power readings stay fresh before the system is asked again. */
   private static final long POWER_REFRESH_NANOS = 5_000_000_000L;
+
+  private static final FlixelCpuArchitecture ARCH =
+      FlixelCpuArchitecture.parse(Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : null);
 
   private long memoryCheckedAt;
   private long powerCheckedAt;
@@ -136,6 +140,22 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
   public String getDeviceDescription() {
     return Build.MANUFACTURER + " " + Build.MODEL + " (Android " + Build.VERSION.RELEASE + ", API "
         + Build.VERSION.SDK_INT + ")";
+  }
+
+  @Override
+  public int getCpuCores() {
+    return Runtime.getRuntime().availableProcessors();
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On Android this is the device's preferred ABI (the first entry of {@link Build#SUPPORTED_ABIS}).
+   */
+  @NotNull
+  @Override
+  public FlixelCpuArchitecture getCpuArchitecture() {
+    return ARCH;
   }
 
   @Override

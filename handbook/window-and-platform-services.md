@@ -346,6 +346,22 @@ browser gives no way to tell that apart from a laptop that is plugged in and ful
 | Power-saving mode | No      | Yes                           | No                     |
 | Thermal state     | No      | Android 10 (API 29) and newer | No                     |
 
+## Processor
+
+The host reports how many processor cores the machine has and what kind of processor it is:
+
+```java
+int cores = Flixel.host.getCpuCores();                      // Logical cores, or -1 when unknown.
+FlixelCpuArchitecture arch = Flixel.host.getCpuArchitecture();
+
+int workers = cores > 1 ? cores - 1 : 1;                    // Leave one core for the game loop.
+```
+
+The common architectures are `X86_64`, `X86`, `AARCH64`, `ARM`, `RISCV64`, and `UNKNOWN`. `FlixelCpuArchitecture` is an
+open type like `FlixelPlatform`: a processor the framework does not know keeps its own name instead of becoming
+`UNKNOWN`. Compare architectures with `==`. Browsers report the core count but never the processor, so the web always
+reports `UNKNOWN` for the architecture.
+
 ## Check your understanding
 
 1. Your "Paste level code" button never fills in the text box, but there are no errors. What is missing?

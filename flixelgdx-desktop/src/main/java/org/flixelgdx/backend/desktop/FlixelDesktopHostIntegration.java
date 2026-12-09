@@ -27,6 +27,7 @@ import com.sun.management.OperatingSystemMXBean;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.backend.FlixelBatteryState;
+import org.flixelgdx.backend.FlixelCpuArchitecture;
 import org.flixelgdx.backend.FlixelHostIntegration;
 import org.flixelgdx.backend.FlixelMonitor;
 import org.flixelgdx.backend.FlixelNoopMonitor;
@@ -85,6 +86,7 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
   private static final long POWER_REFRESH_NANOS = 5_000_000_000L;
 
   private static final String OS = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+  private static final FlixelCpuArchitecture ARCH = FlixelCpuArchitecture.parse(System.getProperty("os.arch"));
 
   /** The line in Linux's {@code /proc/meminfo} that holds the memory programs can still use. */
   private static final byte[] MEM_AVAILABLE_KEY = "MemAvailable:".getBytes(StandardCharsets.US_ASCII);
@@ -104,6 +106,7 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
   private ByteBuffer memInfoBuffer;
   private FlixelBatteryState batteryState = FlixelBatteryState.UNKNOWN;
   private int batteryLevel = -1;
+  private int cpuCores;
 
   private boolean memoryChecked;
   private boolean osBeanChecked;
@@ -415,6 +418,35 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
       lineStart++;
     }
     return -1L;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this comes from SDL, falling back to the Java runtime's count when SDL is not loaded.
+   */
+  @Override
+  public int getCpuCores() {
+    int cores = cpuCores;
+    if (cores <= 0) {
+      try {
+        cores = SDLCPUInfo.SDL_GetNumLogicalCPUCores();
+      } catch (Throwable e) {
+        // SDL may not be loaded yet; fall back to the Java runtime's answer.
+        cores = 0;
+      }
+      if (cores <= 0) {
+        cores = Runtime.getRuntime().availableProcessors();
+      }
+      cpuCores = cores;
+    }
+    return cores;
+  }
+
+  @NotNull
+  @Override
+  public FlixelCpuArchitecture getCpuArchitecture() {
+    return ARCH;
   }
 
   @NotNull
