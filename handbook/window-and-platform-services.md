@@ -262,10 +262,10 @@ The values are `DESKTOP`, `HTML`, `ANDROID`, `IOS`, and `UNKNOWN`. `FlixelPlatfo
 backend can define its own. Prefer the `supports...()` checks when they exist: they keep working if a platform gains a
 feature later.
 
-To find out how the game was launched, ask the host for its environment:
+To find out how the game was launched, ask the runtime for its environment:
 
 ```java
-FlixelRuntimeEnvironment env = Flixel.host.getEnvironment();
+FlixelRuntimeEnvironment env = Flixel.runtime.getEnvironment();
 boolean shipped = env == FlixelRuntimeEnvironment.BUNDLED || env == FlixelRuntimeEnvironment.NATIVE_IMAGE;
 ```
 
@@ -313,6 +313,38 @@ Flixel.host.onLowMemory().add(data -> levelCache.clear());
 | Total memory     | Yes         | Yes     | Chromium browsers only, rounded |
 | Available memory | Yes         | Yes     | No                              |
 | Low-memory alert | Rarely sent | Yes     | Never                           |
+
+## Battery, power saving, and heat
+
+A game can be kinder to a phone or laptop by doing less work when the battery is low, when the player has turned on
+power saving, or when the device is getting hot. The host reports all three:
+
+```java
+int battery = Flixel.host.getBatteryLevel();          // 0 to 100, or -1 when unknown or there is no battery.
+FlixelBatteryState state = Flixel.host.getBatteryState();
+
+if (battery >= 0 && battery < 20 && state == FlixelBatteryState.DISCHARGING) {
+  lowBatteryIcon.visible = true;
+}
+
+if (Flixel.host.isPowerSaveMode() || Flixel.host.getThermalState() == FlixelThermalState.CRITICAL) {
+  rainEmitter.kill(); // Skip the optional rain effect.
+}
+```
+
+The battery level is always a whole number from 0 to 100, on every platform. The values are refreshed every few
+seconds, so reading them each frame costs nothing.
+
+On the web, a computer with no battery (like most desktop PCs) is reported as a full battery on the charger, and the
+browser gives no way to tell that apart from a laptop that is plugged in and fully charged. The web backend reports
+`-1` and `FlixelBatteryState.UNKNOWN` for both, so your game never thinks a desktop PC is a laptop.
+
+| Fact              | Desktop | Android                       | Web                    |
+|-------------------|---------|-------------------------------|------------------------|
+| Battery level     | Yes     | Yes                           | Chromium browsers only |
+| Battery state     | Yes     | Yes                           | Chromium browsers only |
+| Power-saving mode | No      | Yes                           | No                     |
+| Thermal state     | No      | Android 10 (API 29) and newer | No                     |
 
 ## Check your understanding
 

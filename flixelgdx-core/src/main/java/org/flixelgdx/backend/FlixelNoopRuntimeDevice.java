@@ -32,7 +32,8 @@ import java.util.Objects;
  * Default {@link FlixelRuntimeDevice} used before a backend is installed and on platforms that do
  * not report memory or classpath layout (such as web targets).
  *
- * <p>Memory readings are {@code 0}. As a best effort it still resolves the code-source path and a
+ * <p>Memory readings are {@code 0}, and layout classification is
+ * {@link FlixelRuntimeEnvironment#UNKNOWN}. As a best effort it still resolves the code-source path and a
  * default logs directory next to it, so early startup logging has somewhere to go even without a
  * platform device.
  */

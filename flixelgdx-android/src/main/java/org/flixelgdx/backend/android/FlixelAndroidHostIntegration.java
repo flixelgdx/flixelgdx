@@ -24,10 +24,11 @@
 package org.flixelgdx.backend.android;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.backend.FlixelBatteryState;
 import org.flixelgdx.backend.FlixelHostIntegration;
 import org.flixelgdx.backend.FlixelMonitor;
 import org.flixelgdx.backend.FlixelPlatform;
-import org.flixelgdx.backend.FlixelRuntimeEnvironment;
+import org.flixelgdx.backend.FlixelThermalState;
 import org.flixelgdx.backend.android.file.FlixelAndroidUriFile;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelList;
@@ -51,7 +52,9 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.BatteryManager;
 import android.os.Build;
+import android.os.PowerManager;
 import android.provider.OpenableColumns;
 import android.webkit.MimeTypeMap;
 
@@ -73,7 +76,11 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
   /** How long an available-memory reading stays fresh. */
   private static final long MEMORY_REFRESH_NANOS = 1_000_000_000L;
 
+  /** How long power readings stay fresh before the system is asked again. */
+  private static final long POWER_REFRESH_NANOS = 5_000_000_000L;
+
   private long memoryCheckedAt;
+  private long powerCheckedAt;
 
   private final FlixelLogger log = Flixel.log.tagged("Host/Android");
   private final FlixelSignal<String> onTextPasted = new FlixelSignal<>();
@@ -83,8 +90,13 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
   private final FlixelArray<FlixelMonitor> monitors = new FlixelArray<>(FlixelMonitor[]::new);
   private final Activity activity;
   private final ActivityManager activityManager;
+  private FlixelBatteryState batteryState = FlixelBatteryState.UNKNOWN;
+  private FlixelThermalState thermalState = FlixelThermalState.UNKNOWN;
+  private int batteryLevel = -1;
 
   private boolean memoryChecked;
+  private boolean powerChecked;
+  private boolean powerSaveMode;
 
   /**
    * Creates a new host integration for Android.
@@ -121,12 +133,6 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
 
   @Override
   @NotNull
-  public FlixelRuntimeEnvironment getEnvironment() {
-    return FlixelRuntimeEnvironment.APK;
-  }
-
-  @Override
-  @NotNull
   public String getDeviceDescription() {
     return Build.MANUFACTURER + " " + Build.MODEL + " (Android " + Build.VERSION.RELEASE + ", API "
         + Build.VERSION.SDK_INT + ")";
@@ -144,6 +150,12 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
     return memoryInfo.availMem;
   }
 
+  @Override
+  public int getBatteryLevel() {
+    refreshPower();
+    return batteryLevel;
+  }
+
   /**
    * {@inheritDoc}
    *
@@ -154,6 +166,32 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
   @Override
   public FlixelSignal<Void> onLowMemory() {
     return onLowMemory;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On Android, a battery that is plugged in but not charging (for example because it reached a charge
+   * limit) reports {@link FlixelBatteryState#CHARGED}.
+   */
+  @NotNull
+  @Override
+  public FlixelBatteryState getBatteryState() {
+    refreshPower();
+    return batteryState;
+  }
+
+  @Override
+  public boolean isPowerSaveMode() {
+    refreshPower();
+    return powerSaveMode;
+  }
+
+  @NotNull
+  @Override
+  public FlixelThermalState getThermalState() {
+    refreshPower();
+    return thermalState;
   }
 
   @Override
@@ -244,6 +282,42 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
     memoryChecked = true;
     memoryCheckedAt = now;
     activityManager.getMemoryInfo(memoryInfo);
+  }
+
+  private void refreshPower() {
+    long now = System.nanoTime();
+    if (powerChecked && now - powerCheckedAt < POWER_REFRESH_NANOS) {
+      return;
+    }
+    powerChecked = true;
+    powerCheckedAt = now;
+    BatteryManager battery = activity.getSystemService(BatteryManager.class);
+    if (battery != null) {
+      int level = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+      batteryLevel = level >= 0 && level <= 100 ? level : -1;
+      batteryState = switch (battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS)) {
+        case BatteryManager.BATTERY_STATUS_CHARGING -> FlixelBatteryState.CHARGING;
+        case BatteryManager.BATTERY_STATUS_DISCHARGING -> FlixelBatteryState.DISCHARGING;
+        case BatteryManager.BATTERY_STATUS_FULL, BatteryManager.BATTERY_STATUS_NOT_CHARGING ->
+          FlixelBatteryState.CHARGED;
+        default -> FlixelBatteryState.UNKNOWN;
+      };
+    }
+    PowerManager power = activity.getSystemService(PowerManager.class);
+    if (power != null) {
+      powerSaveMode = power.isPowerSaveMode();
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        thermalState = switch (power.getCurrentThermalStatus()) {
+          case PowerManager.THERMAL_STATUS_NONE -> FlixelThermalState.NOMINAL;
+          case PowerManager.THERMAL_STATUS_LIGHT -> FlixelThermalState.FAIR;
+          case PowerManager.THERMAL_STATUS_MODERATE -> FlixelThermalState.SERIOUS;
+          case PowerManager.THERMAL_STATUS_SEVERE, PowerManager.THERMAL_STATUS_CRITICAL,
+              PowerManager.THERMAL_STATUS_EMERGENCY, PowerManager.THERMAL_STATUS_SHUTDOWN ->
+            FlixelThermalState.CRITICAL;
+          default -> FlixelThermalState.UNKNOWN;
+        };
+      }
+    }
   }
 
   private void showPicker(FlixelFilePickListener listener, String[] extensions, boolean many) {

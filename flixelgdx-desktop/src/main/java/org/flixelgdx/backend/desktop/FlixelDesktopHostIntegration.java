@@ -26,12 +26,11 @@ package org.flixelgdx.backend.desktop;
 import com.sun.management.OperatingSystemMXBean;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.backend.FlixelBatteryState;
 import org.flixelgdx.backend.FlixelHostIntegration;
 import org.flixelgdx.backend.FlixelMonitor;
 import org.flixelgdx.backend.FlixelNoopMonitor;
 import org.flixelgdx.backend.FlixelPlatform;
-import org.flixelgdx.backend.FlixelRuntimeDevice;
-import org.flixelgdx.backend.FlixelRuntimeEnvironment;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelList;
 import org.flixelgdx.file.FlixelFile;
@@ -45,15 +44,16 @@ import org.jetbrains.annotations.Nullable;
 import org.lwjgl.sdl.SDLCPUInfo;
 import org.lwjgl.sdl.SDLClipboard;
 import org.lwjgl.sdl.SDLDialog;
+import org.lwjgl.sdl.SDLPower;
 import org.lwjgl.sdl.SDL_DialogFileCallback;
 import org.lwjgl.sdl.SDL_DialogFileFilter;
+import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
 import java.nio.ByteBuffer;
-import java.nio.file.InvalidPathException;
-import java.nio.file.Path;
+import java.nio.IntBuffer;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -77,22 +77,28 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
   /** How long an available-memory reading stays fresh. */
   private static final long MEMORY_REFRESH_NANOS = 1_000_000_000L;
 
+  /** How long a battery reading stays fresh, because SDL's power query is slow on some systems. */
+  private static final long POWER_REFRESH_NANOS = 5_000_000_000L;
+
   private static final String OS = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
 
   private long memoryCheckedAt;
   private long totalMemory = -1L;
   private long availableMemory;
+  private long powerCheckedAt;
 
   final FlixelArray<FlixelMonitor> monitors = new FlixelArray<>(FlixelMonitor[]::new);
 
   private final FlixelLogger log = Flixel.log.tagged("Host/Desktop");
   private final FlixelSignal<String> onTextPasted = new FlixelSignal<>();
   private final FlixelSignal<Void> onLowMemory = new FlixelSignal<>();
-  private FlixelRuntimeEnvironment environment;
   private OperatingSystemMXBean osBean;
+  private FlixelBatteryState batteryState = FlixelBatteryState.UNKNOWN;
+  private int batteryLevel = -1;
 
   private boolean memoryChecked;
   private boolean osBeanChecked;
+  private boolean powerChecked;
 
   @Override
   public void sendNotification(@Nullable String title, @NotNull String message) {
@@ -271,40 +277,55 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
     return onLowMemory;
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this comes from SDL, which asks the operating system at most once every five seconds.
+   */
+  @Override
+  public int getBatteryLevel() {
+    refreshPower();
+    return batteryLevel;
+  }
+
+  @NotNull
+  @Override
+  public FlixelBatteryState getBatteryState() {
+    refreshPower();
+    return batteryState;
+  }
+
+  private void refreshPower() {
+    long now = System.nanoTime();
+    if (powerChecked && now - powerCheckedAt < POWER_REFRESH_NANOS) {
+      return;
+    }
+    powerChecked = true;
+    powerCheckedAt = now;
+    try (MemoryStack stack = MemoryStack.stackPush()) {
+      IntBuffer percent = stack.mallocInt(1);
+      int state = SDLPower.SDL_GetPowerInfo(null, percent);
+      batteryState = switch (state) {
+        case SDLPower.SDL_POWERSTATE_ON_BATTERY -> FlixelBatteryState.DISCHARGING;
+        case SDLPower.SDL_POWERSTATE_NO_BATTERY -> FlixelBatteryState.NO_BATTERY;
+        case SDLPower.SDL_POWERSTATE_CHARGING -> FlixelBatteryState.CHARGING;
+        case SDLPower.SDL_POWERSTATE_CHARGED -> FlixelBatteryState.CHARGED;
+        default -> FlixelBatteryState.UNKNOWN;
+      };
+      int level = percent.get(0);
+      boolean hasBattery = batteryState != FlixelBatteryState.NO_BATTERY && batteryState != FlixelBatteryState.UNKNOWN;
+      batteryLevel = hasBattery && level >= 0 ? Math.min(level, 100) : -1;
+    } catch (Throwable e) {
+      // Power information is best-effort; SDL may not be loaded yet.
+      batteryState = FlixelBatteryState.UNKNOWN;
+      batteryLevel = -1;
+    }
+  }
+
   @NotNull
   @Override
   public FlixelPlatform getPlatform() {
     return FlixelPlatform.DESKTOP;
-  }
-
-  /**
-   * Describes how the game's code is being loaded on the desktop.
-   *
-   * <p>The checks run in this order, and the first match wins:
-   *
-   * <ol>
-   *   <li>{@link FlixelRuntimeEnvironment#NATIVE_IMAGE} when the game is a GraalVM native executable.</li>
-   *   <li>{@link FlixelRuntimeEnvironment#IDE} when {@link FlixelRuntimeDevice#isRunningInIDE()} says so.</li>
-   *   <li>{@link FlixelRuntimeEnvironment#BUNDLED} when the game runs from a JAR on a Java runtime shipped
-   *       with it: a {@code jre} folder next to the JAR (the {@code packagr} plugin's layout) or a {@code runtime}
-   *       folder next to the JAR's folder (the {@code jpackage} layout).</li>
-   *   <li>{@link FlixelRuntimeEnvironment#JAR} for any other runnable JAR.</li>
-   *   <li>{@link FlixelRuntimeEnvironment#CLASSPATH} otherwise.</li>
-   * </ol>
-   *
-   * <p>The result is worked out on the first call and remembered, so later calls are free.
-   *
-   * @return The current environment; never {@code null}.
-   */
-  @Override
-  @NotNull
-  public FlixelRuntimeEnvironment getEnvironment() {
-    FlixelRuntimeEnvironment env = environment;
-    if (env == null) {
-      env = detectEnvironment();
-      environment = env;
-    }
-    return env;
   }
 
   @Override
@@ -312,49 +333,6 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
   public String getDeviceDescription() {
     return System.getProperty("os.name", "Unknown OS") + " " + System.getProperty("os.version", "")
         + " (" + System.getProperty("os.arch", "?") + "), Java " + System.getProperty("java.version", "?");
-  }
-
-  private static FlixelRuntimeEnvironment detectEnvironment() {
-    // GraalVM sets this property to "runtime" inside a native executable.
-    if ("runtime".equals(System.getProperty("org.graalvm.nativeimage.imagecode"))) {
-      return FlixelRuntimeEnvironment.NATIVE_IMAGE;
-    }
-    FlixelRuntimeDevice runtime = Flixel.runtime;
-    if (runtime.isRunningInIDE()) {
-      return FlixelRuntimeEnvironment.IDE;
-    }
-    if (!runtime.isRunningFromJar()) {
-      return FlixelRuntimeEnvironment.CLASSPATH;
-    }
-    if (usesBundledRuntime(runtime.getWorkingDirectory(), System.getProperty("java.home"))) {
-      return FlixelRuntimeEnvironment.BUNDLED;
-    }
-    return FlixelRuntimeEnvironment.JAR;
-  }
-
-  private static boolean usesBundledRuntime(@Nullable String jarPath, @Nullable String javaHome) {
-    if (jarPath == null || javaHome == null) {
-      return false;
-    }
-    try {
-      Path jarDir = Path.of(jarPath).toAbsolutePath().normalize().getParent();
-      if (jarDir == null) {
-        return false;
-      }
-      Path home = Path.of(javaHome).toAbsolutePath().normalize();
-      if (home.equals(jarDir.resolve("jre"))) {
-        return true;
-      }
-      Path parent = jarDir.getParent();
-      if (parent == null) {
-        return false;
-      }
-      // On macOS, the Java packaging tool nests the runtime's home inside a bundle at runtime/Contents/Home.
-      Path runtime = parent.resolve("runtime");
-      return home.equals(runtime) || home.equals(runtime.resolve("Contents").resolve("Home"));
-    } catch (InvalidPathException e) {
-      return false;
-    }
   }
 
   public FlixelLogger getLogger() {

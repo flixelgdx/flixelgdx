@@ -23,11 +23,11 @@
  */
 package org.flixelgdx.backend.html5;
 
+import org.flixelgdx.backend.FlixelBatteryState;
 import org.flixelgdx.backend.FlixelHostIntegration;
 import org.flixelgdx.backend.FlixelMonitor;
 import org.flixelgdx.backend.FlixelNoopMonitor;
 import org.flixelgdx.backend.FlixelPlatform;
-import org.flixelgdx.backend.FlixelRuntimeEnvironment;
 import org.flixelgdx.backend.html5.file.FlixelHtml5MemoryFile;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelList;
@@ -82,6 +82,17 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
   @NotNull
   private final FlixelSignal<Void> lowMemory = new FlixelSignal<>();
 
+  private FlixelBatteryState batteryState = FlixelBatteryState.UNKNOWN;
+
+  private int batteryLevel = -1;
+
+  /**
+   * Creates the web host integration and starts listening to the browser's Battery API where it exists.
+   */
+  public FlixelHtml5HostIntegration() {
+    watchBattery(this::onBatteryChanged);
+  }
+
   /**
    * {@inheritDoc}
    *
@@ -103,6 +114,23 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
   @Override
   public FlixelSignal<Void> onLowMemory() {
     return lowMemory;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the web this comes from the Battery API, which only Chromium-based browsers have. The browser
+   * pushes new values as they change, so this only returns the latest one.
+   */
+  @Override
+  public int getBatteryLevel() {
+    return batteryLevel;
+  }
+
+  @NotNull
+  @Override
+  public FlixelBatteryState getBatteryState() {
+    return batteryState;
   }
 
   @Override
@@ -245,12 +273,6 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
 
   @Override
   @NotNull
-  public FlixelRuntimeEnvironment getEnvironment() {
-    return FlixelRuntimeEnvironment.BROWSER;
-  }
-
-  @Override
-  @NotNull
   public String getDeviceDescription() {
     return userAgent();
   }
@@ -297,6 +319,36 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
       listener.onPick(files);
     });
   }
+
+  private void onBatteryChanged(double level, boolean charging, double chargingTime, double dischargingTime) {
+    // The Battery API reports a full battery on the charger when there is no battery to read. A full laptop
+    // on the charger looks the same, so neither can be trusted.
+    if (charging && level >= 1.0 && chargingTime == 0.0 && Double.isInfinite(dischargingTime)) {
+      batteryLevel = -1;
+      batteryState = FlixelBatteryState.UNKNOWN;
+      return;
+    }
+    batteryLevel = Math.max(0, Math.min(100, (int) Math.round(level * 100.0)));
+    if (!charging) {
+      batteryState = FlixelBatteryState.DISCHARGING;
+    } else if (batteryLevel >= 100) {
+      batteryState = FlixelBatteryState.CHARGED;
+    } else {
+      batteryState = FlixelBatteryState.CHARGING;
+    }
+  }
+
+  @JSBody(params = "callback", script = """
+      if (navigator.getBattery) {
+        navigator.getBattery().then(function(b) {
+          var send = function() { callback(b.level, b.charging, b.chargingTime, b.dischargingTime); };
+          send();
+          b.addEventListener('levelchange', send);
+          b.addEventListener('chargingchange', send);
+        }).catch(function() {});
+      }
+      """)
+  private static native void watchBattery(BatteryCallback callback);
 
   @JSBody(params = { "accept", "multiple", "callback" }, script = """
       var input = document.createElement('input');
@@ -459,6 +511,12 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
   @JSFunctor
   private interface TextCallback extends JSObject {
     void accept(String text);
+  }
+
+  /** Receives the battery level (0.0 to 1.0), charging flag, and time estimates from the browser's Battery API. */
+  @JSFunctor
+  private interface BatteryCallback extends JSObject {
+    void accept(double level, boolean charging, double chargingTime, double dischargingTime);
   }
 
   /** Receives the names and raw bytes of the files the browser file input produced. */
