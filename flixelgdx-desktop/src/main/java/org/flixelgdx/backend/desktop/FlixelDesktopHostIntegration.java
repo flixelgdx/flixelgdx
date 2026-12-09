@@ -24,6 +24,7 @@
 package org.flixelgdx.backend.desktop;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.backend.FlixelCpuArchitecture;
 import org.flixelgdx.backend.FlixelHostIntegration;
 import org.flixelgdx.backend.FlixelMonitor;
 import org.flixelgdx.backend.FlixelNoopMonitor;
@@ -40,6 +41,7 @@ import org.flixelgdx.logging.FlixelLogger;
 import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.sdl.SDLCPUInfo;
 import org.lwjgl.sdl.SDLClipboard;
 import org.lwjgl.sdl.SDLDialog;
 import org.lwjgl.sdl.SDL_DialogFileCallback;
@@ -71,12 +73,14 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
   public static final int MAX_NOTIFY_ARG_LEN = 6000;
 
   private static final String OS = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+  private static final FlixelCpuArchitecture ARCH = FlixelCpuArchitecture.parse(System.getProperty("os.arch"));
 
   final FlixelArray<FlixelMonitor> monitors = new FlixelArray<>(FlixelMonitor[]::new);
 
   private final FlixelLogger log = Flixel.log.tagged("Host/Desktop");
   private final FlixelSignal<String> onTextPasted = new FlixelSignal<>();
   private FlixelRuntimeEnvironment environment;
+  private int cpuCores;
 
   @Override
   public void sendNotification(@Nullable String title, @NotNull String message) {
@@ -198,6 +202,35 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
     } catch (Exception e) {
       log.error("Failed to open URL.", e);
     }
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this comes from SDL, falling back to the Java runtime's count when SDL is not loaded.
+   */
+  @Override
+  public int getCpuCores() {
+    int cores = cpuCores;
+    if (cores <= 0) {
+      try {
+        cores = SDLCPUInfo.SDL_GetNumLogicalCPUCores();
+      } catch (Throwable e) {
+        // SDL may not be loaded yet; fall back to the Java runtime's answer.
+        cores = 0;
+      }
+      if (cores <= 0) {
+        cores = Runtime.getRuntime().availableProcessors();
+      }
+      cpuCores = cores;
+    }
+    return cores;
+  }
+
+  @NotNull
+  @Override
+  public FlixelCpuArchitecture getCpuArchitecture() {
+    return ARCH;
   }
 
   @NotNull
