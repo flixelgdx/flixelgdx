@@ -69,6 +69,35 @@ class FlixelLoggerTest {
   }
 
   @Test
+  void childAppendsNameToCurrentTag() {
+    logger.setTag("Game");
+    FlixelLogger child = logger.child("Init");
+    assertEquals("Game/Init", child.getTag());
+    assertEquals("Game/Init/Net", child.child("Net").getTag());
+    assertEquals("Game", logger.getTag());
+  }
+
+  @Test
+  void childOfUntaggedLoggerUsesNameOnly() {
+    assertEquals("Init", logger.child("Init").getTag());
+  }
+
+  @Test
+  void childWithNullOrEmptyNameKeepsTag() {
+    logger.setTag("Game");
+    assertEquals("Game", logger.child(null).getTag());
+    assertEquals("Game", logger.child("").getTag());
+  }
+
+  @Test
+  void childIsNotAffectedByLaterParentTagChange() {
+    logger.setTag("Game");
+    FlixelLogger child = logger.child("Init");
+    logger.setTag("Other");
+    assertEquals("Game/Init", child.getTag());
+  }
+
+  @Test
   void placeholdersAreFilledInOrder() {
     logger.info("{} and {} and {}", 1, "two", 3.5);
     assertEquals("1 and two and 3.5", captured.get(0).message);

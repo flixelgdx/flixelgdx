@@ -24,10 +24,12 @@
 package org.flixelgdx.backend.android;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.backend.FlixelBatteryState;
+import org.flixelgdx.backend.FlixelCpuArchitecture;
 import org.flixelgdx.backend.FlixelHostIntegration;
 import org.flixelgdx.backend.FlixelMonitor;
 import org.flixelgdx.backend.FlixelPlatform;
-import org.flixelgdx.backend.FlixelRuntimeEnvironment;
+import org.flixelgdx.backend.FlixelThermalState;
 import org.flixelgdx.backend.android.file.FlixelAndroidUriFile;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelList;
@@ -44,12 +46,22 @@ import java.io.IOException;
 import java.io.OutputStream;
 
 import android.app.Activity;
+import android.app.ActivityManager;
+import android.content.BroadcastReceiver;
+import android.content.ComponentCallbacks2;
 import android.content.ContentResolver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.res.Configuration;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.BatteryManager;
 import android.os.Build;
+import android.os.LocaleList;
+import android.os.PowerManager;
 import android.provider.OpenableColumns;
+import android.text.format.DateFormat;
 import android.webkit.MimeTypeMap;
 
 /**
@@ -67,10 +79,38 @@ import android.webkit.MimeTypeMap;
  */
 public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
 
+  /** How long an available-memory reading stays fresh. */
+  private static final long MEMORY_REFRESH_NANOS = 1_000_000_000L;
+
+  /** How long power readings stay fresh before the system is asked again. */
+  private static final long POWER_REFRESH_NANOS = 5_000_000_000L;
+
+  private static final FlixelCpuArchitecture ARCH =
+      FlixelCpuArchitecture.parse(Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : null);
+
+  private long memoryCheckedAt;
+  private long powerCheckedAt;
+
   private final FlixelLogger log = Flixel.log.tagged("Host/Android");
   private final FlixelSignal<String> onTextPasted = new FlixelSignal<>();
+  private final FlixelSignal<Void> onLowMemory = new FlixelSignal<>();
+  private final Runnable dispatchLowMemory = onLowMemory::dispatch;
+  private final FlixelSignal<Void> onLocaleChanged = new FlixelSignal<>();
+  private final FlixelArray<String> languages = new FlixelArray<>(String[]::new);
+  private final Runnable localeChanged = this::handleLocaleChanged;
+  private final ActivityManager.MemoryInfo memoryInfo = new ActivityManager.MemoryInfo();
   private final FlixelArray<FlixelMonitor> monitors = new FlixelArray<>(FlixelMonitor[]::new);
   private final Activity activity;
+  private final ActivityManager activityManager;
+  private FlixelBatteryState batteryState = FlixelBatteryState.UNKNOWN;
+  private FlixelThermalState thermalState = FlixelThermalState.UNKNOWN;
+  private int batteryLevel = -1;
+
+  private boolean memoryChecked;
+  private boolean powerChecked;
+  private boolean powerSaveMode;
+  private boolean localesLoaded;
+  private boolean clock24;
 
   /**
    * Creates a new host integration for Android.
@@ -80,6 +120,38 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
    */
   public FlixelAndroidHostIntegration(Activity activity) {
     this.activity = activity;
+    this.activityManager = activity.getSystemService(ActivityManager.class);
+    activity.getApplicationContext().registerComponentCallbacks(new ComponentCallbacks2() {
+      @Override
+      public void onTrimMemory(int level) {
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) {
+          Flixel.runtime.queueMainThread(dispatchLowMemory);
+        }
+      }
+
+      @Override
+      public void onConfigurationChanged(@NotNull Configuration newConfig) {}
+
+      // Required by the interface, but Android now sends onTrimMemory(...) for the same event instead.
+      @Override
+      @Deprecated
+      public void onLowMemory() {}
+    });
+    IntentFilter filter = new IntentFilter();
+    filter.addAction(Intent.ACTION_LOCALE_CHANGED);
+    filter.addAction(Intent.ACTION_TIME_CHANGED);
+    BroadcastReceiver receiver = new BroadcastReceiver() {
+      @Override
+      public void onReceive(Context context, Intent intent) {
+        Flixel.runtime.queueMainThread(localeChanged);
+      }
+    };
+    Context app = activity.getApplicationContext();
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      app.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+    } else {
+      app.registerReceiver(receiver, filter);
+    }
   }
 
   @Override
@@ -90,15 +162,126 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
 
   @Override
   @NotNull
-  public FlixelRuntimeEnvironment getEnvironment() {
-    return FlixelRuntimeEnvironment.APK;
-  }
-
-  @Override
-  @NotNull
   public String getDeviceDescription() {
     return Build.MANUFACTURER + " " + Build.MODEL + " (Android " + Build.VERSION.RELEASE + ", API "
         + Build.VERSION.SDK_INT + ")";
+  }
+
+  @Override
+  public int getCpuCores() {
+    return Runtime.getRuntime().availableProcessors();
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On Android this is the device's preferred ABI (the first entry of {@link Build#SUPPORTED_ABIS}).
+   */
+  @NotNull
+  @Override
+  public FlixelCpuArchitecture getCpuArchitecture() {
+    return ARCH;
+  }
+
+  @Override
+  public long getTotalMemory() {
+    refreshMemory();
+    return memoryInfo.totalMem;
+  }
+
+  @Override
+  public long getAvailableMemory() {
+    refreshMemory();
+    return memoryInfo.availMem;
+  }
+
+  @Override
+  public int getBatteryLevel() {
+    refreshPower();
+    return batteryLevel;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On Android this fires when the system asks the app to trim its memory because the app went to the
+   * background or the device is short on memory.
+   */
+  @NotNull
+  @Override
+  public FlixelSignal<Void> onLowMemory() {
+    return onLowMemory;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On Android, a battery that is plugged in but not charging (for example because it reached a charge
+   * limit) reports {@link FlixelBatteryState#CHARGED}.
+   */
+  @NotNull
+  @Override
+  public FlixelBatteryState getBatteryState() {
+    refreshPower();
+    return batteryState;
+  }
+
+  @Override
+  public boolean isPowerSaveMode() {
+    refreshPower();
+    return powerSaveMode;
+  }
+
+  @NotNull
+  @Override
+  public FlixelThermalState getThermalState() {
+    refreshPower();
+    return thermalState;
+  }
+
+  @NotNull
+  @Override
+  public FlixelList<String> getPreferredLanguages() {
+    if (!localesLoaded) {
+      refreshLocales();
+    }
+    return languages;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On Android this reads the player's own 24-hour setting from the system settings.
+   */
+  @Override
+  public boolean uses24HourClock() {
+    if (!localesLoaded) {
+      refreshLocales();
+    }
+    return clock24;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On Android this fires when the system language changes, and when the time settings change (which is
+   * where the 24-hour setting lives).
+   *
+   * <p>The language part only works when the activity's manifest entry lists {@code locale} and
+   * {@code layoutDirection} in {@code android:configChanges}, for example:
+   *
+   * <pre>{@code
+   * android:configChanges="keyboard|keyboardHidden|orientation|screenSize|locale|layoutDirection"
+   * }</pre>
+   *
+   * <p>Without them, Android closes the activity and starts a new one when the language changes. A language
+   * picked for this app alone (Android 13 and newer) does not fire this signal either, because the system
+   * language did not change.
+   */
+  @NotNull
+  @Override
+  public FlixelSignal<Void> onLocaleChanged() {
+    return onLocaleChanged;
   }
 
   @Override
@@ -179,6 +362,70 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
   @NotNull
   public FlixelList<FlixelMonitor> getMonitors() {
     return monitors;
+  }
+
+  private void refreshMemory() {
+    long now = System.nanoTime();
+    if (activityManager == null || (memoryChecked && now - memoryCheckedAt < MEMORY_REFRESH_NANOS)) {
+      return;
+    }
+    memoryChecked = true;
+    memoryCheckedAt = now;
+    activityManager.getMemoryInfo(memoryInfo);
+  }
+
+  private void refreshPower() {
+    long now = System.nanoTime();
+    if (powerChecked && now - powerCheckedAt < POWER_REFRESH_NANOS) {
+      return;
+    }
+    powerChecked = true;
+    powerCheckedAt = now;
+    BatteryManager battery = activity.getSystemService(BatteryManager.class);
+    if (battery != null) {
+      int level = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+      batteryLevel = level >= 0 && level <= 100 ? level : -1;
+      batteryState = switch (battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS)) {
+        case BatteryManager.BATTERY_STATUS_CHARGING -> FlixelBatteryState.CHARGING;
+        case BatteryManager.BATTERY_STATUS_DISCHARGING -> FlixelBatteryState.DISCHARGING;
+        case BatteryManager.BATTERY_STATUS_FULL, BatteryManager.BATTERY_STATUS_NOT_CHARGING ->
+          FlixelBatteryState.CHARGED;
+        default -> FlixelBatteryState.UNKNOWN;
+      };
+    }
+    PowerManager power = activity.getSystemService(PowerManager.class);
+    if (power != null) {
+      powerSaveMode = power.isPowerSaveMode();
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        thermalState = switch (power.getCurrentThermalStatus()) {
+          case PowerManager.THERMAL_STATUS_NONE -> FlixelThermalState.NOMINAL;
+          case PowerManager.THERMAL_STATUS_LIGHT -> FlixelThermalState.FAIR;
+          case PowerManager.THERMAL_STATUS_MODERATE -> FlixelThermalState.SERIOUS;
+          case PowerManager.THERMAL_STATUS_SEVERE, PowerManager.THERMAL_STATUS_CRITICAL,
+              PowerManager.THERMAL_STATUS_EMERGENCY, PowerManager.THERMAL_STATUS_SHUTDOWN ->
+            FlixelThermalState.CRITICAL;
+          default -> FlixelThermalState.UNKNOWN;
+        };
+      }
+    }
+  }
+
+  private void handleLocaleChanged() {
+    refreshLocales();
+    onLocaleChanged.dispatch();
+  }
+
+  private void refreshLocales() {
+    localesLoaded = true;
+    languages.clear();
+    LocaleList list = LocaleList.getDefault();
+    for (int i = 0; i < list.size(); i++) {
+      String tag = list.get(i).toLanguageTag();
+      if (!tag.isEmpty() && !tag.equals("und")) {
+        languages.add(tag);
+      }
+    }
+    clock24 = DateFormat.is24HourFormat(activity);
   }
 
   private void showPicker(FlixelFilePickListener listener, String[] extensions, boolean many) {
