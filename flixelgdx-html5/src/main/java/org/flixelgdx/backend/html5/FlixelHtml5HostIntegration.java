@@ -27,7 +27,6 @@ import org.flixelgdx.backend.FlixelHostIntegration;
 import org.flixelgdx.backend.FlixelMonitor;
 import org.flixelgdx.backend.FlixelNoopMonitor;
 import org.flixelgdx.backend.FlixelPlatform;
-import org.flixelgdx.backend.FlixelRuntimeEnvironment;
 import org.flixelgdx.backend.html5.file.FlixelHtml5MemoryFile;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelList;
@@ -215,12 +214,6 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
   @NotNull
   public FlixelPlatform getPlatform() {
     return FlixelPlatform.HTML5;
-  }
-
-  @Override
-  @NotNull
-  public FlixelRuntimeEnvironment getEnvironment() {
-    return FlixelRuntimeEnvironment.BROWSER;
   }
 
   @Override

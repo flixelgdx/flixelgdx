@@ -42,12 +42,12 @@ import java.util.Objects;
  * common environments as constants, and anyone can mint a new one with {@link #of(String)} without
  * the framework needing to know it exists.
  *
- * <p>Read the current environment from {@link FlixelHostIntegration#getEnvironment() Flixel.host.getEnvironment()}. Every ID is
+ * <p>Read the current environment from {@link FlixelRuntimeDevice#getEnvironment() Flixel.runtime.getEnvironment()}. Every ID is
  * interned, so the same ID always yields the exact same instance, and you can compare with
  * {@code ==}:
  *
  * <pre>{@code
- * if (Flixel.host.getEnvironment() == FlixelRuntimeEnvironment.BUNDLED) {
+ * if (Flixel.runtime.getEnvironment() == FlixelRuntimeEnvironment.BUNDLED) {
  *   // Running from a self-contained build that ships its own Java runtime.
  * }
  * }</pre>
@@ -60,7 +60,7 @@ import java.util.Objects;
  *
  * <p>Platforms that cannot classify their layout report {@link #UNKNOWN}.
  *
- * @see FlixelHostIntegration#getEnvironment()
+ * @see FlixelRuntimeDevice#getEnvironment()
  */
 public final class FlixelRuntimeEnvironment {
 

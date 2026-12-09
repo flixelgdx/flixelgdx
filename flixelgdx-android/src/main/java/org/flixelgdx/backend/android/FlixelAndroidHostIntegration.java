@@ -27,7 +27,6 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.backend.FlixelHostIntegration;
 import org.flixelgdx.backend.FlixelMonitor;
 import org.flixelgdx.backend.FlixelPlatform;
-import org.flixelgdx.backend.FlixelRuntimeEnvironment;
 import org.flixelgdx.backend.android.file.FlixelAndroidUriFile;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelList;
@@ -86,12 +85,6 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
   @NotNull
   public FlixelPlatform getPlatform() {
     return FlixelPlatform.ANDROID;
-  }
-
-  @Override
-  @NotNull
-  public FlixelRuntimeEnvironment getEnvironment() {
-    return FlixelRuntimeEnvironment.APK;
   }
 
   @Override

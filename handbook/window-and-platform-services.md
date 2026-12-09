@@ -262,10 +262,10 @@ The values are `DESKTOP`, `HTML`, `ANDROID`, `IOS`, and `UNKNOWN`. `FlixelPlatfo
 backend can define its own. Prefer the `supports...()` checks when they exist: they keep working if a platform gains a
 feature later.
 
-To find out how the game was launched, ask the host for its environment:
+To find out how the game was launched, ask the runtime for its environment:
 
 ```java
-FlixelRuntimeEnvironment env = Flixel.host.getEnvironment();
+FlixelRuntimeEnvironment env = Flixel.runtime.getEnvironment();
 boolean shipped = env == FlixelRuntimeEnvironment.BUNDLED || env == FlixelRuntimeEnvironment.NATIVE_IMAGE;
 ```
 
