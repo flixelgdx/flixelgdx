@@ -35,12 +35,17 @@ import java.util.Objects;
 
 import android.content.Context;
 import android.os.Debug;
+import android.os.Process;
+import android.os.SystemClock;
 
 /**
  * Android implementation of {@link FlixelRuntimeDevice}: native heap via {@link Debug}, JVM heap
  * via {@link Runtime}, and log directory under the app's private files directory.
  */
 public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
+
+  private final long startTimeMillis =
+      System.currentTimeMillis() - (SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime());
 
   @NotNull
   private final File logsFolder;
@@ -74,6 +79,22 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
   @Override
   public long getNativeHeap() {
     return Debug.getNativeHeapAllocatedSize();
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On Android this is when the system started the app's process, which can be earlier than when the game's
+   * activity opened.
+   */
+  @Override
+  public long getStartTimeMillis() {
+    return startTimeMillis;
+  }
+
+  @Override
+  public long getUptimeMillis() {
+    return Math.max(0L, SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime());
   }
 
   @Override
