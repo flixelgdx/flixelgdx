@@ -24,6 +24,7 @@
 package org.flixelgdx.backend.android.runtime;
 
 import org.flixelgdx.backend.FlixelCrashHandler;
+import org.flixelgdx.backend.FlixelLaunchArgs;
 import org.flixelgdx.backend.FlixelMainThreadQueue;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.backend.FlixelRuntimeMode;
@@ -46,6 +47,9 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
   private final File logsFolder;
 
   private final FlixelMainThreadQueue mainThreadQueue = new FlixelMainThreadQueue();
+
+  @NotNull
+  private FlixelLaunchArgs launchArgs = FlixelLaunchArgs.EMPTY;
 
   @NotNull
   private FlixelRuntimeMode mode = FlixelRuntimeMode.RELEASE;
@@ -113,6 +117,23 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
   @Override
   public void runMainThreadTasks() {
     mainThreadQueue.run();
+  }
+
+  @NotNull
+  @Override
+  public FlixelLaunchArgs getLaunchArgs() {
+    return launchArgs;
+  }
+
+  /**
+   * Sets the launch arguments this device reports. {@code FlixelAndroidLauncher} calls this with the options read
+   * from the intent that opened the game.
+   *
+   * @param launchArgs The launch arguments.
+   * @throws NullPointerException If {@code launchArgs} is {@code null}.
+   */
+  public void setLaunchArgs(@NotNull FlixelLaunchArgs launchArgs) {
+    this.launchArgs = Objects.requireNonNull(launchArgs, "The launch arguments cannot be null.");
   }
 
   /**
