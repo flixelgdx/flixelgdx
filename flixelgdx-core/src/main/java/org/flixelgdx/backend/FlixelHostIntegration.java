@@ -533,4 +533,54 @@ public interface FlixelHostIntegration {
   default String getDeviceDescription() {
     return "Unknown";
   }
+
+  /**
+   * Returns the total amount of memory (RAM) installed in the machine, in bytes.
+   *
+   * <p>This is the whole machine's memory, not the game's own Java heap (for that, see
+   * {@link FlixelRuntimeDevice#getJavaHeap()}). Use it to pick sensible defaults, such as a smaller texture
+   * cache on a phone with little memory.
+   *
+   * <p>Desktop and Android report the exact amount. On the web, only Chromium-based browsers report it,
+   * and only roughly: the browser rounds it to a few fixed sizes (such as 4 or 8 GiB) on purpose, so sites
+   * cannot use it to identify a device.
+   *
+   * @return The total memory in bytes, or {@code 0} when the platform cannot tell.
+   */
+  default long getTotalMemory() {
+    return 0L;
+  }
+
+  /**
+   * Returns how much of the machine's memory (RAM) is free for programs to use right now, in bytes.
+   *
+   * <p>The value is refreshed about once per second, so it is cheap to read every frame. Desktop and
+   * Android report it. The web cannot, and returns {@code 0}.
+   *
+   * @return The available memory in bytes, or {@code 0} when the platform cannot tell.
+   */
+  default long getAvailableMemory() {
+    return 0L;
+  }
+
+  /**
+   * Signal dispatched when the operating system warns that the machine is running low on memory.
+   *
+   * <p>When this fires, free anything you can rebuild later, such as cached textures or sounds that are
+   * not on screen. If the game ignores the warning, the system may close it to get memory back. The signal
+   * carries no data, and it always fires on the game's main thread, so handlers can touch game objects
+   * directly.
+   *
+   * <p>Mobile systems send this warning. Desktop systems rarely do, and browsers never do.
+   *
+   * <p>Example:
+   *
+   * <pre>{@code
+   * Flixel.host.onLowMemory().add(data -> levelCache.clear());
+   * }</pre>
+   *
+   * @return The signal; never {@code null}.
+   */
+  @NotNull
+  FlixelSignal<Void> onLowMemory();
 }
