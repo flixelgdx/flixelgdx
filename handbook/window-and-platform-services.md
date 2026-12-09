@@ -290,6 +290,30 @@ browser on the web), useful in bug reports, ask the host too:
 String device = Flixel.host.getDeviceDescription();
 ```
 
+## System memory
+
+The host reports the machine's memory (RAM), which is separate from the game's own Java heap on `Flixel.runtime`:
+
+```java
+long total = Flixel.host.getTotalMemory();         // Bytes, or 0 when unknown.
+long available = Flixel.host.getAvailableMemory(); // Bytes free right now, or 0 when unknown.
+
+boolean smallDevice = total > 0 && total < 3L * 1024 * 1024 * 1024;
+```
+
+When the operating system warns that memory is running low, `onLowMemory()` fires on the main thread. Free anything
+you can rebuild later, or the system may close the game to get its memory back:
+
+```java
+Flixel.host.onLowMemory().add(data -> levelCache.clear());
+```
+
+| Fact             | Desktop     | Android | Web                             |
+|------------------|-------------|---------|---------------------------------|
+| Total memory     | Yes         | Yes     | Chromium browsers only, rounded |
+| Available memory | Yes         | Yes     | No                              |
+| Low-memory alert | Rarely sent | Yes     | Never                           |
+
 ## Check your understanding
 
 1. Your "Paste level code" button never fills in the text box, but there are no errors. What is missing?
