@@ -44,12 +44,17 @@ import java.io.IOException;
 import java.io.OutputStream;
 
 import android.app.Activity;
+import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
+import android.os.LocaleList;
 import android.provider.OpenableColumns;
+import android.text.format.DateFormat;
 import android.webkit.MimeTypeMap;
 
 /**
@@ -69,8 +74,14 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
 
   private final FlixelLogger log = Flixel.log.tagged("Host/Android");
   private final FlixelSignal<String> onTextPasted = new FlixelSignal<>();
+  private final FlixelSignal<Void> onLocaleChanged = new FlixelSignal<>();
+  private final FlixelArray<String> languages = new FlixelArray<>(String[]::new);
+  private final Runnable localeChanged = this::handleLocaleChanged;
   private final FlixelArray<FlixelMonitor> monitors = new FlixelArray<>(FlixelMonitor[]::new);
   private final Activity activity;
+
+  private boolean localesLoaded;
+  private boolean clock24;
 
   /**
    * Creates a new host integration for Android.
@@ -80,6 +91,21 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
    */
   public FlixelAndroidHostIntegration(Activity activity) {
     this.activity = activity;
+    IntentFilter filter = new IntentFilter();
+    filter.addAction(Intent.ACTION_LOCALE_CHANGED);
+    filter.addAction(Intent.ACTION_TIME_CHANGED);
+    BroadcastReceiver receiver = new BroadcastReceiver() {
+      @Override
+      public void onReceive(Context context, Intent intent) {
+        Flixel.runtime.queueMainThread(localeChanged);
+      }
+    };
+    Context app = activity.getApplicationContext();
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      app.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+    } else {
+      app.registerReceiver(receiver, filter);
+    }
   }
 
   @Override
@@ -99,6 +125,40 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
   public String getDeviceDescription() {
     return Build.MANUFACTURER + " " + Build.MODEL + " (Android " + Build.VERSION.RELEASE + ", API "
         + Build.VERSION.SDK_INT + ")";
+  }
+
+  @NotNull
+  @Override
+  public FlixelList<String> getPreferredLanguages() {
+    if (!localesLoaded) {
+      refreshLocales();
+    }
+    return languages;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On Android this reads the player's own 24-hour setting from the system settings.
+   */
+  @Override
+  public boolean uses24HourClock() {
+    if (!localesLoaded) {
+      refreshLocales();
+    }
+    return clock24;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On Android this fires when the system language changes, and when the time settings change (which is
+   * where the 24-hour setting lives).
+   */
+  @NotNull
+  @Override
+  public FlixelSignal<Void> onLocaleChanged() {
+    return onLocaleChanged;
   }
 
   @Override
@@ -179,6 +239,24 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
   @NotNull
   public FlixelList<FlixelMonitor> getMonitors() {
     return monitors;
+  }
+
+  private void handleLocaleChanged() {
+    refreshLocales();
+    onLocaleChanged.dispatch();
+  }
+
+  private void refreshLocales() {
+    localesLoaded = true;
+    languages.clear();
+    LocaleList list = LocaleList.getDefault();
+    for (int i = 0; i < list.size(); i++) {
+      String tag = list.get(i).toLanguageTag();
+      if (!tag.isEmpty() && !tag.equals("und")) {
+        languages.add(tag);
+      }
+    }
+    clock24 = DateFormat.is24HourFormat(activity);
   }
 
   private void showPicker(FlixelFilePickListener listener, String[] extensions, boolean many) {
