@@ -28,8 +28,6 @@ import org.flixelgdx.backend.FlixelHostIntegration;
 import org.flixelgdx.backend.FlixelMonitor;
 import org.flixelgdx.backend.FlixelNoopMonitor;
 import org.flixelgdx.backend.FlixelPlatform;
-import org.flixelgdx.backend.FlixelRuntimeDevice;
-import org.flixelgdx.backend.FlixelRuntimeEnvironment;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelList;
 import org.flixelgdx.file.FlixelFile;
@@ -48,8 +46,6 @@ import org.lwjgl.system.MemoryUtil;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.nio.file.InvalidPathException;
-import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -76,7 +72,6 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
 
   private final FlixelLogger log = Flixel.log.tagged("Host/Desktop");
   private final FlixelSignal<String> onTextPasted = new FlixelSignal<>();
-  private FlixelRuntimeEnvironment environment;
 
   @Override
   public void sendNotification(@Nullable String title, @NotNull String message) {
@@ -206,84 +201,11 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
     return FlixelPlatform.DESKTOP;
   }
 
-  /**
-   * Describes how the game's code is being loaded on the desktop.
-   *
-   * <p>The checks run in this order, and the first match wins:
-   *
-   * <ol>
-   *   <li>{@link FlixelRuntimeEnvironment#NATIVE_IMAGE} when the game is a GraalVM native executable.</li>
-   *   <li>{@link FlixelRuntimeEnvironment#IDE} when {@link FlixelRuntimeDevice#isRunningInIDE()} says so.</li>
-   *   <li>{@link FlixelRuntimeEnvironment#BUNDLED} when the game runs from a JAR on a Java runtime shipped
-   *       with it: a {@code jre} folder next to the JAR (the {@code packagr} plugin's layout) or a {@code runtime}
-   *       folder next to the JAR's folder (the {@code jpackage} layout).</li>
-   *   <li>{@link FlixelRuntimeEnvironment#JAR} for any other runnable JAR.</li>
-   *   <li>{@link FlixelRuntimeEnvironment#CLASSPATH} otherwise.</li>
-   * </ol>
-   *
-   * <p>The result is worked out on the first call and remembered, so later calls are free.
-   *
-   * @return The current environment; never {@code null}.
-   */
-  @Override
-  @NotNull
-  public FlixelRuntimeEnvironment getEnvironment() {
-    FlixelRuntimeEnvironment env = environment;
-    if (env == null) {
-      env = detectEnvironment();
-      environment = env;
-    }
-    return env;
-  }
-
   @Override
   @NotNull
   public String getDeviceDescription() {
     return System.getProperty("os.name", "Unknown OS") + " " + System.getProperty("os.version", "")
         + " (" + System.getProperty("os.arch", "?") + "), Java " + System.getProperty("java.version", "?");
-  }
-
-  private static FlixelRuntimeEnvironment detectEnvironment() {
-    // GraalVM sets this property to "runtime" inside a native executable.
-    if ("runtime".equals(System.getProperty("org.graalvm.nativeimage.imagecode"))) {
-      return FlixelRuntimeEnvironment.NATIVE_IMAGE;
-    }
-    FlixelRuntimeDevice runtime = Flixel.runtime;
-    if (runtime.isRunningInIDE()) {
-      return FlixelRuntimeEnvironment.IDE;
-    }
-    if (!runtime.isRunningFromJar()) {
-      return FlixelRuntimeEnvironment.CLASSPATH;
-    }
-    if (usesBundledRuntime(runtime.getWorkingDirectory(), System.getProperty("java.home"))) {
-      return FlixelRuntimeEnvironment.BUNDLED;
-    }
-    return FlixelRuntimeEnvironment.JAR;
-  }
-
-  private static boolean usesBundledRuntime(@Nullable String jarPath, @Nullable String javaHome) {
-    if (jarPath == null || javaHome == null) {
-      return false;
-    }
-    try {
-      Path jarDir = Path.of(jarPath).toAbsolutePath().normalize().getParent();
-      if (jarDir == null) {
-        return false;
-      }
-      Path home = Path.of(javaHome).toAbsolutePath().normalize();
-      if (home.equals(jarDir.resolve("jre"))) {
-        return true;
-      }
-      Path parent = jarDir.getParent();
-      if (parent == null) {
-        return false;
-      }
-      // On macOS, the Java packaging tool nests the runtime's home inside a bundle at runtime/Contents/Home.
-      Path runtime = parent.resolve("runtime");
-      return home.equals(runtime) || home.equals(runtime.resolve("Contents").resolve("Home"));
-    } catch (InvalidPathException e) {
-      return false;
-    }
   }
 
   public FlixelLogger getLogger() {
