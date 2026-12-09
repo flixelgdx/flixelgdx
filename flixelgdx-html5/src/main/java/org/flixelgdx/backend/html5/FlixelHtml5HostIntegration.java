@@ -84,13 +84,24 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
 
   private FlixelBatteryState batteryState = FlixelBatteryState.UNKNOWN;
 
+  @NotNull
+  private final FlixelSignal<Void> localeChanged = new FlixelSignal<>();
+
+  @NotNull
+  private final FlixelArray<String> languages = new FlixelArray<>(String[]::new);
+
   private int batteryLevel = -1;
 
+  private boolean localesLoaded;
+  private boolean clock24;
+
   /**
-   * Creates the web host integration and starts listening to the browser's Battery API where it exists.
+   * Creates the web host integration and starts listening to the browser's Battery API and its
+   * {@code languagechange} event where they exist.
    */
   public FlixelHtml5HostIntegration() {
     watchBattery(this::onBatteryChanged);
+    watchLanguages(this::handleLocaleChanged);
   }
 
   /**
@@ -143,6 +154,39 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
   public int getCpuCores() {
     int cores = hardwareConcurrency();
     return cores > 0 ? cores : -1;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the web this comes from {@code navigator.languages}.
+   */
+  @NotNull
+  @Override
+  public FlixelList<String> getPreferredLanguages() {
+    if (!localesLoaded) {
+      refreshLocales();
+    }
+    return languages;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the web this asks the browser's {@code Intl} API for the usual clock style of the player's language.
+   */
+  @Override
+  public boolean uses24HourClock() {
+    if (!localesLoaded) {
+      refreshLocales();
+    }
+    return clock24;
+  }
+
+  @NotNull
+  @Override
+  public FlixelSignal<Void> onLocaleChanged() {
+    return localeChanged;
   }
 
   @Override
@@ -362,6 +406,44 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
       """)
   private static native void watchBattery(BatteryCallback callback);
 
+  private void handleLocaleChanged() {
+    refreshLocales();
+    localeChanged.dispatch();
+  }
+
+  private void refreshLocales() {
+    localesLoaded = true;
+    languages.clear();
+    JSArray<JSString> tags = browserLanguages();
+    for (int i = 0; i < tags.getLength(); i++) {
+      String tag = tags.get(i).stringValue();
+      if (tag != null && !tag.isEmpty()) {
+        languages.add(tag);
+      }
+    }
+    clock24 = browserUses24HourClock();
+  }
+
+  @JSBody(script = """
+      var list = navigator.languages && navigator.languages.length ? navigator.languages
+          : (navigator.language ? [navigator.language] : []);
+      return Array.prototype.slice.call(list);
+      """)
+  private static native JSArray<JSString> browserLanguages();
+
+  @JSBody(script = """
+      try {
+        var cycle = new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hourCycle;
+        return cycle === 'h23' || cycle === 'h24';
+      } catch (e) {
+        return false;
+      }
+      """)
+  private static native boolean browserUses24HourClock();
+
+  @JSBody(params = "callback", script = "window.addEventListener('languagechange', function() { callback(); });")
+  private static native void watchLanguages(LocaleCallback callback);
+
   @JSBody(params = { "accept", "multiple", "callback" }, script = """
       var input = document.createElement('input');
       input.type = 'file';
@@ -532,6 +614,12 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
   @JSFunctor
   private interface BatteryCallback extends JSObject {
     void accept(double level, boolean charging, double chargingTime, double dischargingTime);
+  }
+
+  /** Runs when the browser reports that the player's languages changed. */
+  @JSFunctor
+  private interface LocaleCallback extends JSObject {
+    void run();
   }
 
   /** Receives the names and raw bytes of the files the browser file input produced. */

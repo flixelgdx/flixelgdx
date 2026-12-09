@@ -498,6 +498,7 @@ public class FlixelDesktopRunner implements FlixelGameRunner {
         handleResize(game);
       case SDLEvents.SDL_EVENT_WINDOW_FOCUS_LOST -> game.onFocusLost();
       case SDLEvents.SDL_EVENT_LOW_MEMORY -> host.onLowMemory().dispatch();
+      case SDLEvents.SDL_EVENT_LOCALE_CHANGED -> host.handleLocaleChanged();
       case SDLEvents.SDL_EVENT_WINDOW_FOCUS_GAINED -> game.onFocusGained();
       case SDLEvents.SDL_EVENT_WINDOW_MINIMIZED -> game.onMinimized();
       case SDLEvents.SDL_EVENT_KEY_DOWN -> {

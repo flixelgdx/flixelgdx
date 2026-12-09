@@ -42,12 +42,16 @@ import org.flixelgdx.logging.FlixelLogger;
 import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.PointerBuffer;
 import org.lwjgl.sdl.SDLCPUInfo;
 import org.lwjgl.sdl.SDLClipboard;
 import org.lwjgl.sdl.SDLDialog;
+import org.lwjgl.sdl.SDLLocale;
 import org.lwjgl.sdl.SDLPower;
+import org.lwjgl.sdl.SDLStdinc;
 import org.lwjgl.sdl.SDL_DialogFileCallback;
 import org.lwjgl.sdl.SDL_DialogFileFilter;
+import org.lwjgl.sdl.SDL_Locale;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
@@ -59,6 +63,8 @@ import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -101,6 +107,8 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
   private final FlixelLogger log = Flixel.log.tagged("Host/Desktop");
   private final FlixelSignal<String> onTextPasted = new FlixelSignal<>();
   private final FlixelSignal<Void> onLowMemory = new FlixelSignal<>();
+  private final FlixelSignal<Void> onLocaleChanged = new FlixelSignal<>();
+  private final FlixelArray<String> languages = new FlixelArray<>(String[]::new);
   private OperatingSystemMXBean osBean;
   private FileChannel memInfo;
   private ByteBuffer memInfoBuffer;
@@ -112,6 +120,8 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
   private boolean osBeanChecked;
   private boolean memInfoFailed;
   private boolean powerChecked;
+  private boolean localesLoaded;
+  private boolean clock24;
 
   @Override
   public void sendNotification(@Nullable String title, @NotNull String message) {
@@ -194,6 +204,91 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
   @Override
   public FlixelSignal<String> onTextPasted() {
     return onTextPasted;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this comes from SDL, which reads the operating system's language settings.
+   */
+  @NotNull
+  @Override
+  public FlixelList<String> getPreferredLanguages() {
+    if (!localesLoaded) {
+      refreshLocales();
+    }
+    return languages;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this is a guess from the usual clock style of {@link #getSystemLocale()}.
+   */
+  @Override
+  public boolean uses24HourClock() {
+    if (!localesLoaded) {
+      refreshLocales();
+    }
+    return clock24;
+  }
+
+  @NotNull
+  @Override
+  public FlixelSignal<Void> onLocaleChanged() {
+    return onLocaleChanged;
+  }
+
+  /**
+   * Reads the preferred languages again and fires {@link #onLocaleChanged()}. The runner calls this when SDL
+   * reports that the system language changed.
+   */
+  void handleLocaleChanged() {
+    refreshLocales();
+    onLocaleChanged.dispatch();
+  }
+
+  private void refreshLocales() {
+    localesLoaded = true;
+    languages.clear();
+    try {
+      PointerBuffer locales = SDLLocale.SDL_GetPreferredLocales();
+      if (locales != null) {
+        try {
+          for (int i = 0; i < locales.remaining(); i++) {
+            long address = locales.get(i);
+            if (address == 0L) {
+              break;
+            }
+            SDL_Locale locale = SDL_Locale.create(address);
+            languages.add(toLanguageTag(locale.languageString(), locale.countryString()));
+          }
+        } finally {
+          SDLStdinc.SDL_free(locales);
+        }
+      }
+    } catch (Throwable e) {
+      // SDL may not be loaded yet; fall back to the Java runtime's default locale.
+      languages.clear();
+    }
+    if (languages.isEmpty()) {
+      String tag = Locale.getDefault().toLanguageTag();
+      if (!tag.isEmpty() && !tag.equals("und")) {
+        languages.add(tag);
+      }
+    }
+    clock24 = false;
+    if (!languages.isEmpty()) {
+      Locale locale = Locale.forLanguageTag(languages.get(0));
+      if (DateFormat.getTimeInstance(DateFormat.SHORT, locale) instanceof SimpleDateFormat format) {
+        String pattern = format.toPattern();
+        clock24 = pattern.indexOf('H') >= 0 || pattern.indexOf('k') >= 0;
+      }
+    }
+  }
+
+  private static String toLanguageTag(String language, @Nullable String country) {
+    return country == null || country.isEmpty() ? language : language + "-" + country;
   }
 
   @NotNull
