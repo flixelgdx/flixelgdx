@@ -124,7 +124,7 @@ class FlixelBuiltInManagersTest {
   }
 
   @Test
-  void emptyBuiltInFieldsAreSkipped() {
+  void noopAndEmptyBuiltInFieldsAreSafeToRun() {
     Flixel.keys = FlixelNoopKeyInputManager.INSTANCE;
     Flixel.mouse = FlixelNoopMouseInputManager.INSTANCE;
     Flixel.touches = FlixelNoopTouchManager.INSTANCE;
