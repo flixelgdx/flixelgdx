@@ -26,10 +26,12 @@ package org.flixelgdx.backend.html5;
 import org.flixelgdx.backend.FlixelCrashHandler;
 import org.flixelgdx.backend.FlixelMainThreadQueue;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
+import org.flixelgdx.backend.FlixelRuntimeKind;
 import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.flixelgdx.util.FlixelExceptionUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.teavm.classlib.PlatformDetector;
 import org.teavm.jso.JSBody;
 
 import java.util.Objects;
@@ -64,6 +66,19 @@ public class FlixelHtml5RuntimeDevice implements FlixelRuntimeDevice {
   @Override
   public long getJavaHeap() {
     return usedHeapBytes();
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the web this is {@link FlixelRuntimeKind#TEAVM_WASM} for a WebAssembly build and
+   * {@link FlixelRuntimeKind#TEAVM_JS} for a JavaScript build. TeaVM answers the question while it compiles the
+   * game, so the check costs nothing at runtime.
+   */
+  @NotNull
+  @Override
+  public FlixelRuntimeKind getKind() {
+    return PlatformDetector.isWebAssemblyGC() ? FlixelRuntimeKind.TEAVM_WASM : FlixelRuntimeKind.TEAVM_JS;
   }
 
   @Override
