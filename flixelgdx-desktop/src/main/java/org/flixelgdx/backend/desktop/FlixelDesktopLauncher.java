@@ -28,6 +28,8 @@ import org.flixelgdx.FlixelConfig;
 import org.flixelgdx.FlixelGame;
 import org.flixelgdx.audio.FlixelDefaultSoundManager;
 import org.flixelgdx.backend.FlixelGameRunner;
+import org.flixelgdx.backend.FlixelLaunchArgs;
+import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.flixelgdx.backend.desktop.asset.FlixelDesktopAssetManager;
 import org.flixelgdx.backend.desktop.audio.FlixelMiniAudioFfm;
@@ -68,9 +70,13 @@ import io.github.stringdotjar.jwebgpu.ffm.JWebGpuFfm;
  * best fit. An exception is thrown immediately if any path cannot be found, so missing icons are
  * caught at startup rather than silently ignored at runtime.
  *
+ * <p>To make the command-line arguments readable through {@code Flixel.runtime.getLaunchArgs()}, pass them to
+ * {@link #setLaunchArgs(String...)} first.
+ *
  * <pre>{@code
  * public final class DesktopLauncher {
  *   public static void main(String[] args) {
+ *     FlixelDesktopLauncher.setLaunchArgs(args);
  *     FlixelDesktopLauncher.launch(new MyGame(),
  *         "icons/icon16.png", "icons/icon32.png", "icons/icon256.png");
  *   }
@@ -82,6 +88,8 @@ public final class FlixelDesktopLauncher {
 
   private static final String LWJGL_MEMORY_BACKEND = "org.lwjgl.system.memoryBackend";
   private static final FlixelLogger LOG = Flixel.log.tagged("Desktop");
+
+  private static FlixelLaunchArgs launchArgs = FlixelLaunchArgs.EMPTY;
 
   private static boolean loggingInstalled;
 
@@ -144,6 +152,29 @@ public final class FlixelDesktopLauncher {
    */
   public static void launch(@NotNull FlixelGame game, @NotNull String... icons) {
     launch(game, resolveRuntimeMode(), icons);
+  }
+
+  /**
+   * Hands the game's command-line arguments to the framework, so they can be read later through
+   * {@link FlixelRuntimeDevice#getLaunchArgs() Flixel.runtime.getLaunchArgs()}.
+   *
+   * <p>Call this before {@code launch(...)}, with the arguments your {@code main} method received. The launcher
+   * cannot take them directly, because {@link #launch(FlixelGame, String...)} already uses its string arguments
+   * for window icons. See {@link FlixelLaunchArgs#parse(String...)} for how the arguments are read.
+   *
+   * <p>Example:
+   *
+   * <pre>{@code
+   * public static void main(String[] args) {
+   *   FlixelDesktopLauncher.setLaunchArgs(args);
+   *   FlixelDesktopLauncher.launch(new MyGame());
+   * }
+   * }</pre>
+   *
+   * @param args The command-line arguments; may be {@code null}.
+   */
+  public static void setLaunchArgs(@Nullable String... args) {
+    launchArgs = FlixelLaunchArgs.parse(args);
   }
 
   /**
@@ -214,7 +245,9 @@ public final class FlixelDesktopLauncher {
     JWebGpuFfm.install();
 
     FlixelConfig config = Flixel.config;
-    Flixel.runtime = new FlixelDesktopRuntimeDevice();
+    FlixelDesktopRuntimeDevice runtime = new FlixelDesktopRuntimeDevice();
+    runtime.setLaunchArgs(launchArgs);
+    Flixel.runtime = runtime;
     if (Flixel.runtime.isRunningFromJar() && !AnsiConsole.isInstalled()) {
       AnsiConsole.systemInstall();
     }
