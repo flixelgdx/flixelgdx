@@ -248,6 +248,21 @@ new Thread(() -> {
 Screen density is on the host: `Flixel.host.getDensity()` and `Flixel.host.getPpi()`, useful for sizing touch controls
 on phones.
 
+### What is running the code
+
+Java code can be run in very different ways, and `getKind()` says which one is running the game:
+
+```java
+FlixelRuntimeKind kind = Flixel.runtime.getKind();   // JVM, ART, TEAVM_JS, TEAVM_WASM, NATIVE_IMAGE, or UNKNOWN.
+String javaVersion = Flixel.runtime.getJavaVersion(); // "25.0.1" on desktop, null elsewhere.
+String javaVendor = Flixel.runtime.getJavaVendor();   // Null on the web.
+boolean checked = Flixel.runtime.areAssertionsEnabled();
+```
+
+This is different from the environment below: a packaged JAR and an IDE launch are different environments, but both run
+on the `JVM`. Like the environment, `FlixelRuntimeKind` is an open type that a custom backend can extend with
+`FlixelRuntimeKind.of("MyRuntime")`.
+
 ## Which platform am I on?
 
 Most code should never need to ask: the whole point of the framework is that the same code works everywhere. When you
