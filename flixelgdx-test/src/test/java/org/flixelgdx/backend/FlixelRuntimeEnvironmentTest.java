@@ -26,10 +26,12 @@ package org.flixelgdx.backend;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FlixelRuntimeEnvironmentTest {
 
@@ -74,7 +76,44 @@ class FlixelRuntimeEnvironmentTest {
   }
 
   @Test
-  void theNoopHostReportsUnknown() {
-    assertSame(FlixelRuntimeEnvironment.UNKNOWN, FlixelNoopHostIntegration.INSTANCE.getEnvironment());
+  void theNoopRuntimeReportsUnknown() {
+    assertSame(FlixelRuntimeEnvironment.UNKNOWN, FlixelNoopRuntimeDevice.INSTANCE.getEnvironment());
+  }
+
+  @Test
+  void theNoopRuntimeIsNeitherInAJarNorAnIde() {
+    assertFalse(FlixelNoopRuntimeDevice.INSTANCE.isRunningFromJar());
+    assertFalse(FlixelNoopRuntimeDevice.INSTANCE.isRunningInIDE());
+  }
+
+  @Test
+  void runningFromJarCoversJarAndBundled() {
+    assertTrue(deviceFor(FlixelRuntimeEnvironment.JAR).isRunningFromJar());
+    assertTrue(deviceFor(FlixelRuntimeEnvironment.BUNDLED).isRunningFromJar());
+    assertFalse(deviceFor(FlixelRuntimeEnvironment.IDE).isRunningFromJar());
+    assertFalse(deviceFor(FlixelRuntimeEnvironment.CLASSPATH).isRunningFromJar());
+    assertFalse(deviceFor(FlixelRuntimeEnvironment.NATIVE_IMAGE).isRunningFromJar());
+    assertFalse(deviceFor(FlixelRuntimeEnvironment.APK).isRunningFromJar());
+    assertFalse(deviceFor(FlixelRuntimeEnvironment.BROWSER).isRunningFromJar());
+    assertFalse(deviceFor(FlixelRuntimeEnvironment.UNKNOWN).isRunningFromJar());
+    assertFalse(deviceFor(FlixelRuntimeEnvironment.of("MyLauncher")).isRunningFromJar());
+  }
+
+  @Test
+  void runningInIdeIsTrueOnlyForTheIdeEnvironment() {
+    assertTrue(deviceFor(FlixelRuntimeEnvironment.IDE).isRunningInIDE());
+    assertFalse(deviceFor(FlixelRuntimeEnvironment.JAR).isRunningInIDE());
+    assertFalse(deviceFor(FlixelRuntimeEnvironment.BUNDLED).isRunningInIDE());
+    assertFalse(deviceFor(FlixelRuntimeEnvironment.CLASSPATH).isRunningInIDE());
+    assertFalse(deviceFor(FlixelRuntimeEnvironment.UNKNOWN).isRunningInIDE());
+  }
+
+  private static FlixelRuntimeDevice deviceFor(FlixelRuntimeEnvironment env) {
+    return new FlixelRuntimeDevice() {
+      @Override
+      public FlixelRuntimeEnvironment getEnvironment() {
+        return env;
+      }
+    };
   }
 }

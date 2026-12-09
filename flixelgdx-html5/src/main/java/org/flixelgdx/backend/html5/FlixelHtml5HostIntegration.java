@@ -23,11 +23,11 @@
  */
 package org.flixelgdx.backend.html5;
 
+import org.flixelgdx.backend.FlixelBatteryState;
 import org.flixelgdx.backend.FlixelHostIntegration;
 import org.flixelgdx.backend.FlixelMonitor;
 import org.flixelgdx.backend.FlixelNoopMonitor;
 import org.flixelgdx.backend.FlixelPlatform;
-import org.flixelgdx.backend.FlixelRuntimeEnvironment;
 import org.flixelgdx.backend.html5.file.FlixelHtml5MemoryFile;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelList;
@@ -78,6 +78,116 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
 
   @NotNull
   private final FlixelSignal<String> textPasted = new FlixelSignal<>();
+
+  @NotNull
+  private final FlixelSignal<Void> lowMemory = new FlixelSignal<>();
+
+  private FlixelBatteryState batteryState = FlixelBatteryState.UNKNOWN;
+
+  @NotNull
+  private final FlixelSignal<Void> localeChanged = new FlixelSignal<>();
+
+  @NotNull
+  private final FlixelArray<String> languages = new FlixelArray<>(String[]::new);
+
+  private int batteryLevel = -1;
+
+  private boolean localesLoaded;
+  private boolean clock24;
+
+  /**
+   * Creates the web host integration and starts listening to the browser's Battery API and its
+   * {@code languagechange} event where they exist.
+   */
+  public FlixelHtml5HostIntegration() {
+    watchBattery(this::onBatteryChanged);
+    watchLanguages(this::handleLocaleChanged);
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the web this comes from {@code navigator.deviceMemory}, which only Chromium-based browsers have and
+   * which is rounded to a few fixed sizes.
+   */
+  @Override
+  public long getTotalMemory() {
+    double gib = deviceMemoryGib();
+    return gib > 0.0 ? (long) (gib * 1024.0 * 1024.0 * 1024.0) : 0L;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>Browsers never warn pages about memory pressure, so this signal never fires on the web.
+   */
+  @NotNull
+  @Override
+  public FlixelSignal<Void> onLowMemory() {
+    return lowMemory;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the web this comes from the Battery API, which only Chromium-based browsers have. The browser
+   * pushes new values as they change, so this only returns the latest one.
+   */
+  @Override
+  public int getBatteryLevel() {
+    return batteryLevel;
+  }
+
+  @NotNull
+  @Override
+  public FlixelBatteryState getBatteryState() {
+    return batteryState;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the web this comes from {@code navigator.hardwareConcurrency}. Some browsers report a smaller number
+   * on purpose, for privacy.
+   */
+  @Override
+  public int getCpuCores() {
+    int cores = hardwareConcurrency();
+    return cores > 0 ? cores : -1;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the web this comes from {@code navigator.languages}.
+   */
+  @NotNull
+  @Override
+  public FlixelList<String> getPreferredLanguages() {
+    if (!localesLoaded) {
+      refreshLocales();
+    }
+    return languages;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the web this asks the browser's {@code Intl} API for the usual clock style of the player's language.
+   */
+  @Override
+  public boolean uses24HourClock() {
+    if (!localesLoaded) {
+      refreshLocales();
+    }
+    return clock24;
+  }
+
+  @NotNull
+  @Override
+  public FlixelSignal<Void> onLocaleChanged() {
+    return localeChanged;
+  }
 
   @Override
   public void requestNotificationPermission() {
@@ -219,12 +329,6 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
 
   @Override
   @NotNull
-  public FlixelRuntimeEnvironment getEnvironment() {
-    return FlixelRuntimeEnvironment.BROWSER;
-  }
-
-  @Override
-  @NotNull
   public String getDeviceDescription() {
     return userAgent();
   }
@@ -271,6 +375,74 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
       listener.onPick(files);
     });
   }
+
+  private void onBatteryChanged(double level, boolean charging, double chargingTime, double dischargingTime) {
+    // The Battery API reports a full battery on the charger when there is no battery to read. A full laptop
+    // on the charger looks the same, so neither can be trusted.
+    if (charging && level >= 1.0 && chargingTime == 0.0 && Double.isInfinite(dischargingTime)) {
+      batteryLevel = -1;
+      batteryState = FlixelBatteryState.UNKNOWN;
+      return;
+    }
+    batteryLevel = Math.max(0, Math.min(100, (int) Math.round(level * 100.0)));
+    if (!charging) {
+      batteryState = FlixelBatteryState.DISCHARGING;
+    } else if (batteryLevel >= 100) {
+      batteryState = FlixelBatteryState.CHARGED;
+    } else {
+      batteryState = FlixelBatteryState.CHARGING;
+    }
+  }
+
+  @JSBody(params = "callback", script = """
+      if (navigator.getBattery) {
+        navigator.getBattery().then(function(b) {
+          var send = function() { callback(b.level, b.charging, b.chargingTime, b.dischargingTime); };
+          send();
+          b.addEventListener('levelchange', send);
+          b.addEventListener('chargingchange', send);
+        }).catch(function() {});
+      }
+      """)
+  private static native void watchBattery(BatteryCallback callback);
+
+  private void handleLocaleChanged() {
+    refreshLocales();
+    localeChanged.dispatch();
+  }
+
+  private void refreshLocales() {
+    localesLoaded = true;
+    languages.clear();
+    JSArray<JSString> tags = browserLanguages();
+    for (int i = 0; i < tags.getLength(); i++) {
+      String tag = tags.get(i).stringValue();
+      if (tag != null && !tag.isEmpty()) {
+        languages.add(tag);
+      }
+    }
+    clock24 = browserUses24HourClock();
+  }
+
+  @JSBody(script = """
+      var list = navigator.languages && navigator.languages.length ? navigator.languages
+          : (navigator.language ? [navigator.language] : []);
+      return Array.prototype.slice.call(list);
+      """)
+  private static native JSArray<JSString> browserLanguages();
+
+  @JSBody(script = """
+      try {
+        var cycle = new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hourCycle;
+        return cycle === 'h23' || cycle === 'h24';
+      } catch (e) {
+        return false;
+      }
+      """)
+  private static native boolean browserUses24HourClock();
+
+  @JSBody(params = "callback", script = "window.addEventListener('languagechange', function() { callback(); });")
+  private static native void watchLanguages(LocaleCallback callback);
 
   @JSBody(params = { "accept", "multiple", "callback" }, script = """
       var input = document.createElement('input');
@@ -378,6 +550,12 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
       """)
   private static native void readClipboard(TextCallback callback);
 
+  @JSBody(script = "return typeof navigator.deviceMemory === 'number' ? navigator.deviceMemory : 0;")
+  private static native double deviceMemoryGib();
+
+  @JSBody(script = "return typeof navigator.hardwareConcurrency === 'number' ? navigator.hardwareConcurrency : 0;")
+  private static native int hardwareConcurrency();
+
   @JSBody(script = "return !!(navigator.wakeLock);")
   private static native boolean wakeLockSupported();
 
@@ -430,6 +608,18 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
   @JSFunctor
   private interface TextCallback extends JSObject {
     void accept(String text);
+  }
+
+  /** Receives the battery level (0.0 to 1.0), charging flag, and time estimates from the browser's Battery API. */
+  @JSFunctor
+  private interface BatteryCallback extends JSObject {
+    void accept(double level, boolean charging, double chargingTime, double dischargingTime);
+  }
+
+  /** Runs when the browser reports that the player's languages changed. */
+  @JSFunctor
+  private interface LocaleCallback extends JSObject {
+    void run();
   }
 
   /** Receives the names and raw bytes of the files the browser file input produced. */

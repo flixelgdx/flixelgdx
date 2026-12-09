@@ -138,6 +138,36 @@ public interface FlixelLogger {
   FlixelLogger tagged(@Nullable String tag);
 
   /**
+   * Returns a logger whose tag is this logger's current tag with {@code /name} added to the end.
+   *
+   * <p>This is {@link #tagged(String)} for the common case of nesting: you do not have to repeat the
+   * parent tag by hand. If this logger has no tag, the child's tag is just {@code name}. If
+   * {@code name} is {@code null} or empty, the child has the same tag as this logger.
+   *
+   * <p>The tag is read when this method is called, so changing this logger's tag later does not
+   * change the child. Keep the result in a {@code private static final} field instead of calling this
+   * repeatedly.
+   *
+   * <p>Example:
+   * <pre>{@code
+   * Flixel.log.setTag("Game");
+   *
+   * FlixelLogger LOG = Flixel.log.child("Init");  // Tag is Game/Init.
+   * }</pre>
+   *
+   * @param name The name to add after the current tag.
+   * @return A logger tagged {@code <current tag>/name}.
+   */
+  @NotNull
+  default FlixelLogger child(@Nullable String name) {
+    String parent = getTag();
+    if (name == null || name.isEmpty()) {
+      return tagged(parent);
+    }
+    return tagged(parent.isEmpty() ? name : parent + "/" + name);
+  }
+
+  /**
    * Returns the console sink that receives every message.
    *
    * @return The sink, or {@code null} if console output is disabled.

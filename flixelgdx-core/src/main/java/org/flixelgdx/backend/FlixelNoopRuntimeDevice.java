@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.backend;
 
+import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,7 +33,8 @@ import java.util.Objects;
  * Default {@link FlixelRuntimeDevice} used before a backend is installed and on platforms that do
  * not report memory or classpath layout (such as web targets).
  *
- * <p>Memory readings are {@code 0}. As a best effort it still resolves the code-source path and a
+ * <p>Memory readings are {@code 0}, and layout classification is
+ * {@link FlixelRuntimeEnvironment#UNKNOWN}. As a best effort it still resolves the code-source path and a
  * default logs directory next to it, so early startup logging has somewhere to go even without a
  * platform device.
  */
@@ -41,9 +43,26 @@ public enum FlixelNoopRuntimeDevice implements FlixelRuntimeDevice {
   /** Shared no-op instance. */
   INSTANCE;
 
+  private final FlixelHeapWatcher heapWatcher = new FlixelHeapWatcher();
   private FlixelRuntimeMode runtimeMode = FlixelRuntimeMode.RELEASE;
 
   private boolean runtimeModeSet = false;
+
+  @Override
+  @NotNull
+  public FlixelSignal<Void> onHeapNearlyFull() {
+    return heapWatcher.getSignal();
+  }
+
+  @Override
+  public int getHeapWarningThreshold() {
+    return heapWatcher.getThreshold();
+  }
+
+  @Override
+  public void setHeapWarningThreshold(int percent) {
+    heapWatcher.setThreshold(percent);
+  }
 
   @Override
   @NotNull
