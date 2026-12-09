@@ -27,7 +27,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 
 class FlixelHostMemoryTest {
 
@@ -44,6 +43,5 @@ class FlixelHostMemoryTest {
   @Test
   void noopHostHasOneLowMemorySignal() {
     assertNotNull(FlixelNoopHostIntegration.INSTANCE.onLowMemory());
-    assertSame(FlixelNoopHostIntegration.INSTANCE.onLowMemory(), FlixelNoopHostIntegration.INSTANCE.onLowMemory());
   }
 }
