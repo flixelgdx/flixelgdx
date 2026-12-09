@@ -79,6 +79,18 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
   @NotNull
   private final FlixelSignal<String> textPasted = new FlixelSignal<>();
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the web this comes from {@code navigator.hardwareConcurrency}. Some browsers report a smaller number
+   * on purpose, for privacy.
+   */
+  @Override
+  public int getCpuCores() {
+    int cores = hardwareConcurrency();
+    return cores > 0 ? cores : -1;
+  }
+
   @Override
   public void requestNotificationPermission() {
     requestNotificationPermissionJs();
@@ -377,6 +389,9 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
       }
       """)
   private static native void readClipboard(TextCallback callback);
+
+  @JSBody(script = "return typeof navigator.hardwareConcurrency === 'number' ? navigator.hardwareConcurrency : 0;")
+  private static native int hardwareConcurrency();
 
   @JSBody(script = "return !!(navigator.wakeLock);")
   private static native boolean wakeLockSupported();
