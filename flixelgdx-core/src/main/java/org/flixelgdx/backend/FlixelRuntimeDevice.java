@@ -47,13 +47,14 @@ import java.time.ZoneId;
  * <p>Example:
  *
  * <pre>{@code
- * if (Flixel.runtime.isRunningFromJar()) {
+ * if (Flixel.runtime.getEnvironment() == FlixelRuntimeEnvironment.JAR) {
  *   // Loading from a packaged distribution.
  * }
  * long heapUsed = Flixel.runtime.getJavaHeapBytes();
  * }</pre>
  *
  * @see FlixelNoopRuntimeDevice
+ * @see FlixelRuntimeEnvironment
  */
 public interface FlixelRuntimeDevice {
 
@@ -167,23 +168,43 @@ public interface FlixelRuntimeDevice {
   }
 
   /**
-   * Returns {@code true} when the game is running from a packaged distribution JAR. Defaults to
-   * {@code false}.
+   * Classifies how the game's code is being loaded on this platform.
+   *
+   * <p>Compare against the {@link FlixelRuntimeEnvironment} constants with {@code ==}, for example
+   * {@code Flixel.runtime.getEnvironment() == FlixelRuntimeEnvironment.BUNDLED}. The answer does not
+   * change while the game runs. Defaults to {@link FlixelRuntimeEnvironment#UNKNOWN} until a backend is
+   * installed, and on platforms that cannot classify their layout.
+   *
+   * @return The detected environment; never {@code null}.
+   */
+  @NotNull
+  default FlixelRuntimeEnvironment getEnvironment() {
+    return FlixelRuntimeEnvironment.UNKNOWN;
+  }
+
+  /**
+   * Returns {@code true} when the game is running from a packaged distribution JAR, with or without a
+   * bundled Java runtime.
+   *
+   * <p>This is {@code true} when {@link #getEnvironment()} is {@link FlixelRuntimeEnvironment#JAR} or
+   * {@link FlixelRuntimeEnvironment#BUNDLED}.
    *
    * @return {@code true} if the game is running from a packaged JAR, {@code false} otherwise.
    */
   default boolean isRunningFromJar() {
-    return false;
+    FlixelRuntimeEnvironment env = getEnvironment();
+    return env == FlixelRuntimeEnvironment.JAR || env == FlixelRuntimeEnvironment.BUNDLED;
   }
 
   /**
    * Returns {@code true} when the game is running inside an IDE (IntelliJ, Eclipse, and similar).
-   * Defaults to {@code false}.
+   *
+   * <p>This is {@code true} when {@link #getEnvironment()} is {@link FlixelRuntimeEnvironment#IDE}.
    *
    * @return {@code true} if the game is running inside an IDE, {@code false} otherwise.
    */
   default boolean isRunningInIDE() {
-    return false;
+    return getEnvironment() == FlixelRuntimeEnvironment.IDE;
   }
 
   /**

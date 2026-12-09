@@ -26,6 +26,7 @@ package org.flixelgdx.backend.desktop.runtime;
 import org.flixelgdx.backend.FlixelCrashHandler;
 import org.flixelgdx.backend.FlixelMainThreadQueue;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
+import org.flixelgdx.backend.FlixelRuntimeEnvironment;
 import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.flixelgdx.collections.FlixelArray;
 import org.jetbrains.annotations.NotNull;
@@ -36,6 +37,7 @@ import java.lang.management.BufferPoolMXBean;
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 import java.net.URI;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Objects;
@@ -53,41 +55,9 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
   private FlixelRuntimeMode mode = FlixelRuntimeMode.RELEASE;
   private BufferPoolMXBean[] bufferPools;
   private GarbageCollectorMXBean[] collectors;
+  private FlixelRuntimeEnvironment environment;
 
   private boolean runtimeModeSet = false;
-
-  @Override
-  public long getJavaHeap() {
-    Runtime runtime = Runtime.getRuntime();
-    return runtime.totalMemory() - runtime.freeMemory();
-  }
-
-  /**
-   * Returns the bytes of off-heap memory the JVM tracks for the game: direct buffers, memory-mapped files, and
-   * native memory segments.
-   *
-   * <p>This is an estimate. Memory a native library allocates on its own (for example inside a GPU driver) is not
-   * visible to the JVM, so it is not included. The buffer pools are looked up once on the first call, so later calls
-   * do not allocate.
-   *
-   * @return Used off-heap memory in bytes, or {@code 0} when the JVM does not expose its buffer pools.
-   */
-  @Override
-  public long getNativeHeap() {
-    BufferPoolMXBean[] pools = bufferPools;
-    if (pools == null) {
-      pools = loadBufferPools();
-      bufferPools = pools;
-    }
-    long total = 0L;
-    for (BufferPoolMXBean pool : pools) {
-      long used = pool.getMemoryUsed();
-      if (used > 0L) {
-        total += used;
-      }
-    }
-    return total;
-  }
 
   @Override
   public long getMaxJavaHeap() {
@@ -139,55 +109,109 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
   }
 
   @Override
-  public boolean isRunningFromJar() {
-    try {
-      String path = getWorkingDirectory();
-      if (path == null) {
-        return false;
-      }
-      if (!path.endsWith(".jar")) {
-        return false;
-      }
-      try (JarFile jar = new JarFile(path)) {
-        var manifest = jar.getManifest();
-        return manifest != null && manifest.getMainAttributes().getValue("Main-Class") != null;
-      }
-    } catch (Exception e) {
-      return false;
-    }
+  public long getJavaHeap() {
+    Runtime runtime = Runtime.getRuntime();
+    return runtime.totalMemory() - runtime.freeMemory();
   }
 
+  /**
+   * Returns the bytes of off-heap memory the JVM tracks for the game: direct buffers, memory-mapped files, and
+   * native memory segments.
+   *
+   * <p>This is an estimate. Memory a native library allocates on its own (for example inside a GPU driver) is not
+   * visible to the JVM, so it is not included. The buffer pools are looked up once on the first call, so later calls
+   * do not allocate.
+   *
+   * @return Used off-heap memory in bytes, or {@code 0} when the JVM does not expose its buffer pools.
+   */
   @Override
-  public boolean isRunningInIDE() {
-    if (System.getProperty("idea.launcher.port") != null) {
-      return true;
+  public long getNativeHeap() {
+    BufferPoolMXBean[] pools = bufferPools;
+    if (pools == null) {
+      pools = loadBufferPools();
+      bufferPools = pools;
     }
-    if (System.getProperty("idea.paths.selector") != null) {
-      return true;
+    long total = 0L;
+    for (BufferPoolMXBean pool : pools) {
+      long used = pool.getMemoryUsed();
+      if (used > 0L) {
+        total += used;
+      }
     }
-    if (System.getProperty("java.class.path", "").contains("idea_rt.jar")) {
-      return true;
+    return total;
+  }
+
+  /**
+   * Describes how the game's code is being loaded on the desktop.
+   *
+   * <p>The checks run in this order, and the first match wins:
+   *
+   * <ol>
+   *   <li>{@link FlixelRuntimeEnvironment#NATIVE_IMAGE} when the game is a GraalVM native executable.</li>
+   *   <li>{@link FlixelRuntimeEnvironment#IDE} when the game was started from an IDE or from its class
+   *       output folders.</li>
+   *   <li>{@link FlixelRuntimeEnvironment#BUNDLED} when the game runs from a JAR on a Java runtime shipped
+   *       with it: a {@code jre} folder next to the JAR (the {@code packagr} plugin's layout) or a {@code runtime}
+   *       folder next to the JAR's folder (the {@code jpackage} layout).</li>
+   *   <li>{@link FlixelRuntimeEnvironment#JAR} for any other runnable JAR.</li>
+   *   <li>{@link FlixelRuntimeEnvironment#CLASSPATH} otherwise.</li>
+   * </ol>
+   *
+   * <p>The result is worked out on the first call and remembered, so later calls are free.
+   *
+   * @return The current environment; never {@code null}.
+   */
+  @Override
+  @NotNull
+  public FlixelRuntimeEnvironment getEnvironment() {
+    FlixelRuntimeEnvironment env = environment;
+    if (env == null) {
+      env = detectEnvironment();
+      environment = env;
     }
-    if (System.getProperty("eclipse.application") != null) {
-      return true;
+    return env;
+  }
+
+  private FlixelRuntimeEnvironment detectEnvironment() {
+    // GraalVM sets this property to "runtime" inside a native executable.
+    if ("runtime".equals(System.getProperty("org.graalvm.nativeimage.imagecode"))) {
+      return FlixelRuntimeEnvironment.NATIVE_IMAGE;
     }
-    if (classpathContainsIdeStyleOutput()) {
-      return true;
+    if (looksLikeIde()) {
+      return FlixelRuntimeEnvironment.IDE;
     }
-    String path = getWorkingDirectory();
-    if (path == null) {
+    if (!hasJarWithMainClass()) {
+      return FlixelRuntimeEnvironment.CLASSPATH;
+    }
+    if (usesBundledRuntime(getWorkingDirectory(), System.getProperty("java.home"))) {
+      return FlixelRuntimeEnvironment.BUNDLED;
+    }
+    return FlixelRuntimeEnvironment.JAR;
+  }
+
+  private static boolean usesBundledRuntime(@Nullable String jarPath, @Nullable String javaHome) {
+    if (jarPath == null || javaHome == null) {
       return false;
     }
-    if (path.contains("out/production")) {
-      return true;
+    try {
+      Path jarDir = Path.of(jarPath).toAbsolutePath().normalize().getParent();
+      if (jarDir == null) {
+        return false;
+      }
+      Path home = Path.of(javaHome).toAbsolutePath().normalize();
+      if (home.equals(jarDir.resolve("jre"))) {
+        return true;
+      }
+      Path parent = jarDir.getParent();
+      if (parent == null) {
+        return false;
+      }
+      // On macOS, the Java packaging tool nests the runtime's home inside a bundle at runtime/Contents/Home.
+      Path runtime = parent.resolve("runtime");
+      return home.equals(runtime) || home.equals(runtime.resolve("Contents").resolve("Home"));
+    } catch (InvalidPathException e) {
+      return false;
     }
-    if (path.contains("bin/")) {
-      return true;
-    }
-    if (path.contains("build/classes")) {
-      return true;
-    }
-    return path.contains("build/libs") && path.endsWith(".jar") && !isRunningFromJar();
   }
 
   @Override
@@ -321,6 +345,56 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
       return false;
     }
     return pathAncestorMatches(c, u) || pathAncestorMatches(u, c);
+  }
+
+  private boolean hasJarWithMainClass() {
+    try {
+      String path = getWorkingDirectory();
+      if (path == null) {
+        return false;
+      }
+      if (!path.endsWith(".jar")) {
+        return false;
+      }
+      try (JarFile jar = new JarFile(path)) {
+        var manifest = jar.getManifest();
+        return manifest != null && manifest.getMainAttributes().getValue("Main-Class") != null;
+      }
+    } catch (Exception e) {
+      return false;
+    }
+  }
+
+  private boolean looksLikeIde() {
+    if (System.getProperty("idea.launcher.port") != null) {
+      return true;
+    }
+    if (System.getProperty("idea.paths.selector") != null) {
+      return true;
+    }
+    if (System.getProperty("java.class.path", "").contains("idea_rt.jar")) {
+      return true;
+    }
+    if (System.getProperty("eclipse.application") != null) {
+      return true;
+    }
+    if (classpathContainsIdeStyleOutput()) {
+      return true;
+    }
+    String path = getWorkingDirectory();
+    if (path == null) {
+      return false;
+    }
+    if (path.contains("out/production")) {
+      return true;
+    }
+    if (path.contains("bin/")) {
+      return true;
+    }
+    if (path.contains("build/classes")) {
+      return true;
+    }
+    return path.contains("build/libs") && path.endsWith(".jar") && !hasJarWithMainClass();
   }
 
   private static boolean classpathContainsIdeStyleOutput() {
