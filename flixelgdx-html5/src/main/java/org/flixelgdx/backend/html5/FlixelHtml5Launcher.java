@@ -27,6 +27,7 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelConfig;
 import org.flixelgdx.FlixelGame;
 import org.flixelgdx.audio.FlixelDefaultSoundManager;
+import org.flixelgdx.backend.FlixelLaunchArgs;
 import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.flixelgdx.backend.gpu.FlixelGpuGraphics;
 import org.flixelgdx.backend.html5.asset.FlixelHtml5AssetManager;
@@ -45,6 +46,8 @@ import org.flixelgdx.logging.FlixelLogSiteMarker;
 import org.flixelgdx.save.FlixelSave;
 import org.flixelgdx.text.FlixelFontRegistry;
 import org.teavm.jso.JSBody;
+import org.teavm.jso.core.JSArray;
+import org.teavm.jso.core.JSString;
 
 /**
  * The one-line entry point for a FlixelGDX game running in the browser through TeaVM.
@@ -123,7 +126,9 @@ public final class FlixelHtml5Launcher {
     Flixel.alert = new FlixelHtml5Alerter();
     Flixel.window = window;
     Flixel.host = host;
-    Flixel.runtime = new FlixelHtml5RuntimeDevice();
+    FlixelHtml5RuntimeDevice runtime = new FlixelHtml5RuntimeDevice();
+    runtime.setLaunchArgs(readLaunchArgs());
+    Flixel.runtime = runtime;
     Flixel.files = new FlixelHtml5Files();
     Flixel.input = input;
     Flixel.graphics = graphics;
@@ -180,6 +185,30 @@ public final class FlixelHtml5Launcher {
     FlixelRuntimeMode configured = Flixel.config == null ? null : Flixel.config.getMode();
     return FlixelRuntimeMode.parse(urlMode(), configured != null ? configured : FlixelRuntimeMode.RELEASE);
   }
+
+  /**
+   * Reads the launch options from the page URL's query string.
+   *
+   * <p>Each parameter becomes an option. A parameter with no value, such as {@code ?fullscreen}, has the value
+   * {@code "true"}, matching a bare {@code --fullscreen} on a desktop command line. The web has no positional
+   * arguments.
+   */
+  private static FlixelLaunchArgs readLaunchArgs() {
+    FlixelLaunchArgs.Builder builder = new FlixelLaunchArgs.Builder();
+    JSArray<JSString> pairs = urlParams();
+    for (int i = 0; i + 1 < pairs.getLength(); i += 2) {
+      String value = pairs.get(i + 1).stringValue();
+      builder.put(pairs.get(i).stringValue(), value == null || value.isEmpty() ? "true" : value);
+    }
+    return builder.build();
+  }
+
+  @JSBody(script = """
+      var out = [];
+      new URLSearchParams(window.location.search).forEach(function(value, key) { out.push(key, value); });
+      return out;
+      """)
+  private static native JSArray<JSString> urlParams();
 
   /**
    * Reads the requested mode from the page URL query string.

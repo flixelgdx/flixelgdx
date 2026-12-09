@@ -24,6 +24,7 @@
 package org.flixelgdx.backend.html5;
 
 import org.flixelgdx.backend.FlixelCrashHandler;
+import org.flixelgdx.backend.FlixelLaunchArgs;
 import org.flixelgdx.backend.FlixelMainThreadQueue;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.backend.FlixelRuntimeMode;
@@ -57,6 +58,7 @@ public class FlixelHtml5RuntimeDevice implements FlixelRuntimeDevice {
   private final FlixelMainThreadQueue mainThreadQueue = new FlixelMainThreadQueue();
 
   private FlixelRuntimeMode mode = FlixelRuntimeMode.RELEASE;
+  private FlixelLaunchArgs launchArgs = FlixelLaunchArgs.EMPTY;
   private FlixelCrashHandler crashHandler;
 
   private boolean runtimeModeSet = false;
@@ -139,6 +141,23 @@ public class FlixelHtml5RuntimeDevice implements FlixelRuntimeDevice {
   @Override
   public void runMainThreadTasks() {
     mainThreadQueue.run();
+  }
+
+  @NotNull
+  @Override
+  public FlixelLaunchArgs getLaunchArgs() {
+    return launchArgs;
+  }
+
+  /**
+   * Sets the launch arguments this device reports. {@link FlixelHtml5Launcher} calls this with the page's URL
+   * query parameters.
+   *
+   * @param launchArgs The launch arguments.
+   * @throws NullPointerException If {@code launchArgs} is {@code null}.
+   */
+  public void setLaunchArgs(@NotNull FlixelLaunchArgs launchArgs) {
+    this.launchArgs = Objects.requireNonNull(launchArgs, "The launch arguments cannot be null.");
   }
 
   /**
