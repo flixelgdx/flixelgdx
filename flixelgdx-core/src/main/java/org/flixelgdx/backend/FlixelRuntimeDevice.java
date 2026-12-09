@@ -24,6 +24,7 @@
 package org.flixelgdx.backend;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -143,6 +144,61 @@ public interface FlixelRuntimeDevice {
   @NotNull
   default FlixelLaunchArgs getLaunchArgs() {
     return FlixelLaunchArgs.EMPTY;
+  }
+
+  /**
+   * Makes sure only one copy of the game runs at a time.
+   *
+   * <p>Call this early, before the game loads anything heavy. The first copy of the game that asks with a given
+   * {@code id} gets {@code true} and keeps running. When the player starts the game again while it is still open,
+   * that second copy gets {@code false}: its launch arguments have already been handed to the first copy (which
+   * hears about them on {@link #onSecondLaunch()}), and it should exit right away. Think of it like a shop with one
+   * counter: a second customer does not open a new counter, they pass their order to the clerk who is already
+   * there.
+   *
+   * <p>Use an {@code id} that belongs to your game, such as its package name, so two different games never block
+   * each other. Asking again with the same {@code id} returns the first answer.
+   *
+   * <p>Only the desktop enforces this. Android already keeps one copy of an app open (set
+   * {@code android:launchMode="singleTask"} on the game's activity), and a browser cannot see other tabs, so both
+   * always return {@code true}.
+   *
+   * <p>Example:
+   *
+   * <pre>{@code
+   * if (!Flixel.runtime.requestSingleInstance("com.example.mygame")) {
+   *   Flixel.quit();
+   *   return;
+   * }
+   * Flixel.runtime.onSecondLaunch().add(args -> openSaveFile(args.getPositional(0)));
+   * }</pre>
+   *
+   * @param id A name that identifies the game; must not be {@code null} or blank.
+   * @return {@code true} if this is the only running copy, {@code false} if another copy was already running.
+   * @throws IllegalArgumentException If {@code id} is blank.
+   * @throws NullPointerException If {@code id} is {@code null}.
+   */
+  default boolean requestSingleInstance(@NotNull String id) {
+    FlixelSingleInstance.checkId(id);
+    return true;
+  }
+
+  /**
+   * Signal dispatched in the running copy of the game when the player starts it again.
+   *
+   * <p>The signal carries the second launch's arguments, such as a file the player double-clicked to open with the
+   * game. It always fires on the game's main thread. On desktop it fires after
+   * {@link #requestSingleInstance(String)} returned {@code true} and another copy started. On Android it fires when
+   * the game's activity receives a new intent (see {@code FlixelAndroidLauncher.handleNewIntent(...)}). It never
+   * fires on the web.
+   *
+   * <p>The default returns the signal of {@link FlixelNoopRuntimeDevice}, which never fires.
+   *
+   * @return The signal; never {@code null}.
+   */
+  @NotNull
+  default FlixelSignal<FlixelLaunchArgs> onSecondLaunch() {
+    return FlixelNoopRuntimeDevice.INSTANCE.onSecondLaunch();
   }
 
   /**

@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.backend;
 
+import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -41,9 +42,16 @@ public enum FlixelNoopRuntimeDevice implements FlixelRuntimeDevice {
   /** Shared no-op instance. */
   INSTANCE;
 
+  private final FlixelSignal<FlixelLaunchArgs> onSecondLaunch = new FlixelSignal<>();
   private FlixelRuntimeMode runtimeMode = FlixelRuntimeMode.RELEASE;
 
   private boolean runtimeModeSet = false;
+
+  @Override
+  @NotNull
+  public FlixelSignal<FlixelLaunchArgs> onSecondLaunch() {
+    return onSecondLaunch;
+  }
 
   @Override
   @NotNull
