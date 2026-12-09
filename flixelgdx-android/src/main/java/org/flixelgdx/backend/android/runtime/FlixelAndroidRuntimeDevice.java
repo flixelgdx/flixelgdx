@@ -28,6 +28,7 @@ import org.flixelgdx.backend.FlixelLaunchArgs;
 import org.flixelgdx.backend.FlixelMainThreadQueue;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.backend.FlixelRuntimeMode;
+import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,6 +48,7 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
   private final File logsFolder;
 
   private final FlixelMainThreadQueue mainThreadQueue = new FlixelMainThreadQueue();
+  private final FlixelSignal<FlixelLaunchArgs> onSecondLaunch = new FlixelSignal<>();
 
   @NotNull
   private FlixelLaunchArgs launchArgs = FlixelLaunchArgs.EMPTY;
@@ -117,6 +119,18 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
   @Override
   public void runMainThreadTasks() {
     mainThreadQueue.run();
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On Android this fires when {@code FlixelAndroidLauncher.handleNewIntent(...)} is called from the game
+   * activity's {@code onNewIntent(...)}.
+   */
+  @NotNull
+  @Override
+  public FlixelSignal<FlixelLaunchArgs> onSecondLaunch() {
+    return onSecondLaunch;
   }
 
   @NotNull
