@@ -24,6 +24,7 @@
 package org.flixelgdx.backend;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -75,6 +76,60 @@ public interface FlixelRuntimeDevice {
    */
   default long getNativeHeap() {
     return 0L;
+  }
+
+  /**
+   * Signal dispatched once when the Java heap fills past the {@linkplain #getHeapWarningThreshold() warning
+   * threshold} of its limit.
+   *
+   * <p>When the heap is full and the garbage collector cannot free enough space, the game crashes with an
+   * {@code OutOfMemoryError}. This signal is an early warning, so the game can drop caches (such as textures for
+   * levels the player already left) before that happens. It fires once, and fires again only after the heap has
+   * dropped {@value FlixelHeapWatcher#REARM_MARGIN} percentage points below the threshold, so a heap that hovers at
+   * the edge does not fire it every second. It carries no data and always fires on the main thread.
+   *
+   * <p>This watches the game's own heap limit. For the whole machine running low on memory, see
+   * the host's {@code Flixel.host.onLowMemory()}. Desktop and Android watch the heap;
+   * the web cannot see its heap, so the signal never fires there.
+   *
+   * <p>Example:
+   *
+   * <pre>{@code
+   * Flixel.runtime.onHeapNearlyFull().add(data -> levelCache.clear());
+   * }</pre>
+   *
+   * <p>The default returns the signal of {@link FlixelNoopRuntimeDevice}, which never fires. Backends that watch
+   * their heap override this with a {@link FlixelHeapWatcher}.
+   *
+   * @return The signal; never {@code null}.
+   */
+  @NotNull
+  default FlixelSignal<Void> onHeapNearlyFull() {
+    return FlixelNoopRuntimeDevice.INSTANCE.onHeapNearlyFull();
+  }
+
+  /**
+   * Returns how full the Java heap must be, in percent of its limit, before {@link #onHeapNearlyFull()} fires.
+   *
+   * @return The threshold, from {@code 1} to {@code 100}. Defaults to
+   *     {@value FlixelHeapWatcher#DEFAULT_THRESHOLD}.
+   */
+  default int getHeapWarningThreshold() {
+    return FlixelHeapWatcher.DEFAULT_THRESHOLD;
+  }
+
+  /**
+   * Sets how full the Java heap must be, in percent of its limit, before {@link #onHeapNearlyFull()} fires.
+   *
+   * <p>Platforms that cannot watch their heap check the value and then ignore it.
+   *
+   * @param percent The threshold, from {@code 1} to {@code 100}.
+   * @throws IllegalArgumentException If {@code percent} is below {@code 1} or above {@code 100}.
+   */
+  default void setHeapWarningThreshold(int percent) {
+    if (percent < 1 || percent > 100) {
+      throw new IllegalArgumentException("The heap warning threshold must be from 1 to 100, but was " + percent + ".");
+    }
   }
 
   /**
