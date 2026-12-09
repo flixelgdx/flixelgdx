@@ -24,6 +24,7 @@
 package org.flixelgdx.backend.android;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.backend.FlixelCpuArchitecture;
 import org.flixelgdx.backend.FlixelHostIntegration;
 import org.flixelgdx.backend.FlixelMonitor;
 import org.flixelgdx.backend.FlixelPlatform;
@@ -67,6 +68,9 @@ import android.webkit.MimeTypeMap;
  */
 public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
 
+  private static final FlixelCpuArchitecture ARCH =
+      FlixelCpuArchitecture.parse(Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : null);
+
   private final FlixelLogger log = Flixel.log.tagged("Host/Android");
   private final FlixelSignal<String> onTextPasted = new FlixelSignal<>();
   private final FlixelArray<FlixelMonitor> monitors = new FlixelArray<>(FlixelMonitor[]::new);
@@ -99,6 +103,22 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
   public String getDeviceDescription() {
     return Build.MANUFACTURER + " " + Build.MODEL + " (Android " + Build.VERSION.RELEASE + ", API "
         + Build.VERSION.SDK_INT + ")";
+  }
+
+  @Override
+  public int getCpuCores() {
+    return Runtime.getRuntime().availableProcessors();
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On Android this is the device's preferred ABI (the first entry of {@link Build#SUPPORTED_ABIS}).
+   */
+  @NotNull
+  @Override
+  public FlixelCpuArchitecture getCpuArchitecture() {
+    return ARCH;
   }
 
   @Override
