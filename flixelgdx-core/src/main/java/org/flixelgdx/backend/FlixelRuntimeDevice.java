@@ -78,6 +78,60 @@ public interface FlixelRuntimeDevice {
   }
 
   /**
+   * Returns which program is executing the game's code, such as a Java virtual machine or TeaVM in a browser.
+   *
+   * <p>See {@link FlixelRuntimeKind} for the values and how they differ from {@link FlixelRuntimeEnvironment}. Desktop,
+   * Android, and the web all report it.
+   *
+   * @return The runtime kind; never {@code null}. Defaults to {@link FlixelRuntimeKind#UNKNOWN}.
+   */
+  @NotNull
+  default FlixelRuntimeKind getKind() {
+    return FlixelRuntimeKind.UNKNOWN;
+  }
+
+  /**
+   * Returns the version of the Java runtime running the game, such as {@code "25.0.1"}.
+   *
+   * <p>This is useful in bug reports. Only the desktop reports a real Java version. Android's runtime does not
+   * follow Java's version numbers, and the web has no Java runtime at all, so both return {@code null}.
+   *
+   * @return The Java version, or {@code null} when it is unknown or does not apply.
+   */
+  @Nullable
+  default String getJavaVersion() {
+    return null;
+  }
+
+  /**
+   * Returns who made the Java runtime running the game, such as {@code "Eclipse Adoptium"}.
+   *
+   * <p>Desktop and Android report it. The web has no Java runtime, so it returns {@code null}.
+   *
+   * @return The Java vendor, or {@code null} when it is unknown or does not apply.
+   */
+  @Nullable
+  default String getJavaVendor() {
+    return null;
+  }
+
+  /**
+   * Returns {@code true} when Java {@code assert} statements are being checked in the framework's code.
+   *
+   * <p>An {@code assert} statement checks something that should always be true, and throws an error when it is
+   * not. Java skips these checks unless they are switched on (on desktop, with the {@code -ea} option), so they
+   * cost nothing in a shipped game. Android and the web never check them, so this returns {@code false} there.
+   *
+   * @return {@code true} if assertions are enabled, {@code false} otherwise.
+   */
+  default boolean areAssertionsEnabled() {
+    boolean enabled = false;
+    // The assignment only runs when assertions are on, which is how Java code finds out.
+    assert enabled = true;
+    return enabled;
+  }
+
+  /**
    * Returns how far the local time zone is from UTC at the given moment, in milliseconds.
    *
    * <p>Log timestamps, and anything else that shows a clock time to a person, need to know the
