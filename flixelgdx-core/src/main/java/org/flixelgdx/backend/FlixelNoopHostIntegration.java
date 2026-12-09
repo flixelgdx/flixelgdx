@@ -40,12 +40,19 @@ public enum FlixelNoopHostIntegration implements FlixelHostIntegration {
   INSTANCE;
 
   private final FlixelSignal<String> onTextPasted = new FlixelSignal<>();
+  private final FlixelSignal<Void> onLowMemory = new FlixelSignal<>();
   private final FlixelArray<FlixelMonitor> monitors = new FlixelArray<>(FlixelMonitor[]::new);
 
   @Override
   @NotNull
   public FlixelSignal<String> onTextPasted() {
     return onTextPasted;
+  }
+
+  @Override
+  @NotNull
+  public FlixelSignal<Void> onLowMemory() {
+    return onLowMemory;
   }
 
   @Override

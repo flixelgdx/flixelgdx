@@ -45,8 +45,11 @@ import java.io.IOException;
 import java.io.OutputStream;
 
 import android.app.Activity;
+import android.app.ActivityManager;
+import android.content.ComponentCallbacks2;
 import android.content.ContentResolver;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.BatteryManager;
@@ -70,19 +73,28 @@ import android.webkit.MimeTypeMap;
  */
 public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
 
+  /** How long an available-memory reading stays fresh. */
+  private static final long MEMORY_REFRESH_NANOS = 1_000_000_000L;
+
   /** How long power readings stay fresh before the system is asked again. */
   private static final long POWER_REFRESH_NANOS = 5_000_000_000L;
 
+  private long memoryCheckedAt;
   private long powerCheckedAt;
 
   private final FlixelLogger log = Flixel.log.tagged("Host/Android");
   private final FlixelSignal<String> onTextPasted = new FlixelSignal<>();
+  private final FlixelSignal<Void> onLowMemory = new FlixelSignal<>();
+  private final Runnable dispatchLowMemory = onLowMemory::dispatch;
+  private final ActivityManager.MemoryInfo memoryInfo = new ActivityManager.MemoryInfo();
   private final FlixelArray<FlixelMonitor> monitors = new FlixelArray<>(FlixelMonitor[]::new);
   private final Activity activity;
+  private final ActivityManager activityManager;
   private FlixelBatteryState batteryState = FlixelBatteryState.UNKNOWN;
   private FlixelThermalState thermalState = FlixelThermalState.UNKNOWN;
   private int batteryLevel = -1;
 
+  private boolean memoryChecked;
   private boolean powerChecked;
   private boolean powerSaveMode;
 
@@ -94,6 +106,23 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
    */
   public FlixelAndroidHostIntegration(Activity activity) {
     this.activity = activity;
+    this.activityManager = activity.getSystemService(ActivityManager.class);
+    activity.getApplicationContext().registerComponentCallbacks(new ComponentCallbacks2() {
+      @Override
+      public void onTrimMemory(int level) {
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) {
+          Flixel.runtime.queueMainThread(dispatchLowMemory);
+        }
+      }
+
+      @Override
+      public void onConfigurationChanged(@NotNull Configuration newConfig) {}
+
+      // Required by the interface, but Android now sends onTrimMemory(...) for the same event instead.
+      @Override
+      @Deprecated
+      public void onLowMemory() {}
+    });
   }
 
   @Override
@@ -110,9 +139,33 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
   }
 
   @Override
+  public long getTotalMemory() {
+    refreshMemory();
+    return memoryInfo.totalMem;
+  }
+
+  @Override
+  public long getAvailableMemory() {
+    refreshMemory();
+    return memoryInfo.availMem;
+  }
+
+  @Override
   public int getBatteryLevel() {
     refreshPower();
     return batteryLevel;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On Android this fires when the system asks the app to trim its memory because the app went to the
+   * background or the device is short on memory.
+   */
+  @NotNull
+  @Override
+  public FlixelSignal<Void> onLowMemory() {
+    return onLowMemory;
   }
 
   /**
@@ -219,6 +272,16 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
   @NotNull
   public FlixelList<FlixelMonitor> getMonitors() {
     return monitors;
+  }
+
+  private void refreshMemory() {
+    long now = System.nanoTime();
+    if (activityManager == null || (memoryChecked && now - memoryCheckedAt < MEMORY_REFRESH_NANOS)) {
+      return;
+    }
+    memoryChecked = true;
+    memoryCheckedAt = now;
+    activityManager.getMemoryInfo(memoryInfo);
   }
 
   private void refreshPower() {
