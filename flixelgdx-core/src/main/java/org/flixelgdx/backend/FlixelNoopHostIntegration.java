@@ -41,6 +41,8 @@ public enum FlixelNoopHostIntegration implements FlixelHostIntegration {
 
   private final FlixelSignal<String> onTextPasted = new FlixelSignal<>();
   private final FlixelArray<FlixelMonitor> monitors = new FlixelArray<>(FlixelMonitor[]::new);
+  private final FlixelArray<String> languages = new FlixelArray<>(String[]::new);
+  private final FlixelSignal<Void> onLocaleChanged = new FlixelSignal<>();
 
   @Override
   @NotNull
@@ -52,5 +54,17 @@ public enum FlixelNoopHostIntegration implements FlixelHostIntegration {
   @NotNull
   public FlixelList<FlixelMonitor> getMonitors() {
     return monitors;
+  }
+
+  @Override
+  @NotNull
+  public FlixelList<String> getPreferredLanguages() {
+    return languages;
+  }
+
+  @Override
+  @NotNull
+  public FlixelSignal<Void> onLocaleChanged() {
+    return onLocaleChanged;
   }
 }

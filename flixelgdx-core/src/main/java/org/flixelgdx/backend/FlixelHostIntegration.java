@@ -533,4 +533,73 @@ public interface FlixelHostIntegration {
   default String getDeviceDescription() {
     return "Unknown";
   }
+
+  /**
+   * Lists the languages the player prefers, most preferred first, as BCP 47 language tags.
+   *
+   * <p>A language tag is a short code such as {@code "en-US"} (English as spoken in the United States),
+   * {@code "pt-BR"} (Brazilian Portuguese), or just {@code "fr"} (French). Players can list several languages in
+   * their system settings, so this is a list: if your game has no translation for the first one, try the
+   * next.
+   *
+   * <p>The list is kept by the host and refreshed when {@link #onLocaleChanged()} fires, so reading it does not
+   * allocate. Do not keep a copy of it across a locale change. Desktop, Android, and the web all report it.
+   *
+   * @return The preferred language tags, possibly empty when the platform cannot tell; never {@code null}.
+   */
+  @NotNull
+  FlixelList<String> getPreferredLanguages();
+
+  /**
+   * Returns the player's most preferred language as a BCP 47 language tag, such as {@code "en-US"}.
+   *
+   * <p>This is the language the player's system is set to, which is not necessarily the language your game
+   * shows. The game's own language lives on {@link Flixel#locale}. A common pattern is to start the game in
+   * the player's language:
+   *
+   * <pre>{@code
+   * Flixel.locale.setLocale(Flixel.host.getSystemLocale());
+   * }</pre>
+   *
+   * @return The first entry of {@link #getPreferredLanguages()}, or {@code "und"} (the standard tag for an
+   *     undetermined language) when the list is empty.
+   */
+  @NotNull
+  default String getSystemLocale() {
+    FlixelList<String> languages = getPreferredLanguages();
+    return languages.isEmpty() ? "und" : languages.get(0);
+  }
+
+  /**
+   * Returns {@code true} when the player's clock shows 24-hour time (such as {@code 17:30}) rather than 12-hour
+   * time with AM and PM (such as {@code 5:30 PM}).
+   *
+   * <p>Use this when the game shows a clock time, so it matches the rest of the player's device. Android reads
+   * the player's own setting. The web asks the browser for the language's usual style. The desktop also
+   * guesses from the language, so it does not see a player who changed the clock style by hand.
+   *
+   * @return {@code true} for a 24-hour clock, {@code false} for a 12-hour clock or when the platform cannot
+   *     tell.
+   */
+  default boolean uses24HourClock() {
+    return false;
+  }
+
+  /**
+   * Signal dispatched when the player changes their system language or clock style while the game runs.
+   *
+   * <p>By the time it fires, {@link #getPreferredLanguages()}, {@link #getSystemLocale()}, and
+   * {@link #uses24HourClock()} already return the new values. The signal carries no data, and it always fires on
+   * the game's main thread.
+   *
+   * <p>Example:
+   *
+   * <pre>{@code
+   * Flixel.host.onLocaleChanged().add(data -> Flixel.locale.setLocale(Flixel.host.getSystemLocale()));
+   * }</pre>
+   *
+   * @return The signal; never {@code null}.
+   */
+  @NotNull
+  FlixelSignal<Void> onLocaleChanged();
 }
