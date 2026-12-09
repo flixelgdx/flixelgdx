@@ -23,6 +23,8 @@
  */
 package org.flixelgdx.backend.desktop;
 
+import com.sun.management.OperatingSystemMXBean;
+
 import org.flixelgdx.Flixel;
 import org.flixelgdx.backend.FlixelHostIntegration;
 import org.flixelgdx.backend.FlixelMonitor;
@@ -40,6 +42,7 @@ import org.flixelgdx.logging.FlixelLogger;
 import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.sdl.SDLCPUInfo;
 import org.lwjgl.sdl.SDLClipboard;
 import org.lwjgl.sdl.SDLDialog;
 import org.lwjgl.sdl.SDL_DialogFileCallback;
@@ -47,6 +50,7 @@ import org.lwjgl.sdl.SDL_DialogFileFilter;
 import org.lwjgl.system.MemoryUtil;
 
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
 import java.nio.ByteBuffer;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -70,13 +74,25 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
    */
   public static final int MAX_NOTIFY_ARG_LEN = 6000;
 
+  /** How long an available-memory reading stays fresh. */
+  private static final long MEMORY_REFRESH_NANOS = 1_000_000_000L;
+
   private static final String OS = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+
+  private long memoryCheckedAt;
+  private long totalMemory = -1L;
+  private long availableMemory;
 
   final FlixelArray<FlixelMonitor> monitors = new FlixelArray<>(FlixelMonitor[]::new);
 
   private final FlixelLogger log = Flixel.log.tagged("Host/Desktop");
   private final FlixelSignal<String> onTextPasted = new FlixelSignal<>();
+  private final FlixelSignal<Void> onLowMemory = new FlixelSignal<>();
   private FlixelRuntimeEnvironment environment;
+  private OperatingSystemMXBean osBean;
+
+  private boolean memoryChecked;
+  private boolean osBeanChecked;
 
   @Override
   public void sendNotification(@Nullable String title, @NotNull String message) {
@@ -198,6 +214,61 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
     } catch (Exception e) {
       log.error("Failed to open URL.", e);
     }
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this comes from SDL and is read once.
+   */
+  @Override
+  public long getTotalMemory() {
+    long total = totalMemory;
+    if (total < 0L) {
+      try {
+        total = Math.max(0L, SDLCPUInfo.SDL_GetSystemRAM()) * 1024L * 1024L;
+      } catch (Throwable e) {
+        // SDL may not be loaded; report unknown.
+        total = 0L;
+      }
+      totalMemory = total;
+    }
+    return total;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this comes from the Java runtime's operating system bean, which HotSpot and GraalVM
+   * native images provide. Other Java runtimes may report {@code 0}.
+   */
+  @Override
+  public long getAvailableMemory() {
+    long now = System.nanoTime();
+    if (memoryChecked && now - memoryCheckedAt < MEMORY_REFRESH_NANOS) {
+      return availableMemory;
+    }
+    memoryChecked = true;
+    memoryCheckedAt = now;
+    if (!osBeanChecked) {
+      osBeanChecked = true;
+      if (ManagementFactory.getOperatingSystemMXBean() instanceof OperatingSystemMXBean bean) {
+        osBean = bean;
+      }
+    }
+    availableMemory = osBean != null ? Math.max(0L, osBean.getFreeMemorySize()) : 0L;
+    return availableMemory;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this fires when SDL reports a low-memory event, which desktop systems rarely send.
+   */
+  @NotNull
+  @Override
+  public FlixelSignal<Void> onLowMemory() {
+    return onLowMemory;
   }
 
   @NotNull
