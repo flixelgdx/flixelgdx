@@ -30,6 +30,7 @@ import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.flixelgdx.backend.desktop.FlixelDesktopLauncher;
 import org.flixelgdx.collections.FlixelArray;
+import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,6 +51,7 @@ import java.util.jar.JarFile;
 public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
 
   private final FlixelMainThreadQueue mainThreadQueue = new FlixelMainThreadQueue();
+  private final FlixelDesktopSingleInstance singleInstance = new FlixelDesktopSingleInstance();
 
   private FlixelRuntimeMode mode = FlixelRuntimeMode.RELEASE;
   private BufferPoolMXBean[] bufferPools;
@@ -88,6 +90,23 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
       }
     }
     return total;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this locks a file in the system's temporary folder and listens on a local socket beside it.
+   * See {@link FlixelDesktopSingleInstance} for the details.
+   */
+  @Override
+  public boolean requestSingleInstance(@NotNull String id) {
+    return singleInstance.request(id, launchArgs);
+  }
+
+  @NotNull
+  @Override
+  public FlixelSignal<FlixelLaunchArgs> onSecondLaunch() {
+    return singleInstance.getSignal();
   }
 
   @Override
