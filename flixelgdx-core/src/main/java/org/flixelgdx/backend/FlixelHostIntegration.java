@@ -724,6 +724,10 @@ public interface FlixelHostIntegration {
    * {@link #uses24HourClock()} already return the new values. The signal carries no data, and it always fires on
    * the game's main thread.
    *
+   * <p>On Android, the game's activity must list {@code locale} and {@code layoutDirection} in its manifest's
+   * {@code android:configChanges}. Without them, Android closes the activity and starts a new one when the
+   * language changes, so the game restarts instead of receiving this signal.
+   *
    * <p>Example:
    *
    * <pre>{@code

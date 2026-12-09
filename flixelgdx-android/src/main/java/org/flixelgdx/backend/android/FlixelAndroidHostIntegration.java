@@ -266,6 +266,17 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
    *
    * <p>On Android this fires when the system language changes, and when the time settings change (which is
    * where the 24-hour setting lives).
+   *
+   * <p>The language part only works when the activity's manifest entry lists {@code locale} and
+   * {@code layoutDirection} in {@code android:configChanges}, for example:
+   *
+   * <pre>{@code
+   * android:configChanges="keyboard|keyboardHidden|orientation|screenSize|locale|layoutDirection"
+   * }</pre>
+   *
+   * <p>Without them, Android closes the activity and starts a new one when the language changes. A language
+   * picked for this app alone (Android 13 and newer) does not fire this signal either, because the system
+   * language did not change.
    */
   @NotNull
   @Override

@@ -384,6 +384,21 @@ Flixel.host.onLocaleChanged().add(data -> Flixel.locale.setLocale(Flixel.host.ge
 Desktop, Android, and the web all report the languages. Android reads the player's own 24-hour setting; the desktop and
 the web use the usual clock style of the player's language.
 
+On Android, the signal only fires if your activity tells Android it can handle a language change itself. Add `locale`
+and `layoutDirection` to `android:configChanges` in your `AndroidManifest.xml`:
+
+```xml
+<activity
+    android:name=".AndroidLauncher"
+    android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|locale|layoutDirection"
+    ... >
+```
+
+Without them, Android closes the game's activity and starts a new one whenever the player changes their language, so the
+game restarts instead of receiving `onLocaleChanged()`. (`layoutDirection` covers switching to or from a right-to-left
+language such as Arabic.) A language the player picks for your app alone, in the app's settings on Android 13 and newer,
+does not fire the signal, because the system language did not change.
+
 ## Check your understanding
 
 1. Your "Paste level code" button never fills in the text box, but there are no errors. What is missing?
