@@ -507,21 +507,6 @@ public interface FlixelHostIntegration {
   }
 
   /**
-   * Describes how the game's code is being loaded on this platform.
-   *
-   * <p>Compare against the {@link FlixelRuntimeEnvironment} constants with {@code ==}, for example
-   * {@code Flixel.host.getEnvironment() == FlixelRuntimeEnvironment.BUNDLED}. The answer does not
-   * change while the game runs. Defaults to {@link FlixelRuntimeEnvironment#UNKNOWN} until a host
-   * integration is installed, and on platforms that cannot classify their layout.
-   *
-   * @return The current environment; never {@code null}.
-   */
-  @NotNull
-  default FlixelRuntimeEnvironment getEnvironment() {
-    return FlixelRuntimeEnvironment.UNKNOWN;
-  }
-
-  /**
    * Describes the machine the game runs on in one line, for example the operating system and its version on a
    * desktop, the phone model and Android version on a phone, or the browser on the web.
    *
@@ -532,6 +517,127 @@ public interface FlixelHostIntegration {
   @NotNull
   default String getDeviceDescription() {
     return "Unknown";
+  }
+
+  /**
+   * Returns the total amount of memory (RAM) installed in the machine, in bytes.
+   *
+   * <p>This is the whole machine's memory, not the game's own Java heap (for that, see
+   * {@link FlixelRuntimeDevice#getJavaHeap()}). Use it to pick sensible defaults, such as a smaller texture
+   * cache on a phone with little memory.
+   *
+   * <p>Desktop and Android report the exact amount. On the web, only Chromium-based browsers report it,
+   * and only roughly: the browser rounds it to a few fixed sizes (such as 4 or 8 GiB) on purpose, so sites
+   * cannot use it to identify a device.
+   *
+   * @return The total memory in bytes, or {@code 0} when the platform cannot tell.
+   */
+  default long getTotalMemory() {
+    return 0L;
+  }
+
+  /**
+   * Returns how much of the machine's memory (RAM) is free for programs to use right now, in bytes.
+   *
+   * <p>The value is refreshed about once per second, so it is cheap to read every frame. Desktop and
+   * Android report it. The web cannot, and returns {@code 0}.
+   *
+   * @return The available memory in bytes, or {@code 0} when the platform cannot tell.
+   */
+  default long getAvailableMemory() {
+    return 0L;
+  }
+
+  /**
+   * Signal dispatched when the operating system warns that the machine is running low on memory.
+   *
+   * <p>When this fires, free anything you can rebuild later, such as cached textures or sounds that are
+   * not on screen. If the game ignores the warning, the system may close it to get memory back. The signal
+   * carries no data, and it always fires on the game's main thread, so handlers can touch game objects
+   * directly.
+   *
+   * <p>Mobile systems send this warning. Desktop systems rarely do, and browsers never do.
+   *
+   * <p>Example:
+   *
+   * <pre>{@code
+   * Flixel.host.onLowMemory().add(data -> levelCache.clear());
+   * }</pre>
+   *
+   * @return The signal; never {@code null}.
+   */
+  @NotNull
+  FlixelSignal<Void> onLowMemory();
+
+  /**
+   * Returns how full the device's battery is, as a whole number from {@code 0} (empty) to {@code 100}
+   * (full).
+   *
+   * <p>Every platform reports the same 0 to 100 scale, so the same check works everywhere. The value is
+   * refreshed every few seconds rather than on every call, so it is cheap enough to read each frame.
+   *
+   * <p>Desktop and Android report it. On the web, only Chromium-based browsers have the Battery API; other
+   * browsers report {@code -1}. A browser with no battery to read pretends there is a full battery on the
+   * charger, which looks exactly like a laptop that is plugged in and fully charged, so the web reports
+   * {@code -1} for both.
+   *
+   * <p>Example:
+   *
+   * <pre>{@code
+   * int battery = Flixel.host.getBatteryLevel();
+   * if (battery >= 0 && battery < 15 && Flixel.host.getBatteryState() == FlixelBatteryState.DISCHARGING) {
+   *   lowBatteryIcon.visible = true;
+   * }
+   * }</pre>
+   *
+   * @return The battery level from {@code 0} to {@code 100}, or {@code -1} when the device has no
+   *     battery or the platform cannot tell.
+   */
+  default int getBatteryLevel() {
+    return -1;
+  }
+
+  /**
+   * Returns whether the device runs on battery, is charging, or has no battery at all.
+   *
+   * <p>Like {@link #getBatteryLevel()}, the value is refreshed every few seconds and is cheap to read.
+   * Desktop and Android report it, and so do Chromium-based browsers. A browser with no battery to read
+   * pretends there is a full battery on the charger, and the Battery API cannot tell that apart from a
+   * laptop that is plugged in and fully charged, so the web reports {@link FlixelBatteryState#UNKNOWN}
+   * for both.
+   *
+   * @return The current battery state; never {@code null}. Defaults to {@link FlixelBatteryState#UNKNOWN}.
+   */
+  @NotNull
+  default FlixelBatteryState getBatteryState() {
+    return FlixelBatteryState.UNKNOWN;
+  }
+
+  /**
+   * Returns {@code true} when the player has turned on the system's power-saving mode.
+   *
+   * <p>When power saving is on, the player is asking apps to use less energy, so a game may want to cap
+   * its frame rate or skip optional effects. Only Android reports this today. Every other platform
+   * returns {@code false}.
+   *
+   * @return {@code true} if power-saving mode is on, {@code false} if it is off or the platform cannot
+   *     tell.
+   */
+  default boolean isPowerSaveMode() {
+    return false;
+  }
+
+  /**
+   * Returns how hot the device is running, as reported by the operating system.
+   *
+   * <p>See {@link FlixelThermalState} for what each state means. Android reports this on Android 10 (API
+   * 29) and newer. Every other platform returns {@link FlixelThermalState#UNKNOWN}.
+   *
+   * @return The current thermal state; never {@code null}.
+   */
+  @NotNull
+  default FlixelThermalState getThermalState() {
+    return FlixelThermalState.UNKNOWN;
   }
 
   /**
