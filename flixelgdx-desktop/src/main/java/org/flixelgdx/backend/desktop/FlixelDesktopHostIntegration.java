@@ -54,6 +54,10 @@ import java.io.IOException;
 import java.lang.management.ManagementFactory;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -82,6 +86,9 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
 
   private static final String OS = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
 
+  /** The line in Linux's {@code /proc/meminfo} that holds the memory programs can still use. */
+  private static final byte[] MEM_AVAILABLE_KEY = "MemAvailable:".getBytes(StandardCharsets.US_ASCII);
+
   private long memoryCheckedAt;
   private long totalMemory = -1L;
   private long availableMemory;
@@ -93,11 +100,14 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
   private final FlixelSignal<String> onTextPasted = new FlixelSignal<>();
   private final FlixelSignal<Void> onLowMemory = new FlixelSignal<>();
   private OperatingSystemMXBean osBean;
+  private FileChannel memInfo;
+  private ByteBuffer memInfoBuffer;
   private FlixelBatteryState batteryState = FlixelBatteryState.UNKNOWN;
   private int batteryLevel = -1;
 
   private boolean memoryChecked;
   private boolean osBeanChecked;
+  private boolean memInfoFailed;
   private boolean powerChecked;
 
   @Override
@@ -245,8 +255,11 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
   /**
    * {@inheritDoc}
    *
-   * <p>On the desktop this comes from the Java runtime's operating system bean, which HotSpot and GraalVM
-   * native images provide. Other Java runtimes may report {@code 0}.
+   * <p>On Linux this is the {@code MemAvailable} line of {@code /proc/meminfo}, the same number the
+   * {@code free} command shows as "available". It counts the disk cache, which Linux fills unused memory
+   * with and hands back to programs as soon as they need it. On other systems, and on Linux kernels too
+   * old to have that line, it comes from the Java runtime's operating system bean, which HotSpot and
+   * GraalVM native images provide. Other Java runtimes may report {@code 0}.
    */
   @Override
   public long getAvailableMemory() {
@@ -256,6 +269,13 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
     }
     memoryChecked = true;
     memoryCheckedAt = now;
+    if (isLinux()) {
+      long linuxAvailable = readMemAvailable();
+      if (linuxAvailable >= 0L) {
+        availableMemory = linuxAvailable;
+        return availableMemory;
+      }
+    }
     if (!osBeanChecked) {
       osBeanChecked = true;
       if (ManagementFactory.getOperatingSystemMXBean() instanceof OperatingSystemMXBean bean) {
@@ -320,6 +340,81 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
       batteryState = FlixelBatteryState.UNKNOWN;
       batteryLevel = -1;
     }
+  }
+
+  /**
+   * Reads the {@code MemAvailable} line of Linux's {@code /proc/meminfo}.
+   *
+   * <p>The file is opened once and read again from the start on each call into the same buffer, so a
+   * reading allocates nothing. If the file cannot be read or has no such line, this gives up for good.
+   *
+   * @return The available memory in bytes, or {@code -1} when it cannot be read.
+   */
+  private long readMemAvailable() {
+    if (memInfoFailed) {
+      return -1L;
+    }
+    try {
+      if (memInfo == null) {
+        memInfo = FileChannel.open(Path.of("/proc/meminfo"), StandardOpenOption.READ);
+        memInfoBuffer = ByteBuffer.allocate(8192);
+      }
+      ByteBuffer buffer = memInfoBuffer;
+      buffer.clear();
+      long position = 0L;
+      int read;
+      while (buffer.hasRemaining() && (read = memInfo.read(buffer, position)) > 0) {
+        position += read;
+      }
+      long kib = findKib(buffer.array(), buffer.position());
+      if (kib >= 0L) {
+        return kib * 1024L;
+      }
+    } catch (IOException | RuntimeException e) {
+      log.warn("Could not read /proc/meminfo, falling back to the Java runtime's free memory.");
+    }
+    memInfoFailed = true;
+    return -1L;
+  }
+
+  /**
+   * Finds the {@code MemAvailable} line in the raw text of {@code /proc/meminfo} and parses its value.
+   *
+   * @param text The bytes read from the file.
+   * @param length How many of those bytes are valid.
+   * @return The value in KiB, or {@code -1} if the line is missing or malformed.
+   */
+  private static long findKib(byte[] text, int length) {
+    byte[] key = MEM_AVAILABLE_KEY;
+    int lineStart = 0;
+    while (lineStart + key.length <= length) {
+      boolean match = true;
+      for (int i = 0; i < key.length; i++) {
+        if (text[lineStart + i] != key[i]) {
+          match = false;
+          break;
+        }
+      }
+      if (match) {
+        int i = lineStart + key.length;
+        while (i < length && text[i] == ' ') {
+          i++;
+        }
+        long value = 0L;
+        int digits = 0;
+        while (i < length && text[i] >= '0' && text[i] <= '9') {
+          value = value * 10L + (text[i] - '0');
+          digits++;
+          i++;
+        }
+        return digits > 0 ? value : -1L;
+      }
+      while (lineStart < length && text[lineStart] != '\n') {
+        lineStart++;
+      }
+      lineStart++;
+    }
+    return -1L;
   }
 
   @NotNull
