@@ -81,6 +81,10 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
 
   private final FlixelLogger log = Flixel.log.tagged("Host/Desktop");
   private final FlixelSignal<String> onTextPasted = new FlixelSignal<>();
+  private FlixelBatteryState batteryState = FlixelBatteryState.UNKNOWN;
+  private int batteryLevel = -1;
+
+  private boolean powerChecked;
 
   @Override
   public void sendNotification(@Nullable String title, @NotNull String message) {
