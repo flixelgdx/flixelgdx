@@ -259,8 +259,13 @@ long committed = Flixel.runtime.getCommittedJavaHeap(); // Bytes claimed from th
 long max = Flixel.runtime.getMaxJavaHeap();             // The limit, or 0 when unknown or unlimited.
 
 long collections = Flixel.runtime.getGcCount();         // -1 when unknown.
-long gcMillis = Flixel.runtime.getGcTimeMillis();       // -1 when unknown.
+long gcMillis = Flixel.runtime.getGcTimeMillis();       // Total so far, or -1 when unknown.
+long lastGc = Flixel.runtime.getLastGcTimeMillis();     // The latest collection alone, or -1 when unknown.
 ```
+
+`getGcCount()` and `getGcTimeMillis()` are running totals, so they only ever go up. To see how long a single
+collection took, use `getLastGcTimeMillis()`. If several collections finish between two checks (Android only refreshes
+its numbers about once per second), it reports their average.
 
 If `getGcCount()` climbs quickly during gameplay, something is creating short-lived objects every frame. Desktop and
 Android report all of these; the web has no access to its heap and reports `0` or `-1`.

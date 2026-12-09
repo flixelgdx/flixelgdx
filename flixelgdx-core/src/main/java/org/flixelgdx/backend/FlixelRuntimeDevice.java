@@ -134,6 +134,30 @@ public interface FlixelRuntimeDevice {
   }
 
   /**
+   * Returns how long the most recent garbage collection took, in milliseconds.
+   *
+   * <p>Unlike {@link #getGcTimeMillis()}, which keeps adding up, this is the time of the latest collection alone,
+   * so it is the number to watch when looking for stutters. It is worked out from the two running totals once per
+   * frame. If several collections finish before the next check, this is their average: on the desktop a check
+   * happens every frame, while Android refreshes its totals about once per second. Like the total, it includes work
+   * some collectors do alongside the game, so it can be longer than the pause the player actually sees.
+   *
+   * <p>Example:
+   *
+   * <pre>{@code
+   * if (Flixel.runtime.getLastGcTimeMillis() > 16) {
+   *   Flixel.log.warn("A garbage collection took longer than a frame.");
+   * }
+   * }</pre>
+   *
+   * @return The time of the latest collection in milliseconds, {@code 0} before any collection has been seen, or
+   *     {@code -1} when the platform cannot tell.
+   */
+  default long getLastGcTimeMillis() {
+    return -1L;
+  }
+
+  /**
    * Returns how far the local time zone is from UTC at the given moment, in milliseconds.
    *
    * <p>Log timestamps, and anything else that shows a clock time to a person, need to know the

@@ -24,6 +24,7 @@
 package org.flixelgdx.backend.desktop.runtime;
 
 import org.flixelgdx.backend.FlixelCrashHandler;
+import org.flixelgdx.backend.FlixelGcTracker;
 import org.flixelgdx.backend.FlixelMainThreadQueue;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.backend.FlixelRuntimeEnvironment;
@@ -51,6 +52,7 @@ import java.util.jar.JarFile;
 public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
 
   private final FlixelMainThreadQueue mainThreadQueue = new FlixelMainThreadQueue();
+  private final FlixelGcTracker gcTracker = new FlixelGcTracker();
 
   private FlixelRuntimeMode mode = FlixelRuntimeMode.RELEASE;
   private BufferPoolMXBean[] bufferPools;
@@ -106,6 +108,11 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
       }
     }
     return total;
+  }
+
+  @Override
+  public long getLastGcTimeMillis() {
+    return gcTracker.getLastMillis();
   }
 
   @Override
@@ -302,6 +309,7 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
   @Override
   public void runMainThreadTasks() {
     mainThreadQueue.run();
+    gcTracker.update(getGcCount(), getGcTimeMillis());
   }
 
   /**

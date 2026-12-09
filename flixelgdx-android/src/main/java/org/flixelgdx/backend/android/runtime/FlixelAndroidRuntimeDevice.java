@@ -24,6 +24,7 @@
 package org.flixelgdx.backend.android.runtime;
 
 import org.flixelgdx.backend.FlixelCrashHandler;
+import org.flixelgdx.backend.FlixelGcTracker;
 import org.flixelgdx.backend.FlixelMainThreadQueue;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.backend.FlixelRuntimeEnvironment;
@@ -54,6 +55,7 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
   private final File logsFolder;
 
   private final FlixelMainThreadQueue mainThreadQueue = new FlixelMainThreadQueue();
+  private final FlixelGcTracker gcTracker = new FlixelGcTracker();
 
   @NotNull
   private FlixelRuntimeMode mode = FlixelRuntimeMode.RELEASE;
@@ -124,6 +126,11 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
     return gcTime;
   }
 
+  @Override
+  public long getLastGcTimeMillis() {
+    return gcTracker.getLastMillis();
+  }
+
   private void refreshGcStats() {
     long now = System.nanoTime();
     if (gcChecked && now - gcCheckedAt < GC_REFRESH_NANOS) {
@@ -183,6 +190,8 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
   @Override
   public void runMainThreadTasks() {
     mainThreadQueue.run();
+    refreshGcStats();
+    gcTracker.update(gcCount, gcTime);
   }
 
   /**
