@@ -79,6 +79,32 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
   @NotNull
   private final FlixelSignal<String> textPasted = new FlixelSignal<>();
 
+  @NotNull
+  private final FlixelSignal<Void> lowMemory = new FlixelSignal<>();
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the web this comes from {@code navigator.deviceMemory}, which only Chromium-based browsers have and
+   * which is rounded to a few fixed sizes.
+   */
+  @Override
+  public long getTotalMemory() {
+    double gib = deviceMemoryGib();
+    return gib > 0.0 ? (long) (gib * 1024.0 * 1024.0 * 1024.0) : 0L;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>Browsers never warn pages about memory pressure, so this signal never fires on the web.
+   */
+  @NotNull
+  @Override
+  public FlixelSignal<Void> onLowMemory() {
+    return lowMemory;
+  }
+
   @Override
   public void requestNotificationPermission() {
     requestNotificationPermissionJs();
@@ -377,6 +403,9 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
       }
       """)
   private static native void readClipboard(TextCallback callback);
+
+  @JSBody(script = "return typeof navigator.deviceMemory === 'number' ? navigator.deviceMemory : 0;")
+  private static native double deviceMemoryGib();
 
   @JSBody(script = "return !!(navigator.wakeLock);")
   private static native boolean wakeLockSupported();
