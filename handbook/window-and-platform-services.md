@@ -317,14 +317,18 @@ and only string extras are read.
 
 ### Only one copy at a time
 
-To stop the player from opening the game twice, ask early, before loading anything heavy. A second copy hands its
-launch options to the first one and should quit:
+To stop the player from opening the game twice, ask early, before loading anything heavy, usually in a boot callback
+in your `FlixelGame`'s constructor. A second copy hands its launch options to the first one and should quit:
 
 ```java
-if (!Flixel.runtime.requestSingleInstance("com.example.mygame")) {
-  Flixel.quit();
-  return;
-}
+// In your game objects' constructor:
+Flixel.boot.beforeStart(() -> {
+  if (!Flixel.runtime.requestSingleInstance("com.example.mygame")) {
+    Flixel.quit();
+    return;
+  }
+});
+
 Flixel.runtime.onSecondLaunch().add(args -> {
   if (args.getPositionalCount() > 0) {
     openSaveFile(args.getPositional(0)); // For example, a file the player double-clicked.
