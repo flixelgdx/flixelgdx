@@ -83,6 +83,23 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
   /**
    * {@inheritDoc}
    *
+   * <p>On the desktop this locks a file in the system's temporary folder and listens on a local socket beside it.
+   * See {@link FlixelDesktopSingleInstance} for the details.
+   */
+  @Override
+  public boolean requestSingleInstance(@NotNull String id) {
+    return singleInstance.request(id, launchArgs);
+  }
+
+  @NotNull
+  @Override
+  public FlixelSignal<FlixelLaunchArgs> onSecondLaunch() {
+    return singleInstance.getSignal();
+  }
+
+  /**
+   * {@inheritDoc}
+   *
    * <p>On the desktop this adds up every garbage collector the Java runtime reports (most runtimes run one for
    * young objects and one for old objects). The collectors are looked up once, so later calls do not allocate.
    */
@@ -185,6 +202,16 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
       environment = env;
     }
     return env;
+  }
+
+  @Override
+  public boolean isRunningFromJar() {
+    return detectEnvironment() == FlixelRuntimeEnvironment.JAR;
+  }
+
+  @Override
+  public boolean isRunningInIDE() {
+    return detectEnvironment() == FlixelRuntimeEnvironment.IDE;
   }
 
   private FlixelRuntimeEnvironment detectEnvironment() {
