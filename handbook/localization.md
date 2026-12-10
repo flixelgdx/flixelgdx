@@ -83,6 +83,11 @@ Flixel.locale.load("es", Flixel.files.internal("lang/es.json"));
 Flixel.locale.setLocale(Flixel.save.getString("language", "en"));
 ```
 
+On the very first launch there is no saved choice yet. To start in the language the player's system uses, ask the host:
+`Flixel.save.getString("language", Flixel.host.getSystemLocale())`. The fallback chain then turns `"pt-BR"` into `"pt"`
+if you only shipped Portuguese, and into your fallback language if you shipped neither. See
+[Window and platform services](window-and-platform-services.md) for the full list of preferred languages.
+
 The first argument is a **language tag**: `en`, `es`, `pt-BR`, `zh-Hant-TW`, and so on. Underscores are treated as
 hyphens (`pt_BR` is the same as `pt-BR`), but letter case is kept, so pick one style and use it everywhere.
 
