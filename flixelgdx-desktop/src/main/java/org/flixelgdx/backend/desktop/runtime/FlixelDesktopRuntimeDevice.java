@@ -225,16 +225,6 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
     return env;
   }
 
-  @Override
-  public boolean isRunningFromJar() {
-    return detectEnvironment() == FlixelRuntimeEnvironment.JAR;
-  }
-
-  @Override
-  public boolean isRunningInIDE() {
-    return detectEnvironment() == FlixelRuntimeEnvironment.IDE;
-  }
-
   private FlixelRuntimeEnvironment detectEnvironment() {
     // GraalVM sets this property to "runtime" inside a native executable.
     if ("runtime".equals(System.getProperty("org.graalvm.nativeimage.imagecode"))) {
