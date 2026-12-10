@@ -23,13 +23,16 @@
  */
 package org.flixelgdx.backend.desktop.runtime;
 
+import org.flixelgdx.FlixelGame;
 import org.flixelgdx.backend.FlixelCrashHandler;
 import org.flixelgdx.backend.FlixelGcTracker;
 import org.flixelgdx.backend.FlixelHeapWatcher;
+import org.flixelgdx.backend.FlixelLaunchArgs;
 import org.flixelgdx.backend.FlixelMainThreadQueue;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.backend.FlixelRuntimeEnvironment;
 import org.flixelgdx.backend.FlixelRuntimeMode;
+import org.flixelgdx.backend.desktop.FlixelDesktopLauncher;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
@@ -59,6 +62,7 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
 
   private FlixelRuntimeMode mode = FlixelRuntimeMode.RELEASE;
   private BufferPoolMXBean[] bufferPools;
+  private FlixelLaunchArgs launchArgs = FlixelLaunchArgs.EMPTY;
   private GarbageCollectorMXBean[] collectors;
   private FlixelRuntimeEnvironment environment;
 
@@ -717,5 +721,23 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
       return trimTrailingPathSeparators(path.substring(0, idx));
     }
     return "";
+  }
+
+  @NotNull
+  @Override
+  public FlixelLaunchArgs getLaunchArgs() {
+    return launchArgs;
+  }
+
+  /**
+   * Sets the launch arguments this device reports. {@link FlixelDesktopLauncher} calls this with the arguments
+   * given to {@link FlixelDesktopLauncher#launch(String[], FlixelGame)} or one of its other {@code launch(...)}
+   * methods that take them.
+   *
+   * @param launchArgs The launch arguments.
+   * @throws NullPointerException If {@code launchArgs} is {@code null}.
+   */
+  public void setLaunchArgs(@NotNull FlixelLaunchArgs launchArgs) {
+    this.launchArgs = Objects.requireNonNull(launchArgs, "The launch arguments cannot be null.");
   }
 }
