@@ -233,15 +233,16 @@ result looks like this:
 
 ```
 flixel-test/
-  project.toml          -- app info, window and render settings, and the platform list
+  android/              -- Android launcher (depends on flixelgdx-android)
   assets/               -- game assets shared across all platforms
+  buildSrc/             -- shared Gradle build logic
   core/                 -- your game's shared logic (depends on flixelgdx-core)
   desktop/              -- desktop launcher (depends on flixelgdx-desktop)
   html5/                -- web launcher (depends on flixelgdx-html5)
-  buildSrc/             -- shared Gradle build logic
   gradle/libs.versions.toml -- the version catalog
-  settings.gradle.kts   -- applies the project plugin and lists the modules
   gradlew / gradlew.bat -- Gradle wrapper script(s)
+  project.toml          -- app info, window and render settings, and the platform list
+  settings.gradle.kts   -- applies the project plugin and lists the modules
 ```
 
 Open a terminal in the new folder and verify the project boots:
