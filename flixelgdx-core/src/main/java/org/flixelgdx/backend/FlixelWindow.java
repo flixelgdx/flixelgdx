@@ -465,8 +465,8 @@ public interface FlixelWindow extends FlixelShakeable {
         w = Flixel.graphics.getRenderWidth();
         h = Flixel.graphics.getRenderHeight();
       } else {
-        w = Flixel.config != null ? Flixel.config.getWidth() : getWidth();
-        h = Flixel.config != null ? Flixel.config.getHeight() : getHeight();
+        w = Flixel.config.getWidth();
+        h = Flixel.config.getHeight();
       }
       setWindowed(w, h);
     }

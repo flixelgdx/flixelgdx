@@ -57,9 +57,10 @@ public class FlixelSdlWindow implements FlixelWindow {
   private int cachedY;
   private int savedCameraCount;
 
-  private float[] gameRgba = new float[4];
+  private final float[] gameRgba = new float[4];
   private float[] camerasPacked = new float[20];
 
+  private boolean isFullscreen;
   private boolean closeRequested;
   private boolean absorbCloseRequests;
   private boolean transparencyActive;
@@ -260,11 +261,16 @@ public class FlixelSdlWindow implements FlixelWindow {
 
   @Override
   public boolean isFullscreen() {
-    return handle != 0L && (SDLVideo.SDL_GetWindowFlags(handle) & SDLVideo.SDL_WINDOW_FULLSCREEN) != 0L;
+    // The code below didn't always give immediate results, so we just base it off of the last cached
+    // value. I might add this code back, but this works for now.
+    // - String
+    // handle != 0L && (SDLVideo.SDL_GetWindowFlags(handle) & SDLVideo.SDL_WINDOW_FULLSCREEN) != 0L
+    return isFullscreen;
   }
 
   @Override
   public void setFullscreen(FlixelDisplayMode mode) {
+    isFullscreen = true;
     if (handle != 0L) {
       SDLVideo.SDL_SetWindowFullscreen(handle, true);
     }
@@ -272,6 +278,7 @@ public class FlixelSdlWindow implements FlixelWindow {
 
   @Override
   public void setWindowed(int width, int height) {
+    isFullscreen = false;
     if (handle != 0L) {
       SDLVideo.SDL_SetWindowFullscreen(handle, false);
       SDLVideo.SDL_SetWindowSize(handle, width, height);
