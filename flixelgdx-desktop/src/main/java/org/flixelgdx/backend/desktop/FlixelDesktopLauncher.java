@@ -28,6 +28,8 @@ import org.flixelgdx.FlixelConfig;
 import org.flixelgdx.FlixelGame;
 import org.flixelgdx.audio.FlixelDefaultSoundManager;
 import org.flixelgdx.backend.FlixelGameRunner;
+import org.flixelgdx.backend.FlixelLaunchArgs;
+import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.flixelgdx.backend.desktop.asset.FlixelDesktopAssetManager;
 import org.flixelgdx.backend.desktop.audio.FlixelMiniAudioFfm;
@@ -68,10 +70,13 @@ import io.github.stringdotjar.jwebgpu.ffm.JWebGpuFfm;
  * best fit. An exception is thrown immediately if any path cannot be found, so missing icons are
  * caught at startup rather than silently ignored at runtime.
  *
+ * <p>To make the command-line arguments readable through {@code Flixel.runtime.getLaunchArgs()}, pass them as
+ * the first argument of {@code launch(...)}.
+ *
  * <pre>{@code
  * public final class DesktopLauncher {
  *   public static void main(String[] args) {
- *     FlixelDesktopLauncher.launch(new MyGame(),
+ *     FlixelDesktopLauncher.launch(args, new MyGame(),
  *         "icons/icon16.png", "icons/icon32.png", "icons/icon256.png");
  *   }
  *   private DesktopLauncher() {}
@@ -114,7 +119,7 @@ public final class FlixelDesktopLauncher {
    * @param game The game instance to run.
    */
   public static void launch(@NotNull FlixelGame game) {
-    launch(game, resolveRuntimeMode(), (String[]) null);
+    launch(null, game, resolveRuntimeMode(), (String[]) null);
   }
 
   /**
@@ -143,7 +148,47 @@ public final class FlixelDesktopLauncher {
    * @throws RuntimeException if any icon path cannot be found in the classpath.
    */
   public static void launch(@NotNull FlixelGame game, @NotNull String... icons) {
-    launch(game, resolveRuntimeMode(), icons);
+    launch(null, game, resolveRuntimeMode(), icons);
+  }
+
+  /**
+   * Launches the game with its command-line arguments, using the runtime mode from the {@code flixel.mode} system
+   * property.
+   *
+   * <p>The arguments can be read later through
+   * {@link FlixelRuntimeDevice#getLaunchArgs() Flixel.runtime.getLaunchArgs()}. Pass the ones your {@code main}
+   * method received; see {@link FlixelLaunchArgs#parse(String...)} for how they are read. The arguments come first,
+   * so they are never mistaken for the window icons of {@link #launch(FlixelGame, String...)}.
+   *
+   * <p>Example:
+   *
+   * <pre>{@code
+   * public static void main(String[] args) {
+   *   FlixelDesktopLauncher.launch(args, new MyGame());
+   * }
+   * }</pre>
+   *
+   * @param args The command-line arguments; may be {@code null}.
+   * @param game The game instance to run.
+   */
+  public static void launch(@Nullable String[] args, @NotNull FlixelGame game) {
+    launch(args, game, resolveRuntimeMode(), (String[]) null);
+  }
+
+  /**
+   * Launches the game with its command-line arguments and a set of window icons, using the runtime mode from the
+   * {@code flixel.mode} system property.
+   *
+   * <p>This combines {@link #launch(String[], FlixelGame)} with {@link #launch(FlixelGame, String...)}.
+   *
+   * @param args The command-line arguments; may be {@code null}.
+   * @param game The game instance to run.
+   * @param icons Resource paths for the window icons, ordered from smallest to largest. May be empty to set no
+   *              icon.
+   * @throws RuntimeException if any icon path cannot be found in the classpath.
+   */
+  public static void launch(@Nullable String[] args, @NotNull FlixelGame game, @NotNull String... icons) {
+    launch(args, game, resolveRuntimeMode(), icons);
   }
 
   /**
@@ -169,7 +214,7 @@ public final class FlixelDesktopLauncher {
    * @param runtimeMode The {@link FlixelRuntimeMode} for this session (TEST, DEBUG, or RELEASE).
    */
   public static void launch(@NotNull FlixelGame game, @NotNull FlixelRuntimeMode runtimeMode) {
-    launch(game, runtimeMode, (String[]) null);
+    launch(null, game, runtimeMode, (String[]) null);
   }
 
   /**
@@ -189,6 +234,37 @@ public final class FlixelDesktopLauncher {
    */
   public static void launch(@NotNull FlixelGame game, @NotNull FlixelRuntimeMode runtimeMode,
       @Nullable String... icons) {
+    launch(null, game, runtimeMode, icons);
+  }
+
+  /**
+   * Launches the game with its command-line arguments and full control over the runtime mode.
+   *
+   * @param args The command-line arguments; may be {@code null}. See {@link #launch(String[], FlixelGame)}.
+   * @param game The game instance to run.
+   * @param runtimeMode The {@link FlixelRuntimeMode} for this session (TEST, DEBUG, or RELEASE).
+   */
+  public static void launch(@Nullable String[] args, @NotNull FlixelGame game,
+      @NotNull FlixelRuntimeMode runtimeMode) {
+    launch(args, game, runtimeMode, (String[]) null);
+  }
+
+  /**
+   * Launches the game with its command-line arguments, full control over the runtime mode, and a set of window
+   * icons.
+   *
+   * <p>Every other {@code launch(...)} method ends up here.
+   *
+   * @param args The command-line arguments; may be {@code null}. See {@link #launch(String[], FlixelGame)}.
+   * @param game The game instance to run.
+   * @param runtimeMode The {@link FlixelRuntimeMode} for this session (TEST, DEBUG, or RELEASE).
+   * @param icons Resource paths for the window icons, ordered from smallest to largest. Each path
+   *              is resolved from the classpath root (for example {@code "icons/icon16.png"} loads
+   *              {@code /icons/icon16.png}). May be {@code null} or empty to set no icon.
+   * @throws RuntimeException if any icon path cannot be found in the classpath.
+   */
+  public static void launch(@Nullable String[] args, @NotNull FlixelGame game,
+      @NotNull FlixelRuntimeMode runtimeMode, @Nullable String... icons) {
     useForeignMemoryForLwjgl();
     // Install logging before anything else.
     if (loggingInstalled) {
@@ -214,7 +290,9 @@ public final class FlixelDesktopLauncher {
     JWebGpuFfm.install();
 
     FlixelConfig config = Flixel.config;
-    Flixel.runtime = new FlixelDesktopRuntimeDevice();
+    FlixelDesktopRuntimeDevice runtime = new FlixelDesktopRuntimeDevice();
+    runtime.setLaunchArgs(FlixelLaunchArgs.parse(args));
+    Flixel.runtime = runtime;
     if (Flixel.runtime.isRunningFromJar() && !AnsiConsole.isInstalled()) {
       AnsiConsole.systemInstall();
     }

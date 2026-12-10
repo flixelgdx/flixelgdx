@@ -23,13 +23,15 @@
  */
 package org.flixelgdx.backend.desktop;
 
+import com.sun.management.OperatingSystemMXBean;
+
 import org.flixelgdx.Flixel;
+import org.flixelgdx.backend.FlixelBatteryState;
+import org.flixelgdx.backend.FlixelCpuArchitecture;
 import org.flixelgdx.backend.FlixelHostIntegration;
 import org.flixelgdx.backend.FlixelMonitor;
 import org.flixelgdx.backend.FlixelNoopMonitor;
 import org.flixelgdx.backend.FlixelPlatform;
-import org.flixelgdx.backend.FlixelRuntimeDevice;
-import org.flixelgdx.backend.FlixelRuntimeEnvironment;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelList;
 import org.flixelgdx.file.FlixelFile;
@@ -40,16 +42,29 @@ import org.flixelgdx.logging.FlixelLogger;
 import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.PointerBuffer;
+import org.lwjgl.sdl.SDLCPUInfo;
 import org.lwjgl.sdl.SDLClipboard;
 import org.lwjgl.sdl.SDLDialog;
+import org.lwjgl.sdl.SDLLocale;
+import org.lwjgl.sdl.SDLPower;
+import org.lwjgl.sdl.SDLStdinc;
 import org.lwjgl.sdl.SDL_DialogFileCallback;
 import org.lwjgl.sdl.SDL_DialogFileFilter;
+import org.lwjgl.sdl.SDL_Locale;
+import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
 import java.nio.ByteBuffer;
-import java.nio.file.InvalidPathException;
+import java.nio.IntBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -70,13 +85,43 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
    */
   public static final int MAX_NOTIFY_ARG_LEN = 6000;
 
+  /** How long an available-memory reading stays fresh. */
+  private static final long MEMORY_REFRESH_NANOS = 1_000_000_000L;
+
+  /** How long a battery reading stays fresh, because SDL's power query is slow on some systems. */
+  private static final long POWER_REFRESH_NANOS = 5_000_000_000L;
+
   private static final String OS = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+  private static final FlixelCpuArchitecture ARCH = FlixelCpuArchitecture.parse(System.getProperty("os.arch"));
+
+  /** The line in Linux's {@code /proc/meminfo} that holds the memory programs can still use. */
+  private static final byte[] MEM_AVAILABLE_KEY = "MemAvailable:".getBytes(StandardCharsets.US_ASCII);
+
+  private long memoryCheckedAt;
+  private long totalMemory = -1L;
+  private long availableMemory;
+  private long powerCheckedAt;
 
   final FlixelArray<FlixelMonitor> monitors = new FlixelArray<>(FlixelMonitor[]::new);
 
   private final FlixelLogger log = Flixel.log.tagged("Host/Desktop");
   private final FlixelSignal<String> onTextPasted = new FlixelSignal<>();
-  private FlixelRuntimeEnvironment environment;
+  private final FlixelSignal<Void> onLowMemory = new FlixelSignal<>();
+  private final FlixelSignal<Void> onLocaleChanged = new FlixelSignal<>();
+  private final FlixelArray<String> languages = new FlixelArray<>(String[]::new);
+  private OperatingSystemMXBean osBean;
+  private FileChannel memInfo;
+  private ByteBuffer memInfoBuffer;
+  private FlixelBatteryState batteryState = FlixelBatteryState.UNKNOWN;
+  private int batteryLevel = -1;
+  private int cpuCores;
+
+  private boolean memoryChecked;
+  private boolean osBeanChecked;
+  private boolean memInfoFailed;
+  private boolean powerChecked;
+  private boolean localesLoaded;
+  private boolean clock24;
 
   @Override
   public void sendNotification(@Nullable String title, @NotNull String message) {
@@ -161,6 +206,91 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
     return onTextPasted;
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this comes from SDL, which reads the operating system's language settings.
+   */
+  @NotNull
+  @Override
+  public FlixelList<String> getPreferredLanguages() {
+    if (!localesLoaded) {
+      refreshLocales();
+    }
+    return languages;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this is a guess from the usual clock style of {@link #getSystemLocale()}.
+   */
+  @Override
+  public boolean uses24HourClock() {
+    if (!localesLoaded) {
+      refreshLocales();
+    }
+    return clock24;
+  }
+
+  @NotNull
+  @Override
+  public FlixelSignal<Void> onLocaleChanged() {
+    return onLocaleChanged;
+  }
+
+  /**
+   * Reads the preferred languages again and fires {@link #onLocaleChanged()}. The runner calls this when SDL
+   * reports that the system language changed.
+   */
+  void handleLocaleChanged() {
+    refreshLocales();
+    onLocaleChanged.dispatch();
+  }
+
+  private void refreshLocales() {
+    localesLoaded = true;
+    languages.clear();
+    try {
+      PointerBuffer locales = SDLLocale.SDL_GetPreferredLocales();
+      if (locales != null) {
+        try {
+          for (int i = 0; i < locales.remaining(); i++) {
+            long address = locales.get(i);
+            if (address == 0L) {
+              break;
+            }
+            SDL_Locale locale = SDL_Locale.create(address);
+            languages.add(toLanguageTag(locale.languageString(), locale.countryString()));
+          }
+        } finally {
+          SDLStdinc.SDL_free(locales);
+        }
+      }
+    } catch (Throwable e) {
+      // SDL may not be loaded yet; fall back to the Java runtime's default locale.
+      languages.clear();
+    }
+    if (languages.isEmpty()) {
+      String tag = Locale.getDefault().toLanguageTag();
+      if (!tag.isEmpty() && !tag.equals("und")) {
+        languages.add(tag);
+      }
+    }
+    clock24 = false;
+    if (!languages.isEmpty()) {
+      Locale locale = Locale.forLanguageTag(languages.get(0));
+      if (DateFormat.getTimeInstance(DateFormat.SHORT, locale) instanceof SimpleDateFormat format) {
+        String pattern = format.toPattern();
+        clock24 = pattern.indexOf('H') >= 0 || pattern.indexOf('k') >= 0;
+      }
+    }
+  }
+
+  private static String toLanguageTag(String language, @Nullable String country) {
+    return country == null || country.isEmpty() ? language : language + "-" + country;
+  }
+
   @NotNull
   @Override
   public FlixelList<FlixelMonitor> getMonitors() {
@@ -200,40 +330,224 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
     }
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this comes from SDL and is read once.
+   */
+  @Override
+  public long getTotalMemory() {
+    long total = totalMemory;
+    if (total < 0L) {
+      try {
+        total = Math.max(0L, SDLCPUInfo.SDL_GetSystemRAM()) * 1024L * 1024L;
+      } catch (Throwable e) {
+        // SDL may not be loaded; report unknown.
+        total = 0L;
+      }
+      totalMemory = total;
+    }
+    return total;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On Linux this is the {@code MemAvailable} line of {@code /proc/meminfo}, the same number the
+   * {@code free} command shows as "available". It counts the disk cache, which Linux fills unused memory
+   * with and hands back to programs as soon as they need it. On other systems, and on Linux kernels too
+   * old to have that line, it comes from the Java runtime's operating system bean, which HotSpot and
+   * GraalVM native images provide. Other Java runtimes may report {@code 0}.
+   */
+  @Override
+  public long getAvailableMemory() {
+    long now = System.nanoTime();
+    if (memoryChecked && now - memoryCheckedAt < MEMORY_REFRESH_NANOS) {
+      return availableMemory;
+    }
+    memoryChecked = true;
+    memoryCheckedAt = now;
+    if (isLinux()) {
+      long linuxAvailable = readMemAvailable();
+      if (linuxAvailable >= 0L) {
+        availableMemory = linuxAvailable;
+        return availableMemory;
+      }
+    }
+    if (!osBeanChecked) {
+      osBeanChecked = true;
+      if (ManagementFactory.getOperatingSystemMXBean() instanceof OperatingSystemMXBean bean) {
+        osBean = bean;
+      }
+    }
+    availableMemory = osBean != null ? Math.max(0L, osBean.getFreeMemorySize()) : 0L;
+    return availableMemory;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this fires when SDL reports a low-memory event, which desktop systems rarely send.
+   */
+  @NotNull
+  @Override
+  public FlixelSignal<Void> onLowMemory() {
+    return onLowMemory;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this comes from SDL, which asks the operating system at most once every five seconds.
+   */
+  @Override
+  public int getBatteryLevel() {
+    refreshPower();
+    return batteryLevel;
+  }
+
+  @NotNull
+  @Override
+  public FlixelBatteryState getBatteryState() {
+    refreshPower();
+    return batteryState;
+  }
+
+  private void refreshPower() {
+    long now = System.nanoTime();
+    if (powerChecked && now - powerCheckedAt < POWER_REFRESH_NANOS) {
+      return;
+    }
+    powerChecked = true;
+    powerCheckedAt = now;
+    try (MemoryStack stack = MemoryStack.stackPush()) {
+      IntBuffer percent = stack.mallocInt(1);
+      int state = SDLPower.SDL_GetPowerInfo(null, percent);
+      batteryState = switch (state) {
+        case SDLPower.SDL_POWERSTATE_ON_BATTERY -> FlixelBatteryState.DISCHARGING;
+        case SDLPower.SDL_POWERSTATE_NO_BATTERY -> FlixelBatteryState.NO_BATTERY;
+        case SDLPower.SDL_POWERSTATE_CHARGING -> FlixelBatteryState.CHARGING;
+        case SDLPower.SDL_POWERSTATE_CHARGED -> FlixelBatteryState.CHARGED;
+        default -> FlixelBatteryState.UNKNOWN;
+      };
+      int level = percent.get(0);
+      boolean hasBattery = batteryState != FlixelBatteryState.NO_BATTERY && batteryState != FlixelBatteryState.UNKNOWN;
+      batteryLevel = hasBattery && level >= 0 ? Math.min(level, 100) : -1;
+    } catch (Throwable e) {
+      // Power information is best-effort; SDL may not be loaded yet.
+      batteryState = FlixelBatteryState.UNKNOWN;
+      batteryLevel = -1;
+    }
+  }
+
+  /**
+   * Reads the {@code MemAvailable} line of Linux's {@code /proc/meminfo}.
+   *
+   * <p>The file is opened once and read again from the start on each call into the same buffer, so a
+   * reading allocates nothing. If the file cannot be read or has no such line, this gives up for good.
+   *
+   * @return The available memory in bytes, or {@code -1} when it cannot be read.
+   */
+  private long readMemAvailable() {
+    if (memInfoFailed) {
+      return -1L;
+    }
+    try {
+      if (memInfo == null) {
+        memInfo = FileChannel.open(Path.of("/proc/meminfo"), StandardOpenOption.READ);
+        memInfoBuffer = ByteBuffer.allocate(8192);
+      }
+      ByteBuffer buffer = memInfoBuffer;
+      buffer.clear();
+      long position = 0L;
+      int read;
+      while (buffer.hasRemaining() && (read = memInfo.read(buffer, position)) > 0) {
+        position += read;
+      }
+      long kib = findKib(buffer.array(), buffer.position());
+      if (kib >= 0L) {
+        return kib * 1024L;
+      }
+    } catch (IOException | RuntimeException e) {
+      log.warn("Could not read /proc/meminfo, falling back to the Java runtime's free memory.");
+    }
+    memInfoFailed = true;
+    return -1L;
+  }
+
+  /**
+   * Finds the {@code MemAvailable} line in the raw text of {@code /proc/meminfo} and parses its value.
+   *
+   * @param text The bytes read from the file.
+   * @param length How many of those bytes are valid.
+   * @return The value in KiB, or {@code -1} if the line is missing or malformed.
+   */
+  private static long findKib(byte[] text, int length) {
+    byte[] key = MEM_AVAILABLE_KEY;
+    int lineStart = 0;
+    while (lineStart + key.length <= length) {
+      boolean match = true;
+      for (int i = 0; i < key.length; i++) {
+        if (text[lineStart + i] != key[i]) {
+          match = false;
+          break;
+        }
+      }
+      if (match) {
+        int i = lineStart + key.length;
+        while (i < length && text[i] == ' ') {
+          i++;
+        }
+        long value = 0L;
+        int digits = 0;
+        while (i < length && text[i] >= '0' && text[i] <= '9') {
+          value = value * 10L + (text[i] - '0');
+          digits++;
+          i++;
+        }
+        return digits > 0 ? value : -1L;
+      }
+      while (lineStart < length && text[lineStart] != '\n') {
+        lineStart++;
+      }
+      lineStart++;
+    }
+    return -1L;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this comes from SDL, falling back to the Java runtime's count when SDL is not loaded.
+   */
+  @Override
+  public int getCpuCores() {
+    int cores = cpuCores;
+    if (cores <= 0) {
+      try {
+        cores = SDLCPUInfo.SDL_GetNumLogicalCPUCores();
+      } catch (Throwable e) {
+        // SDL may not be loaded yet; fall back to the Java runtime's answer.
+        cores = 0;
+      }
+      if (cores <= 0) {
+        cores = Runtime.getRuntime().availableProcessors();
+      }
+      cpuCores = cores;
+    }
+    return cores;
+  }
+
+  @NotNull
+  @Override
+  public FlixelCpuArchitecture getCpuArchitecture() {
+    return ARCH;
+  }
+
   @NotNull
   @Override
   public FlixelPlatform getPlatform() {
     return FlixelPlatform.DESKTOP;
-  }
-
-  /**
-   * Describes how the game's code is being loaded on the desktop.
-   *
-   * <p>The checks run in this order, and the first match wins:
-   *
-   * <ol>
-   *   <li>{@link FlixelRuntimeEnvironment#NATIVE_IMAGE} when the game is a GraalVM native executable.</li>
-   *   <li>{@link FlixelRuntimeEnvironment#IDE} when {@link FlixelRuntimeDevice#isRunningInIDE()} says so.</li>
-   *   <li>{@link FlixelRuntimeEnvironment#BUNDLED} when the game runs from a JAR on a Java runtime shipped
-   *       with it: a {@code jre} folder next to the JAR (the {@code packagr} plugin's layout) or a {@code runtime}
-   *       folder next to the JAR's folder (the {@code jpackage} layout).</li>
-   *   <li>{@link FlixelRuntimeEnvironment#JAR} for any other runnable JAR.</li>
-   *   <li>{@link FlixelRuntimeEnvironment#CLASSPATH} otherwise.</li>
-   * </ol>
-   *
-   * <p>The result is worked out on the first call and remembered, so later calls are free.
-   *
-   * @return The current environment; never {@code null}.
-   */
-  @Override
-  @NotNull
-  public FlixelRuntimeEnvironment getEnvironment() {
-    FlixelRuntimeEnvironment env = environment;
-    if (env == null) {
-      env = detectEnvironment();
-      environment = env;
-    }
-    return env;
   }
 
   @Override
@@ -241,49 +555,6 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
   public String getDeviceDescription() {
     return System.getProperty("os.name", "Unknown OS") + " " + System.getProperty("os.version", "")
         + " (" + System.getProperty("os.arch", "?") + "), Java " + System.getProperty("java.version", "?");
-  }
-
-  private static FlixelRuntimeEnvironment detectEnvironment() {
-    // GraalVM sets this property to "runtime" inside a native executable.
-    if ("runtime".equals(System.getProperty("org.graalvm.nativeimage.imagecode"))) {
-      return FlixelRuntimeEnvironment.NATIVE_IMAGE;
-    }
-    FlixelRuntimeDevice runtime = Flixel.runtime;
-    if (runtime.isRunningInIDE()) {
-      return FlixelRuntimeEnvironment.IDE;
-    }
-    if (!runtime.isRunningFromJar()) {
-      return FlixelRuntimeEnvironment.CLASSPATH;
-    }
-    if (usesBundledRuntime(runtime.getWorkingDirectory(), System.getProperty("java.home"))) {
-      return FlixelRuntimeEnvironment.BUNDLED;
-    }
-    return FlixelRuntimeEnvironment.JAR;
-  }
-
-  private static boolean usesBundledRuntime(@Nullable String jarPath, @Nullable String javaHome) {
-    if (jarPath == null || javaHome == null) {
-      return false;
-    }
-    try {
-      Path jarDir = Path.of(jarPath).toAbsolutePath().normalize().getParent();
-      if (jarDir == null) {
-        return false;
-      }
-      Path home = Path.of(javaHome).toAbsolutePath().normalize();
-      if (home.equals(jarDir.resolve("jre"))) {
-        return true;
-      }
-      Path parent = jarDir.getParent();
-      if (parent == null) {
-        return false;
-      }
-      // On macOS, the Java packaging tool nests the runtime's home inside a bundle at runtime/Contents/Home.
-      Path runtime = parent.resolve("runtime");
-      return home.equals(runtime) || home.equals(runtime.resolve("Contents").resolve("Home"));
-    } catch (InvalidPathException e) {
-      return false;
-    }
   }
 
   public FlixelLogger getLogger() {

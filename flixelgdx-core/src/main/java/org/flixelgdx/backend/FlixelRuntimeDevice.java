@@ -24,6 +24,7 @@
 package org.flixelgdx.backend;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,13 +48,14 @@ import java.time.ZoneId;
  * <p>Example:
  *
  * <pre>{@code
- * if (Flixel.runtime.isRunningFromJar()) {
+ * if (Flixel.runtime.getEnvironment() == FlixelRuntimeEnvironment.JAR) {
  *   // Loading from a packaged distribution.
  * }
  * long heapUsed = Flixel.runtime.getJavaHeapBytes();
  * }</pre>
  *
  * @see FlixelNoopRuntimeDevice
+ * @see FlixelRuntimeEnvironment
  */
 public interface FlixelRuntimeDevice {
 
@@ -104,6 +106,139 @@ public interface FlixelRuntimeDevice {
   }
 
   /**
+   * Returns the largest size the managed (Java) heap is allowed to grow to, in bytes.
+   *
+   * <p>The Java heap is where every object your game creates lives. It starts small and grows as needed, up to
+   * this limit (set on desktop with the {@code -Xmx} option). When the heap is full and the garbage collector
+   * cannot free enough space, the game crashes with an {@code OutOfMemoryError}, so comparing
+   * {@link #getJavaHeap()} with this value tells you how close the game is to that edge.
+   *
+   * <p>Desktop and Android report it. The web cannot, and returns {@code 0}. A desktop Java runtime started with
+   * no limit also returns {@code 0}.
+   *
+   * @return The heap limit in bytes, or {@code 0} when there is no limit or the platform cannot tell.
+   */
+  default long getMaxJavaHeap() {
+    return 0L;
+  }
+
+  /**
+   * Returns how much memory the managed (Java) heap has claimed from the system so far, in bytes.
+   *
+   * <p>This sits between {@link #getJavaHeap()} (what is in use) and {@link #getMaxJavaHeap()} (the limit). The
+   * runtime claims memory ahead of time so that new objects have room, and the space it has claimed but not
+   * filled yet is still taken from the system. Desktop and Android report it; the web returns {@code 0}.
+   *
+   * @return The claimed heap size in bytes, or {@code 0} when the platform cannot tell.
+   */
+  default long getCommittedJavaHeap() {
+    return 0L;
+  }
+
+  /**
+   * Returns how many times the garbage collector has run since the game started.
+   *
+   * <p>The garbage collector frees objects the game no longer uses. Each run takes time, and a run in the middle
+   * of a frame can cause a visible stutter. If this number climbs quickly while the game is running, something is
+   * creating many short-lived objects every frame. Desktop and Android report it.
+   *
+   * @return The number of collections, or {@code -1} when the platform cannot tell.
+   */
+  default long getGcCount() {
+    return -1L;
+  }
+
+  /**
+   * Returns the total time the garbage collector has spent working since the game started, in milliseconds.
+   *
+   * <p>Pair it with {@link #getGcCount()} to see how long collections take on average. Desktop and Android report
+   * it. The value may be approximate, because some collectors do part of their work alongside the game.
+   *
+   * @return The total collection time in milliseconds, or {@code -1} when the platform cannot tell.
+   */
+  default long getGcTimeMillis() {
+    return -1L;
+  }
+
+  /**
+   * Returns how long the most recent garbage collection took, in milliseconds.
+   *
+   * <p>Unlike {@link #getGcTimeMillis()}, which keeps adding up, this is the time of the latest collection alone,
+   * so it is the number to watch when looking for stutters. It is worked out from the two running totals once per
+   * frame. If several collections finish before the next check, this is their average: on the desktop a check
+   * happens every frame, while Android refreshes its totals about once per second. Like the total, it includes work
+   * some collectors do alongside the game, so it can be longer than the pause the player actually sees.
+   *
+   * <p>Example:
+   *
+   * <pre>{@code
+   * if (Flixel.runtime.getLastGcTimeMillis() > 16) {
+   *   Flixel.log.warn("A garbage collection took longer than a frame.");
+   * }
+   * }</pre>
+   *
+   * @return The time of the latest collection in milliseconds, {@code 0} before any collection has been seen, or
+   *     {@code -1} when the platform cannot tell.
+   */
+  default long getLastGcTimeMillis() {
+    return -1L;
+  }
+
+  /**
+   * Signal dispatched once when the Java heap fills past the {@linkplain #getHeapWarningThreshold() warning
+   * threshold} of its limit.
+   *
+   * <p>When the heap is full and the garbage collector cannot free enough space, the game crashes with an
+   * {@code OutOfMemoryError}. This signal is an early warning, so the game can drop caches (such as textures for
+   * levels the player already left) before that happens. It fires once, and fires again only after the heap has
+   * dropped {@value FlixelHeapWatcher#REARM_MARGIN} percentage points below the threshold, so a heap that hovers at
+   * the edge does not fire it every second. It carries no data and always fires on the main thread.
+   *
+   * <p>This watches the game's own heap limit. For the whole machine running low on memory, see
+   * the host's {@code Flixel.host.onLowMemory()}. Desktop and Android watch the heap;
+   * the web cannot see its heap, so the signal never fires there.
+   *
+   * <p>Example:
+   *
+   * <pre>{@code
+   * Flixel.runtime.onHeapNearlyFull().add(data -> levelCache.clear());
+   * }</pre>
+   *
+   * <p>The default returns the signal of {@link FlixelNoopRuntimeDevice}, which never fires. Backends that watch
+   * their heap override this with a {@link FlixelHeapWatcher}.
+   *
+   * @return The signal; never {@code null}.
+   */
+  @NotNull
+  default FlixelSignal<Void> onHeapNearlyFull() {
+    return FlixelNoopRuntimeDevice.INSTANCE.onHeapNearlyFull();
+  }
+
+  /**
+   * Returns how full the Java heap must be, in percent of its limit, before {@link #onHeapNearlyFull()} fires.
+   *
+   * @return The threshold, from {@code 1} to {@code 100}. Defaults to
+   *     {@value FlixelHeapWatcher#DEFAULT_THRESHOLD}.
+   */
+  default int getHeapWarningThreshold() {
+    return FlixelHeapWatcher.DEFAULT_THRESHOLD;
+  }
+
+  /**
+   * Sets how full the Java heap must be, in percent of its limit, before {@link #onHeapNearlyFull()} fires.
+   *
+   * <p>Platforms that cannot watch their heap check the value and then ignore it.
+   *
+   * @param percent The threshold, from {@code 1} to {@code 100}.
+   * @throws IllegalArgumentException If {@code percent} is below {@code 1} or above {@code 100}.
+   */
+  default void setHeapWarningThreshold(int percent) {
+    if (percent < 1 || percent > 100) {
+      throw new IllegalArgumentException("The heap warning threshold must be from 1 to 100, but was " + percent + ".");
+    }
+  }
+
+  /**
    * Returns how far the local time zone is from UTC at the given moment, in milliseconds.
    *
    * <p>Log timestamps, and anything else that shows a clock time to a person, need to know the
@@ -138,23 +273,112 @@ public interface FlixelRuntimeDevice {
   }
 
   /**
-   * Returns {@code true} when the game is running from a packaged distribution JAR. Defaults to
-   * {@code false}.
+   * Classifies how the game's code is being loaded on this platform.
+   *
+   * <p>Compare against the {@link FlixelRuntimeEnvironment} constants with {@code ==}, for example
+   * {@code Flixel.runtime.getEnvironment() == FlixelRuntimeEnvironment.BUNDLED}. The answer does not
+   * change while the game runs. Defaults to {@link FlixelRuntimeEnvironment#UNKNOWN} until a backend is
+   * installed, and on platforms that cannot classify their layout.
+   *
+   * @return The detected environment; never {@code null}.
+   */
+  @NotNull
+  default FlixelRuntimeEnvironment getEnvironment() {
+    return FlixelRuntimeEnvironment.UNKNOWN;
+  }
+
+  /**
+   * Returns {@code true} when the game is running from a packaged distribution JAR, with or without a
+   * bundled Java runtime.
+   *
+   * <p>This is {@code true} when {@link #getEnvironment()} is {@link FlixelRuntimeEnvironment#JAR} or
+   * {@link FlixelRuntimeEnvironment#BUNDLED}.
    *
    * @return {@code true} if the game is running from a packaged JAR, {@code false} otherwise.
    */
   default boolean isRunningFromJar() {
-    return false;
+    FlixelRuntimeEnvironment env = getEnvironment();
+    return env == FlixelRuntimeEnvironment.JAR || env == FlixelRuntimeEnvironment.BUNDLED;
   }
 
   /**
    * Returns {@code true} when the game is running inside an IDE (IntelliJ, Eclipse, and similar).
-   * Defaults to {@code false}.
+   *
+   * <p>This is {@code true} when {@link #getEnvironment()} is {@link FlixelRuntimeEnvironment#IDE}.
    *
    * @return {@code true} if the game is running inside an IDE, {@code false} otherwise.
    */
   default boolean isRunningInIDE() {
-    return false;
+    return getEnvironment() == FlixelRuntimeEnvironment.IDE;
+  }
+
+  /**
+   * Returns the options the game was launched with: command-line arguments on desktop, intent extras on Android,
+   * and the URL query string on the web.
+   *
+   * <p>See {@link FlixelLaunchArgs} for how each platform's options are read and how to use them. The answer does
+   * not change while the game runs.
+   *
+   * @return The launch arguments; never {@code null}. Defaults to {@link FlixelLaunchArgs#EMPTY}.
+   */
+  @NotNull
+  default FlixelLaunchArgs getLaunchArgs() {
+    return FlixelLaunchArgs.EMPTY;
+  }
+
+  /**
+   * Makes sure only one copy of the game runs at a time.
+   *
+   * <p>Call this early, before the game loads anything heavy. The first copy of the game that asks with a given
+   * {@code id} gets {@code true} and keeps running. When the player starts the game again while it is still open,
+   * that second copy gets {@code false}: its launch arguments have already been handed to the first copy (which
+   * hears about them on {@link #onSecondLaunch()}), and it should exit right away. Think of it like a shop with one
+   * counter: a second customer does not open a new counter, they pass their order to the clerk who is already
+   * there.
+   *
+   * <p>Use an {@code id} that belongs to your game, such as its package name, so two different games never block
+   * each other. Asking again with the same {@code id} returns the first answer.
+   *
+   * <p>Only the desktop enforces this. Android already keeps one copy of an app open (set
+   * {@code android:launchMode="singleTask"} on the game's activity), and a browser cannot see other tabs, so both
+   * always return {@code true}.
+   *
+   * <p>Example:
+   *
+   * <pre>{@code
+   * if (!Flixel.runtime.requestSingleInstance("com.example.mygame")) {
+   *   Flixel.quit();
+   *   return;
+   * }
+   * Flixel.runtime.onSecondLaunch().add(args -> openSaveFile(args.getPositional(0)));
+   * }</pre>
+   *
+   * @param id A name that identifies the game; must not be {@code null} or blank.
+   * @return {@code true} if this is the only running copy, {@code false} if another copy was already running.
+   * @throws IllegalArgumentException If {@code id} is blank.
+   * @throws NullPointerException If {@code id} is {@code null}.
+   */
+  default boolean requestSingleInstance(@NotNull String id) {
+    FlixelSingleInstance.checkId(id);
+    return true;
+  }
+
+  /**
+   * Signal dispatched in the running copy of the game when the player starts it again.
+   *
+   * <p>The signal carries the second launch's arguments, such as a file the player double-clicked to open with the
+   * game. It always fires on the game's main thread. On desktop it fires after
+   * {@link #requestSingleInstance(String)} returned {@code true} and another copy started. On Android it fires when
+   * the game's activity receives a new intent (see {@code FlixelAndroidLauncher.handleNewIntent(...)}). It never
+   * fires on the web.
+   *
+   * <p>The default returns the signal of {@link FlixelNoopRuntimeDevice}, which never fires.
+   *
+   * @return The signal; never {@code null}.
+   */
+  @NotNull
+  default FlixelSignal<FlixelLaunchArgs> onSecondLaunch() {
+    return FlixelNoopRuntimeDevice.INSTANCE.onSecondLaunch();
   }
 
   /**

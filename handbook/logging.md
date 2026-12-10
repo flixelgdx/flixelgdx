@@ -86,6 +86,18 @@ public class Pathfinder {
 A slash in a tag has no special meaning, but it groups related messages so they are easy to filter. On Android, the tag
 also becomes the logcat tag.
 
+To nest a tag under a logger's current tag without typing the parent again, use `child()`. It adds a slash and the new
+name to the end of the tag:
+
+```java
+Flixel.log.setTag("Game");
+
+FlixelLogger LOG = Flixel.log.child("Init");  // Tag is Game/Init.
+```
+
+A logger with no tag gives just the new name, and a `null` or empty name keeps the current tag. The tag is read when
+`child()` is called, so changing the parent's tag later does not change the child.
+
 ## Choosing how much to log
 
 The logger throws away messages below its minimum level before doing any work for them. The default is `DEBUG`
