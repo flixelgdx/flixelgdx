@@ -155,8 +155,8 @@ sparks.start(true, 0f, 20); // Burst 20 sparks at once.
 
 ### Debugging Suite
 
-The framework provides a large, abundant, and simple debugging toolset, including a UI toolkit for panels, utilities
-for any situation like manipulating objects with custom properties, reading rolling graphs, trackers, and so, so much more:
+The framework provides a large, abundant debugging toolset, including a UI toolkit for panels, utilities for any
+situation like manipulating objects with custom properties, reading rolling graphs, trackers, and so, so much more:
 
 ```java
 // Manipulate the framework's or your game's tools through any panel on the remote debugger app via their feeds.
