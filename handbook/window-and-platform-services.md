@@ -256,7 +256,7 @@ Java code can be run in very different ways, and `getKind()` says which one is r
 FlixelRuntimeKind kind = Flixel.runtime.getKind();   // JVM, ART, TEAVM_JS, TEAVM_WASM, NATIVE_IMAGE, or UNKNOWN.
 String javaVersion = Flixel.runtime.getJavaVersion(); // "25.0.1" on desktop, null elsewhere.
 String javaVendor = Flixel.runtime.getJavaVendor();   // Null on the web.
-boolean checked = Flixel.runtime.areAssertionsEnabled();
+boolean checked = Flixel.runtime.isAssertionsEnabled();
 ```
 
 This is different from the environment below: a packaged JAR and an IDE launch are different environments, but both run

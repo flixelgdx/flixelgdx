@@ -126,7 +126,8 @@ public interface FlixelRuntimeDevice {
    *
    * @return {@code true} if assertions are enabled, {@code false} otherwise.
    */
-  default boolean areAssertionsEnabled() {
+  @SuppressWarnings("AssertionSideEffect")
+  default boolean isAssertionsEnabled() {
     boolean enabled = false;
     // The assignment only runs when assertions are on, which is how Java code finds out.
     assert enabled = true;

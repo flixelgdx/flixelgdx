@@ -83,6 +83,6 @@ class FlixelRuntimeKindTest {
   void assertionStatusMatchesTheRunningJvm() {
     boolean enabled = false;
     assert enabled = true;
-    assertEquals(enabled, FlixelNoopRuntimeDevice.INSTANCE.areAssertionsEnabled());
+    assertEquals(enabled, FlixelNoopRuntimeDevice.INSTANCE.isAssertionsEnabled());
   }
 }
