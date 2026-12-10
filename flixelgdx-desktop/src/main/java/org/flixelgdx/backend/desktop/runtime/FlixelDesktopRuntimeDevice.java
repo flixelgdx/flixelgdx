@@ -23,19 +23,29 @@
  */
 package org.flixelgdx.backend.desktop.runtime;
 
+import org.flixelgdx.FlixelGame;
 import org.flixelgdx.backend.FlixelCrashHandler;
+import org.flixelgdx.backend.FlixelGcTracker;
+import org.flixelgdx.backend.FlixelHeapWatcher;
+import org.flixelgdx.backend.FlixelLaunchArgs;
 import org.flixelgdx.backend.FlixelMainThreadQueue;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
+import org.flixelgdx.backend.FlixelRuntimeEnvironment;
 import org.flixelgdx.backend.FlixelRuntimeKind;
 import org.flixelgdx.backend.FlixelRuntimeMode;
+import org.flixelgdx.backend.desktop.FlixelDesktopLauncher;
 import org.flixelgdx.collections.FlixelArray;
+import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.lang.management.BufferPoolMXBean;
+import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
+import java.lang.management.RuntimeMXBean;
 import java.net.URI;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Objects;
@@ -49,11 +59,90 @@ import java.util.jar.JarFile;
 public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
 
   private final FlixelMainThreadQueue mainThreadQueue = new FlixelMainThreadQueue();
+  private final FlixelGcTracker gcTracker = new FlixelGcTracker();
+  private final FlixelHeapWatcher heapWatcher = new FlixelHeapWatcher();
+  private final FlixelDesktopSingleInstance singleInstance = new FlixelDesktopSingleInstance();
 
   private FlixelRuntimeMode mode = FlixelRuntimeMode.RELEASE;
   private BufferPoolMXBean[] bufferPools;
+  private FlixelLaunchArgs launchArgs = FlixelLaunchArgs.EMPTY;
+  private GarbageCollectorMXBean[] collectors;
+  private FlixelRuntimeEnvironment environment;
+  private RuntimeMXBean runtimeBean;
 
   private boolean runtimeModeSet = false;
+  private boolean runtimeBeanChecked;
+
+  @Override
+  public long getMaxJavaHeap() {
+    long max = Runtime.getRuntime().maxMemory();
+    return max == Long.MAX_VALUE ? 0L : max;
+  }
+
+  @Override
+  public long getCommittedJavaHeap() {
+    return Runtime.getRuntime().totalMemory();
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this locks a file in the system's temporary folder and listens on a local socket beside it.
+   * See {@link FlixelDesktopSingleInstance} for the details.
+   */
+  @Override
+  public boolean requestSingleInstance(@NotNull String id) {
+    return singleInstance.request(id, launchArgs);
+  }
+
+  @NotNull
+  @Override
+  public FlixelSignal<FlixelLaunchArgs> onSecondLaunch() {
+    return singleInstance.getSignal();
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this adds up every garbage collector the Java runtime reports (most runtimes run one for
+   * young objects and one for old objects). The collectors are looked up once, so later calls do not allocate.
+   */
+  @Override
+  public long getGcCount() {
+    GarbageCollectorMXBean[] beans = loadCollectors();
+    if (beans.length == 0) {
+      return -1L;
+    }
+    long total = 0L;
+    for (GarbageCollectorMXBean bean : beans) {
+      long count = bean.getCollectionCount();
+      if (count > 0L) {
+        total += count;
+      }
+    }
+    return total;
+  }
+
+  @Override
+  public long getGcTimeMillis() {
+    GarbageCollectorMXBean[] beans = loadCollectors();
+    if (beans.length == 0) {
+      return -1L;
+    }
+    long total = 0L;
+    for (GarbageCollectorMXBean bean : beans) {
+      long time = bean.getCollectionTime();
+      if (time > 0L) {
+        total += time;
+      }
+    }
+    return total;
+  }
+
+  @Override
+  public long getLastGcTimeMillis() {
+    return gcTracker.getLastMillis();
+  }
 
   @Override
   public long getJavaHeap() {
@@ -115,56 +204,95 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
     return System.getProperty("java.vendor");
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this is when the Java runtime started, from its runtime bean. A runtime without
+   * management support falls back to when the framework loaded.
+   */
   @Override
-  public boolean isRunningFromJar() {
-    try {
-      String path = getWorkingDirectory();
-      if (path == null) {
-        return false;
-      }
-      if (!path.endsWith(".jar")) {
-        return false;
-      }
-      try (JarFile jar = new JarFile(path)) {
-        var manifest = jar.getManifest();
-        return manifest != null && manifest.getMainAttributes().getValue("Main-Class") != null;
-      }
-    } catch (Exception e) {
-      return false;
-    }
+  public long getStartTimeMillis() {
+    RuntimeMXBean bean = loadRuntimeBean();
+    return bean != null ? bean.getStartTime() : FlixelRuntimeDevice.super.getStartTimeMillis();
   }
 
   @Override
-  public boolean isRunningInIDE() {
-    if (System.getProperty("idea.launcher.port") != null) {
-      return true;
+  public long getUptimeMillis() {
+    RuntimeMXBean bean = loadRuntimeBean();
+    return bean != null ? Math.max(0L, bean.getUptime()) : FlixelRuntimeDevice.super.getUptimeMillis();
+  }
+
+  /**
+   * Describes how the game's code is being loaded on the desktop.
+   *
+   * <p>The checks run in this order, and the first match wins:
+   *
+   * <ol>
+   *   <li>{@link FlixelRuntimeEnvironment#NATIVE_IMAGE} when the game is a GraalVM native executable.</li>
+   *   <li>{@link FlixelRuntimeEnvironment#IDE} when the game was started from an IDE or from its class
+   *       output folders.</li>
+   *   <li>{@link FlixelRuntimeEnvironment#BUNDLED} when the game runs from a JAR on a Java runtime shipped
+   *       with it: a {@code jre} folder next to the JAR (the {@code packagr} plugin's layout) or a {@code runtime}
+   *       folder next to the JAR's folder (the {@code jpackage} layout).</li>
+   *   <li>{@link FlixelRuntimeEnvironment#JAR} for any other runnable JAR.</li>
+   *   <li>{@link FlixelRuntimeEnvironment#CLASSPATH} otherwise.</li>
+   * </ol>
+   *
+   * <p>The result is worked out on the first call and remembered, so later calls are free.
+   *
+   * @return The current environment; never {@code null}.
+   */
+  @Override
+  @NotNull
+  public FlixelRuntimeEnvironment getEnvironment() {
+    FlixelRuntimeEnvironment env = environment;
+    if (env == null) {
+      env = detectEnvironment();
+      environment = env;
     }
-    if (System.getProperty("idea.paths.selector") != null) {
-      return true;
+    return env;
+  }
+
+  private FlixelRuntimeEnvironment detectEnvironment() {
+    // GraalVM sets this property to "runtime" inside a native executable.
+    if ("runtime".equals(System.getProperty("org.graalvm.nativeimage.imagecode"))) {
+      return FlixelRuntimeEnvironment.NATIVE_IMAGE;
     }
-    if (System.getProperty("java.class.path", "").contains("idea_rt.jar")) {
-      return true;
+    if (looksLikeIde()) {
+      return FlixelRuntimeEnvironment.IDE;
     }
-    if (System.getProperty("eclipse.application") != null) {
-      return true;
+    if (!hasJarWithMainClass()) {
+      return FlixelRuntimeEnvironment.CLASSPATH;
     }
-    if (classpathContainsIdeStyleOutput()) {
-      return true;
+    if (usesBundledRuntime(getWorkingDirectory(), System.getProperty("java.home"))) {
+      return FlixelRuntimeEnvironment.BUNDLED;
     }
-    String path = getWorkingDirectory();
-    if (path == null) {
+    return FlixelRuntimeEnvironment.JAR;
+  }
+
+  private static boolean usesBundledRuntime(@Nullable String jarPath, @Nullable String javaHome) {
+    if (jarPath == null || javaHome == null) {
       return false;
     }
-    if (path.contains("out/production")) {
-      return true;
+    try {
+      Path jarDir = Path.of(jarPath).toAbsolutePath().normalize().getParent();
+      if (jarDir == null) {
+        return false;
+      }
+      Path home = Path.of(javaHome).toAbsolutePath().normalize();
+      if (home.equals(jarDir.resolve("jre"))) {
+        return true;
+      }
+      Path parent = jarDir.getParent();
+      if (parent == null) {
+        return false;
+      }
+      // On macOS, the Java packaging tool nests the runtime's home inside a bundle at runtime/Contents/Home.
+      Path runtime = parent.resolve("runtime");
+      return home.equals(runtime) || home.equals(runtime.resolve("Contents").resolve("Home"));
+    } catch (InvalidPathException e) {
+      return false;
     }
-    if (path.contains("bin/")) {
-      return true;
-    }
-    if (path.contains("build/classes")) {
-      return true;
-    }
-    return path.contains("build/libs") && path.endsWith(".jar") && !isRunningFromJar();
   }
 
   @Override
@@ -255,13 +383,28 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
   @Override
   public void runMainThreadTasks() {
     mainThreadQueue.run();
+    gcTracker.update(getGcCount(), getGcTimeMillis());
+    // This runs once per frame on the main thread, so it is also where the heap watcher gets its numbers.
+    Runtime runtime = Runtime.getRuntime();
+    heapWatcher.update(System.nanoTime(), runtime.totalMemory() - runtime.freeMemory(), runtime.maxMemory());
   }
 
-  /**
-   * {@code true} when {@code candidate} is plausibly the IDE project directory for log files relative to
-   * {@code user.dir}. Rejects unrelated folders (for example a lone framework module on the classpath while the game
-   * runs from another directory).
-   */
+  @NotNull
+  @Override
+  public FlixelSignal<Void> onHeapNearlyFull() {
+    return heapWatcher.getSignal();
+  }
+
+  @Override
+  public int getHeapWarningThreshold() {
+    return heapWatcher.getThreshold();
+  }
+
+  @Override
+  public void setHeapWarningThreshold(int percent) {
+    heapWatcher.setThreshold(percent);
+  }
+
   private static BufferPoolMXBean[] loadBufferPools() {
     try {
       return ManagementFactory.getPlatformMXBeans(BufferPoolMXBean.class).toArray(new BufferPoolMXBean[0]);
@@ -271,6 +414,39 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
     }
   }
 
+  private GarbageCollectorMXBean[] loadCollectors() {
+    GarbageCollectorMXBean[] beans = collectors;
+    if (beans == null) {
+      try {
+        beans = ManagementFactory.getGarbageCollectorMXBeans().toArray(new GarbageCollectorMXBean[0]);
+      } catch (RuntimeException | LinkageError e) {
+        // Some runtimes (such as a native image without management support) do not expose the collectors.
+        beans = new GarbageCollectorMXBean[0];
+      }
+      collectors = beans;
+    }
+    return beans;
+  }
+
+  @Nullable
+  private RuntimeMXBean loadRuntimeBean() {
+    if (!runtimeBeanChecked) {
+      runtimeBeanChecked = true;
+      try {
+        runtimeBean = ManagementFactory.getRuntimeMXBean();
+      } catch (RuntimeException | LinkageError e) {
+        // Some runtimes (such as a native image without management support) do not expose the runtime bean.
+        runtimeBean = null;
+      }
+    }
+    return runtimeBean;
+  }
+
+  /**
+   * {@code true} when {@code candidate} is plausibly the IDE project directory for log files relative to
+   * {@code user.dir}. Rejects unrelated folders (for example a lone framework module on the classpath while the game
+   * runs from another directory).
+   */
   private static boolean ideLogsRootCompatibleWithUserDir(@Nullable String candidate, String userDir) {
     if (candidate == null || candidate.isEmpty()) {
       return false;
@@ -284,6 +460,56 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
       return false;
     }
     return pathAncestorMatches(c, u) || pathAncestorMatches(u, c);
+  }
+
+  private boolean hasJarWithMainClass() {
+    try {
+      String path = getWorkingDirectory();
+      if (path == null) {
+        return false;
+      }
+      if (!path.endsWith(".jar")) {
+        return false;
+      }
+      try (JarFile jar = new JarFile(path)) {
+        var manifest = jar.getManifest();
+        return manifest != null && manifest.getMainAttributes().getValue("Main-Class") != null;
+      }
+    } catch (Exception e) {
+      return false;
+    }
+  }
+
+  private boolean looksLikeIde() {
+    if (System.getProperty("idea.launcher.port") != null) {
+      return true;
+    }
+    if (System.getProperty("idea.paths.selector") != null) {
+      return true;
+    }
+    if (System.getProperty("java.class.path", "").contains("idea_rt.jar")) {
+      return true;
+    }
+    if (System.getProperty("eclipse.application") != null) {
+      return true;
+    }
+    if (classpathContainsIdeStyleOutput()) {
+      return true;
+    }
+    String path = getWorkingDirectory();
+    if (path == null) {
+      return false;
+    }
+    if (path.contains("out/production")) {
+      return true;
+    }
+    if (path.contains("bin/")) {
+      return true;
+    }
+    if (path.contains("build/classes")) {
+      return true;
+    }
+    return path.contains("build/libs") && path.endsWith(".jar") && !hasJarWithMainClass();
   }
 
   private static boolean classpathContainsIdeStyleOutput() {
@@ -576,5 +802,23 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
       return trimTrailingPathSeparators(path.substring(0, idx));
     }
     return "";
+  }
+
+  @NotNull
+  @Override
+  public FlixelLaunchArgs getLaunchArgs() {
+    return launchArgs;
+  }
+
+  /**
+   * Sets the launch arguments this device reports. {@link FlixelDesktopLauncher} calls this with the arguments
+   * given to {@link FlixelDesktopLauncher#launch(String[], FlixelGame)} or one of its other {@code launch(...)}
+   * methods that take them.
+   *
+   * @param launchArgs The launch arguments.
+   * @throws NullPointerException If {@code launchArgs} is {@code null}.
+   */
+  public void setLaunchArgs(@NotNull FlixelLaunchArgs launchArgs) {
+    this.launchArgs = Objects.requireNonNull(launchArgs, "The launch arguments cannot be null.");
   }
 }

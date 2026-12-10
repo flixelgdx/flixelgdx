@@ -24,8 +24,10 @@
 package org.flixelgdx.backend.html5;
 
 import org.flixelgdx.backend.FlixelCrashHandler;
+import org.flixelgdx.backend.FlixelLaunchArgs;
 import org.flixelgdx.backend.FlixelMainThreadQueue;
 import org.flixelgdx.backend.FlixelRuntimeDevice;
+import org.flixelgdx.backend.FlixelRuntimeEnvironment;
 import org.flixelgdx.backend.FlixelRuntimeKind;
 import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.flixelgdx.util.FlixelExceptionUtil;
@@ -59,6 +61,7 @@ public class FlixelHtml5RuntimeDevice implements FlixelRuntimeDevice {
   private final FlixelMainThreadQueue mainThreadQueue = new FlixelMainThreadQueue();
 
   private FlixelRuntimeMode mode = FlixelRuntimeMode.RELEASE;
+  private FlixelLaunchArgs launchArgs = FlixelLaunchArgs.EMPTY;
   private FlixelCrashHandler crashHandler;
 
   private boolean runtimeModeSet = false;
@@ -79,6 +82,27 @@ public class FlixelHtml5RuntimeDevice implements FlixelRuntimeDevice {
   @Override
   public FlixelRuntimeKind getKind() {
     return PlatformDetector.isWebAssemblyGC() ? FlixelRuntimeKind.TEAVM_WASM : FlixelRuntimeKind.TEAVM_JS;
+  }
+
+  @Override
+  @NotNull
+  public FlixelRuntimeEnvironment getEnvironment() {
+    return FlixelRuntimeEnvironment.BROWSER;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the web this is when the page started loading, from {@code performance.timeOrigin}.
+   */
+  @Override
+  public long getStartTimeMillis() {
+    return (long) timeOrigin();
+  }
+
+  @Override
+  public long getUptimeMillis() {
+    return Math.max(0L, (long) performanceNow());
   }
 
   @Override
@@ -154,6 +178,29 @@ public class FlixelHtml5RuntimeDevice implements FlixelRuntimeDevice {
   @Override
   public void runMainThreadTasks() {
     mainThreadQueue.run();
+  }
+
+  @JSBody(script = "return performance.timeOrigin || (Date.now() - performance.now());")
+  private static native double timeOrigin();
+
+  @JSBody(script = "return performance.now();")
+  private static native double performanceNow();
+
+  @NotNull
+  @Override
+  public FlixelLaunchArgs getLaunchArgs() {
+    return launchArgs;
+  }
+
+  /**
+   * Sets the launch arguments this device reports. {@link FlixelHtml5Launcher} calls this with the page's URL
+   * query parameters.
+   *
+   * @param launchArgs The launch arguments.
+   * @throws NullPointerException If {@code launchArgs} is {@code null}.
+   */
+  public void setLaunchArgs(@NotNull FlixelLaunchArgs launchArgs) {
+    this.launchArgs = Objects.requireNonNull(launchArgs, "The launch arguments cannot be null.");
   }
 
   /**

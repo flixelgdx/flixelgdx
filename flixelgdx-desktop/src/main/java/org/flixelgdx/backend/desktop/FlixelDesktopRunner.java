@@ -163,6 +163,12 @@ public class FlixelDesktopRunner implements FlixelGameRunner {
     vsync = config.isVsync();
     graphics.setTargetFps(config.getFramerate());
 
+    // Respect if the developer already wanted to close the game before the window shows up,
+    // usually for detecting a second session open.
+    if (window.isCloseRequested()) {
+      return;
+    }
+
     if (!SDLInit.SDL_Init(SDLInit.SDL_INIT_VIDEO | SDLInit.SDL_INIT_EVENTS | SDLInit.SDL_INIT_GAMEPAD)) {
       LOG.error("SDL_Init failed; cannot open a window.");
       return;
@@ -497,6 +503,8 @@ public class FlixelDesktopRunner implements FlixelGameRunner {
           SDLEvents.SDL_EVENT_WINDOW_RESIZED ->
         handleResize(game);
       case SDLEvents.SDL_EVENT_WINDOW_FOCUS_LOST -> game.onFocusLost();
+      case SDLEvents.SDL_EVENT_LOW_MEMORY -> host.onLowMemory().dispatch();
+      case SDLEvents.SDL_EVENT_LOCALE_CHANGED -> host.handleLocaleChanged();
       case SDLEvents.SDL_EVENT_WINDOW_FOCUS_GAINED -> game.onFocusGained();
       case SDLEvents.SDL_EVENT_WINDOW_MINIMIZED -> game.onMinimized();
       case SDLEvents.SDL_EVENT_KEY_DOWN -> {

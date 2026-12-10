@@ -28,6 +28,7 @@ import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.FlixelConfig;
 import org.flixelgdx.FlixelGame;
 import org.flixelgdx.audio.FlixelDefaultSoundManager;
+import org.flixelgdx.backend.FlixelLaunchArgs;
 import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.flixelgdx.backend.android.asset.FlixelAndroidAssetManager;
 import org.flixelgdx.backend.android.file.FlixelAndroidFiles;
@@ -48,6 +49,7 @@ import org.flixelgdx.graphics.FlixelViewport;
 import org.flixelgdx.save.FlixelSave;
 import org.flixelgdx.text.FlixelFontRegistry;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import io.github.stringdotjar.jwebgpu.jni.JWebGpuJni;
 
@@ -131,6 +133,7 @@ public final class FlixelAndroidLauncher {
     JWebGpuJni.install();
 
     FlixelAndroidRuntimeDevice runtime = new FlixelAndroidRuntimeDevice(activity);
+    runtime.setLaunchArgs(readLaunchArgs(activity.getIntent()));
     Flixel.runtime = runtime;
     Flixel.alert = new FlixelAndroidAlerter(activity);
     Flixel.files = new FlixelAndroidFiles(activity);
@@ -223,6 +226,64 @@ public final class FlixelAndroidLauncher {
     Flixel.start(game, runner);
 
     runner.setCrashHandler(runtime.getCrashHandler());
+  }
+
+  /**
+   * Hands a new launch of the game to the running copy, so {@code Flixel.runtime.onSecondLaunch()} fires.
+   *
+   * <p>With {@code android:launchMode="singleTask"} on the game's activity, Android keeps one copy of the game open
+   * and delivers each later launch (for example the player opening a file with the game) to the activity's
+   * {@code onNewIntent(...)} instead of starting a new copy. Android gives the framework no way to hear that call on
+   * its own, so forward it from your activity:
+   *
+   * <pre>{@code
+   * @Override
+   * protected void onNewIntent(Intent intent) {
+   *   super.onNewIntent(intent);
+   *   setIntent(intent);
+   *   FlixelAndroidLauncher.handleNewIntent(intent);
+   * }
+   * }</pre>
+   *
+   * <p>The options are read the same way as at launch (see {@code Flixel.runtime.getLaunchArgs()}), and the
+   * signal fires on the game's main thread.
+   *
+   * @param intent The new intent; ignored when {@code null}.
+   */
+  public static void handleNewIntent(@Nullable Intent intent) {
+    if (intent == null) {
+      return;
+    }
+    FlixelLaunchArgs args = readLaunchArgs(intent);
+    Flixel.runtime.queueMainThread(() -> Flixel.runtime.onSecondLaunch().dispatch(args));
+  }
+
+  /**
+   * Reads the launch options from the intent that opened the game.
+   *
+   * <p>Every string extra becomes an option, and the intent's data URI (when it has one, such as a file the game
+   * was asked to open) becomes the first positional argument. Extras of other types are skipped, because Android
+   * no longer offers a way to read an extra without knowing its type.
+   */
+  private static FlixelLaunchArgs readLaunchArgs(@Nullable Intent intent) {
+    if (intent == null) {
+      return FlixelLaunchArgs.EMPTY;
+    }
+    FlixelLaunchArgs.Builder builder = new FlixelLaunchArgs.Builder();
+    Bundle extras = intent.getExtras();
+    if (extras != null) {
+      for (String key : extras.keySet()) {
+        String value = extras.getString(key);
+        if (key != null && value != null) {
+          builder.put(key, value);
+        }
+      }
+    }
+    String data = intent.getDataString();
+    if (data != null) {
+      builder.addPositional(data);
+    }
+    return builder.build();
   }
 
   /**
