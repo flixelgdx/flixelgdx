@@ -229,6 +229,36 @@ public final class FlixelAndroidLauncher {
   }
 
   /**
+   * Hands a new launch of the game to the running copy, so {@code Flixel.runtime.onSecondLaunch()} fires.
+   *
+   * <p>With {@code android:launchMode="singleTask"} on the game's activity, Android keeps one copy of the game open
+   * and delivers each later launch (for example the player opening a file with the game) to the activity's
+   * {@code onNewIntent(...)} instead of starting a new copy. Android gives the framework no way to hear that call on
+   * its own, so forward it from your activity:
+   *
+   * <pre>{@code
+   * @Override
+   * protected void onNewIntent(Intent intent) {
+   *   super.onNewIntent(intent);
+   *   setIntent(intent);
+   *   FlixelAndroidLauncher.handleNewIntent(intent);
+   * }
+   * }</pre>
+   *
+   * <p>The options are read the same way as at launch (see {@code Flixel.runtime.getLaunchArgs()}), and the
+   * signal fires on the game's main thread.
+   *
+   * @param intent The new intent; ignored when {@code null}.
+   */
+  public static void handleNewIntent(@Nullable Intent intent) {
+    if (intent == null) {
+      return;
+    }
+    FlixelLaunchArgs args = readLaunchArgs(intent);
+    Flixel.runtime.queueMainThread(() -> Flixel.runtime.onSecondLaunch().dispatch(args));
+  }
+
+  /**
    * Reads the launch options from the intent that opened the game.
    *
    * <p>Every string extra becomes an option, and the intent's data URI (when it has one, such as a file the game

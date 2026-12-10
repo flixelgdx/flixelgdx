@@ -44,9 +44,16 @@ public enum FlixelNoopRuntimeDevice implements FlixelRuntimeDevice {
   INSTANCE;
 
   private final FlixelHeapWatcher heapWatcher = new FlixelHeapWatcher();
+  private final FlixelSignal<FlixelLaunchArgs> onSecondLaunch = new FlixelSignal<>();
   private FlixelRuntimeMode runtimeMode = FlixelRuntimeMode.RELEASE;
 
   private boolean runtimeModeSet = false;
+
+  @Override
+  @NotNull
+  public FlixelSignal<FlixelLaunchArgs> onSecondLaunch() {
+    return onSecondLaunch;
+  }
 
   @Override
   @NotNull

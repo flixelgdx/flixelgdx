@@ -60,7 +60,7 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
   private final FlixelMainThreadQueue mainThreadQueue = new FlixelMainThreadQueue();
   private final FlixelGcTracker gcTracker = new FlixelGcTracker();
   private final FlixelHeapWatcher heapWatcher = new FlixelHeapWatcher();
-
+  private final FlixelSignal<FlixelLaunchArgs> onSecondLaunch = new FlixelSignal<>();
   @NotNull
   private FlixelLaunchArgs launchArgs = FlixelLaunchArgs.EMPTY;
 
@@ -218,6 +218,18 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
   @Override
   public void setHeapWarningThreshold(int percent) {
     heapWatcher.setThreshold(percent);
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On Android this fires when {@code FlixelAndroidLauncher.handleNewIntent(...)} is called from the game
+   * activity's {@code onNewIntent(...)}.
+   */
+  @NotNull
+  @Override
+  public FlixelSignal<FlixelLaunchArgs> onSecondLaunch() {
+    return onSecondLaunch;
   }
 
   @NotNull

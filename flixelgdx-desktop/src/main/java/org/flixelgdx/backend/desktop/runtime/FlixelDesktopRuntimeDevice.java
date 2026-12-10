@@ -59,6 +59,7 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
   private final FlixelMainThreadQueue mainThreadQueue = new FlixelMainThreadQueue();
   private final FlixelGcTracker gcTracker = new FlixelGcTracker();
   private final FlixelHeapWatcher heapWatcher = new FlixelHeapWatcher();
+  private final FlixelDesktopSingleInstance singleInstance = new FlixelDesktopSingleInstance();
 
   private FlixelRuntimeMode mode = FlixelRuntimeMode.RELEASE;
   private BufferPoolMXBean[] bufferPools;
@@ -77,6 +78,23 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
   @Override
   public long getCommittedJavaHeap() {
     return Runtime.getRuntime().totalMemory();
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this locks a file in the system's temporary folder and listens on a local socket beside it.
+   * See {@link FlixelDesktopSingleInstance} for the details.
+   */
+  @Override
+  public boolean requestSingleInstance(@NotNull String id) {
+    return singleInstance.request(id, launchArgs);
+  }
+
+  @NotNull
+  @Override
+  public FlixelSignal<FlixelLaunchArgs> onSecondLaunch() {
+    return singleInstance.getSignal();
   }
 
   /**
@@ -184,6 +202,16 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
       environment = env;
     }
     return env;
+  }
+
+  @Override
+  public boolean isRunningFromJar() {
+    return detectEnvironment() == FlixelRuntimeEnvironment.JAR;
+  }
+
+  @Override
+  public boolean isRunningInIDE() {
+    return detectEnvironment() == FlixelRuntimeEnvironment.IDE;
   }
 
   private FlixelRuntimeEnvironment detectEnvironment() {
