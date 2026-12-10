@@ -248,6 +248,17 @@ new Thread(() -> {
 Screen density is on the host: `Flixel.host.getDensity()` and `Flixel.host.getPpi()`, useful for sizing touch controls
 on phones.
 
+### How long the game has been running
+
+```java
+long startedAt = Flixel.runtime.getStartTimeMillis(); // Epoch milliseconds when the program started.
+long uptime = Flixel.runtime.getUptimeMillis();       // Milliseconds since then.
+```
+
+The uptime uses a steady clock, so it stays correct even if the player changes the system time. On desktop it counts
+from when the Java runtime started, on Android from when the app's process started, and on the web from when the page
+started loading.
+
 ### Java heap and garbage collection
 
 Every object the game creates lives on the Java heap. The runtime reports how full it is and how hard the garbage

@@ -80,6 +80,32 @@ public interface FlixelRuntimeDevice {
   }
 
   /**
+   * Returns when the game's program started, in milliseconds since the Unix epoch.
+   *
+   * <p>Desktop, Android, and the web report when the operating system or browser started the program (or opened
+   * the page). The default, used before a backend is installed, is the moment the framework loaded, from
+   * {@link FlixelBootManager#getCreatedMillis()}. The value does not change while the game runs.
+   *
+   * @return The start time in epoch milliseconds.
+   */
+  default long getStartTimeMillis() {
+    return Flixel.boot.getCreatedMillis();
+  }
+
+  /**
+   * Returns how long the game's program has been running, in milliseconds.
+   *
+   * <p>This is measured with a steady clock, so it keeps counting correctly even if the player changes the system
+   * time. It counts from the same moment as {@link #getStartTimeMillis()}. Use it in bug reports, or to tell how
+   * long a play session has lasted.
+   *
+   * @return The time since the program started, in milliseconds; never negative.
+   */
+  default long getUptimeMillis() {
+    return Math.max(0L, (System.nanoTime() - Flixel.boot.getCreatedNanos()) / 1_000_000L);
+  }
+
+  /**
    * Returns the largest size the managed (Java) heap is allowed to grow to, in bytes.
    *
    * <p>The Java heap is where every object your game creates lives. It starts small and grows as needed, up to

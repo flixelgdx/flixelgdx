@@ -40,6 +40,8 @@ import java.util.Objects;
 
 import android.content.Context;
 import android.os.Debug;
+import android.os.Process;
+import android.os.SystemClock;
 
 /**
  * Android implementation of {@link FlixelRuntimeDevice}: native heap via {@link Debug}, JVM heap
@@ -49,6 +51,9 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
 
   /** How long garbage collector readings stay fresh, because reading them builds new strings. */
   private static final long GC_REFRESH_NANOS = 1_000_000_000L;
+
+  private final long startTimeMillis =
+      System.currentTimeMillis() - (SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime());
 
   private long gcCheckedAt;
   private long gcCount = -1L;
@@ -92,6 +97,22 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
   @Override
   public long getNativeHeap() {
     return Debug.getNativeHeapAllocatedSize();
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On Android this is when the system started the app's process, which can be earlier than when the game's
+   * activity opened.
+   */
+  @Override
+  public long getStartTimeMillis() {
+    return startTimeMillis;
+  }
+
+  @Override
+  public long getUptimeMillis() {
+    return Math.max(0L, SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime());
   }
 
   @Override

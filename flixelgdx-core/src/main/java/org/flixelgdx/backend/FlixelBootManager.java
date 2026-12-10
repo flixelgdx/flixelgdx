@@ -52,6 +52,9 @@ import org.jetbrains.annotations.NotNull;
  */
 public class FlixelBootManager {
 
+  private final long createdMillis = System.currentTimeMillis();
+  private final long createdNanos = System.nanoTime();
+
   private final FlixelArray<Runnable> beforeStart = new FlixelArray<>();
   private final FlixelArray<Runnable> afterStart = new FlixelArray<>();
   private boolean initialized = false;
@@ -107,6 +110,31 @@ public class FlixelBootManager {
   /** Marks the boot sequence as complete. Called internally by {@link Flixel#start}. */
   public void markInitialized() {
     initialized = true;
+  }
+
+  /**
+   * Returns the moment this boot manager was created, in milliseconds since the Unix epoch.
+   *
+   * <p>The framework creates {@link Flixel#boot} as soon as the {@link Flixel} class loads, which is the first
+   * thing a launcher does, so this is when the framework started. {@link FlixelRuntimeDevice#getStartTimeMillis()}
+   * uses it on platforms that cannot report when the whole program started.
+   *
+   * @return The creation time in epoch milliseconds.
+   */
+  public long getCreatedMillis() {
+    return createdMillis;
+  }
+
+  /**
+   * Returns the value of {@link System#nanoTime()} when this boot manager was created.
+   *
+   * <p>Unlike a wall clock time, this never jumps when the system clock is changed, so the difference between it
+   * and a later {@link System#nanoTime()} is a reliable measure of how long the framework has been running.
+   *
+   * @return The creation time from {@link System#nanoTime()}.
+   */
+  public long getCreatedNanos() {
+    return createdNanos;
   }
 
   /**

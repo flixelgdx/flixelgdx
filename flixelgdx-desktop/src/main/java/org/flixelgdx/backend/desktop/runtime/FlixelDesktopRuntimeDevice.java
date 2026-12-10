@@ -42,6 +42,7 @@ import java.io.File;
 import java.lang.management.BufferPoolMXBean;
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
+import java.lang.management.RuntimeMXBean;
 import java.net.URI;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -66,8 +67,10 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
   private FlixelLaunchArgs launchArgs = FlixelLaunchArgs.EMPTY;
   private GarbageCollectorMXBean[] collectors;
   private FlixelRuntimeEnvironment environment;
+  private RuntimeMXBean runtimeBean;
 
   private boolean runtimeModeSet = false;
+  private boolean runtimeBeanChecked;
 
   @Override
   public long getMaxJavaHeap() {
@@ -174,6 +177,24 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
   }
 
   /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this is when the Java runtime started, from its runtime bean. A runtime without
+   * management support falls back to when the framework loaded.
+   */
+  @Override
+  public long getStartTimeMillis() {
+    RuntimeMXBean bean = loadRuntimeBean();
+    return bean != null ? bean.getStartTime() : FlixelRuntimeDevice.super.getStartTimeMillis();
+  }
+
+  @Override
+  public long getUptimeMillis() {
+    RuntimeMXBean bean = loadRuntimeBean();
+    return bean != null ? Math.max(0L, bean.getUptime()) : FlixelRuntimeDevice.super.getUptimeMillis();
+  }
+
+  /**
    * Describes how the game's code is being loaded on the desktop.
    *
    * <p>The checks run in this order, and the first match wins:
@@ -202,16 +223,6 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
       environment = env;
     }
     return env;
-  }
-
-  @Override
-  public boolean isRunningFromJar() {
-    return detectEnvironment() == FlixelRuntimeEnvironment.JAR;
-  }
-
-  @Override
-  public boolean isRunningInIDE() {
-    return detectEnvironment() == FlixelRuntimeEnvironment.IDE;
   }
 
   private FlixelRuntimeEnvironment detectEnvironment() {
@@ -366,11 +377,15 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
     heapWatcher.setThreshold(percent);
   }
 
-  /**
-   * {@code true} when {@code candidate} is plausibly the IDE project directory for log files relative to
-   * {@code user.dir}. Rejects unrelated folders (for example a lone framework module on the classpath while the game
-   * runs from another directory).
-   */
+  private static BufferPoolMXBean[] loadBufferPools() {
+    try {
+      return ManagementFactory.getPlatformMXBeans(BufferPoolMXBean.class).toArray(new BufferPoolMXBean[0]);
+    } catch (RuntimeException | LinkageError e) {
+      // Some runtimes (such as a native image without management support) do not expose the pools.
+      return new BufferPoolMXBean[0];
+    }
+  }
+
   private GarbageCollectorMXBean[] loadCollectors() {
     GarbageCollectorMXBean[] beans = collectors;
     if (beans == null) {
@@ -385,15 +400,25 @@ public class FlixelDesktopRuntimeDevice implements FlixelRuntimeDevice {
     return beans;
   }
 
-  private static BufferPoolMXBean[] loadBufferPools() {
-    try {
-      return ManagementFactory.getPlatformMXBeans(BufferPoolMXBean.class).toArray(new BufferPoolMXBean[0]);
-    } catch (RuntimeException | LinkageError e) {
-      // Some runtimes (such as a native image without management support) do not expose the pools.
-      return new BufferPoolMXBean[0];
+  @Nullable
+  private RuntimeMXBean loadRuntimeBean() {
+    if (!runtimeBeanChecked) {
+      runtimeBeanChecked = true;
+      try {
+        runtimeBean = ManagementFactory.getRuntimeMXBean();
+      } catch (RuntimeException | LinkageError e) {
+        // Some runtimes (such as a native image without management support) do not expose the runtime bean.
+        runtimeBean = null;
+      }
     }
+    return runtimeBean;
   }
 
+  /**
+   * {@code true} when {@code candidate} is plausibly the IDE project directory for log files relative to
+   * {@code user.dir}. Rejects unrelated folders (for example a lone framework module on the classpath while the game
+   * runs from another directory).
+   */
   private static boolean ideLogsRootCompatibleWithUserDir(@Nullable String candidate, String userDir) {
     if (candidate == null || candidate.isEmpty()) {
       return false;
