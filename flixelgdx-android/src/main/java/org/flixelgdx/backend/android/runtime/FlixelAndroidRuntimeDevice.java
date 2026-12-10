@@ -53,7 +53,7 @@ public class FlixelAndroidRuntimeDevice implements FlixelRuntimeDevice {
   private static final long GC_REFRESH_NANOS = 1_000_000_000L;
 
   private final long startTimeMillis =
-    System.currentTimeMillis() - (SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime());
+      System.currentTimeMillis() - (SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime());
 
   private long gcCheckedAt;
   private long gcCount = -1L;
