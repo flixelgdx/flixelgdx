@@ -28,6 +28,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Iterator;
+import java.util.Objects;
 
 /**
  * One node of a parsed JSON document: an object, array, string, number, boolean, or null.
@@ -206,6 +207,42 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
    */
   public boolean has(@NotNull String childName) {
     return get(childName) != null;
+  }
+
+  public void set(@NotNull String childName, @Nullable String value) {
+    set(childName, ofString(value));
+  }
+
+  public void set(@NotNull String childName, double value) {
+    set(childName, ofNumber(value));
+  }
+
+  public void set(@NotNull String childName, boolean value) {
+    set(childName, ofBool(value));
+  }
+
+  public void set(@NotNull String childName, @Nullable FlixelJsonValue value) {
+    Objects.requireNonNull(childName);
+    if (getKind() != Kind.OBJECT) {
+      throw new IllegalArgumentException("Attempted to change value for a non-valid JSON object. " +
+        "(Kind is '" + getKind() + "'.)");
+    }
+    // Find the child and set its children to the provided JSON value.
+    if (children == null) {
+      return;
+    }
+    for (int i = 0; i < children.getSize(); i++) {
+      FlixelJsonValue child = children.get(i);
+      if (child == null) {
+        continue;
+      }
+      if (childName.equals(child.name)) {
+        children.set(i, value);
+        return;
+      }
+    }
+    // The child name doesn't exist, add it as a new entry.
+    children.add(value);
   }
 
   /**
