@@ -33,6 +33,7 @@ import org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager;
 import org.flixelgdx.input.touch.FlixelDefaultTouchManager;
 import org.flixelgdx.manager.FlixelManagersTest;
 import org.flixelgdx.testing.RecordingBatch;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -216,7 +217,7 @@ class FlixelGameManagerHooksTest {
     }
 
     @Override
-    public void draw(FlixelBatch batch) {
+    public void draw(@NotNull FlixelBatch batch) {
       log.append("state.draw ");
     }
 
@@ -241,7 +242,7 @@ class FlixelGameManagerHooksTest {
     }
 
     @Override
-    public void draw(FlixelBatch batch) {
+    public void draw(@NotNull FlixelBatch batch) {
       log.append("sub.draw ");
     }
   }
