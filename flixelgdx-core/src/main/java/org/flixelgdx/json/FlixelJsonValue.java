@@ -208,6 +208,88 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     return get(childName) != null;
   }
 
+  public void set(@Nullable String value) {
+    set(null, ofString(value));
+  }
+
+  public void set(double value) {
+    set(null, ofNumber(value));
+  }
+
+  public void set(boolean value) {
+    set(null, ofBool(value));
+  }
+
+  public void set(@Nullable String childName, @Nullable String value) {
+    set(childName, ofString(value));
+  }
+
+  public void set(@Nullable String childName, double value) {
+    set(childName, ofNumber(value));
+  }
+
+  public void set(@Nullable String childName, boolean value) {
+    set(childName, ofBool(value));
+  }
+
+  public void set(@Nullable FlixelJsonValue value) {
+    switch (kind) {
+      case Kind.NUMBER -> numberValue = value != null ? value.numberValue : 0;
+      case Kind.BOOL -> boolValue = value != null && value.boolValue;
+      case Kind.STRING -> stringValue = value != null ? value.stringValue : "";
+      case Kind.OBJECT -> {
+        if (value == null || value.children == null) {
+          return;
+        }
+        if (children == null) {
+          return;
+        }
+        children.clear();
+        children.addAll(value.children);
+      }
+      case Kind.ARRAY -> {
+        if (value == null || value.kind != Kind.ARRAY) {
+          throw new IllegalArgumentException("An array JSON node cannot be reassigned with node of type " +
+            "\"" + (value != null ? value.kind : "null") + "\"");
+        }
+        if (children == null) {
+          return;
+        }
+        if (value.children == null) {
+          return;
+        }
+        children.clear();
+        children.addAll(value.children);
+      }
+      case Kind.NULL -> throw new IllegalArgumentException("Cannot set a value for node type " +
+          "\"" + Kind.NULL + "\"");
+    }
+  }
+
+  /*
+  // Find the first key that matches.
+        if (childName == null) {
+          return;
+        }
+        if (children == null) {
+          return;
+        }
+        for (int i = 0; i < children.getSize(); i++) {
+          FlixelJsonValue child = children.get(i);
+          if (childName.equals(child.name)) {
+            if (value != null && value.isNull()) {
+              child.children = value.children;
+            } else {
+              children.clear();
+            }
+          }
+        }
+   */
+
+  public void set(@Nullable String childName, @Nullable FlixelJsonValue value) {
+
+  }
+
   /**
    * Returns this node's string payload, or a stringified number/boolean, or {@code null} for
    * any other node type.
