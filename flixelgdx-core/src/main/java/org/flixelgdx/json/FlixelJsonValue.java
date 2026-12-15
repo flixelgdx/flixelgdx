@@ -53,7 +53,7 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
   private double numberValue;
 
   @NotNull
-  private final Kind kind;
+  private Kind kind;
 
   /** The string payload when {@link #getKind() kind} is {@link Kind#STRING}. */
   @Nullable
@@ -74,28 +74,46 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     this.kind = kind;
   }
 
-  /** Creates a string value. */
-  static FlixelJsonValue ofString(@Nullable String value) {
+  /**
+   * Creates a {@link String} value of kind {@link Kind#STRING}.
+   *
+   * @param value The {@link String} to create a new {@link FlixelJsonValue} of.
+   */
+  public static FlixelJsonValue ofString(@Nullable String value) {
     FlixelJsonValue v = new FlixelJsonValue(Kind.STRING);
     v.stringValue = value;
     return v;
   }
 
-  /** Creates a number value. */
-  static FlixelJsonValue ofNumber(double value) {
+  /**
+   * Creates a number value of kind {@link Kind#NUMBER} using a double.
+   *
+   * @param value The double to create a new {@link FlixelJsonValue} of.
+   */
+  public static FlixelJsonValue ofNumber(double value) {
     FlixelJsonValue v = new FlixelJsonValue(Kind.NUMBER);
     v.numberValue = value;
     return v;
   }
 
-  /** Creates a boolean value. */
-  static FlixelJsonValue ofBool(boolean value) {
+  /**
+   * Creates a boolean value of kind {@link Kind#BOOL}.
+   *
+   * @param value The boolean to create a new {@link FlixelJsonValue} of.
+   */
+  public static FlixelJsonValue ofBool(boolean value) {
     FlixelJsonValue v = new FlixelJsonValue(Kind.BOOL);
     v.boolValue = value;
     return v;
   }
 
-  /** Adds a child to an object or array value. */
+  /**
+   * Creates a null value of kind {@link Kind#BOOL}.
+   */
+  public static FlixelJsonValue ofNull() {
+    return new FlixelJsonValue(Kind.NULL);
+  }
+
   void addChild(@NotNull FlixelJsonValue child) {
     if (children == null) {
       children = new FlixelArray<>(8);
@@ -208,16 +226,114 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     return get(childName) != null;
   }
 
+  public void set(int index, @Nullable String value) {
+    set(index, ofString(value));
+  }
+
+  public void set(int index, double value) {
+    set(index, ofNumber(value));
+  }
+
+  public void set(int index, boolean value) {
+    set(index, ofBool(value));
+  }
+
   public void set(@Nullable String value) {
-    set(null, ofString(value));
+    set((String) null, ofString(value));
   }
 
   public void set(double value) {
-    set(null, ofNumber(value));
+    set((String) null, ofNumber(value));
   }
 
   public void set(boolean value) {
-    set(null, ofBool(value));
+    set((String) null, ofBool(value));
+  }
+
+  public void set(@Nullable FlixelJsonValue value) {
+    if (value == null) {
+      kind = Kind.NULL;
+      stringValue = null;
+      numberValue = 0;
+      boolValue = false;
+      clearChildren();
+      return;
+    }
+    kind = value.kind;
+    switch (kind) {
+      case NUMBER -> {
+        numberValue = value.numberValue;
+        stringValue = null;
+        boolValue = false;
+        clearChildren();
+      }
+      case BOOL -> {
+        boolValue = value.boolValue;
+        stringValue = null;
+        numberValue = 0;
+        clearChildren();
+      }
+      case STRING -> {
+        stringValue = value.stringValue;
+        numberValue = 0;
+        boolValue = false;
+        clearChildren();
+      }
+      case OBJECT -> {
+        stringValue = null;
+        numberValue = 0;
+        boolValue = false;
+        clearChildren();
+        if (value.children != null) {
+          for (int i = 0; i < value.children.getSize(); i++) {
+            addChild(value.children.get(i));
+          }
+        }
+      }
+      case ARRAY -> {
+        stringValue = null;
+        numberValue = 0;
+        boolValue = false;
+        clearChildren();
+        if (value.children != null) {
+          for (int i = 0; i < value.children.getSize(); i++) {
+            FlixelJsonValue element = value.children.get(i);
+            element.setName(null);
+            addChild(element);
+          }
+        }
+      }
+      case NULL -> {
+        stringValue = null;
+        numberValue = 0;
+        boolValue = false;
+        clearChildren();
+      }
+    }
+  }
+
+  public void set(int index, @Nullable FlixelJsonValue value) {
+    if (!isArray()) {
+      throw new IllegalStateException(
+        "Cannot set indexed element on non-array node of type \"" + kind + "\"");
+    }
+    if (index < 0) {
+      throw new IndexOutOfBoundsException("Index cannot be negative: " + index);
+    }
+    FlixelJsonValue replacement = value != null ? value : ofNull();
+    replacement.setName(null);
+    if (children == null) {
+      children = new FlixelArray<>(8);
+    }
+    if (index < children.getSize()) {
+      // Replace in place so callers holding the array keep their element count.
+      children.set(index, replacement);
+    } else if (index == children.getSize()) {
+      addChild(replacement);
+    } else {
+      throw new IndexOutOfBoundsException(
+        "Index " + index + " out of bounds for array of size " + children.getSize());
+    }
   }
 
   public void set(@Nullable String childName, @Nullable String value) {
@@ -232,62 +348,29 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     set(childName, ofBool(value));
   }
 
-  public void set(@Nullable FlixelJsonValue value) {
-    switch (kind) {
-      case Kind.NUMBER -> numberValue = value != null ? value.numberValue : 0;
-      case Kind.BOOL -> boolValue = value != null && value.boolValue;
-      case Kind.STRING -> stringValue = value != null ? value.stringValue : "";
-      case Kind.OBJECT -> {
-        if (value == null || value.children == null) {
-          return;
-        }
-        if (children == null) {
-          return;
-        }
-        children.clear();
-        children.addAll(value.children);
-      }
-      case Kind.ARRAY -> {
-        if (value == null || value.kind != Kind.ARRAY) {
-          throw new IllegalArgumentException("An array JSON node cannot be reassigned with node of type " +
-            "\"" + (value != null ? value.kind : "null") + "\"");
-        }
-        if (children == null) {
-          return;
-        }
-        if (value.children == null) {
-          return;
-        }
-        children.clear();
-        children.addAll(value.children);
-      }
-      case Kind.NULL -> throw new IllegalArgumentException("Cannot set a value for node type " +
-          "\"" + Kind.NULL + "\"");
-    }
-  }
-
-  /*
-  // Find the first key that matches.
-        if (childName == null) {
-          return;
-        }
-        if (children == null) {
-          return;
-        }
-        for (int i = 0; i < children.getSize(); i++) {
-          FlixelJsonValue child = children.get(i);
-          if (childName.equals(child.name)) {
-            if (value != null && value.isNull()) {
-              child.children = value.children;
-            } else {
-              children.clear();
-            }
-          }
-        }
-   */
-
   public void set(@Nullable String childName, @Nullable FlixelJsonValue value) {
-
+    if (!isObject()) {
+      throw new IllegalStateException(
+        "Cannot set named field on non-object node of type \"" + kind + "\"");
+    }
+    if (childName == null) {
+      throw new IllegalArgumentException("Object field name cannot be null.");
+    }
+    FlixelJsonValue entry = value != null ? value : ofNull();
+    entry.setName(childName);
+    if (children == null) {
+      children = new FlixelArray<>(8);
+      addChild(entry);
+      return;
+    }
+    for (int i = 0; i < children.getSize(); i++) {
+      FlixelJsonValue existing = children.get(i);
+      if (childName.equals(existing.name)) {
+        children.set(i, entry);
+        return;
+      }
+    }
+    addChild(entry);
   }
 
   /**
@@ -430,6 +513,10 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     } catch (NumberFormatException e) {
       return 0;
     }
+  }
+
+  private void clearChildren() {
+
   }
 
   /** The JSON node kinds. */
