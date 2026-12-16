@@ -73,34 +73,39 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     this.kind = kind;
   }
 
-  /// Creates a [String] value of kind [Kind#STRING].
+  /// Creates a [String] value of kind [`STRING`][Kind#STRING].
   ///
   /// @param value The [String] to create a new [FlixelJsonValue] of.
+  /// @return This [FlixelJsonValue].
   public static FlixelJsonValue ofString(@Nullable String value) {
     FlixelJsonValue v = new FlixelJsonValue(Kind.STRING);
     v.stringValue = value;
     return v;
   }
 
-  /// Creates a number value of kind [Kind#NUMBER] using a double.
+  /// Creates a number value of kind [`double`][Kind#NUMBER], using a double.
   ///
   /// @param value The double to create a new [FlixelJsonValue] of.
+  /// @return This [FlixelJsonValue].
   public static FlixelJsonValue ofNumber(double value) {
     FlixelJsonValue v = new FlixelJsonValue(Kind.NUMBER);
     v.numberValue = value;
     return v;
   }
 
-  /// Creates a boolean value of kind [Kind#BOOL].
+  /// Creates a boolean value of kind [`BOOL`][Kind#BOOL].
   ///
   /// @param value The boolean to create a new [FlixelJsonValue] of.
+  /// @return This [FlixelJsonValue].
   public static FlixelJsonValue ofBool(boolean value) {
     FlixelJsonValue v = new FlixelJsonValue(Kind.BOOL);
     v.boolValue = value;
     return v;
   }
 
-  /// Creates a null value of kind [Kind#NULL].
+  /// Creates a null value of kind [`NULL`][Kind#NULL].
+  ///
+  /// @return This [FlixelJsonValue].
   public static FlixelJsonValue ofNull() {
     return new FlixelJsonValue(Kind.NULL);
   }
@@ -197,33 +202,6 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
   /// @return `true` when present.
   public boolean has(@NotNull String childName) {
     return get(childName) != null;
-  }
-
-  /// Sets a [String] value at a specific index if this value's kind is [`ARRAY`][Kind#ARRAY].
-  ///
-  /// @param index The index to replace the new value at.
-  /// @param value The new [String] to replace with.
-  /// @see #set(int, FlixelJsonValue)
-  public void set(int index, @Nullable String value) {
-    set(index, ofString(value));
-  }
-
-  /// Sets a number value at a specific index if this value's kind is [`ARRAY`][Kind#ARRAY].
-  ///
-  /// @param index The index to replace the new value at, using a double.
-  /// @param value The new double/number to replace with.
-  /// @see #set(int, FlixelJsonValue)
-  public void set(int index, double value) {
-    set(index, ofNumber(value));
-  }
-
-  /// Sets a boolean value at a specific index if this values kind is [`ARRAY`][Kind#ARRAY].
-  ///
-  /// @param index The index to replace the new value at.
-  /// @param value The new boolean to replace with.
-  /// @see #set(int, FlixelJsonValue)
-  public void set(int index, boolean value) {
-    set(index, ofBool(value));
   }
 
   /// Sets a [String] value directly for this value if this value's kind is not of
@@ -335,6 +313,33 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
       case NULL -> throw new IllegalArgumentException("Cannot assign anything for a JSON value " +
           "that is of kind \"" + Kind.NULL + "\".");
     }
+  }
+
+  /// Sets a [String] value at a specific index if this value's kind is [`ARRAY`][Kind#ARRAY].
+  ///
+  /// @param index The index to replace the new value at.
+  /// @param value The new [String] to replace with.
+  /// @see #set(int, FlixelJsonValue)
+  public void set(int index, @Nullable String value) {
+    set(index, ofString(value));
+  }
+
+  /// Sets a number value at a specific index if this value's kind is [`ARRAY`][Kind#ARRAY].
+  ///
+  /// @param index The index to replace the new value at, using a double.
+  /// @param value The new double/number to replace with.
+  /// @see #set(int, FlixelJsonValue)
+  public void set(int index, double value) {
+    set(index, ofNumber(value));
+  }
+
+  /// Sets a boolean value at a specific index if this values kind is [`ARRAY`][Kind#ARRAY].
+  ///
+  /// @param index The index to replace the new value at.
+  /// @param value The new boolean to replace with.
+  /// @see #set(int, FlixelJsonValue)
+  public void set(int index, boolean value) {
+    set(index, ofBool(value));
   }
 
   /// Replaces a value at a specific index, if this [FlixelJsonValue] is an [array][Kind#ARRAY].

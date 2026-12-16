@@ -960,6 +960,16 @@ public class FlixelSprite extends FlixelObject
   }
 
   /**
+   * Returns the backing {@link FlixelTexture} of the current frame, or {@code null} if no frame is
+   * loaded. The texture is owned by the sprite's {@link FlixelGraphic}; do not destroy it directly.
+   *
+   * @return The current frame's texture, or {@code null}.
+   */
+  public FlixelTexture getTexture() {
+    return currentFrame != null ? currentFrame.getTexture() : null;
+  }
+
+  /**
    * Returns the {@link FlixelGraphic} currently loaded onto this sprite, or {@code null} if no
    * graphic has been loaded. The graphic is reference-counted; do not call {@link FlixelGraphic#release()}
    * on the returned instance unless you called {@link FlixelGraphic#retain()} on it yourself.
@@ -969,16 +979,6 @@ public class FlixelSprite extends FlixelObject
   @Nullable
   public FlixelGraphic getGraphic() {
     return graphic;
-  }
-
-  /**
-   * Returns the backing {@link FlixelTexture} of the current frame, or {@code null} if no frame is
-   * loaded. The texture is owned by the sprite's {@link FlixelGraphic}; do not destroy it directly.
-   *
-   * @return The current frame's texture, or {@code null}.
-   */
-  public FlixelTexture getTexture() {
-    return currentFrame != null ? currentFrame.getTexture() : null;
   }
 
   public float getScaleX() {
