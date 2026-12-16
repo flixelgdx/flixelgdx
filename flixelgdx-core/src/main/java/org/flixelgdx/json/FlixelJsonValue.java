@@ -480,6 +480,51 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     addChild(entry);
   }
 
+  /// Removes the child entry with the given key from this object.
+  ///
+  /// @param childName The object key to remove.
+  /// @return `true` if a matching entry was found and removed, `false` otherwise.
+  /// @throws IllegalStateException If this node is not an [object][Kind#OBJECT].
+  public boolean removeKey(@NotNull String childName) {
+    return removeKey(childName, false);
+  }
+
+  /// Removes a child entry matching the given key from this object.
+  ///
+  /// When `removeAll` is `false`, only the first matching key is removed. When `true`, all
+  /// entries with that key are removed.
+  ///
+  /// @param childName The object key to remove.
+  /// @param removeAll When `true`, removes every entry with `childName`; when `false`, removes
+  ///     only the first match.
+  /// @return `true` if at least one matching entry was removed, `false` otherwise.
+  /// @throws IllegalStateException If this node is not an [object][Kind#OBJECT].
+  public boolean removeKey(@NotNull String childName, boolean removeAll) {
+    if (!isObject()) {
+      throw new IllegalStateException(
+        "Cannot remove key on non-object node of type \"" + kind + "\"");
+    }
+    Objects.requireNonNull(childName, "Object field name cannot be null.");
+    if (children == null || children.getSize() == 0) {
+      return false;
+    }
+    boolean removedAny = false;
+    int i = 0;
+    while (i < children.getSize()) {
+      FlixelJsonValue entry = children.get(i);
+      if (childName.equals(entry.name)) {
+        children.removeIndex(i);
+        removedAny = true;
+        if (!removeAll) {
+          return true;
+        }
+      } else {
+        i++;
+      }
+    }
+    return removedAny;
+  }
+
   /// Appends a [`null`][Kind#NULL] element to the end of this array.
   ///
   /// @throws IllegalStateException If this node is not an [array][Kind#ARRAY].
