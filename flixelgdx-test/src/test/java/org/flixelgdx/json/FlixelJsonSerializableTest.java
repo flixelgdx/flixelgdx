@@ -176,7 +176,7 @@ class FlixelJsonSerializableTest {
   @Test
   void constructorDefaultsAndNestedArraysArePreserved() {
     ConstructorDefaultsData back =
-      ConstructorDefaultsDataJsonSerializer.fromJson(FlixelJson.parse("{}"));
+        ConstructorDefaultsDataJsonSerializer.fromJson(FlixelJson.parse("{}"));
 
     assertEquals(250, back.hp);
     assertEquals("Knight", back.title);
@@ -200,7 +200,7 @@ class FlixelJsonSerializableTest {
         """;
 
     ConstructorDefaultsData back =
-      ConstructorDefaultsDataJsonSerializer.fromJson(FlixelJson.parse(json));
+        ConstructorDefaultsDataJsonSerializer.fromJson(FlixelJson.parse(json));
 
     assertEquals(500, back.hp);
     assertEquals("Knight", back.title);
