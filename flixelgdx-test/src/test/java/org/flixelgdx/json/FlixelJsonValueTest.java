@@ -147,6 +147,92 @@ class FlixelJsonValueTest {
     assertThrows(IllegalArgumentException.class, () -> nullType.set(FlixelJsonValue.ofNull()));
   }
 
+  @Test
+  void arrayAddAndAddAllAppendElementsAndClearChildNames() {
+    FlixelJsonValue ids = createTestValue().get("ids");
+    FlixelJsonValue extra = FlixelJson.parse(new FlixelJsonWriter()
+      .beginArray()
+      .value("alpha")
+      .value("beta")
+      .endArray()
+      .toString());
+    FlixelJsonValue namedChild = createTestValue().get("position");
+
+    ids.add("charlie");
+    ids.add(7.0);
+    ids.add(true);
+    ids.add();
+    ids.add(namedChild);
+    ids.addAll(extra);
+
+    assertEquals(9, ids.getSize());
+    assertEquals("charlie", ids.get(2).asString());
+    assertEquals(7.0, ids.get(3).asDouble());
+    assertTrue(ids.get(4).asBool());
+    assertTrue(ids.get(5).isNull());
+    assertTrue(ids.get(6).isObject());
+    assertNull(ids.get(6).getName());
+    assertEquals("alpha", ids.get(7).asString());
+    assertEquals("beta", ids.get(8).asString());
+  }
+
+  @Test
+  void arrayInsertShiftsElementsAndValidatesBounds() {
+    FlixelJsonValue ids = createTestValue().get("ids");
+
+    ids.insert(1, "inserted");
+    ids.insert(0, 42.0);
+    ids.insert(ids.getSize(), false);
+
+    assertEquals(5, ids.getSize());
+    assertEquals(42.0, ids.get(0).asDouble());
+    assertEquals("string", ids.get(1).asString());
+    assertEquals("inserted", ids.get(2).asString());
+    assertEquals("basket", ids.get(3).asString());
+    assertFalse(ids.get(4).asBool());
+
+    assertThrows(IndexOutOfBoundsException.class, () -> ids.insert(-1, "bad"));
+    assertThrows(IndexOutOfBoundsException.class, () -> ids.insert(ids.getSize() + 1, "bad"));
+  }
+
+  @Test
+  void arrayRemoveIndexRemoveValuePopAndClearWorkAsExpected() {
+    FlixelJsonValue ids = createTestValue().get("ids");
+
+    FlixelJsonValue removed = ids.removeIndex(0);
+    assertEquals("string", removed.asString());
+    assertEquals(1, ids.getSize());
+    assertEquals("basket", ids.get(0).asString());
+
+    assertTrue(ids.removeValue(FlixelJsonValue.ofString("basket"), false));
+    assertEquals(0, ids.getSize());
+    assertFalse(ids.removeValue(FlixelJsonValue.ofString("basket"), false));
+
+    ids.add("first");
+    ids.add("second");
+    assertEquals("second", ids.pop().asString());
+    assertEquals(1, ids.getSize());
+
+    ids.clear();
+    assertEquals(0, ids.getSize());
+    assertThrows(IndexOutOfBoundsException.class, ids::pop);
+    assertThrows(IndexOutOfBoundsException.class, () -> ids.removeIndex(0));
+  }
+
+  @Test
+  void arrayMethodsRejectNonArrayNodes() {
+    FlixelJsonValue root = createTestValue();
+    FlixelJsonValue numberNode = root.get("position").get("x");
+    FlixelJsonValue nullNode = root.get("last_save");
+
+    assertThrows(IllegalStateException.class, () -> root.add("nope"));
+    assertThrows(IllegalStateException.class, () -> numberNode.insert(0, 1.0));
+    assertThrows(IllegalStateException.class, () -> nullNode.removeIndex(0));
+    assertThrows(IllegalStateException.class, nullNode::pop);
+    assertThrows(IllegalStateException.class, root::clear);
+    assertThrows(IllegalArgumentException.class, () -> root.get("ids").addAll(root));
+  }
+
   @NotNull
   private FlixelJsonValue createTestValue() {
     String data = new FlixelJsonWriter()
