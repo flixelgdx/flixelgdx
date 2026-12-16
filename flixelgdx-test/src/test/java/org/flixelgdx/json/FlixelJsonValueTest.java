@@ -120,13 +120,13 @@ class FlixelJsonValueTest {
 
     root.set("god_mode", true);
     root.set("score", 1500.0);
-    root.set("player_name", "Korben");
+    root.set("player_name", "John");
     root.set("extra_null", (FlixelJsonValue) null);
 
     assertTrue(root.getBool("god_mode", false));
     assertEquals(1500.0, root.get("score").asDouble());
     assertEquals("player_name", root.get("player_name").getName());
-    assertEquals("Korben", root.getString("player_name", ""));
+    assertEquals("John", root.getString("player_name", ""));
 
     FlixelJsonValue extraNull = root.get("extra_null");
     assertNotNull(extraNull);
