@@ -504,7 +504,7 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     ensureArray();
     if (values == null || !values.isArray()) {
       throw new IllegalArgumentException(
-        "Cannot add elements from non-array node of type \"" + values.kind + "\"");
+          "Cannot add elements from non-array node of type \"" + values.kind + "\"");
     }
     if (values.children == null || values.children.getSize() == 0) {
       return;
@@ -561,7 +561,7 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     ensureArray();
     if (index < 0 || index > getSize()) {
       throw new IndexOutOfBoundsException(
-        "Index " + index + " out of bounds for array of size " + getSize());
+          "Index " + index + " out of bounds for array of size " + getSize());
     }
     FlixelJsonValue entry = value != null ? value : ofNull();
     entry.setName(null);
@@ -580,7 +580,7 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     ensureArray();
     if (index < 0 || index >= getSize()) {
       throw new IndexOutOfBoundsException(
-        "Index " + index + " out of bounds for array of size " + getSize());
+          "Index " + index + " out of bounds for array of size " + getSize());
     }
     FlixelJsonValue removed = children.removeIndex(index);
     return removed != null ? removed : ofNull();
@@ -753,9 +753,9 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
   }
 
   private static boolean matchesElement(
-    @Nullable FlixelJsonValue current,
-    @Nullable FlixelJsonValue target,
-    boolean identity) {
+      @Nullable FlixelJsonValue current,
+      @Nullable FlixelJsonValue target,
+      boolean identity) {
     if (identity) {
       return current == target;
     }
@@ -785,7 +785,7 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
   private void ensureArray() {
     if (!isArray()) {
       throw new IllegalStateException(
-        "Cannot perform array operation on non-array node of type \"" + kind + "\"");
+          "Cannot perform array operation on non-array node of type \"" + kind + "\"");
     }
   }
 
