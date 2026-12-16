@@ -32,9 +32,8 @@ import java.util.Objects;
 
 /// One node of a parsed JSON document: an object, array, string, number, boolean, or null.
 ///
-/// Produced by [FlixelJson#parse(String)]. The API is navigation-friendly for game
-/// data: children are reachable by name or index, and every typed getter has an overload with a
-/// default so missing fields read cleanly:
+/// Produced by [FlixelJson#parse(String)]. The API is navigation-friendly for game data: children are reachable by name
+/// or index, and every typed getter has an overload with a default so missing fields read cleanly:
 ///
 /// ```java
 /// FlixelJsonValue root = FlixelJson.parse(file.readString());
@@ -46,11 +45,10 @@ import java.util.Objects;
 ///
 /// ## Setting values on an existing object
 ///
-/// If you need to change an existing object, there's plenty of ways to do so, with support for
-/// all node types.
+/// If you need to change an existing object, there's plenty of ways to do so, with support for all node types.
 ///
-/// For the singular, regular set methods (such as [#set(String)]), they **completely erase the
-/// entire object and replace the existing object's values with the other one's**.
+/// For the singular, regular set methods (such as [#set(String)]), they **completely erase the entire object and replace
+/// the existing object's values with the other one's**.
 ///
 /// ```java
 /// value.set(true);  // Kind changes to BOOL.
@@ -59,8 +57,8 @@ import java.util.Objects;
 /// value.set(otherValue);  // Kind is whatever the other object's was.
 /// ```
 ///
-/// For arrays, there are multiple helper methods to manipulate the JSON object. Note that if the
-/// JSON object's kind isn't `ARRAY`, then those methods will throw an exception.
+/// For arrays, there are multiple helper methods to manipulate the JSON object. Note that if the JSON object's kind
+/// isn't `ARRAY`, then those methods will throw an exception.
 ///
 /// ```java
 /// value.add(21);  // Adds the number/long 21 to the array.
@@ -68,16 +66,15 @@ import java.util.Objects;
 /// value.insert(2, true);  // Inserts the boolean true at the third index of this array.
 /// ```
 ///
-/// For objects, you can set a value to a specific key. Similar to array nodes, if the current
-/// object isn't an object, an exception will be thrown when attempting to use these methods.
+/// For objects, you can set a value to a specific key. Similar to array nodes, if the current object isn't an object, an
+/// exception will be thrown when attempting to use these methods.
 ///
 /// ```java
 /// value.set("name", "stringdotjar");  // Key "name" is now "sringdotjar".
 /// value.set("position", positionJson);  // Key "position" is now the provided JSON object.
 /// ```
 ///
-/// The DOM is deliberately reflection-free so it works identically on TeaVM and native
-/// images with no configuration.
+/// The DOM is deliberately reflection-free so it works identically on TeaVM and native images with no configuration.
 ///
 /// @author stringdotjar
 public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
@@ -163,8 +160,7 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     return kind;
   }
 
-  /// Returns this value's field name inside its parent object, or `null` for array
-  /// elements and the root.
+  /// Returns this value's field name inside its parent object, or `null` for array elements and the root.
   ///
   /// @return The field name, or `null` when this node is an array element or the root.
   @Nullable
@@ -264,16 +260,16 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
 
   /// Sets a new value for this object directly, using another [FlixelJsonValue].
   ///
-  /// This method works for any node [kind][Kind], so long it isn't [`null`][Kind#NULL].
-  /// If it _is_ `null`, this method will throw an [IllegalArgumentException].
+  /// This method works for any node [kind][Kind], so long it isn't [`null`][Kind#NULL]. If it _is_ `null`, this method
+  /// will throw an [IllegalArgumentException].
   ///
-  /// For [objects][Kind#OBJECT], all of its original child nodes (meaning the keys and values)
-  /// will be **completely replaced with the other value's nodes**. For [arrays][Kind#ARRAY],
-  /// **all values will be cleared and replaced with the other array's values**.
+  /// For [objects][Kind#OBJECT], all of its original child nodes (meaning the keys and values) will be **completely
+  /// replaced with the other value's nodes**. For [arrays][Kind#ARRAY], **all values will be cleared and replaced with
+  /// the other array's values**.
   ///
-  /// If for any reason you need to, you can also call one of the `of*` methods and convert a
-  /// regular value into a [FlixelJsonValue]. Although you shouldn't ever need to do this, as the
-  /// other `set` overloads already do this for you.
+  /// If for any reason you need to, you can also call one of the `of*` methods and convert a regular value into a
+  /// [FlixelJsonValue]. Although you shouldn't ever need to do this, as the other `set` overloads already do this for
+  /// you.
   ///
   /// Example:
   /// ```java
@@ -281,10 +277,9 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
   /// value.set(FlixelJsonValue.ofBool(true));
   /// ```
   ///
-  /// @param value The other [FlixelJsonValue] to replace this object's value with. Automatically
-  ///     replaces all of this object's children with the other object's. Can be `null`.
-  /// @throws IllegalArgumentException If this [FlixelJsonValue]'s [kind][Kind] is
-  ///     [`NULL`][Kind#NULL].
+  /// @param value The other [FlixelJsonValue] to replace this object's value with. Automatically replaces all of this
+  ///          object's children with the other object's. Can be `null`.
+  /// @throws IllegalArgumentException If this [FlixelJsonValue]'s [kind][Kind] is [`NULL`][Kind#NULL].
   /// @see #set(String)
   /// @see #set(double)
   /// @see #set(boolean)
@@ -375,12 +370,11 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
 
   /// Replaces a value at a specific index, if this [FlixelJsonValue] is an [array][Kind#ARRAY].
   ///
-  /// If this object is _not_ an [array][Kind#ARRAY], then this method will throw an
-  /// [IllegalStateException].
+  /// If this object is _not_ an [array][Kind#ARRAY], then this method will throw an [IllegalStateException].
   ///
-  /// If for any reason you need to, you can also call one of the `of*` methods and convert a
-  /// regular value into a [FlixelJsonValue]. Although you shouldn't ever need to do this, as the
-  /// other `set` overloads already do this for you.
+  /// If for any reason you need to, you can also call one of the `of*` methods and convert a regular value into a
+  /// [FlixelJsonValue]. Although you shouldn't ever need to do this, as the other `set` overloads already do this for
+  /// you.
   ///
   /// Example:
   /// ```java
@@ -415,8 +409,8 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     }
   }
 
-  /// Sets a new [`String`][String] value for a keyed value, so long as this object's [kind][Kind]
-  /// is an [`OBJECT`][Kind#OBJECT].
+  /// Sets a new [`String`][String] value for a keyed value, so long as this object's [kind][Kind] is an
+  /// [`OBJECT`][Kind#OBJECT].
   ///
   /// @param childName The object key.
   /// @param value The [`String`][String] value. Can be `null`.
@@ -424,8 +418,7 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     set(childName, ofString(value));
   }
 
-  /// Sets a new number value for a keyed value, so long as this object's [kind][Kind]
-  /// is an [`OBJECT`][Kind#OBJECT].
+  /// Sets a new number value for a keyed value, so long as this object's [kind][Kind] is an [`OBJECT`][Kind#OBJECT].
   ///
   /// @param childName The object key.
   /// @param value The number value, using a `double`.
@@ -433,8 +426,7 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     set(childName, ofNumber(value));
   }
 
-  /// Sets a new `boolean` value for a keyed value, so long as this object's [kind][Kind]
-  /// is an [`OBJECT`][Kind#OBJECT].
+  /// Sets a new `boolean` value for a keyed value, so long as this object's [kind][Kind] is an [`OBJECT`][Kind#OBJECT].
   ///
   /// @param childName The object key.
   /// @param value The number value, using a `boolean`.
@@ -442,18 +434,18 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     set(childName, ofBool(value));
   }
 
-  /// Sets a new number value for a keyed value, so long as this object's [kind][Kind]
-  /// is an [`OBJECT`][Kind#OBJECT].
+  /// Sets a new number value for a keyed value, so long as this object's [kind][Kind] is an [`OBJECT`][Kind#OBJECT].
   ///
-  /// If for any reason you need to, you can also call one of the `of*` methods and convert a
-  /// regular value into a [FlixelJsonValue]. Although you shouldn't ever need to do this, as the
-  /// other `set` overloads already do this for you.
+  /// If for any reason you need to, you can also call one of the `of*` methods and convert a regular value into a
+  /// [FlixelJsonValue]. Although you shouldn't ever need to do this, as the other `set` overloads already do this for
+  /// you.
   ///
   /// Example:
   /// ```java
   /// // Automatically creates an object from the boolean.
   /// value.set("invincible", FlixelJsonValue.ofBool(true));
   /// ```
+  ///
   /// @param childName The object key.
   /// @param value The number value, using any [FlixelJsonValue]. Can be `null`.
   /// @throws IllegalStateException If this object's kind isn't an object.
@@ -491,12 +483,11 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
 
   /// Removes a child entry matching the given key from this object.
   ///
-  /// When `removeAll` is `false`, only the first matching key is removed. When `true`, all
-  /// entries with that key are removed.
+  /// When `removeAll` is `false`, only the first matching key is removed. When `true`, all entries with that key are
+  /// removed.
   ///
   /// @param childName The object key to remove.
-  /// @param removeAll When `true`, removes every entry with `childName`; when `false`, removes
-  ///     only the first match.
+  /// @param removeAll When `true`, removes every entry with `childName`; when `false`, removes only the first match.
   /// @return `true` if at least one matching entry was removed, `false` otherwise.
   /// @throws IllegalStateException If this node is not an [object][Kind#OBJECT].
   public boolean removeKey(@NotNull String childName, boolean removeAll) {
@@ -558,8 +549,8 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
 
   /// Appends a [FlixelJsonValue] element to the end of this array.
   ///
-  /// A `null` argument is converted to a [`null`][Kind#NULL] node, and the element's field name is
-  /// cleared because array entries are unnamed.
+  /// A `null` argument is converted to a [`null`][Kind#NULL] node, and the element's field name is cleared because array
+  /// entries are unnamed.
   ///
   /// @param value The element to append. Can be `null`.
   /// @throws IllegalStateException If this node is not an [array][Kind#ARRAY].
@@ -622,11 +613,10 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     insert(index, ofBool(value));
   }
 
-  /// Inserts a [FlixelJsonValue] element at the given index in this array, shifting later
-  /// elements right.
+  /// Inserts a [FlixelJsonValue] element at the given index in this array, shifting later elements right.
   ///
-  /// A `null` argument is converted to a [`null`][Kind#NULL] node, and the element's field name is
-  /// cleared because array entries are unnamed.
+  /// A `null` argument is converted to a [`null`][Kind#NULL] node, and the element's field name is cleared because array
+  /// entries are unnamed.
   ///
   /// @param index The index at which to insert the element, from `0` to [#getSize()].
   /// @param value The element to insert. Can be `null`.
@@ -664,8 +654,8 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
   /// Removes the first matching element from this array.
   ///
   /// @param value The element to remove. Can be `null`.
-  /// @param identity When `true`, compares references with `==`; when `false`, checks value
-  ///     equality for primitives and `null` nodes or reference identity otherwise.
+  /// @param identity When `true`, compares references with `==`; when `false`, checks value equality for primitives and
+  ///          `null` nodes or reference identity otherwise.
   /// @return `true` if a matching element was removed, `false` otherwise.
   /// @throws IllegalStateException If this node is not an [array][Kind#ARRAY].
   public boolean removeValue(@Nullable FlixelJsonValue value, boolean identity) {
@@ -705,8 +695,7 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     }
   }
 
-  /// Returns this node's string payload, or a stringified number/boolean, or `null` for
-  /// any other node type.
+  /// Returns this node's string payload, or a stringified number/boolean, or `null` for any other node type.
   ///
   /// @return The string representation of this node's value, or `null` for object, array, and null nodes.
   @Nullable
@@ -719,8 +708,8 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     };
   }
 
-  /// Returns this node's numeric payload; strings are parsed, booleans map to 0/1, and every
-  /// other node type returns `0`.
+  /// Returns this node's numeric payload; strings are parsed, booleans map to 0/1, and every other node type returns
+  /// `0`.
   ///
   /// @return The numeric value of this node, or `0` for non-numeric types.
   public double asDouble() {
@@ -746,8 +735,7 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     return (int) asDouble();
   }
 
-  /// Returns this node's boolean payload; strings compare against `"true"` and numbers are
-  /// `true` when nonzero.
+  /// Returns this node's boolean payload; strings compare against `"true"` and numbers are `true` when nonzero.
   ///
   /// @return The boolean interpretation of this node's value.
   public boolean asBool() {
@@ -805,8 +793,7 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
 
   /// Iterates this node's children (empty for non-container nodes).
   ///
-  /// Note that this allocates an iterator; hot paths should index with [#get(int)] and
-  /// [#getSize()] instead.
+  /// Note that this allocates an iterator; hot paths should index with [#get(int)] and [#getSize()] instead.
   @NotNull
   @Override
   public Iterator<FlixelJsonValue> iterator() {
