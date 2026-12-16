@@ -502,7 +502,7 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
   public boolean removeKey(@NotNull String childName, boolean removeAll) {
     if (!isObject()) {
       throw new IllegalStateException(
-        "Cannot remove key on non-object node of type \"" + kind + "\"");
+          "Cannot remove key on non-object node of type \"" + kind + "\"");
     }
     Objects.requireNonNull(childName, "Object field name cannot be null.");
     if (children == null || children.getSize() == 0) {

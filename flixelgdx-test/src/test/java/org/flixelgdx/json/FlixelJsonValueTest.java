@@ -22,17 +22,17 @@ class FlixelJsonValueTest {
     FlixelJsonValue lastSave = value.get("last_save");
 
     FlixelJsonValue newPosition = FlixelJson.parse(new FlixelJsonWriter()
-      .beginObject()
-      .name("dx").value(50)
-      .name("dy").value(300)
-      .endObject()
-      .toString());
+        .beginObject()
+        .name("dx").value(50)
+        .name("dy").value(300)
+        .endObject()
+        .toString());
     FlixelJsonValue newIds = FlixelJson.parse(new FlixelJsonWriter()
-      .beginArray()
-      .value("stringdotjar")
-      .value("justin bieber")
-      .endArray()
-      .toString());
+        .beginArray()
+        .value("stringdotjar")
+        .value("justin bieber")
+        .endArray()
+        .toString());
 
     position.set(newPosition);
     ids.set(newIds);
@@ -151,11 +151,11 @@ class FlixelJsonValueTest {
   void arrayAddAndAddAllAppendElementsAndClearChildNames() {
     FlixelJsonValue ids = createTestValue().get("ids");
     FlixelJsonValue extra = FlixelJson.parse(new FlixelJsonWriter()
-      .beginArray()
-      .value("alpha")
-      .value("beta")
-      .endArray()
-      .toString());
+        .beginArray()
+        .value("alpha")
+        .value("beta")
+        .endArray()
+        .toString());
     FlixelJsonValue namedChild = createTestValue().get("position");
 
     ids.add("charlie");
@@ -259,21 +259,21 @@ class FlixelJsonValueTest {
   @NotNull
   private FlixelJsonValue createTestValue() {
     String data = new FlixelJsonWriter()
-      .beginObject()
-      .name("position")
-      .beginObject()
-      .name("x").value(200)
-      .name("y").value(150)
-      .endObject()
-      .name("ids")
-      .beginArray()
-      .value("string")
-      .value("basket")
-      .endArray()
-      .name("god_mode").value(false)
-      .name("last_save").value(null)
-      .endObject()
-      .toString();
+        .beginObject()
+        .name("position")
+        .beginObject()
+        .name("x").value(200)
+        .name("y").value(150)
+        .endObject()
+        .name("ids")
+        .beginArray()
+        .value("string")
+        .value("basket")
+        .endArray()
+        .name("god_mode").value(false)
+        .name("last_save").value(null)
+        .endObject()
+        .toString();
     return FlixelJson.parse(data);
   }
 }
