@@ -15,14 +15,15 @@ and XML parsers: reading JSON into a tree, writing JSON, generating JSON code fo
 6. [Relaxed JSON](#relaxed-json)
 7. [Handling bad data](#handling-bad-data)
 8. [Writing JSON](#writing-json)
-9. [Automatic mapping with @JsonSerializable](#automatic-mapping-with-jsonserializable)
-10. [Setting up the annotation processor](#setting-up-the-annotation-processor)
-11. [Rules and gotchas for serializable classes](#rules-and-gotchas-for-serializable-classes)
-12. [Reading XML](#reading-xml)
-13. [Choosing between JSON and XML](#choosing-between-json-and-xml)
-14. [Recipes](#recipes)
-15. [Performance](#performance)
-16. [Check your understanding](#check-your-understanding)
+9. [Manipulating existing JSON objects](#manipulating-existing-json-objects)
+10. [Automatic mapping with @JsonSerializable](#automatic-mapping-with-jsonserializable)
+11. [Setting up the annotation processor](#setting-up-the-annotation-processor)
+12. [Rules and gotchas for serializable classes](#rules-and-gotchas-for-serializable-classes)
+13. [Reading XML](#reading-xml)
+14. [Choosing between JSON and XML](#choosing-between-json-and-xml)
+15. [Recipes](#recipes)
+16. [Performance](#performance)
+17. [Check your understanding](#check-your-understanding)
 
 ## Why the framework has its own parsers
 
@@ -180,6 +181,32 @@ String json = new FlixelJsonWriter()
 Call `setIndent(2)` before writing for pretty, human-readable output. `raw(...)` inserts text that is already JSON,
 such as the output of a generated serializer. A writer is a one-shot tool for saves, exports, and network messages, not
 something to use every frame: build one, read `toString()`, and discard it.
+
+## Manipulating existing JSON objects
+
+You can also use the direct setters on `FlixelJsonValue` objects themselves. All setter methods support every node
+type, with support for more specific ones like `OBJECT`s and `ARRAY`s:
+
+```java
+value.set(67);  // Value's kind is now NUMBER.
+value.set(otherValue);  // Value's kind is now whatever the other object's kind is, with its value copied.
+
+object.set("name", "Hero");  // Key "name" on the object is now "Hero".
+object.removeKey("name");  // Key "name" no longer exists on the object.
+
+object.add(true);  // Boolean value true is now added to the array.
+object.removeValue(jsonValue, true);  // Existing JSON object isn't in the array anymore.
+```
+
+If you ever need to for any reason, you can also use the existing `of*` methods to convert a regular Java
+value into a valid `FlixelJsonValue`:
+
+```java
+FlixelJsonValue jsonString = FlixelJsonValue.ofString("Justin Bieber");
+FlixelJsonValue jsonNumber = FlixelJsonValue.ofNumber(4356);  // Won't compile if it's not type long.
+FlixelJsonValue jsonBoolean = FlixelJsonValue.ofBool(true);
+FlixelJsonValue jsonNull = FlixelJsonValue.ofNull();  // Contains no value and is kind NULL.
+```
 
 ## Automatic mapping with @JsonSerializable
 
