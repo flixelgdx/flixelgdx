@@ -206,8 +206,6 @@ class FlixelJsonSerializableTest {
     assertEquals("Knight", back.title);
     assertNotNull(back.nested);
     assertEquals("Hero", back.nested.playerName);
-    // Inner field initializer on DefaultsData is preserved even though ConstructorDefaultsData
-    // reassigned nested = new DefaultsData()
     assertEquals(30, back.nested.score);
     assertEquals(Loadout.Rarity.RARE, back.nested.rarity);
   }
@@ -229,7 +227,6 @@ class FlixelJsonSerializableTest {
     assertNull(back.rarity);
     assertArrayEquals(new int[0], back.startingItems);
     assertNull(back.fallbackSave);
-    // Unmentioned primitives still keep their defaults
     assertEquals(30, back.score);
     assertTrue(back.soundEnabled);
   }
