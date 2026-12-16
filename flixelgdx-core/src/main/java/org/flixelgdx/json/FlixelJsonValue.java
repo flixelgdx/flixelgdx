@@ -44,6 +44,10 @@ import java.util.Objects;
 /// }
 /// ```
 ///
+/// ## Setting values on an existing object
+///
+/// If you need to change
+///
 /// The DOM is deliberately reflection-free so it works identically on TeaVM and native
 /// images with no configuration.
 public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
@@ -204,8 +208,7 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     return get(childName) != null;
   }
 
-  /// Sets a [String] value directly for this value if this value's kind is not of
-  /// [`ARRAY`][Kind#ARRAY], [`OBJECT`][Kind#OBJECT] or [`NULL`][Kind#NULL].
+  /// Sets a [String] value directly for this value.
   ///
   /// @param value The new [String] to replace with.
   /// @see #set(FlixelJsonValue)
@@ -213,8 +216,7 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     set(ofString(value));
   }
 
-  /// Sets a number value directly for this value if this value's kind is not of
-  /// [`ARRAY`][Kind#ARRAY], [`OBJECT`][Kind#OBJECT] or [`NULL`][Kind#NULL].
+  /// Sets a number value directly for this value.
   ///
   /// @param value The new double/number to replace with, using a double.
   /// @see #set(FlixelJsonValue)
@@ -222,10 +224,9 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     set(ofNumber(value));
   }
 
-  /// Sets a number value directly for this value if this value's kind is not of
-  /// [`ARRAY`][Kind#ARRAY], [`OBJECT`][Kind#OBJECT] or [`NULL`][Kind#NULL].
+  /// Sets a number value directly for this value.
   ///
-  /// @param value The new boolean to replace with, using a double.
+  /// @param value The new boolean to replace with.
   /// @see #set(FlixelJsonValue)
   public void set(boolean value) {
     set(ofBool(value));
@@ -425,6 +426,7 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
   /// ```
   /// @param childName The object key.
   /// @param value The number value, using any [FlixelJsonValue]. Can be `null`.
+  /// @throws IllegalStateException If this object's kind isn't an object.
   public void set(@NotNull String childName, @Nullable FlixelJsonValue value) {
     if (!isObject()) {
       throw new IllegalStateException(
@@ -446,6 +448,186 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
       }
     }
     addChild(entry);
+  }
+
+  /// Appends a [`null`][Kind#NULL] element to the end of this array.
+  ///
+  /// @throws IllegalStateException If this node is not an [array][Kind#ARRAY].
+  public void add() {
+    add(ofNull());
+  }
+
+  /// Appends a [String] element to the end of this array.
+  ///
+  /// @param value The string value to append. Can be `null`.
+  /// @throws IllegalStateException If this node is not an [array][Kind#ARRAY].
+  public void add(@Nullable String value) {
+    add(ofString(value));
+  }
+
+  /// Appends a numeric element to the end of this array.
+  ///
+  /// @param value The numeric value to append.
+  /// @throws IllegalStateException If this node is not an [array][Kind#ARRAY].
+  public void add(double value) {
+    add(ofNumber(value));
+  }
+
+  /// Appends a boolean element to the end of this array.
+  ///
+  /// @param value The boolean value to append.
+  /// @throws IllegalStateException If this node is not an [array][Kind#ARRAY].
+  public void add(boolean value) {
+    add(ofBool(value));
+  }
+
+  /// Appends a [FlixelJsonValue] element to the end of this array.
+  ///
+  /// A `null` argument is converted to a [`null`][Kind#NULL] node, and the element's field name is
+  /// cleared because array entries are unnamed.
+  ///
+  /// @param value The element to append. Can be `null`.
+  /// @throws IllegalStateException If this node is not an [array][Kind#ARRAY].
+  public void add(@Nullable FlixelJsonValue value) {
+    ensureArray();
+    FlixelJsonValue entry = value != null ? value : ofNull();
+    entry.setName(null);
+    addChild(entry);
+  }
+
+  /// Appends every element from another [FlixelJsonValue] array to the end of this array.
+  ///
+  /// @param values The source array whose elements should be appended.
+  /// @throws IllegalArgumentException If `values` is `null` or not an [array][Kind#ARRAY].
+  /// @throws IllegalStateException If this node is not an [array][Kind#ARRAY].
+  public void addAll(@NotNull FlixelJsonValue values) {
+    ensureArray();
+    if (values == null || !values.isArray()) {
+      throw new IllegalArgumentException(
+        "Cannot add elements from non-array node of type \"" + values.kind + "\"");
+    }
+    if (values.children == null || values.children.getSize() == 0) {
+      return;
+    }
+    ensureChildren();
+    for (int i = 0; i < values.children.getSize(); i++) {
+      FlixelJsonValue element = values.children.get(i);
+      element.setName(null);
+      addChild(element);
+    }
+  }
+
+  /// Inserts a [String] element at the given index in this array.
+  ///
+  /// @param index The index at which to insert the element.
+  /// @param value The string value to insert. Can be `null`.
+  /// @throws IllegalStateException If this node is not an [array][Kind#ARRAY].
+  /// @throws IndexOutOfBoundsException If `index` is out of range.
+  public void insert(int index, @Nullable String value) {
+    insert(index, ofString(value));
+  }
+
+  /// Inserts a numeric element at the given index in this array.
+  ///
+  /// @param index The index at which to insert the element.
+  /// @param value The numeric value to insert.
+  /// @throws IllegalStateException If this node is not an [array][Kind#ARRAY].
+  /// @throws IndexOutOfBoundsException If `index` is out of range.
+  public void insert(int index, double value) {
+    insert(index, ofNumber(value));
+  }
+
+  /// Inserts a boolean element at the given index in this array.
+  ///
+  /// @param index The index at which to insert the element.
+  /// @param value The boolean value to insert.
+  /// @throws IllegalStateException If this node is not an [array][Kind#ARRAY].
+  /// @throws IndexOutOfBoundsException If `index` is out of range.
+  public void insert(int index, boolean value) {
+    insert(index, ofBool(value));
+  }
+
+  /// Inserts a [FlixelJsonValue] element at the given index in this array, shifting later
+  /// elements right.
+  ///
+  /// A `null` argument is converted to a [`null`][Kind#NULL] node, and the element's field name is
+  /// cleared because array entries are unnamed.
+  ///
+  /// @param index The index at which to insert the element, from `0` to [#getSize()].
+  /// @param value The element to insert. Can be `null`.
+  /// @throws IllegalStateException If this node is not an [array][Kind#ARRAY].
+  /// @throws IndexOutOfBoundsException If `index` is negative or greater than [#getSize()].
+  public void insert(int index, @Nullable FlixelJsonValue value) {
+    ensureArray();
+    if (index < 0 || index > getSize()) {
+      throw new IndexOutOfBoundsException(
+        "Index " + index + " out of bounds for array of size " + getSize());
+    }
+    FlixelJsonValue entry = value != null ? value : ofNull();
+    entry.setName(null);
+    ensureChildren();
+    children.insert(index, entry);
+  }
+
+  /// Removes and returns the element at the given index in this array.
+  ///
+  /// @param index The index of the element to remove, from `0` to [#getSize()] - 1.
+  /// @return The removed [FlixelJsonValue].
+  /// @throws IllegalStateException If this node is not an [array][Kind#ARRAY].
+  /// @throws IndexOutOfBoundsException If `index` is out of range.
+  @NotNull
+  public FlixelJsonValue removeIndex(int index) {
+    ensureArray();
+    if (index < 0 || index >= getSize()) {
+      throw new IndexOutOfBoundsException(
+        "Index " + index + " out of bounds for array of size " + getSize());
+    }
+    FlixelJsonValue removed = children.removeIndex(index);
+    return removed != null ? removed : ofNull();
+  }
+
+  /// Removes the first matching element from this array.
+  ///
+  /// @param value The element to remove. Can be `null`.
+  /// @param identity When `true`, compares references with `==`; when `false`, checks value
+  ///     equality for primitives and `null` nodes or reference identity otherwise.
+  /// @return `true` if a matching element was removed, `false` otherwise.
+  /// @throws IllegalStateException If this node is not an [array][Kind#ARRAY].
+  public boolean removeValue(@Nullable FlixelJsonValue value, boolean identity) {
+    ensureArray();
+    if (children == null || children.getSize() == 0) {
+      return false;
+    }
+    for (int i = 0; i < children.getSize(); i++) {
+      FlixelJsonValue current = children.get(i);
+      if (matchesElement(current, value, identity)) {
+        children.removeIndex(i);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Removes and returns the last element in this array.
+  ///
+  /// @return The former last element.
+  /// @throws IllegalStateException If this node is not an [array][Kind#ARRAY].
+  /// @throws IndexOutOfBoundsException If this array is empty.
+  @NotNull
+  public FlixelJsonValue pop() {
+    ensureArray();
+    FlixelJsonValue popped = children.pop();
+    return popped != null ? popped : ofNull();
+  }
+
+  /// Removes all elements from this array.
+  ///
+  /// @throws IllegalStateException If this node is not an [array][Kind#ARRAY].
+  public void clear() {
+    ensureArray();
+    if (children != null) {
+      children.clear();
+    }
   }
 
   /// Returns this node's string payload, or a stringified number/boolean, or `null` for
@@ -570,10 +752,45 @@ public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
     }
   }
 
+  private static boolean matchesElement(
+    @Nullable FlixelJsonValue current,
+    @Nullable FlixelJsonValue target,
+    boolean identity) {
+    if (identity) {
+      return current == target;
+    }
+    if (current == target) {
+      return true;
+    }
+    if (current == null || target == null || current.kind != target.kind) {
+      return false;
+    }
+    return switch (current.kind) {
+      case STRING -> Objects.equals(current.stringValue, target.stringValue);
+      case NUMBER -> Double.compare(current.numberValue, target.numberValue) == 0;
+      case BOOL -> current.boolValue == target.boolValue;
+      case NULL -> true;
+      case OBJECT, ARRAY -> false;
+    };
+  }
+
   private void clearChildren() {
     if (children != null) {
       children.clear();
     } else {
+      children = new FlixelArray<>(8);
+    }
+  }
+
+  private void ensureArray() {
+    if (!isArray()) {
+      throw new IllegalStateException(
+        "Cannot perform array operation on non-array node of type \"" + kind + "\"");
+    }
+  }
+
+  private void ensureChildren() {
+    if (children == null) {
       children = new FlixelArray<>(8);
     }
   }
