@@ -217,7 +217,6 @@ public final class FlixelJsonSerializableProcessor extends AbstractProcessor {
     src.append("    }\n");
   }
 
-
   /**
    * Recursively emits the if/else block that reads one array dimension from {@code nodeVar} and
    * assigns the result to {@code assignTarget}. Each recursive call increments {@code depth} so that
@@ -281,20 +280,23 @@ public final class FlixelJsonSerializableProcessor extends AbstractProcessor {
       case SHORT -> "(short) json.getInt(" + key + ", " + fallback + ")";
       case BYTE -> "(byte) json.getInt(" + key + ", " + fallback + ")";
       case CHAR -> "(char) json.getInt(" + key + ", " + fallback + ")";
-      case LONG -> "json.has(" + key + ") ? (long) json.get(" + key + ").asDouble() : " + fallback;
+      case LONG -> "(json.has(" + key + ") && !json.get(" + key + ").isNull()) ? (long) json.get(" + key
+          + ").asDouble() : " + fallback;
       case FLOAT -> "json.getFloat(" + key + ", " + fallback + ")";
-      case DOUBLE -> "json.has(" + key + ") ? json.get(" + key + ").asDouble() : " + fallback;
+      case DOUBLE ->
+        "(json.has(" + key + ") && !json.get(" + key + ").isNull()) ? json.get(" + key + ").asDouble() : " + fallback;
       case BOOLEAN -> "json.getBool(" + key + ", " + fallback + ")";
       default -> {
         if (isString(t)) {
-          yield "json.getString(" + key + ", " + fallback + ")";
+          yield "json.has(" + key + ") ? (json.get(" + key + ").isNull() ? null : json.getString(" + key + ", "
+              + fallback + ")) : " + fallback;
         }
         String serializer = serializerFqn(t);
-        yield "json.has(" + key + ") ? " + serializer + ".fromJson(json.get(" + key + ")) : " + fallback;
+        yield "json.has(" + key + ") ? (json.get(" + key + ").isNull() ? null : " + serializer + ".fromJson(json.get("
+            + key + "))) : " + fallback;
       }
     };
   }
-
 
   /**
    * Builds the expression that reads one scalar value (primitive, String, or nested type) from the
