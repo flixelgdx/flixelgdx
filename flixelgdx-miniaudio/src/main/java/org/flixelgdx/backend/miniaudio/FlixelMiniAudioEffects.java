@@ -92,7 +92,7 @@ final class FlixelMiniAudioEffects {
   static FlixelAudioEffect.Peer createPeer(@NotNull FlixelMiniAudioBinding binding, long engine,
       @NotNull FlixelAudioEffect effect) {
     int type = switch (effect) {
-      case FlixelLowPassEffect _, FlixelHighPassEffect _, FlixelBandPassEffect _, FlixelEqEffect _ -> EFFECT_BIQUAD;
+      case FlixelLowPassEffect _,FlixelHighPassEffect _,FlixelBandPassEffect _,FlixelEqEffect _ -> EFFECT_BIQUAD;
       case FlixelDelayEffect _ -> EFFECT_DELAY;
       case FlixelAudioAnalyzer _ -> EFFECT_ANALYZER;
       case FlixelReverbEffect _ -> EFFECT_REVERB;

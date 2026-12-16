@@ -63,7 +63,7 @@ final class FlixelWebAudioEffects {
       return FlixelWebAudioReverbPeer.create(context, reverb);
     }
     AudioNode processor = switch (effect) {
-      case FlixelLowPassEffect _, FlixelHighPassEffect _, FlixelBandPassEffect _, FlixelEqEffect _ ->
+      case FlixelLowPassEffect _,FlixelHighPassEffect _,FlixelBandPassEffect _,FlixelEqEffect _ ->
         context.createBiquadFilter();
       case FlixelDelayEffect delay -> context.createDelay(delay.getMaxDelay());
       case FlixelCompressorEffect _ -> context.createDynamicsCompressor();
