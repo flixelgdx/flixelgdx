@@ -197,9 +197,8 @@ public final class FlixelJsonSerializableProcessor extends AbstractProcessor {
   private void appendEnumRead(StringBuilder src, String name, TypeMirror t) {
     String key = "\"" + name + "\"";
     String typeName = typeName(t);
-    src.append("    {\n");
-    src.append("      FlixelJsonValue n = json.has(").append(key).append(") ? json.get(").append(key)
-        .append(") : null;\n");
+    src.append("    if (json.has(").append(key).append(")) {\n");
+    src.append("      FlixelJsonValue n = json.get(").append(key).append(");\n");
     src.append("      String s = n == null ? null : n.asString();\n");
     src.append("      value.").append(name).append(" = s == null ? null : ").append(typeName).append(".valueOf(s);\n");
     src.append("    }\n");
@@ -212,9 +211,8 @@ public final class FlixelJsonSerializableProcessor extends AbstractProcessor {
    */
   private void appendArrayRead(StringBuilder src, String name, TypeMirror arrayType) {
     String key = "\"" + name + "\"";
-    src.append("    {\n");
-    src.append("      FlixelJsonValue a0 = json.has(").append(key).append(") ? json.get(").append(key)
-        .append(") : null;\n");
+    src.append("    if (json.has(").append(key).append(")) {\n");
+    src.append("      FlixelJsonValue a0 = json.get(").append(key).append(");\n");
     appendArrayReadLevel(src, "a0", arrayType, "value." + name, 0);
     src.append("    }\n");
   }
@@ -276,21 +274,26 @@ public final class FlixelJsonSerializableProcessor extends AbstractProcessor {
   /** Builds the expression that reads one non-array, non-enum field by name from {@code json}. */
   private String readExpression(TypeMirror t, String name) {
     String key = "\"" + name + "\"";
+    String fallback = "value." + name;
     return switch (t.getKind()) {
-      case INT -> "json.getInt(" + key + ", 0)";
-      case SHORT -> "(short) json.getInt(" + key + ", 0)";
-      case BYTE -> "(byte) json.getInt(" + key + ", 0)";
-      case CHAR -> "(char) json.getInt(" + key + ", 0)";
-      case LONG -> "json.has(" + key + ") ? (long) json.get(" + key + ").asDouble() : 0L";
-      case FLOAT -> "json.getFloat(" + key + ", 0f)";
-      case DOUBLE -> "json.has(" + key + ") ? json.get(" + key + ").asDouble() : 0.0";
-      case BOOLEAN -> "json.getBool(" + key + ", false)";
+      case INT -> "json.getInt(" + key + ", " + fallback + ")";
+      case SHORT -> "(short) json.getInt(" + key + ", " + fallback + ")";
+      case BYTE -> "(byte) json.getInt(" + key + ", " + fallback + ")";
+      case CHAR -> "(char) json.getInt(" + key + ", " + fallback + ")";
+      case LONG -> "(json.has(" + key + ") && !json.get(" + key + ").isNull()) ? (long) json.get(" + key
+          + ").asDouble() : " + fallback;
+      case FLOAT -> "json.getFloat(" + key + ", " + fallback + ")";
+      case DOUBLE ->
+        "(json.has(" + key + ") && !json.get(" + key + ").isNull()) ? json.get(" + key + ").asDouble() : " + fallback;
+      case BOOLEAN -> "json.getBool(" + key + ", " + fallback + ")";
       default -> {
         if (isString(t)) {
-          yield "json.getString(" + key + ", null)";
+          yield "json.has(" + key + ") ? (json.get(" + key + ").isNull() ? null : json.getString(" + key + ", "
+              + fallback + ")) : " + fallback;
         }
         String serializer = serializerFqn(t);
-        yield "json.has(" + key + ") ? " + serializer + ".fromJson(json.get(" + key + ")) : null";
+        yield "json.has(" + key + ") ? (json.get(" + key + ").isNull() ? null : " + serializer + ".fromJson(json.get("
+            + key + "))) : " + fallback;
       }
     };
   }

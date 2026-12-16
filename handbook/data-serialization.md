@@ -79,6 +79,21 @@ float speed = root.getFloat("speed", 200f);
 Every typed getter takes a **default**, returned when the field is missing. That makes loading forgiving: an older
 data file without a new field still loads, and the game uses a sensible value.
 
+> [!TIP]
+> If you set a starting value on a field in your `JsonSerializable` class, that value will be used as the
+> fallback when a parsed JSON object doesn't have a value for that field.
+>
+> ```java
+> @JsonSerializable
+> public class Settings {
+>   public int autoPause = true;
+> }
+> 
+> // In game code:
+> Settings settings = SettingsJsonSerializer.fromJson(FlixelJson.parse("{}"));
+> Flixel.info(settings.autoPause);  // Will output true.
+> ```
+
 ## Navigating a JSON tree
 
 `get(name)` steps into a field and `get(index)` into an array element. Both return `null` when there is nothing there,

@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FlixelJsonSerializableTest {
@@ -122,5 +123,127 @@ class FlixelJsonSerializableTest {
 
     SaveData back = SaveDataJsonSerializer.fromJson(FlixelJson.parse(SaveDataJsonSerializer.toJson(save)));
     assertEquals("line1\n\"quoted\"\tend", back.playerName);
+  }
+
+  @Test
+  void missingFieldsPreserveStartingDefaults() {
+    DefaultsData back = DefaultsDataJsonSerializer.fromJson(FlixelJson.parse("{}"));
+
+    assertEquals(30, back.score);
+    assertEquals((short) 5, back.level);
+    assertEquals((byte) 3, back.lives);
+    assertEquals('B', back.rank);
+    assertEquals(5000L, back.playTime);
+    assertEquals(0.85f, back.volume, 1e-6f);
+    assertEquals(1.5, back.difficulty, 1e-6);
+    assertTrue(back.soundEnabled);
+    assertEquals("Player1", back.playerName);
+    assertEquals(Loadout.Rarity.RARE, back.rarity);
+    assertArrayEquals(new int[] { 101, 102 }, back.startingItems);
+    assertNotNull(back.fallbackSave);
+    assertEquals(100, back.fallbackSave.highScore);
+    assertEquals("Default", back.fallbackSave.playerName);
+  }
+
+  @Test
+  void partialJsonOverridesOnlyProvidedFields() {
+    String json = """
+        {
+          "score": 999,
+          "playerName": "Sam",
+          "startingItems": [7, 8, 9]
+        }
+        """;
+
+    DefaultsData back = DefaultsDataJsonSerializer.fromJson(FlixelJson.parse(json));
+
+    assertEquals(999, back.score);
+    assertEquals("Sam", back.playerName);
+    assertArrayEquals(new int[] { 7, 8, 9 }, back.startingItems);
+
+    assertEquals((short) 5, back.level);
+    assertEquals((byte) 3, back.lives);
+    assertEquals('B', back.rank);
+    assertEquals(5000L, back.playTime);
+    assertEquals(0.85f, back.volume, 1e-6f);
+    assertEquals(1.5, back.difficulty, 1e-6);
+    assertTrue(back.soundEnabled);
+    assertEquals(Loadout.Rarity.RARE, back.rarity);
+    assertNotNull(back.fallbackSave);
+    assertEquals(100, back.fallbackSave.highScore);
+  }
+
+  @Test
+  void constructorDefaultsAndNestedArraysArePreserved() {
+    ConstructorDefaultsData back =
+        ConstructorDefaultsDataJsonSerializer.fromJson(FlixelJson.parse("{}"));
+
+    assertEquals(250, back.hp);
+    assertEquals("Knight", back.title);
+    assertEquals(2, back.matrix.length);
+    assertArrayEquals(new int[] { 1, 2 }, back.matrix[0]);
+    assertArrayEquals(new int[] { 3, 4 }, back.matrix[1]);
+    assertNotNull(back.nested);
+    assertEquals(77, back.nested.score);
+    assertEquals("Player1", back.nested.playerName);
+  }
+
+  @Test
+  void nestedObjectPartialJsonPreservesInnerDefaults() {
+    String json = """
+        {
+          "hp": 500,
+          "nested": {
+            "playerName": "Hero"
+          }
+        }
+        """;
+
+    ConstructorDefaultsData back =
+        ConstructorDefaultsDataJsonSerializer.fromJson(FlixelJson.parse(json));
+
+    assertEquals(500, back.hp);
+    assertEquals("Knight", back.title);
+    assertNotNull(back.nested);
+    assertEquals("Hero", back.nested.playerName);
+    assertEquals(30, back.nested.score);
+    assertEquals(Loadout.Rarity.RARE, back.nested.rarity);
+  }
+
+  @Test
+  void explicitNullOverridesReferenceDefaults() {
+    String json = """
+        {
+          "playerName": null,
+          "rarity": null,
+          "startingItems": null,
+          "fallbackSave": null
+        }
+        """;
+
+    DefaultsData back = DefaultsDataJsonSerializer.fromJson(FlixelJson.parse(json));
+
+    assertNull(back.playerName);
+    assertNull(back.rarity);
+    assertArrayEquals(new int[0], back.startingItems);
+    assertNull(back.fallbackSave);
+    assertEquals(30, back.score);
+    assertTrue(back.soundEnabled);
+  }
+
+  @Test
+  void defaultsRoundTripAfterSerialization() {
+    DefaultsData original = new DefaultsData();
+    original.score = 42;
+
+    String json = DefaultsDataJsonSerializer.toJson(original);
+    DefaultsData back = DefaultsDataJsonSerializer.fromJson(FlixelJson.parse(json));
+
+    assertEquals(42, back.score);
+    assertEquals("Player1", back.playerName);
+    assertEquals(Loadout.Rarity.RARE, back.rarity);
+    assertArrayEquals(new int[] { 101, 102 }, back.startingItems);
+    assertNotNull(back.fallbackSave);
+    assertEquals(100, back.fallbackSave.highScore);
   }
 }
