@@ -233,6 +233,29 @@ class FlixelJsonValueTest {
     assertThrows(IllegalArgumentException.class, () -> root.get("ids").addAll(root));
   }
 
+  @Test
+  void removeKeyRemovesMatchingEntriesAndRejectsNonObjectNodes() {
+    FlixelJsonValue root = createTestValue();
+
+    assertTrue(root.has("god_mode"));
+    assertTrue(root.removeKey("god_mode"));
+    assertFalse(root.has("god_mode"));
+    assertFalse(root.removeKey("god_mode"));
+
+    root.set("dup", "first");
+    root.addChild(FlixelJsonValue.ofString("second"));
+    root.get(root.getSize() - 1).setName("dup");
+
+    assertTrue(root.removeKey("dup", true));
+    assertFalse(root.has("dup"));
+    assertFalse(root.removeKey("dup", true));
+
+    FlixelJsonValue ids = root.get("ids");
+    FlixelJsonValue nullNode = root.get("last_save");
+    assertThrows(IllegalStateException.class, () -> ids.removeKey("x"));
+    assertThrows(IllegalStateException.class, () -> nullNode.removeKey("x", true));
+  }
+
   @NotNull
   private FlixelJsonValue createTestValue() {
     String data = new FlixelJsonWriter()
