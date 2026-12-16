@@ -46,10 +46,40 @@ import java.util.Objects;
 ///
 /// ## Setting values on an existing object
 ///
-/// If you need to change
+/// If you need to change an existing object, there's plenty of ways to do so, with support for
+/// all node types.
+///
+/// For the singular, regular set methods (such as [#set(String)]), they **completely erase the
+/// entire object and replace the existing object's values with the other one's**.
+///
+/// ```java
+/// value.set(true);  // Kind changes to BOOL.
+/// value.set(67);  // Kind changes to NUMBER.
+/// value.set("Hello, world!");  // Kind changes to STRING.
+/// value.set(otherValue);  // Kind is whatever the other object's was.
+/// ```
+///
+/// For arrays, there are multiple helper methods to manipulate the JSON object. Note that if the
+/// JSON object's kind isn't `ARRAY`, then those methods will throw an exception.
+///
+/// ```java
+/// value.add(21);  // Adds the number/long 21 to the array.
+/// value.add(otherValue);  // Adds another JSON value to the array.
+/// value.insert(2, true);  // Inserts the boolean true at the third index of this array.
+/// ```
+///
+/// For objects, you can set a value to a specific key. Similar to array nodes, if the current
+/// object isn't an object, an exception will be thrown when attempting to use these methods.
+///
+/// ```java
+/// value.set("name", "stringdotjar");  // Key "name" is now "sringdotjar".
+/// value.set("position", positionJson);  // Key "position" is now the provided JSON object.
+/// ```
 ///
 /// The DOM is deliberately reflection-free so it works identically on TeaVM and native
 /// images with no configuration.
+///
+/// @author stringdotjar
 public final class FlixelJsonValue implements Iterable<FlixelJsonValue> {
 
   /// The number payload when [`kind`][#getKind()] is [Kind#NUMBER].
