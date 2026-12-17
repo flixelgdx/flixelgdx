@@ -220,13 +220,20 @@ public class FlixelDebugLogsPanel extends FlixelDebugPanel {
     if (seq != detailSeq) {
       return;
     }
-    detailText.concat(message);
-    if (callSite.length() > 0) {
-      detailText.concat("\n    at ").concat(callSite);
-    }
-    if (stack.length() > 0) {
-      detailText.concat('\n').concat(stack);
-    }
+    detailText.set("Time: ")
+        .concat(time)
+        .concat("\n")
+        .concat("Level: ")
+        .concat(levelName(level))
+        .concat("\n")
+        .concat("Tag: ")
+        .concat(tag)
+        .concat("\n")
+        .concat("Call Site: ")
+        .concat(callSite)
+        .concat("\n")
+        .concat("Message: ")
+        .concat(message);
   }
 
   private static String levelName(int level) {
