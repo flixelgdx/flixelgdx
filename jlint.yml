@@ -218,7 +218,6 @@ overrides:
           - java.lang.StringBuilder#repeat
           - java.util.HexFormat
           - java.util.Locale#of
-          - java.lang.CharSequence#isEmpty
 
 # Findings that already existed when each rule was adopted. A recorded finding no longer warns, but a new one does.
 # The file holds:
