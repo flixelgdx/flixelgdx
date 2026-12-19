@@ -25,9 +25,17 @@ package org.flixelgdx.backend.jvm.file;
 
 import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.file.FlixelFiles;
+import org.flixelgdx.file.FlixelMemoryFile;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 /**
  * The file system shared by every JVM backend (desktop and Android).
@@ -89,6 +97,50 @@ public abstract class FlixelJvmFiles implements FlixelFiles {
   }
 
   @NotNull
+  @Override
+  public FlixelFile[] zip(@NotNull FlixelFile path) {
+    if (!path.exists() || path.isDirectory()) {
+      return new FlixelFile[0];
+    }
+    byte[] archiveBytes = path.readBytes();
+    if (archiveBytes.length == 0) {
+      return new FlixelFile[0];
+    }
+
+    FlixelFile[] entries = new FlixelFile[8];
+    int count = 0;
+    byte[] buffer = new byte[8192];
+
+    try (ByteArrayInputStream raw = new ByteArrayInputStream(archiveBytes);
+         ZipInputStream zip = new ZipInputStream(raw)) {
+      ZipEntry entry;
+      while ((entry = zip.getNextEntry()) != null) {
+        String cleanName = sanitizeEntryName(entry.getName());
+        if (cleanName == null || entry.isDirectory()) {
+          zip.closeEntry();
+          continue;
+        }
+
+        ByteArrayOutputStream out = new ByteArrayOutputStream(8192);
+        int read;
+        while ((read = zip.read(buffer)) != -1) {
+          out.write(buffer, 0, read);
+        }
+
+        if (count == entries.length) {
+          entries = Arrays.copyOf(entries, entries.length * 2);
+        }
+        entries[count++] = new FlixelMemoryFile(cleanName, out.toByteArray());
+        zip.closeEntry();
+      }
+    } catch (IOException e) {
+      return new FlixelFile[0];
+    }
+
+    return Arrays.copyOf(entries, count);
+  }
+
+  @NotNull
   public File getLocalRoot() {
     return localRoot;
   }
@@ -96,5 +148,41 @@ public abstract class FlixelJvmFiles implements FlixelFiles {
   @NotNull
   public File getExternalRoot() {
     return externalRoot;
+  }
+
+  @Nullable
+  private static String sanitizeEntryName(@Nullable String rawName) {
+    if (rawName == null || rawName.isEmpty()) {
+      return null;
+    }
+    String normalized = rawName.replace('\\', '/');
+    if (normalized.startsWith("/") || normalized.indexOf(':') >= 0) {
+      return null;
+    }
+
+    String[] parts = normalized.split("/");
+    String[] stack = new String[parts.length];
+    int depth = 0;
+    for (String part : parts) {
+      if (part.isEmpty() || ".".equals(part)) {
+        continue;
+      }
+      if ("..".equals(part)) {
+        return null;
+      }
+      stack[depth++] = part;
+    }
+    if (depth == 0) {
+      return null;
+    }
+
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0; i < depth; i++) {
+      if (i > 0) {
+        sb.append('/');
+      }
+      sb.append(stack[i]);
+    }
+    return sb.toString();
   }
 }
