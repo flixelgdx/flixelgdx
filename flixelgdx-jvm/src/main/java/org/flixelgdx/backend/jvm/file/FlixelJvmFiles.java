@@ -26,6 +26,7 @@ package org.flixelgdx.backend.jvm.file;
 import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.file.FlixelFiles;
 import org.flixelgdx.file.FlixelMemoryFile;
+import org.flixelgdx.file.FlixelZipCallback;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -96,15 +97,17 @@ public abstract class FlixelJvmFiles implements FlixelFiles {
     return new FlixelJvmFile(path, new File(path), false);
   }
 
-  @NotNull
   @Override
-  public FlixelFile[] zip(@NotNull FlixelFile path) {
+  public void zip(@NotNull FlixelFile path, @NotNull FlixelZipCallback callback) {
     if (!path.exists() || path.isDirectory()) {
-      return new FlixelFile[0];
+      callback.onResult(new FlixelFile[0], null);
+      return;
     }
+
     byte[] archiveBytes = path.readBytes();
     if (archiveBytes.length == 0) {
-      return new FlixelFile[0];
+      callback.onResult(new FlixelFile[0], null);
+      return;
     }
 
     FlixelFile[] entries = new FlixelFile[8];
@@ -133,11 +136,10 @@ public abstract class FlixelJvmFiles implements FlixelFiles {
         entries[count++] = new FlixelMemoryFile(cleanName, out.toByteArray());
         zip.closeEntry();
       }
-    } catch (IOException e) {
-      return new FlixelFile[0];
+      callback.onResult(Arrays.copyOf(entries, count), null);
+    } catch (IOException | RuntimeException e) {
+      callback.onResult(new FlixelFile[0], e);
     }
-
-    return Arrays.copyOf(entries, count);
   }
 
   @NotNull
