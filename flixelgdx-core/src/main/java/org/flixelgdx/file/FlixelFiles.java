@@ -66,7 +66,9 @@ import org.jetbrains.annotations.NotNull;
 ///
 /// // Open and read a zip archive.
 /// FlixelFile archive = Flixel.files.local("mods/my_mod.mod");
-/// FlixelFile[] contents = Flixel.files.zip(archive);
+/// Flixel.files.zip(archive, (contents, error) -> {
+///   // Read the contents of the contents inside of the archive.
+/// });
 /// ```
 ///
 /// @see FlixelFile
@@ -133,13 +135,19 @@ public interface FlixelFiles {
   /// // Read and open a zip archive from a local mods/ folder.
   /// // Notice how the archive doesn't have to end with ".zip".
   /// FlixelFile archive = Flixel.files.local("mods/my_mod.mod");
-  /// FlixelFile[] contents = Flixel.files.zip(archive);
+  /// Flixel.files.zip(archive, (contents, error) -> {
+  ///   // Handle the error if there was one.
+  ///   if (error != null) {
+  ///     Flixel.error("Failed to open a zip: {}", error.getMessage());
+  ///   }
+  ///   for (FlixelFile file : contents) {
+  ///     Flixel.info(file.name);
+  ///   }
+  /// });
   /// ```
   ///
   /// @param path The location of where the `.zip` archive is located, handled by a [FlixelFile].
-  /// @return An array of [FlixelFile] handles that represent the contents obtained by the archive.
-  @NotNull
-  default FlixelFile[] zip(@NotNull FlixelFile path) {
-    return new FlixelFile[0];
+  default void zip(@NotNull FlixelFile path, @NotNull FlixelZipCallback callback) {
+    callback.onResult(new FlixelFile[0], null);
   }
 }
