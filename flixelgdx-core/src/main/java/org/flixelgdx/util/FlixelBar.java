@@ -31,6 +31,7 @@ import org.flixelgdx.color.FlixelColor;
 import org.flixelgdx.functional.supplier.FloatSupplier;
 import org.flixelgdx.graphics.FlixelBatch;
 import org.flixelgdx.graphics.FlixelFrame;
+import org.flixelgdx.graphics.FlixelSpriteUtil;
 import org.flixelgdx.graphics.FlixelTexture;
 import org.flixelgdx.group.FlixelSpriteGroup;
 import org.flixelgdx.math.FlixelMath;

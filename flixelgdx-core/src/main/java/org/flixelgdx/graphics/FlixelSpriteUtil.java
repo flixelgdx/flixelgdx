@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx.util;
+package org.flixelgdx.graphics;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
@@ -29,11 +29,6 @@ import org.flixelgdx.FlixelSprite;
 import org.flixelgdx.asset.FlixelAsset;
 import org.flixelgdx.asset.FlixelAssetManager;
 import org.flixelgdx.color.FlixelColor;
-import org.flixelgdx.graphics.FlixelBatch;
-import org.flixelgdx.graphics.FlixelFrame;
-import org.flixelgdx.graphics.FlixelGraphic;
-import org.flixelgdx.graphics.FlixelImage;
-import org.flixelgdx.graphics.FlixelTexture;
 import org.flixelgdx.math.FlixelMath;
 import org.flixelgdx.math.FlixelVector;
 import org.jetbrains.annotations.NotNull;

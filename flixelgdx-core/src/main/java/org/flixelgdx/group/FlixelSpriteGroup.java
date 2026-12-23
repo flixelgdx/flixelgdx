@@ -32,7 +32,7 @@ import org.flixelgdx.graphics.FlixelTexture;
 import org.flixelgdx.math.FlixelMath;
 import org.flixelgdx.math.FlixelRect;
 import org.flixelgdx.math.FlixelVector;
-import org.flixelgdx.util.FlixelDirectionFlags;
+import org.flixelgdx.physics.FlixelDirectionFlags;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

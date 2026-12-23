@@ -26,7 +26,6 @@ package org.flixelgdx.graphics;
 import org.flixelgdx.color.FlixelColor;
 import org.flixelgdx.math.FlixelAffine;
 import org.flixelgdx.math.FlixelMatrix;
-import org.flixelgdx.util.FlixelBlendMode;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

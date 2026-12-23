@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.backend.gpu;
 
-import org.flixelgdx.util.FlixelBlendMode;
+import org.flixelgdx.graphics.FlixelBlendMode;
 import org.jetbrains.annotations.NotNull;
 
 import io.github.stringdotjar.jwebgpu.GpuBlendFactor;

@@ -24,6 +24,7 @@
 package org.flixelgdx.backend.gpu;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.graphics.FlixelBlendMode;
 import org.flixelgdx.graphics.FlixelGraphicsApi;
 import org.flixelgdx.graphics.FlixelImage;
 import org.flixelgdx.graphics.FlixelRenderTarget;
@@ -31,7 +32,6 @@ import org.flixelgdx.graphics.FlixelShader;
 import org.flixelgdx.graphics.FlixelShaderProgram;
 import org.flixelgdx.graphics.FlixelTexture;
 import org.flixelgdx.math.FlixelMatrix;
-import org.flixelgdx.util.FlixelBlendMode;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

@@ -35,7 +35,6 @@ import org.flixelgdx.graphics.FlixelGraphic;
 import org.flixelgdx.graphics.FlixelTexture;
 import org.flixelgdx.logging.FlixelLogger;
 import org.flixelgdx.math.FlixelMatrix;
-import org.flixelgdx.util.FlixelAlign;
 import org.flixelgdx.util.FlixelString;
 import org.flixelgdx.util.FlixelStringUtil;
 import org.jetbrains.annotations.NotNull;

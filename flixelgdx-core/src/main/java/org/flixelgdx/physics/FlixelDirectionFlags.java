@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-package org.flixelgdx.util;
+package org.flixelgdx.physics;
 
 /**
  * Bit flags for collision and touch sides.
