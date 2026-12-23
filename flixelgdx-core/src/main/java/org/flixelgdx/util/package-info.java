@@ -9,12 +9,12 @@
  *
  * <h2>Key types</h2>
  * <ul>
- *   <li>{@link org.flixelgdx.util.FlixelString FlixelString} - a mutable, resizable character
+ *   <li>{@link org.flixelgdx.util.FlixelString FlixelString}: a mutable, resizable character
  *       buffer that builds strings without heap allocation. Use it for score displays, HUD
  *       labels, or any string built every frame.</li>
- *   <li>{@link org.flixelgdx.util.FlixelStringUtil FlixelStringUtil} - static helpers for working with strings
+ *   <li>{@link org.flixelgdx.util.FlixelStringUtil FlixelStringUtil}: static helpers for working with strings
  *       efficiently, such as comparing the contents of any two character sequences.</li>
- *   <li>{@link org.flixelgdx.util.FlixelBar FlixelBar} - a sprite that draws a bar for health, progress,
+ *   <li>{@link org.flixelgdx.util.FlixelBar FlixelBar}: a sprite that draws a bar for health, progress,
  *       loading, or any other value within a range.</li>
  * </ul>
  *
