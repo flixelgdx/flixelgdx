@@ -28,12 +28,12 @@ import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.FlixelGame;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.debug.FlixelDebugManager;
+import org.flixelgdx.debug.FlixelDebugUtil;
 import org.flixelgdx.debug.remote.FlixelDebugMessageWriter;
 import org.flixelgdx.debug.remote.FlixelDebugProtocol;
 import org.flixelgdx.graphics.FlixelBatch;
 import org.flixelgdx.graphics.FlixelRenderManager;
 import org.flixelgdx.graphics.FlixelRenderStats;
-import org.flixelgdx.util.FlixelDebugUtil;
 import org.jetbrains.annotations.NotNull;
 
 /**

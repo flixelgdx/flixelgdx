@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.backend.html5;
 
+import org.flixelgdx.logging.FlixelExceptionUtil;
 import org.flixelgdx.runtime.FlixelCrashHandler;
 import org.flixelgdx.runtime.FlixelLaunchArgs;
 import org.flixelgdx.runtime.FlixelMainThreadQueue;
@@ -30,7 +31,6 @@ import org.flixelgdx.runtime.FlixelRuntimeDevice;
 import org.flixelgdx.runtime.FlixelRuntimeEnvironment;
 import org.flixelgdx.runtime.FlixelRuntimeKind;
 import org.flixelgdx.runtime.FlixelRuntimeMode;
-import org.flixelgdx.util.FlixelExceptionUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.teavm.classlib.PlatformDetector;

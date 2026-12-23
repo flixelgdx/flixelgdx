@@ -30,7 +30,6 @@ import org.flixelgdx.FlixelGame;
 import org.flixelgdx.color.FlixelColor;
 import org.flixelgdx.manager.FlixelManager;
 import org.flixelgdx.math.FlixelMatrix;
-import org.flixelgdx.util.FlixelSpriteUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

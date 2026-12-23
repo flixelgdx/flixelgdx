@@ -21,28 +21,26 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx.util;
 
-import org.flixelgdx.logging.FlixelLogSink;
+package org.flixelgdx.physics;
 
 /**
- * ANSI escape sequences for console text styling used by colored {@link FlixelLogSink}s,
- * although you may find this class useful for other purposes.
+ * Bit flags for collision and touch sides.
  */
-public final class FlixelAsciiCodes {
+public final class FlixelDirectionFlags {
 
-  public static final String RESET = "\u001B[0m";
-  public static final String BOLD = "\033[0;1m";
-  public static final String ITALIC = "\u001B[3m";
-  public static final String UNDERLINE = "\u001B[4m";
-  public static final String BLACK = "\u001B[30m";
-  public static final String RED = "\u001B[31m";
-  public static final String GREEN = "\u001B[32m";
-  public static final String YELLOW = "\u001B[33m";
-  public static final String BLUE = "\u001B[34m";
-  public static final String PURPLE = "\u001B[35m";
-  public static final String CYAN = "\u001B[36m";
-  public static final String WHITE = "\u001B[37m";
+  // Facing flags.
+  public static final int NONE = 0x0000;
+  public static final int LEFT = 0x0001;
+  public static final int RIGHT = 0x0010;
+  public static final int UP = 0x0100;
+  public static final int DOWN = 0x1000;
+  public static final int ANY = LEFT | RIGHT | UP | DOWN;
 
-  private FlixelAsciiCodes() {}
+  // Collision flags.
+  public static final int FLOOR = DOWN;
+  public static final int CEILING = UP;
+  public static final int WALL = LEFT | RIGHT;
+
+  private FlixelDirectionFlags() {}
 }

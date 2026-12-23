@@ -30,6 +30,7 @@ import org.flixelgdx.collections.FlixelList;
 import org.flixelgdx.collections.FlixelLongMap;
 import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.graphics.FlixelBatch;
+import org.flixelgdx.graphics.FlixelBlendMode;
 import org.flixelgdx.graphics.FlixelDisplayMode;
 import org.flixelgdx.graphics.FlixelGlobalShaderPipeline;
 import org.flixelgdx.graphics.FlixelGraphicsApi;
@@ -45,7 +46,6 @@ import org.flixelgdx.graphics.FlixelUnsupportedShader;
 import org.flixelgdx.logging.FlixelLogger;
 import org.flixelgdx.math.FlixelMath;
 import org.flixelgdx.math.FlixelMatrix;
-import org.flixelgdx.util.FlixelBlendMode;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

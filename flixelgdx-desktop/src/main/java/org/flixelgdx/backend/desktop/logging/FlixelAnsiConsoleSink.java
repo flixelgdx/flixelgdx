@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.backend.desktop.logging;
 
+import org.flixelgdx.logging.FlixelAsciiCodes;
 import org.flixelgdx.logging.FlixelLogEntry;
 import org.flixelgdx.logging.FlixelLogFormat;
 import org.flixelgdx.logging.FlixelLogLevel;
@@ -30,7 +31,6 @@ import org.flixelgdx.logging.FlixelLogMode;
 import org.flixelgdx.logging.FlixelLogSink;
 import org.flixelgdx.logging.FlixelLogSite;
 import org.flixelgdx.logging.FlixelPlainConsoleSink;
-import org.flixelgdx.util.FlixelAsciiCodes;
 import org.flixelgdx.util.FlixelString;
 import org.jetbrains.annotations.NotNull;
 

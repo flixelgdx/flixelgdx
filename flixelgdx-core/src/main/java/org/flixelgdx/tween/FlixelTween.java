@@ -33,6 +33,7 @@ import org.flixelgdx.functional.FlixelColorable;
 import org.flixelgdx.functional.FlixelPhysical;
 import org.flixelgdx.functional.FlixelShakeable;
 import org.flixelgdx.functional.FlixelVisible;
+import org.flixelgdx.math.FlixelAxes;
 import org.flixelgdx.tween.ease.FlixelEase;
 import org.flixelgdx.tween.settings.FlixelShakeUnit;
 import org.flixelgdx.tween.settings.FlixelTweenSettings;
@@ -49,7 +50,6 @@ import org.flixelgdx.tween.type.motion.FlixelLinearMotion;
 import org.flixelgdx.tween.type.motion.FlixelLinearPath;
 import org.flixelgdx.tween.type.motion.FlixelQuadMotion;
 import org.flixelgdx.tween.type.motion.FlixelQuadPath;
-import org.flixelgdx.util.FlixelAxes;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

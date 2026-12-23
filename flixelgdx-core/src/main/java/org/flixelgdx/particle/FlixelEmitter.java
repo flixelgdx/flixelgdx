@@ -36,6 +36,7 @@ import org.flixelgdx.functional.FlixelAntialiasable;
 import org.flixelgdx.functional.FlixelPositional;
 import org.flixelgdx.functional.FlixelShaderable;
 import org.flixelgdx.graphics.FlixelBatch;
+import org.flixelgdx.graphics.FlixelBlendMode;
 import org.flixelgdx.graphics.FlixelFrame;
 import org.flixelgdx.graphics.FlixelGraphic;
 import org.flixelgdx.graphics.FlixelImage;
@@ -47,7 +48,6 @@ import org.flixelgdx.math.FlixelPointBounds;
 import org.flixelgdx.math.FlixelPointRangeBounds;
 import org.flixelgdx.math.FlixelRandom;
 import org.flixelgdx.math.FlixelRangeBounds;
-import org.flixelgdx.util.FlixelBlendMode;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

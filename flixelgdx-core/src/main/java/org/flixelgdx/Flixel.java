@@ -76,6 +76,7 @@ import org.flixelgdx.input.touch.FlixelTouch;
 import org.flixelgdx.input.touch.FlixelTouchManager;
 import org.flixelgdx.locale.FlixelLocalization;
 import org.flixelgdx.logging.FlixelDefaultLogger;
+import org.flixelgdx.logging.FlixelExceptionUtil;
 import org.flixelgdx.logging.FlixelLogMode;
 import org.flixelgdx.logging.FlixelLogger;
 import org.flixelgdx.manager.FlixelManager;
@@ -109,7 +110,6 @@ import org.flixelgdx.tween.type.motion.FlixelLinearMotion;
 import org.flixelgdx.tween.type.motion.FlixelLinearPath;
 import org.flixelgdx.tween.type.motion.FlixelQuadMotion;
 import org.flixelgdx.tween.type.motion.FlixelQuadPath;
-import org.flixelgdx.util.FlixelExceptionUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

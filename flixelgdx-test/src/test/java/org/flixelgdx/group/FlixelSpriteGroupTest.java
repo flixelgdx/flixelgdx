@@ -32,7 +32,7 @@ import org.flixelgdx.graphics.FlixelUnsupportedBatch;
 import org.flixelgdx.group.FlixelSpriteGroup.RotationMode;
 import org.flixelgdx.math.FlixelRect;
 import org.flixelgdx.math.FlixelVector;
-import org.flixelgdx.util.FlixelDirectionFlags;
+import org.flixelgdx.physics.FlixelDirectionFlags;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

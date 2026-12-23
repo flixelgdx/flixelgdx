@@ -26,7 +26,7 @@ package org.flixelgdx;
 import org.flixelgdx.debug.FlixelDebugDrawable;
 import org.flixelgdx.functional.FlixelPhysical;
 import org.flixelgdx.functional.FlixelShakeable;
-import org.flixelgdx.util.FlixelDirectionFlags;
+import org.flixelgdx.physics.FlixelDirectionFlags;
 import org.jetbrains.annotations.Nullable;
 
 /**

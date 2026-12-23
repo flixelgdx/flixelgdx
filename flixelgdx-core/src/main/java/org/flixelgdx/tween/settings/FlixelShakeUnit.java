@@ -24,8 +24,8 @@
 package org.flixelgdx.tween.settings;
 
 import org.flixelgdx.functional.FlixelShakeable;
+import org.flixelgdx.math.FlixelAxes;
 import org.flixelgdx.tween.type.FlixelShakeTween;
-import org.flixelgdx.util.FlixelAxes;
 
 /**
  * How {@link FlixelShakeTween#intensity} maps to maximum offset per axis.

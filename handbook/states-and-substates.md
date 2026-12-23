@@ -44,8 +44,8 @@ Subclass `FlixelState`, build the scene in `create()`, and run logic in `update(
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelState;
 import org.flixelgdx.input.keyboard.FlixelKey;
+import org.flixelgdx.math.FlixelAxes;
 import org.flixelgdx.text.FlixelText;
-import org.flixelgdx.util.FlixelAxes;
 
 public class TitleState extends FlixelState {
 
