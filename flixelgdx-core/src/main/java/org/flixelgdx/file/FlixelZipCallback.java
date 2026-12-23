@@ -26,23 +26,22 @@ package org.flixelgdx.file;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/// A [FunctionalInterface] that's called whenever a `.zip` archive is needed to be opened via
-/// [FlixelFiles#zip].
+/// Receives the files unpacked from a `.zip` archive that was opened with [FlixelFiles#zip].
 ///
-/// Since some environments (such as standard browsers) extract and read `.zip` archives
-/// **asynchronously**, a callback is used instead to keep compatability.
+/// Some environments (such as browsers) may only be able to unpack archives **asynchronously**, so the result arrives
+/// through a callback instead of a return value. This keeps game code the same everywhere.
 ///
 /// ```java
 /// FlixelZipCallback read = (contents, error) -> {
 ///   // Handle the error if there was one.
 ///   if (error != null) {
 ///     Flixel.error("Failed to open a zip: {}", error.getMessage());
+///     return;
 ///   }
 ///   for (FlixelFile file : contents) {
-///     Flixel.info(file.name);
+///     Flixel.info(file.getPath());
 ///   }
 /// };
-///
 /// // Pass the callback to zip().
 /// FlixelFile archive = Flixel.files.internal("archive.zip");
 /// Flixel.files.zip(archive, read);
@@ -52,10 +51,9 @@ import org.jetbrains.annotations.Nullable;
 @FunctionalInterface
 public interface FlixelZipCallback {
 
-  /// Invoked once after reading a ZIP archive.
+  /// Invoked exactly once after reading a `.zip` archive.
   ///
-  /// @param contents The contents contained inside the archive; never `null` (empty when
-  ///     missing, empty, or failed).
+  /// @param contents The contents contained inside the archive; never `null` (empty when missing, empty, or failed).
   /// @param error Failure cause if reading or unpacking failed, or `null` on success.
   void onResult(FlixelFile @NotNull [] contents, @Nullable Throwable error);
 }

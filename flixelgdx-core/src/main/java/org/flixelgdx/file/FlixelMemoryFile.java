@@ -32,9 +32,9 @@ import java.util.Arrays;
 
 /// A read-only [FlixelFile] backed by an in-memory byte array.
 ///
-/// Think of this like an unpacked index card from a zip envelope: you can read its contents
-/// immediately without keeping the archive open or touching disk. Most callers should obtain
-/// instances through [FlixelFiles#zip(FlixelFile)] rather than constructing them directly.
+/// Think of this like an unpacked index card from a zip envelope: you can read its contents immediately without keeping
+/// the archive open or touching disk. Most callers should obtain instances through [FlixelFiles#zip] rather than
+/// constructing them directly.
 public final class FlixelMemoryFile implements FlixelFile {
 
   @NotNull
