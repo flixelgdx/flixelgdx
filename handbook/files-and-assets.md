@@ -127,6 +127,41 @@ for (int i = 0; i < levels.length; i++) {
 
 Listing creates an array, so do it once (for example when a level select screen opens), not every frame.
 
+## Opening zip archives
+
+`Flixel.files.zip(...)` unpacks a `.zip` archive into memory and hands you the files inside. It is handy for mods and
+downloadable level packs, and works the same on desktop, Android, and the web.
+
+```java
+FlixelFile archive = Flixel.files.internal("mods/my_mod.zip");
+Flixel.files.zip(archive, (contents, error) -> {
+  if (error != null) {
+    Flixel.error("Could not open the mod: {}", error.getMessage());
+    return;
+  }
+  for (FlixelFile file : contents) {
+    Flixel.info("Found {}", file.getPath()); // For example, images/hero.png.
+  }
+});
+```
+
+The files arrive through a **callback** because some platforms may need to finish the work later. The callback runs
+exactly once, so put the code that needs the files inside it rather than after the `zip(...)` call.
+
+| Archive                                                   | `contents`     | `error`      |
+|-----------------------------------------------------------|----------------|--------------|
+| A readable archive                                        | Its files      | `null`       |
+| Missing, a folder, or zero bytes long                     | Empty          | `null`       |
+| Not a zip, damaged, encrypted, or an unusual compression  | Empty          | What went wrong |
+
+A few things to know:
+
+- The archive can have any extension, so `my_mod.mod` works too.
+- Folders are not listed on their own. They are part of each file's `getPath()`.
+- The files are read-only and keep working after the callback ends.
+- Files with unsafe names (such as `../../secrets.txt`) are skipped, so a mod cannot point outside its archive.
+- Everything is unpacked at once, so open archives on a loading screen, and be careful with huge ones.
+
 ## The asset manager
 
 `Flixel.assets` loads files into memory once and shares them. Its job is to answer two questions: "is it loaded yet?"
