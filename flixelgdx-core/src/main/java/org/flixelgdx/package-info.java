@@ -257,7 +257,7 @@
  * import org.flixelgdx.FlixelSprite;
  * import org.flixelgdx.FlixelState;
  * import org.flixelgdx.input.keyboard.FlixelKey;
- * import org.flixelgdx.util.FlixelColor;
+ * import org.flixelgdx.color.FlixelColor;
  *
  * public class PlayState extends FlixelState {
  *
@@ -499,7 +499,7 @@
  * <h3>Background color</h3>
  *
  * <p>Set the color behind everything with
- * {@link org.flixelgdx.FlixelState#setBgColor(org.flixelgdx.util.FlixelColor) setBgColor(...)} in
+ * {@link org.flixelgdx.FlixelState#setBgColor(org.flixelgdx.color.FlixelColor) setBgColor(...)} in
  * your state's {@code create()}:
  *
  * <pre>{@code
@@ -1416,7 +1416,8 @@
  *       checks.</li>
  *   <li>{@link org.flixelgdx.graphics graphics}: shaders, blend modes, and rendering.</li>
  *   <li>{@link org.flixelgdx.math math} and {@link org.flixelgdx.util util}: vectors, rectangles,
- *       random numbers, colors, and helpers.</li>
+ *       random numbers, and helpers.</li>
+ *   <li>{@link org.flixelgdx.color color}: colors, color bounds, and color ranges.</li>
  *   <li>{@link org.flixelgdx.collections collections}: the garbage-free collections.</li>
  *   <li>{@link org.flixelgdx.save save} and {@link org.flixelgdx.json json}: saving and
  *       serialization.</li>

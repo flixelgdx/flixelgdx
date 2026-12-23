@@ -208,9 +208,9 @@ of the stage: the play behind it is still there and still visible, but it is fro
 ```java
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelSubState;
+import org.flixelgdx.color.FlixelColor;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.text.FlixelText;
-import org.flixelgdx.util.FlixelColor;
 
 public class PauseSubState extends FlixelSubState {
 
