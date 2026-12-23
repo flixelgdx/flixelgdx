@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.runtime;
 
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -111,7 +112,7 @@ class FlixelRuntimeEnvironmentTest {
   private static FlixelRuntimeDevice deviceFor(FlixelRuntimeEnvironment env) {
     return new FlixelRuntimeDevice() {
       @Override
-      public FlixelRuntimeEnvironment getEnvironment() {
+      public @NotNull FlixelRuntimeEnvironment getEnvironment() {
         return env;
       }
     };

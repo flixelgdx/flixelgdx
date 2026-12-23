@@ -107,10 +107,10 @@ public final class FlixelPlatform {
     if (this == other) {
       return true;
     }
-    if (!(other instanceof FlixelPlatform)) {
+    if (!(other instanceof FlixelPlatform o)) {
       return false;
     }
-    return id.equals(((FlixelPlatform) other).id);
+    return id.equals(o.id);
   }
 
   @Override
