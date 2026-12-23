@@ -26,7 +26,7 @@ package org.flixelgdx.functional;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelObject;
 import org.flixelgdx.FlixelSprite;
-import org.flixelgdx.backend.FlixelWindow;
+import org.flixelgdx.host.FlixelWindow;
 import org.flixelgdx.tween.settings.FlixelShakeUnit;
 import org.flixelgdx.tween.type.FlixelShakeTween;
 

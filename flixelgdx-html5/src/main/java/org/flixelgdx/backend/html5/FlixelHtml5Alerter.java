@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.backend.html5;
 
-import org.flixelgdx.backend.FlixelAlerter;
+import org.flixelgdx.host.FlixelAlerter;
 import org.teavm.jso.JSBody;
 
 /**

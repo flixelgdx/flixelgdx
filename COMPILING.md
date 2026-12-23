@@ -348,7 +348,7 @@ another module is caught. CI runs the same command on every pull request.
 `./gradlew test` also measures which lines of the framework the tests actually run, using
 [JaCoCo](https://www.jacoco.org/jacoco/), and fails when the tests cover less than **70% of the lines** or **60% of the
 branches**. A run narrowed with `--tests` skips that check, since it only runs part of the suite. Code that only
-forwards to a platform backend (the `audio` package and the interfaces in `org.flixelgdx.backend`) is left out of the
+forwards to a platform backend (the `audio` package and the interfaces in `org.flixelgdx.host`) is left out of the
 numbers.
 
 To see what is covered, open `flixelgdx-test/build/reports/jacoco/testCodeCoverageReport/html/index.html` in a browser. Green lines ran

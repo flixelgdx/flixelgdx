@@ -6,7 +6,7 @@
  * {@link org.flixelgdx.Flixel#files Flixel.files}, gets back a
  * {@link org.flixelgdx.file.FlixelFile FlixelFile} handle, and reads from it. The active backend
  * wires in the real implementation before
- * {@link org.flixelgdx.Flixel#start(org.flixelgdx.FlixelGame, org.flixelgdx.backend.FlixelGameRunner) Flixel.start(...)}
+ * {@link org.flixelgdx.Flixel#start(org.flixelgdx.FlixelGame, org.flixelgdx.boot.FlixelGameRunner) Flixel.start(...)}
  * runs, so the same game code works across every platform FlixelGDX supports.
  *
  * <h2>Key types</h2>

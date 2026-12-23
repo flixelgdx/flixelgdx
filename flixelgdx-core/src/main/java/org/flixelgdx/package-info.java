@@ -1423,8 +1423,10 @@
  *   <li>{@link org.flixelgdx.signal signal}: events.</li>
  *   <li>{@link org.flixelgdx.debug debug} and {@link org.flixelgdx.logging logging}: the remote
  *       debugger and logging.</li>
- *   <li>{@link org.flixelgdx.backend backend}: for power users who want to replace a platform
- *       service or add a platform.</li>
+ *   <li>{@link org.flixelgdx.host host} and {@link org.flixelgdx.runtime runtime}: the device and window
+ *       around the game, and the running program itself.</li>
+ *   <li>{@link org.flixelgdx.boot boot}: startup callbacks, and the main loop for power users who want to
+ *       add a platform.</li>
  * </ul>
  *
  * <p>Have fun creating! Now go make something great. &lt;3

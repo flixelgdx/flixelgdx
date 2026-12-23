@@ -24,7 +24,7 @@
 package org.flixelgdx.file;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.backend.FlixelHostIntegration;
+import org.flixelgdx.host.FlixelHostIntegration;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

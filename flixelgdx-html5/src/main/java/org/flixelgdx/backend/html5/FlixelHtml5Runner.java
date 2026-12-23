@@ -25,15 +25,15 @@ package org.flixelgdx.backend.html5;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.backend.FlixelCrashHandler;
-import org.flixelgdx.backend.FlixelGameRunner;
 import org.flixelgdx.backend.gpu.FlixelGpuGraphics;
 import org.flixelgdx.backend.html5.asset.FlixelHtml5AssetPreloader;
 import org.flixelgdx.backend.html5.file.FlixelHtml5Files;
 import org.flixelgdx.backend.html5.graphics.FlixelHtml5Gpu;
 import org.flixelgdx.backend.html5.input.FlixelHtml5InputDevice;
 import org.flixelgdx.backend.html5.input.FlixelHtml5MouseIconManager;
+import org.flixelgdx.boot.FlixelGameRunner;
 import org.flixelgdx.logging.FlixelLogger;
+import org.flixelgdx.runtime.FlixelCrashHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.teavm.jso.JSBody;

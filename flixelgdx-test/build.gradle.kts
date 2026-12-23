@@ -37,7 +37,7 @@ jacoco {
 
 val coverageExcludes = listOf(
   "org/flixelgdx/audio/**",
-  "org/flixelgdx/backend/*.class"
+  "org/flixelgdx/host/*.class"
 )
 
 val coverageReport = tasks.named<JacocoReport>("testCodeCoverageReport") {

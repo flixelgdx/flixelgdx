@@ -26,14 +26,14 @@ package org.flixelgdx.backend.android;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelConfig;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.backend.FlixelCrashHandler;
-import org.flixelgdx.backend.FlixelGameRunner;
 import org.flixelgdx.backend.android.graphics.FlixelAndroidGraphics;
 import org.flixelgdx.backend.android.graphics.FlixelAndroidImageDecoder;
 import org.flixelgdx.backend.gpu.FlixelGpuBootstrap;
+import org.flixelgdx.boot.FlixelGameRunner;
 import org.flixelgdx.graphics.FlixelGraphicsApi;
 import org.flixelgdx.graphics.FlixelGraphicsManager;
 import org.flixelgdx.logging.FlixelLogger;
+import org.flixelgdx.runtime.FlixelCrashHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

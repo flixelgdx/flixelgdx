@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.backend.android;
 
-import org.flixelgdx.backend.FlixelWindow;
+import org.flixelgdx.host.FlixelWindow;
 import org.jetbrains.annotations.NotNull;
 
 import android.app.ActionBar;

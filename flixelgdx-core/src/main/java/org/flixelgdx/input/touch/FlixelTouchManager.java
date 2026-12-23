@@ -26,7 +26,7 @@ package org.flixelgdx.input.touch;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.backend.FlixelGameRunner;
+import org.flixelgdx.boot.FlixelGameRunner;
 import org.flixelgdx.input.FlixelInputManager;
 import org.flixelgdx.input.FlixelTouchListener;
 import org.jetbrains.annotations.NotNull;

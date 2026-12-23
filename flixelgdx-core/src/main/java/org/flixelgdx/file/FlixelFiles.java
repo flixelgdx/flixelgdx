@@ -25,7 +25,7 @@ package org.flixelgdx.file;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.backend.FlixelGameRunner;
+import org.flixelgdx.boot.FlixelGameRunner;
 import org.jetbrains.annotations.NotNull;
 
 /**

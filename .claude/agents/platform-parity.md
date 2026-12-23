@@ -1,6 +1,6 @@
 ---
 name: platform-parity
-description: Checks that every backend (desktop, Android, HTML5, and the Noop defaults) implements a core backend interface completely and consistently after it changes. Use after adding or changing anything in org.flixelgdx.backend or another core interface that platforms implement.
+description: Checks that every backend (desktop, Android, HTML5, and the Noop defaults) implements a core backend interface completely and consistently after it changes. Use after adding or changing anything in org.flixelgdx.host, org.flixelgdx.runtime, or another core interface that platforms implement.
 model: sonnet
 color: orange
 tools: Read, Grep, Glob, Bash
@@ -10,7 +10,7 @@ You check that FlixelGDX's platforms keep up with core. You only report; you nev
 
 ## Background
 
-`flixelgdx-core` must stay backend-neutral. Anything that differs per platform is an interface in core (mostly in `org.flixelgdx.backend`, such as `FlixelWindow`, `FlixelHaptics`, `FlixelMonitor`, `FlixelAlerter`, and `FlixelHostIntegration`), with a `FlixelNoop*` default in core and real implementations in `flixelgdx-desktop`, `flixelgdx-jvm`, `flixelgdx-android`, `flixelgdx-html5`, and `flixelgdx-ios`. Android is only part of the build when `includeAndroid=true`, so its compile errors can go unnoticed.
+`flixelgdx-core` must stay backend-neutral. Anything that differs per platform is an interface in core (mostly in `org.flixelgdx.host` and `org.flixelgdx.runtime`, such as `FlixelWindow`, `FlixelHaptics`, `FlixelMonitor`, `FlixelAlerter`, and `FlixelHostIntegration`), with a `FlixelNoop*` default in core and real implementations in `flixelgdx-desktop`, `flixelgdx-jvm`, `flixelgdx-android`, `flixelgdx-html5`, and `flixelgdx-ios`. Android is only part of the build when `includeAndroid=true`, so its compile errors can go unnoticed.
 
 ## Steps
 

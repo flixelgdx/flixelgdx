@@ -25,7 +25,6 @@ package org.flixelgdx.debug;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.debug.assets.FlixelDebugAssetViewer;
 import org.flixelgdx.debug.assets.FlixelDebugAssets;
@@ -54,6 +53,7 @@ import org.flixelgdx.debug.remote.FlixelNoopDebugTransport;
 import org.flixelgdx.debug.ui.FlixelDebugPanels;
 import org.flixelgdx.graphics.FlixelBatch;
 import org.flixelgdx.manager.FlixelManager;
+import org.flixelgdx.runtime.FlixelRuntimeDevice;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -62,7 +62,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>The instance in the static field {@link Flixel#debug} is created as soon as {@link Flixel} loads, so it is
  * never {@code null}. It stays idle until
- * {@link Flixel#start(org.flixelgdx.FlixelGame, org.flixelgdx.backend.FlixelGameRunner)} runs the game in debug
+ * {@link Flixel#start(org.flixelgdx.FlixelGame, org.flixelgdx.boot.FlixelGameRunner)} runs the game in debug
  * mode, and anything registered on it before then (console commands, watches, panels, and so on) is kept.
  *
  * <p>The debugger is made of two layers. Think of a hospital: the <strong>feeds</strong> are the departments that do
@@ -151,7 +151,7 @@ public class FlixelDebugManager implements FlixelManager {
   /**
    * The transport a manager uses to reach the debugger app until {@link #setTransport} is called. A platform
    * launcher sets it before
-   * {@link Flixel#start(FlixelGame, org.flixelgdx.backend.FlixelGameRunner)} runs, the same way it installs
+   * {@link Flixel#start(FlixelGame, org.flixelgdx.boot.FlixelGameRunner)} runs, the same way it installs
    * {@code FlixelSave.defaultHandler}. The default is {@link FlixelNoopDebugTransport#INSTANCE}, which means no
    * remote debugger.
    */

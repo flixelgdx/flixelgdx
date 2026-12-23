@@ -27,7 +27,7 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.FlixelGame;
 import org.flixelgdx.asset.FlixelAssetManager;
-import org.flixelgdx.backend.FlixelBootManager;
+import org.flixelgdx.boot.FlixelBootManager;
 import org.flixelgdx.collections.FlixelList;
 import org.flixelgdx.functional.FlixelDrawable;
 import org.jetbrains.annotations.NotNull;

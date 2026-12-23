@@ -250,8 +250,8 @@ class ProjectPluginFunctionalTest {
   void gameCodeCompilesWithAProfileMode() throws IOException {
     setUp(TOML + "\n[profile.dev]\napp.mode = \"debug\"\n");
     write("core/src/main/java/org/flixelgdx/FlixelConfig.java", CONFIG_STUB);
-    write("core/src/main/java/org/flixelgdx/backend/FlixelRuntimeMode.java",
-        "package org.flixelgdx.backend;\n\npublic enum FlixelRuntimeMode { TEST, DEBUG, RELEASE }\n");
+    write("core/src/main/java/org/flixelgdx/runtime/FlixelRuntimeMode.java",
+        "package org.flixelgdx.runtime;\n\npublic enum FlixelRuntimeMode { TEST, DEBUG, RELEASE }\n");
 
     BuildResult result = runner(":core:compileJava", "-Pflixel.profile=dev").build();
 
