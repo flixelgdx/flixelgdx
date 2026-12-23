@@ -25,6 +25,7 @@ package org.flixelgdx.backend;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelGame;
+import org.flixelgdx.boot.FlixelGameRunner;
 
 /**
  * Platform-specific haptic (vibration) feedback for mobile devices.

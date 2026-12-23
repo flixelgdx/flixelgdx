@@ -26,7 +26,7 @@ package org.flixelgdx.input.action;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelGame;
 import org.flixelgdx.FlixelState;
-import org.flixelgdx.backend.FlixelGameRunner;
+import org.flixelgdx.boot.FlixelGameRunner;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.functional.FlixelDestroyable;
 import org.flixelgdx.functional.FlixelUpdatable;

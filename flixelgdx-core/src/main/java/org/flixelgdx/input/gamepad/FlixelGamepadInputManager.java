@@ -25,7 +25,7 @@ package org.flixelgdx.input.gamepad;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.backend.FlixelGameRunner;
+import org.flixelgdx.boot.FlixelGameRunner;
 import org.flixelgdx.input.FlixelInputManager;
 import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;

@@ -26,7 +26,7 @@ package org.flixelgdx.input.mouse;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.backend.FlixelGameRunner;
+import org.flixelgdx.boot.FlixelGameRunner;
 import org.flixelgdx.functional.FlixelPositional;
 import org.flixelgdx.input.FlixelInputManager;
 import org.flixelgdx.input.FlixelMouseListener;
