@@ -24,10 +24,10 @@
 package org.flixelgdx.debug;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.backend.FlixelRuntimeDevice;
-import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.flixelgdx.debug.ui.FlixelDebugPanel;
 import org.flixelgdx.manager.FlixelManager;
+import org.flixelgdx.runtime.FlixelRuntimeDevice;
+import org.flixelgdx.runtime.FlixelRuntimeMode;
 import org.flixelgdx.testing.RecordingBatch;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;

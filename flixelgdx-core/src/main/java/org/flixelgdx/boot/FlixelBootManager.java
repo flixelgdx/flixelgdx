@@ -24,8 +24,8 @@
 package org.flixelgdx.boot;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.collections.FlixelArray;
+import org.flixelgdx.runtime.FlixelRuntimeDevice;
 import org.jetbrains.annotations.NotNull;
 
 /**

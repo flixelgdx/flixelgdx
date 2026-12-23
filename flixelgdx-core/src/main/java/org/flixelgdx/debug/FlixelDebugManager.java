@@ -25,7 +25,6 @@ package org.flixelgdx.debug;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.debug.assets.FlixelDebugAssetViewer;
 import org.flixelgdx.debug.assets.FlixelDebugAssets;
@@ -54,6 +53,7 @@ import org.flixelgdx.debug.remote.FlixelNoopDebugTransport;
 import org.flixelgdx.debug.ui.FlixelDebugPanels;
 import org.flixelgdx.graphics.FlixelBatch;
 import org.flixelgdx.manager.FlixelManager;
+import org.flixelgdx.runtime.FlixelRuntimeDevice;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

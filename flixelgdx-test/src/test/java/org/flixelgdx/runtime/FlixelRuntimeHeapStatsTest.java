@@ -21,42 +21,23 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx.backend;
+package org.flixelgdx.runtime;
 
-import org.flixelgdx.Flixel;
-import org.flixelgdx.boot.FlixelBootManager;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class FlixelRuntimeUptimeTest {
+class FlixelRuntimeHeapStatsTest {
 
   @Test
-  void bootManagerRecordsWhenItWasCreated() {
-    long before = System.currentTimeMillis();
-    long beforeNanos = System.nanoTime();
-    FlixelBootManager boot = new FlixelBootManager();
-    long after = System.currentTimeMillis();
-    long afterNanos = System.nanoTime();
-    assertTrue(boot.getCreatedMillis() >= before && boot.getCreatedMillis() <= after);
-    assertTrue(boot.getCreatedNanos() >= beforeNanos && boot.getCreatedNanos() <= afterNanos);
+  void noopRuntimeReportsUnknownHeapLimits() {
+    assertEquals(0L, FlixelNoopRuntimeDevice.INSTANCE.getMaxJavaHeap());
+    assertEquals(0L, FlixelNoopRuntimeDevice.INSTANCE.getCommittedJavaHeap());
   }
 
   @Test
-  void defaultStartTimeIsWhenTheFrameworkBooted() {
-    Flixel.boot = new FlixelBootManager();
-    assertEquals(Flixel.boot.getCreatedMillis(), FlixelNoopRuntimeDevice.INSTANCE.getStartTimeMillis());
-  }
-
-  @Test
-  void defaultUptimeCountsFromTheBootManager() throws InterruptedException {
-    Flixel.boot = new FlixelBootManager();
-    long first = FlixelNoopRuntimeDevice.INSTANCE.getUptimeMillis();
-    assertTrue(first >= 0L);
-    Thread.sleep(20L);
-    long second = FlixelNoopRuntimeDevice.INSTANCE.getUptimeMillis();
-    assertTrue(second >= first + 15L);
-    assertTrue(second < 60_000L);
+  void noopRuntimeReportsUnknownGcStats() {
+    assertEquals(-1L, FlixelNoopRuntimeDevice.INSTANCE.getGcCount());
+    assertEquals(-1L, FlixelNoopRuntimeDevice.INSTANCE.getGcTimeMillis());
   }
 }

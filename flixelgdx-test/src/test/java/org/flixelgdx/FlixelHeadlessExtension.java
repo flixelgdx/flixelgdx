@@ -25,8 +25,6 @@ package org.flixelgdx;
 
 import org.flixelgdx.asset.FlixelAssetManager;
 import org.flixelgdx.audio.FlixelSoundManager;
-import org.flixelgdx.backend.FlixelProfiler;
-import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.boot.FlixelBootManager;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.debug.FlixelDebugManager;
@@ -47,6 +45,8 @@ import org.flixelgdx.input.mouse.FlixelMouseInputManager;
 import org.flixelgdx.input.touch.FlixelTouchManager;
 import org.flixelgdx.locale.FlixelLocalization;
 import org.flixelgdx.logging.FlixelLogger;
+import org.flixelgdx.runtime.FlixelProfiler;
+import org.flixelgdx.runtime.FlixelRuntimeDevice;
 import org.flixelgdx.save.FlixelSave;
 import org.flixelgdx.save.FlixelSaveHandler;
 import org.flixelgdx.testing.FlixelMemoryFiles;

@@ -25,8 +25,8 @@ package org.flixelgdx.manager;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
-import org.flixelgdx.backend.FlixelProfiler;
 import org.flixelgdx.graphics.FlixelBatch;
+import org.flixelgdx.runtime.FlixelProfiler;
 import org.flixelgdx.signal.FlixelSignalData.StateSwitchSignalData;
 import org.flixelgdx.testing.RecordingBatch;
 import org.jetbrains.annotations.NotNull;

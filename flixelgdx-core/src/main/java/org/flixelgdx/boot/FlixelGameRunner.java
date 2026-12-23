@@ -25,8 +25,8 @@ package org.flixelgdx.boot;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.backend.FlixelRuntimeDevice;
 import org.flixelgdx.graphics.FlixelBatch;
+import org.flixelgdx.runtime.FlixelRuntimeDevice;
 import org.jetbrains.annotations.NotNull;
 
 /**

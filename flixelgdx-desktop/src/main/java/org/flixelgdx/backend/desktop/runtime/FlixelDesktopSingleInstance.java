@@ -24,10 +24,10 @@
 package org.flixelgdx.backend.desktop.runtime;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.backend.FlixelLaunchArgs;
-import org.flixelgdx.backend.FlixelRuntimeDevice;
-import org.flixelgdx.backend.FlixelSingleInstance;
 import org.flixelgdx.logging.FlixelLogger;
+import org.flixelgdx.runtime.FlixelLaunchArgs;
+import org.flixelgdx.runtime.FlixelRuntimeDevice;
+import org.flixelgdx.runtime.FlixelSingleInstance;
 import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
 

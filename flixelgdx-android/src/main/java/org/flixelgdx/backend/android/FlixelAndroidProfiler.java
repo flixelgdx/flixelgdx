@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.backend.android;
 
-import org.flixelgdx.backend.FlixelProfiler;
+import org.flixelgdx.runtime.FlixelProfiler;
 import org.jetbrains.annotations.NotNull;
 
 import android.os.Trace;

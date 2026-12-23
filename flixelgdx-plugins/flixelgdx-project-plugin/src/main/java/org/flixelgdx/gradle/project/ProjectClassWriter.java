@@ -54,7 +54,7 @@ public final class ProjectClassWriter {
     out.append('\n');
     out.append("import org.flixelgdx.FlixelConfig;\n");
     if (!model.mode().isEmpty()) {
-      out.append("import org.flixelgdx.backend.FlixelRuntimeMode;\n");
+      out.append("import org.flixelgdx.runtime.FlixelRuntimeMode;\n");
     }
     out.append('\n');
     out.append("/** Values from this game's project.toml, generated at build time. */\n");
