@@ -36,6 +36,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipException;
 import java.util.zip.ZipInputStream;
 
 /**
@@ -110,21 +111,37 @@ public abstract class FlixelJvmFiles implements FlixelFiles {
       return;
     }
 
+    // The callback stays outside of the try block, so an exception thrown by the game's own code is
+    // never mistaken for a broken archive and never causes a second call.
+    FlixelFile[] contents;
+    Throwable error = null;
+    try {
+      contents = readEntries(archiveBytes);
+    } catch (IOException | RuntimeException e) {
+      contents = new FlixelFile[0];
+      error = e;
+    }
+    callback.onResult(contents, error);
+  }
+
+  private static FlixelFile @NotNull [] readEntries(byte @NotNull [] archiveBytes) throws IOException {
     FlixelFile[] entries = new FlixelFile[8];
     int count = 0;
+    boolean foundEntry = false;
     byte[] buffer = new byte[8192];
+    ByteArrayOutputStream out = new ByteArrayOutputStream(8192);
 
-    try (ByteArrayInputStream raw = new ByteArrayInputStream(archiveBytes);
-         ZipInputStream zip = new ZipInputStream(raw)) {
+    try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(archiveBytes))) {
       ZipEntry entry;
       while ((entry = zip.getNextEntry()) != null) {
+        foundEntry = true;
         String cleanName = sanitizeEntryName(entry.getName());
         if (cleanName == null || entry.isDirectory()) {
           zip.closeEntry();
           continue;
         }
 
-        ByteArrayOutputStream out = new ByteArrayOutputStream(8192);
+        out.reset();
         int read;
         while ((read = zip.read(buffer)) != -1) {
           out.write(buffer, 0, read);
@@ -136,20 +153,24 @@ public abstract class FlixelJvmFiles implements FlixelFiles {
         entries[count++] = new FlixelMemoryFile(cleanName, out.toByteArray());
         zip.closeEntry();
       }
-      callback.onResult(Arrays.copyOf(entries, count), null);
-    } catch (IOException | RuntimeException e) {
-      callback.onResult(new FlixelFile[0], e);
     }
+    if (!foundEntry && !isEmptyArchive(archiveBytes)) {
+      throw new ZipException("Not a zip archive");
+    }
+    return Arrays.copyOf(entries, count);
   }
 
-  @NotNull
-  public File getLocalRoot() {
-    return localRoot;
-  }
-
-  @NotNull
-  public File getExternalRoot() {
-    return externalRoot;
+  /**
+   * Checks for the end record that a valid archive without any entries starts with.
+   *
+   * <p>{@link ZipInputStream} reports no entries for both an empty archive and a file that is not an
+   * archive at all, so this tells the two apart.
+   *
+   * @param bytes The whole archive.
+   * @return {@code true} when the bytes are an archive with nothing inside.
+   */
+  private static boolean isEmptyArchive(byte @NotNull [] bytes) {
+    return bytes.length >= 22 && bytes[0] == 'P' && bytes[1] == 'K' && bytes[2] == 5 && bytes[3] == 6;
   }
 
   @Nullable
@@ -186,5 +207,15 @@ public abstract class FlixelJvmFiles implements FlixelFiles {
       sb.append(stack[i]);
     }
     return sb.toString();
+  }
+
+  @NotNull
+  public File getLocalRoot() {
+    return localRoot;
+  }
+
+  @NotNull
+  public File getExternalRoot() {
+    return externalRoot;
   }
 }
