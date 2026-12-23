@@ -65,6 +65,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
+import java.util.Locale;
 import java.util.concurrent.locks.LockSupport;
 
 /**
@@ -384,6 +385,7 @@ public class FlixelDesktopRunner implements FlixelGameRunner {
    * both have answered. The first request is the slow one, because the driver is loaded then.
    */
   private boolean initGpu(long sdlWindow, boolean transparentFramebuffer) {
+    loadWindowsGpuLibraries();
     try {
       gpuInstance = JWebGpu.createInstance();
     } catch (RuntimeException e) {
@@ -414,6 +416,34 @@ public class FlixelDesktopRunner implements FlixelGameRunner {
     graphics.initialize(bootstrap.getAdapter(), bootstrap.getDevice(), gpuSurface, width, height,
         transparentFramebuffer, FlixelStbImage::decode);
     return true;
+  }
+
+  /**
+   * Loads the Windows system libraries WebGPU needs before it looks for them itself.
+   *
+   * <p>Dawn, the WebGPU implementation, searches for these DLLs next to its own file and then by plain name, using
+   * a search mode that Windows rejects for plain names (error 87). A plain name only works when the DLL is already
+   * in the process, which depends on what the driver or an overlay happened to load earlier. Without this step,
+   * some machines cannot create a Direct3D device and do not find Vulkan at all.
+   *
+   * <p>A library that is missing is skipped, because WebGPU can still use the other graphics API.
+   */
+  private static void loadWindowsGpuLibraries() {
+    if (!System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("windows")) {
+      return;
+    }
+    String root = System.getenv("SystemRoot");
+    String folder = (root != null ? root : "C:\\Windows") + "\\System32\\";
+    loadSystemLibrary(folder + "d3dcompiler_47.dll");
+    loadSystemLibrary(folder + "vulkan-1.dll");
+  }
+
+  private static void loadSystemLibrary(@NotNull String path) {
+    try {
+      System.load(path);
+    } catch (UnsatisfiedLinkError e) {
+      LOG.debug("Skipped the graphics library {}: {}", path, e.getMessage());
+    }
   }
 
   /** Releases the renderer, the surface and the WebGPU instance, in that order. Safe to call twice. */
