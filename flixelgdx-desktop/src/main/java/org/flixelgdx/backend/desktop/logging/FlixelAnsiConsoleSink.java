@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.backend.desktop.logging;
 
-import org.flixelgdx.logging.FlixelAsciiCodes;
+import org.flixelgdx.logging.FlixelAnsiCodes;
 import org.flixelgdx.logging.FlixelLogEntry;
 import org.flixelgdx.logging.FlixelLogFormat;
 import org.flixelgdx.logging.FlixelLogLevel;
@@ -106,7 +106,7 @@ public class FlixelAnsiConsoleSink implements FlixelLogSink {
     if (t != null) {
       line.concat(color);
       FlixelLogFormat.appendThrowable(line, t);
-      line.concat(FlixelAsciiCodes.RESET);
+      line.concat(FlixelAnsiCodes.RESET);
     }
     System.out.println(line);
   }
@@ -121,11 +121,11 @@ public class FlixelAnsiConsoleSink implements FlixelLogSink {
     for (int i = 0; i < locationEnd; i++) {
       line.concat(scratch.charAt(i));
     }
-    line.concat(FlixelAsciiCodes.RESET);
+    line.concat(FlixelAnsiCodes.RESET);
     line.concat(' ');
     open(color, false, true, false);
     line.concat(entry.getMessage());
-    line.concat(FlixelAsciiCodes.RESET);
+    line.concat(FlixelAnsiCodes.RESET);
   }
 
   private void appendDetailedColored(FlixelLogEntry entry, String color, boolean underline) {
@@ -133,21 +133,21 @@ public class FlixelAnsiConsoleSink implements FlixelLogSink {
     open(color, false, false, underline);
     FlixelLogFormat.appendTimestamp(line, entry.getTime());
     line.concat(' ');
-    line.concat(FlixelAsciiCodes.RESET);
+    line.concat(FlixelAnsiCodes.RESET);
 
     open(color, true, false, underline);
     line.concat('[');
     line.concat(entry.getLevel().name());
     line.concat(']');
     line.concat(' ');
-    line.concat(FlixelAsciiCodes.RESET);
+    line.concat(FlixelAnsiCodes.RESET);
 
     open(color, true, false, underline);
     line.concat('[');
     line.concat(entry.getTag());
     line.concat(']');
     line.concat(' ');
-    line.concat(FlixelAsciiCodes.RESET);
+    line.concat(FlixelAnsiCodes.RESET);
 
     open(color, true, false, underline);
     line.concat('[');
@@ -156,7 +156,7 @@ public class FlixelAnsiConsoleSink implements FlixelLogSink {
     line.concat(site.getLine());
     line.concat(']');
     line.concat(' ');
-    line.concat(FlixelAsciiCodes.RESET);
+    line.concat(FlixelAnsiCodes.RESET);
 
     open(color, false, false, underline);
     line.concat('[');
@@ -164,33 +164,33 @@ public class FlixelAnsiConsoleSink implements FlixelLogSink {
     line.concat('(');
     line.concat(')');
     line.concat(']');
-    line.concat(FlixelAsciiCodes.RESET);
+    line.concat(FlixelAnsiCodes.RESET);
 
     open(color, false, true, false);
     line.concat(' ');
     line.concat(entry.getMessage());
-    line.concat(FlixelAsciiCodes.RESET);
+    line.concat(FlixelAnsiCodes.RESET);
   }
 
   private void open(String color, boolean bold, boolean italic, boolean underline) {
     if (bold) {
-      line.concat(FlixelAsciiCodes.BOLD);
+      line.concat(FlixelAnsiCodes.BOLD);
     }
     if (italic) {
-      line.concat(FlixelAsciiCodes.ITALIC);
+      line.concat(FlixelAnsiCodes.ITALIC);
     }
     if (underline) {
-      line.concat(FlixelAsciiCodes.UNDERLINE);
+      line.concat(FlixelAnsiCodes.UNDERLINE);
     }
     line.concat(color);
   }
 
   private static String colorFor(FlixelLogLevel level) {
     return switch (level) {
-      case INFO -> FlixelAsciiCodes.WHITE;
-      case WARN -> FlixelAsciiCodes.YELLOW;
-      case ERROR -> FlixelAsciiCodes.RED;
-      case DEBUG -> FlixelAsciiCodes.BLUE;
+      case INFO -> FlixelAnsiCodes.WHITE;
+      case WARN -> FlixelAnsiCodes.YELLOW;
+      case ERROR -> FlixelAnsiCodes.RED;
+      case DEBUG -> FlixelAnsiCodes.BLUE;
     };
   }
 

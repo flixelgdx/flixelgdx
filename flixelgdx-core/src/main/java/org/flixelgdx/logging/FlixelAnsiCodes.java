@@ -27,7 +27,7 @@ package org.flixelgdx.logging;
  * ANSI escape sequences for console text styling used by colored {@link FlixelLogSink}s,
  * although you may find this class useful for other purposes.
  */
-public final class FlixelAsciiCodes {
+public final class FlixelAnsiCodes {
 
   public static final String RESET = "\u001B[0m";
   public static final String BOLD = "\033[0;1m";
@@ -42,5 +42,5 @@ public final class FlixelAsciiCodes {
   public static final String CYAN = "\u001B[36m";
   public static final String WHITE = "\u001B[37m";
 
-  private FlixelAsciiCodes() {}
+  private FlixelAnsiCodes() {}
 }
