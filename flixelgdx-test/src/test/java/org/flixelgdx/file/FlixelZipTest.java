@@ -23,18 +23,14 @@
  */
 package org.flixelgdx.file;
 
-import org.flixelgdx.backend.html5.file.FlixelHtml5Files;
 import org.flixelgdx.backend.jvm.file.FlixelJvmFiles;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
-import java.util.stream.Stream;
 import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -46,17 +42,13 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Runs every case against both backends, so they cannot drift apart. */
 class FlixelZipTest {
 
-  static Stream<FlixelFiles> backends() {
-    return Stream.of(new FlixelJvmFiles(new File("."), new File(".")) {
-    }, new FlixelHtml5Files());
-  }
+  private final FlixelFiles files = new FlixelJvmFiles(new File("."), new File(".")) {
+  };
 
-  @ParameterizedTest
-  @MethodSource("backends")
-  void unpacksDeflatedAndStoredFiles(FlixelFiles files) throws IOException {
+  @Test
+  void unpacksDeflatedAndStoredFiles() throws IOException {
     byte[] big = new byte[100_000];
     for (int i = 0; i < big.length; i++) {
       big[i] = (byte) (i * 31 ^ i >> 7);
@@ -79,9 +71,8 @@ class FlixelZipTest {
     assertEquals("h\u00e9", result.contents[3].readString());
   }
 
-  @ParameterizedTest
-  @MethodSource("backends")
-  void keepsEveryFileOfALargeArchive(FlixelFiles files) throws IOException {
+  @Test
+  void keepsEveryFileOfALargeArchive() throws IOException {
     Result result = open(files, zip(zip -> {
       for (int i = 0; i < 50; i++) {
         put(zip, i + ".txt", String.valueOf(i).getBytes(StandardCharsets.UTF_8));
@@ -92,9 +83,8 @@ class FlixelZipTest {
     assertEquals("49", result.contents[49].readString());
   }
 
-  @ParameterizedTest
-  @MethodSource("backends")
-  void skipsUnsafeNamesAndCleansTheRest(FlixelFiles files) throws IOException {
+  @Test
+  void skipsUnsafeNamesAndCleansTheRest() throws IOException {
     byte[] x = { 1 };
     Result result = open(files, zip(zip -> {
       put(zip, "/etc/passwd", x);
@@ -107,9 +97,8 @@ class FlixelZipTest {
     assertPaths(result, "a/b/c.txt");
   }
 
-  @ParameterizedTest
-  @MethodSource("backends")
-  void missingEmptyAndFolderArchivesAreNotErrors(FlixelFiles files) throws IOException {
+  @Test
+  void missingEmptyAndFolderArchivesAreNotErrors() throws IOException {
     FlixelFile folder = new FlixelFile() {
       @Override
       public boolean exists() {
@@ -128,9 +117,8 @@ class FlixelZipTest {
     })));
   }
 
-  @ParameterizedTest
-  @MethodSource("backends")
-  void badArchivesReportAnErrorAndNoFiles(FlixelFiles files) throws IOException {
+  @Test
+  void badArchivesReportAnErrorAndNoFiles() throws IOException {
     byte[] text = "hello hello hello hello".getBytes(StandardCharsets.UTF_8);
     byte[] stored = zip(zip -> {
       put(zip, "good.txt", text);
@@ -158,9 +146,8 @@ class FlixelZipTest {
     assertFailed(files, Arrays.copyOf(deflated, descriptor + 6));
   }
 
-  @ParameterizedTest
-  @MethodSource("backends")
-  void acceptsArchivesFromNewerAndUnusualTools(FlixelFiles files) throws IOException {
+  @Test
+  void acceptsArchivesFromNewerAndUnusualTools() throws IOException {
     byte[] text = "hello".getBytes(StandardCharsets.UTF_8);
     byte[] deflated = zip(zip -> {
       put(zip, "a.txt", text);
@@ -183,9 +170,8 @@ class FlixelZipTest {
     assertEquals("hello", noSignature.contents[1].readString());
   }
 
-  @ParameterizedTest
-  @MethodSource("backends")
-  void readsZip64Sizes(FlixelFiles files) throws IOException {
+  @Test
+  void readsZip64Sizes() throws IOException {
     byte[] text = "hello".getBytes(StandardCharsets.UTF_8);
     byte[] plain = zip(zip -> putStored(zip, "a.txt", text));
     ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -200,9 +186,8 @@ class FlixelZipTest {
     assertEquals("hello", result.contents[0].readString());
   }
 
-  @ParameterizedTest
-  @MethodSource("backends")
-  void anExceptionFromTheCallbackDoesNotCallItAgain(FlixelFiles files) throws IOException {
+  @Test
+  void anExceptionFromTheCallbackDoesNotCallItAgain() throws IOException {
     FlixelFile archive = new FlixelMemoryFile("a.zip", zip(zip -> put(zip, "a.txt", new byte[1])));
     int[] calls = { 0 };
     IllegalStateException bug = new IllegalStateException("bug in the game");

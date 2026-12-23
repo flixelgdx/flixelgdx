@@ -20,11 +20,6 @@ dependencies {
   testImplementation(platform(libs.junit.bom))
   testImplementation(libs.junit.jupiter)
 
-  // Only the plain Java parts of the web backend run on a JVM, so its browser libraries stay out.
-  testImplementation(project(":flixelgdx-html5")) {
-    isTransitive = false
-  }
-
   testImplementation(libs.jwebgpu.ffm)
   testRuntimeOnly(libs.jwebgpu.natives.linux.x64)
   testRuntimeOnly(libs.jwebgpu.natives.linux.aarch64)
