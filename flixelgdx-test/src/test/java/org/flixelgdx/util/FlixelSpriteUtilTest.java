@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.util;
 
+import org.flixelgdx.color.FlixelColor;
 import org.flixelgdx.graphics.FlixelImage;
 import org.junit.jupiter.api.Test;
 

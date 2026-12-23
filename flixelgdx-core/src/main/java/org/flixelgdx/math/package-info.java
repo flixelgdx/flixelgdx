@@ -72,7 +72,7 @@
  *
  * <p>Particle emitters are the main user, but the types work anywhere you want controlled
  * randomness, such as spawners or procedural effects. The color versions live next to
- * {@link org.flixelgdx.util.FlixelColor FlixelColor} in {@link org.flixelgdx.util}.
+ * {@link org.flixelgdx.color.FlixelColor FlixelColor} in {@link org.flixelgdx.color}.
  *
  * <pre>{@code
  * // Each enemy spawns with a slightly different speed.

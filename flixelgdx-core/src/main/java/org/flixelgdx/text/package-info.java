@@ -43,7 +43,7 @@
  *
  * <h2>Border styles</h2>
  * <p>A drop shadow or outline can be added via
- * {@link org.flixelgdx.text.FlixelText#setBorderStyle(org.flixelgdx.text.FlixelText.BorderStyle, org.flixelgdx.util.FlixelColor, float, float) FlixelText.setBorderStyle(...)}:
+ * {@link org.flixelgdx.text.FlixelText#setBorderStyle(org.flixelgdx.text.FlixelText.BorderStyle, org.flixelgdx.color.FlixelColor, float, float) FlixelText.setBorderStyle(...)}:
  *
  * <pre>{@code
  * // Black drop shadow, 2 px offset, full opacity.

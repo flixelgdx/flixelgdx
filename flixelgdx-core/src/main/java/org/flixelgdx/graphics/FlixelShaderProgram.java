@@ -23,10 +23,10 @@
  */
 package org.flixelgdx.graphics;
 
+import org.flixelgdx.color.FlixelColor;
 import org.flixelgdx.functional.FlixelDestroyable;
 import org.flixelgdx.math.FlixelMatrix;
 import org.flixelgdx.math.FlixelVector;
-import org.flixelgdx.util.FlixelColor;
 import org.jetbrains.annotations.NotNull;
 
 /**
