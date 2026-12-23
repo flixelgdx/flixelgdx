@@ -29,6 +29,8 @@ import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.FlixelObject;
 import org.flixelgdx.FlixelState;
 import org.flixelgdx.asset.FlixelAssetManager;
+import org.flixelgdx.color.FlixelColor;
+import org.flixelgdx.color.FlixelColorRangeBounds;
 import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.functional.FlixelAntialiasable;
 import org.flixelgdx.functional.FlixelPositional;
@@ -46,8 +48,6 @@ import org.flixelgdx.math.FlixelPointRangeBounds;
 import org.flixelgdx.math.FlixelRandom;
 import org.flixelgdx.math.FlixelRangeBounds;
 import org.flixelgdx.util.FlixelBlendMode;
-import org.flixelgdx.util.FlixelColor;
-import org.flixelgdx.util.FlixelColorRangeBounds;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

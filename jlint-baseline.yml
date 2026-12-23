@@ -856,7 +856,7 @@ entries:
     rule: "member-order"
     message: "method 'setFillDirection' should come before accessor 'setScreenSpace'."
     hash: "b3f22f760af86982"
-  - file: "flixelgdx-core/src/main/java/org/flixelgdx/util/FlixelColor.java"
+  - file: "flixelgdx-core/src/main/java/org/flixelgdx/color/FlixelColor.java"
     rule: "member-order"
     message: "method 'setRed' should come before accessor 'getRed'."
     hash: "80169de9f39d9f4b"

@@ -23,6 +23,7 @@
  */
 package org.flixelgdx;
 
+import org.flixelgdx.color.FlixelColor;
 import org.flixelgdx.graphics.FlixelBatch;
 import org.flixelgdx.graphics.FlixelOverlayManager;
 import org.flixelgdx.graphics.FlixelRenderManager;
@@ -30,7 +31,6 @@ import org.flixelgdx.manager.FlixelManager;
 import org.flixelgdx.manager.FlixelManagersTest;
 import org.flixelgdx.testing.RecordingBatch;
 import org.flixelgdx.testing.RecordingGraphics;
-import org.flixelgdx.util.FlixelColor;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.graphics;
 
-import org.flixelgdx.util.FlixelColor;
+import org.flixelgdx.color.FlixelColor;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.ByteBuffer;

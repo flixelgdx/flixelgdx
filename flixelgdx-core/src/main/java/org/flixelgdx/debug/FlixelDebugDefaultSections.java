@@ -29,6 +29,7 @@ import org.flixelgdx.FlixelObject;
 import org.flixelgdx.FlixelSprite;
 import org.flixelgdx.FlixelState;
 import org.flixelgdx.collections.FlixelArray;
+import org.flixelgdx.color.FlixelColor;
 import org.flixelgdx.debug.feeds.FlixelDebugProperties;
 import org.flixelgdx.debug.properties.FlixelSectionBuilder;
 import org.flixelgdx.group.FlixelBasicGroup;
@@ -36,7 +37,6 @@ import org.flixelgdx.group.FlixelGroupable;
 import org.flixelgdx.group.FlixelSpriteGroup;
 import org.flixelgdx.particle.FlixelEmitter;
 import org.flixelgdx.text.FlixelText;
-import org.flixelgdx.util.FlixelColor;
 import org.flixelgdx.util.FlixelString;
 
 import java.util.function.Function;

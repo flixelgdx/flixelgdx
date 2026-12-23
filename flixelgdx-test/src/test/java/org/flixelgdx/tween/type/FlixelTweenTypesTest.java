@@ -25,6 +25,7 @@ package org.flixelgdx.tween.type;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelObject;
+import org.flixelgdx.color.FlixelColor;
 import org.flixelgdx.tween.FlixelTweenManager;
 import org.flixelgdx.tween.TweenTestSupport;
 import org.flixelgdx.tween.TweenTestSupport.Target;
@@ -32,7 +33,6 @@ import org.flixelgdx.tween.settings.FlixelShakeUnit;
 import org.flixelgdx.tween.settings.FlixelTweenSettings;
 import org.flixelgdx.tween.settings.FlixelTweenType;
 import org.flixelgdx.util.FlixelAxes;
-import org.flixelgdx.util.FlixelColor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

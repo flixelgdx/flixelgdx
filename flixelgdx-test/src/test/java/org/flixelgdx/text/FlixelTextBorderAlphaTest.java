@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.text;
 
-import org.flixelgdx.util.FlixelColor;
+import org.flixelgdx.color.FlixelColor;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

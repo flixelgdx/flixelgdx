@@ -23,10 +23,10 @@
  */
 package org.flixelgdx.tween.type;
 
+import org.flixelgdx.color.FlixelColor;
 import org.flixelgdx.functional.FlixelColorable;
 import org.flixelgdx.tween.FlixelTween;
 import org.flixelgdx.tween.settings.FlixelTweenSettings;
-import org.flixelgdx.util.FlixelColor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
