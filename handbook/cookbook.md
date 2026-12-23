@@ -295,6 +295,10 @@ Flush when progress changes, and `Flixel.Signals.gameSuspended.add(_ -> Flixel.s
 `FlixelJsonValue root = FlixelJson.parse(Flixel.files.internal("data/level.json").readString());`
 ([JSON and XML](data-serialization.md))
 
+**...open a zip archive, such as a mod?**
+`Flixel.files.zip(Flixel.files.internal("mods/my_mod.zip"), (contents, error) -> { ... });`
+([Files and Assets](files-and-assets.md#opening-zip-archives))
+
 **...turn my own class into JSON?**
 Annotate it with `@JsonSerializable` and use the generated `...JsonSerializer.toJson(...)` and `fromJson(...)`.
 

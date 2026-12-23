@@ -332,7 +332,8 @@ on every pull request.
 ## How to run unit tests
 
 Most unit tests live in a separate Gradle module, `flixelgdx-test`, which does not depend on any platform backend. The
-Gradle plugins in `flixelgdx-plugins` have tests of their own. Run all of them, in every module,
+Gradle plugins in `flixelgdx-plugins` have tests of their own, and so does `flixelgdx-html5` for its plain Java parts
+(code that calls the browser cannot run in a unit test). Run all of them, in every module,
 with Gradle's own `test` task from the root folder:
 
 ```bash

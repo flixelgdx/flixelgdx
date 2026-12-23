@@ -21,6 +21,8 @@
  *       {@link org.flixelgdx.file.FlixelNoopFile FlixelNoopFile}: safe no-op defaults installed
  *       before a backend is ready. All reads return empty content and {@code exists()} returns
  *       {@code false}, so headless tests and early startup code never crash.</li>
+ *   <li>{@link org.flixelgdx.file.FlixelMemoryFile FlixelMemoryFile}: a read-only file that lives in
+ *       memory, such as one unpacked by {@link org.flixelgdx.file.FlixelFiles#zip FlixelFiles.zip(...)}.</li>
  * </ul>
  *
  * <h2>File roots</h2>
@@ -62,6 +64,21 @@
  * for (int i = 0; i < frames.length; i++) {
  *   sheet.addFrame(frames[i].readBytes());
  * }
+ * }</pre>
+ *
+ * <h2>Opening a zip archive</h2>
+ *
+ * <pre>{@code
+ * // Unpacking a mod into memory, on any platform:
+ * Flixel.files.zip(Flixel.files.internal("mods/my_mod.zip"), (contents, error) -> {
+ *   if (error != null) {
+ *     Flixel.error("Could not open the mod: {}", error.getMessage());
+ *     return;
+ *   }
+ *   for (FlixelFile file : contents) {
+ *     Flixel.info("Found {}", file.getPath());
+ *   }
+ * });
  * }</pre>
  *
  * <h2>Web platform note</h2>
