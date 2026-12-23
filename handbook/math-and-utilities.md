@@ -213,7 +213,7 @@ hpText.setText(buffer);
 | `FlixelAxes`             | `X`, `Y`, and `XY`, for centering, shaking, and similar per-axis options.     |
 | `FlixelAlign`            | Horizontal and vertical alignment constants for text and layout helpers.      |
 | `FlixelBlendMode`        | `NORMAL`, `ADD`, `MULTIPLY`, `SCREEN`, `SUBTRACT`, `LIGHTEN`, `DARKEN`.       |
-| `FlixelAnsiCodes`       | Named character codes, handy when handling typed text.                        |
+| `FlixelAnsiCodes`        | ANSI escape sequences for colors and text styles in console output.           |
 
 ## Other helpers
 
