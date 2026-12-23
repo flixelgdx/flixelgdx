@@ -26,12 +26,12 @@ package org.flixelgdx.debug.remote;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelConfig;
 import org.flixelgdx.FlixelVersion;
-import org.flixelgdx.backend.FlixelPlatform;
 import org.flixelgdx.debug.FlixelDebugManager;
 import org.flixelgdx.debug.feeds.FlixelDebugFeed;
 import org.flixelgdx.debug.feeds.FlixelDebugLogs;
 import org.flixelgdx.debug.ui.FlixelDebugPanel;
 import org.flixelgdx.debug.ui.FlixelDebugPanels;
+import org.flixelgdx.host.FlixelPlatform;
 import org.flixelgdx.logging.FlixelLogger;
 import org.jetbrains.annotations.NotNull;
 

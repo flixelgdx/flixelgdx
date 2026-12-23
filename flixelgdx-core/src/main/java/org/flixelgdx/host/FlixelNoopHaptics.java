@@ -21,38 +21,29 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx.backend;
+package org.flixelgdx.host;
 
-import org.junit.jupiter.api.Test;
+/**
+ * Default {@link FlixelHaptics} used on platforms without a vibration motor (desktop, web).
+ *
+ * <p>All methods are safe no-ops. {@link #isSupported()} always returns {@code false}.
+ */
+public enum FlixelNoopHaptics implements FlixelHaptics {
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+  /** Shared no-op instance. */
+  INSTANCE;
 
-class FlixelHostLocaleTest {
+  @Override
+  public void vibrate(int ms) {}
 
-  @Test
-  void noopHostHasNoPreferredLanguages() {
-    assertNotNull(FlixelNoopHostIntegration.INSTANCE.getPreferredLanguages());
-    assertTrue(FlixelNoopHostIntegration.INSTANCE.getPreferredLanguages().isEmpty());
-  }
+  @Override
+  public void vibrate(long[] pattern, int repeat) {}
 
-  @Test
-  void systemLocaleIsUndeterminedWithoutLanguages() {
-    assertEquals("und", FlixelNoopHostIntegration.INSTANCE.getSystemLocale());
-  }
+  @Override
+  public void cancel() {}
 
-  @Test
-  void noopHostUsesTwelveHourClock() {
-    assertFalse(FlixelNoopHostIntegration.INSTANCE.uses24HourClock());
-  }
-
-  @Test
-  void noopHostHasOneLocaleSignal() {
-    assertNotNull(FlixelNoopHostIntegration.INSTANCE.onLocaleChanged());
-    assertSame(FlixelNoopHostIntegration.INSTANCE.onLocaleChanged(),
-        FlixelNoopHostIntegration.INSTANCE.onLocaleChanged());
+  @Override
+  public boolean isSupported() {
+    return false;
   }
 }

@@ -23,11 +23,6 @@
  */
 package org.flixelgdx.backend.html5;
 
-import org.flixelgdx.backend.FlixelBatteryState;
-import org.flixelgdx.backend.FlixelHostIntegration;
-import org.flixelgdx.backend.FlixelMonitor;
-import org.flixelgdx.backend.FlixelNoopMonitor;
-import org.flixelgdx.backend.FlixelPlatform;
 import org.flixelgdx.backend.html5.file.FlixelHtml5MemoryFile;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelList;
@@ -35,6 +30,11 @@ import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.file.FlixelFilePickListener;
 import org.flixelgdx.file.FlixelFilePickerHelpers;
 import org.flixelgdx.file.FlixelFileSaveListener;
+import org.flixelgdx.host.FlixelBatteryState;
+import org.flixelgdx.host.FlixelHostIntegration;
+import org.flixelgdx.host.FlixelMonitor;
+import org.flixelgdx.host.FlixelNoopMonitor;
+import org.flixelgdx.host.FlixelPlatform;
 import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

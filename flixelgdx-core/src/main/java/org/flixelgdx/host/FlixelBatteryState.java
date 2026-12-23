@@ -21,36 +21,31 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx.backend;
-
-import org.flixelgdx.Flixel;
-import org.flixelgdx.logging.FlixelLogger;
+package org.flixelgdx.host;
 
 /**
- * Default {@link FlixelAlerter} used when no platform dialog provider is installed.
+ * Describes whether the device is running on battery power or plugged in.
  *
- * <p>No dialog is ever shown; each alert is forwarded to the logger so the
- * message is not silently lost on headless sessions.
+ * <p>Read it with {@link FlixelHostIntegration#getBatteryState() Flixel.host.getBatteryState()}. Pair it
+ * with {@link FlixelHostIntegration#getBatteryLevel()} to decide, for example, whether to lower the frame
+ * rate when the player is unplugged.
+ *
+ * @see FlixelHostIntegration#getBatteryState()
  */
-public enum FlixelNoopAlerter implements FlixelAlerter {
+public enum FlixelBatteryState {
 
-  /** Shared no-op instance. */
-  INSTANCE;
+  /** The platform cannot report the power state. */
+  UNKNOWN,
 
-  private static final FlixelLogger LOG = Flixel.log.tagged("Alert");
+  /** The device has no battery and runs from wall power, like most desktop computers. */
+  NO_BATTERY,
 
-  @Override
-  public void info(String title, String message) {
-    LOG.info("{}: {}", title, message);
-  }
+  /** The device is running on its battery and is not plugged in. */
+  DISCHARGING,
 
-  @Override
-  public void warn(String title, String message) {
-    LOG.warn("{}: {}", title, message);
-  }
+  /** The device is plugged in and its battery is charging. */
+  CHARGING,
 
-  @Override
-  public void error(String title, String message) {
-    LOG.error("{}: {}", title, message);
-  }
+  /** The device is plugged in and its battery is full. */
+  CHARGED
 }

@@ -21,66 +21,36 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx.backend;
+package org.flixelgdx.host;
 
-import org.flixelgdx.collections.FlixelArray;
-import org.flixelgdx.collections.FlixelList;
-import org.flixelgdx.graphics.FlixelDisplayMode;
-import org.jetbrains.annotations.NotNull;
+import org.flixelgdx.Flixel;
+import org.flixelgdx.logging.FlixelLogger;
 
 /**
- * Safe placeholder {@link FlixelMonitor} for platforms that cannot report a real display.
+ * Default {@link FlixelAlerter} used when no platform dialog provider is installed.
  *
- * <p>Returning this instead of {@code null} means game code that reads the current monitor never
- * has to null-check and never crashes on web, mobile, or headless targets. Every value is neutral:
- * an empty name, a zero position, a zero size, and not primary.
+ * <p>No dialog is ever shown; each alert is forwarded to the logger so the
+ * message is not silently lost on headless sessions.
  */
-public enum FlixelNoopMonitor implements FlixelMonitor {
+public enum FlixelNoopAlerter implements FlixelAlerter {
 
   /** Shared no-op instance. */
   INSTANCE;
 
-  private final FlixelArray<FlixelDisplayMode> displayModes = new FlixelArray<>();
+  private static final FlixelLogger LOG = Flixel.log.tagged("Alert");
 
   @Override
-  @NotNull
-  public String getName() {
-    return "";
+  public void info(String title, String message) {
+    LOG.info("{}: {}", title, message);
   }
 
   @Override
-  public int getVirtualX() {
-    return 0;
+  public void warn(String title, String message) {
+    LOG.warn("{}: {}", title, message);
   }
 
   @Override
-  public int getVirtualY() {
-    return 0;
-  }
-
-  @Override
-  public int getWidth() {
-    return 0;
-  }
-
-  @Override
-  public int getHeight() {
-    return 0;
-  }
-
-  @Override
-  public float getRefreshRate() {
-    return 0.0f;
-  }
-
-  @Override
-  public boolean isPrimary() {
-    return false;
-  }
-
-  @Override
-  @NotNull
-  public FlixelList<FlixelDisplayMode> getDisplayModes() {
-    return displayModes;
+  public void error(String title, String message) {
+    LOG.error("{}: {}", title, message);
   }
 }

@@ -46,7 +46,7 @@
  * <ul>
  *   <li><b>Window</b>:
  *       {@link org.flixelgdx.backend.html5.FlixelHtml5Window FlixelHtml5Window} maps the
- *       {@link org.flixelgdx.backend.FlixelWindow FlixelWindow} contract onto a single HTML
+ *       {@link org.flixelgdx.host.FlixelWindow FlixelWindow} contract onto a single HTML
  *       {@code <canvas>} element. Tab title, canvas dimensions, fullscreen (via the Fullscreen
  *       API), and focus state are supported. Operations with no browser equivalent (window
  *       position, opacity, decorations) are no-ops.</li>

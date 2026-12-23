@@ -21,29 +21,66 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx.backend;
+package org.flixelgdx.host;
+
+import org.flixelgdx.collections.FlixelArray;
+import org.flixelgdx.collections.FlixelList;
+import org.flixelgdx.graphics.FlixelDisplayMode;
+import org.jetbrains.annotations.NotNull;
 
 /**
- * Default {@link FlixelHaptics} used on platforms without a vibration motor (desktop, web).
+ * Safe placeholder {@link FlixelMonitor} for platforms that cannot report a real display.
  *
- * <p>All methods are safe no-ops. {@link #isSupported()} always returns {@code false}.
+ * <p>Returning this instead of {@code null} means game code that reads the current monitor never
+ * has to null-check and never crashes on web, mobile, or headless targets. Every value is neutral:
+ * an empty name, a zero position, a zero size, and not primary.
  */
-public enum FlixelNoopHaptics implements FlixelHaptics {
+public enum FlixelNoopMonitor implements FlixelMonitor {
 
   /** Shared no-op instance. */
   INSTANCE;
 
-  @Override
-  public void vibrate(int ms) {}
+  private final FlixelArray<FlixelDisplayMode> displayModes = new FlixelArray<>();
 
   @Override
-  public void vibrate(long[] pattern, int repeat) {}
+  @NotNull
+  public String getName() {
+    return "";
+  }
 
   @Override
-  public void cancel() {}
+  public int getVirtualX() {
+    return 0;
+  }
 
   @Override
-  public boolean isSupported() {
+  public int getVirtualY() {
+    return 0;
+  }
+
+  @Override
+  public int getWidth() {
+    return 0;
+  }
+
+  @Override
+  public int getHeight() {
+    return 0;
+  }
+
+  @Override
+  public float getRefreshRate() {
+    return 0.0f;
+  }
+
+  @Override
+  public boolean isPrimary() {
     return false;
+  }
+
+  @Override
+  @NotNull
+  public FlixelList<FlixelDisplayMode> getDisplayModes() {
+    return displayModes;
   }
 }

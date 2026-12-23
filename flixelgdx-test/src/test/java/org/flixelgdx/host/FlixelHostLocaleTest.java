@@ -21,27 +21,38 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx.backend;
+package org.flixelgdx.host;
 
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class FlixelHostMemoryTest {
+class FlixelHostLocaleTest {
 
   @Test
-  void noopHostReportsUnknownTotalMemory() {
-    assertEquals(0L, FlixelNoopHostIntegration.INSTANCE.getTotalMemory());
+  void noopHostHasNoPreferredLanguages() {
+    assertNotNull(FlixelNoopHostIntegration.INSTANCE.getPreferredLanguages());
+    assertTrue(FlixelNoopHostIntegration.INSTANCE.getPreferredLanguages().isEmpty());
   }
 
   @Test
-  void noopHostReportsUnknownAvailableMemory() {
-    assertEquals(0L, FlixelNoopHostIntegration.INSTANCE.getAvailableMemory());
+  void systemLocaleIsUndeterminedWithoutLanguages() {
+    assertEquals("und", FlixelNoopHostIntegration.INSTANCE.getSystemLocale());
   }
 
   @Test
-  void noopHostHasOneLowMemorySignal() {
-    assertNotNull(FlixelNoopHostIntegration.INSTANCE.onLowMemory());
+  void noopHostUsesTwelveHourClock() {
+    assertFalse(FlixelNoopHostIntegration.INSTANCE.uses24HourClock());
+  }
+
+  @Test
+  void noopHostHasOneLocaleSignal() {
+    assertNotNull(FlixelNoopHostIntegration.INSTANCE.onLocaleChanged());
+    assertSame(FlixelNoopHostIntegration.INSTANCE.onLocaleChanged(),
+        FlixelNoopHostIntegration.INSTANCE.onLocaleChanged());
   }
 }

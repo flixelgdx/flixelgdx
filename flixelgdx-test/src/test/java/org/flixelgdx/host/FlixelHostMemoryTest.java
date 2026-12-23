@@ -21,13 +21,27 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx.backend;
+package org.flixelgdx.host;
 
-/**
- * Safe default {@link FlixelWindow} for mobile, web, and headless targets.
- */
-public enum FlixelNoopWindow implements FlixelWindow {
+import org.junit.jupiter.api.Test;
 
-  /** Shared no-op instance. */
-  INSTANCE;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+class FlixelHostMemoryTest {
+
+  @Test
+  void noopHostReportsUnknownTotalMemory() {
+    assertEquals(0L, FlixelNoopHostIntegration.INSTANCE.getTotalMemory());
+  }
+
+  @Test
+  void noopHostReportsUnknownAvailableMemory() {
+    assertEquals(0L, FlixelNoopHostIntegration.INSTANCE.getAvailableMemory());
+  }
+
+  @Test
+  void noopHostHasOneLowMemorySignal() {
+    assertNotNull(FlixelNoopHostIntegration.INSTANCE.onLowMemory());
+  }
 }

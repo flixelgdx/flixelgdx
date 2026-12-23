@@ -25,8 +25,8 @@ package org.flixelgdx.backend.desktop;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
-import org.flixelgdx.backend.FlixelWindow;
 import org.flixelgdx.graphics.FlixelDisplayMode;
+import org.flixelgdx.host.FlixelWindow;
 import org.flixelgdx.util.FlixelColor;
 import org.lwjgl.sdl.SDLVideo;
 import org.lwjgl.system.MemoryStack;

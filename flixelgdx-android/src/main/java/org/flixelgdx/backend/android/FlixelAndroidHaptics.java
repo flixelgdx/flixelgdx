@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.backend.android;
 
-import org.flixelgdx.backend.FlixelHaptics;
+import org.flixelgdx.host.FlixelHaptics;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

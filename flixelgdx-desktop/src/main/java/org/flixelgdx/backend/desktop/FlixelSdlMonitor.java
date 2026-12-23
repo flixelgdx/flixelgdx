@@ -23,10 +23,10 @@
  */
 package org.flixelgdx.backend.desktop;
 
-import org.flixelgdx.backend.FlixelMonitor;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelList;
 import org.flixelgdx.graphics.FlixelDisplayMode;
+import org.flixelgdx.host.FlixelMonitor;
 import org.jetbrains.annotations.NotNull;
 
 /**

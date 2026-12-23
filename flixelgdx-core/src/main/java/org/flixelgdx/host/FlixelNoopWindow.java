@@ -21,31 +21,13 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx.backend;
+package org.flixelgdx.host;
 
 /**
- * Describes whether the device is running on battery power or plugged in.
- *
- * <p>Read it with {@link FlixelHostIntegration#getBatteryState() Flixel.host.getBatteryState()}. Pair it
- * with {@link FlixelHostIntegration#getBatteryLevel()} to decide, for example, whether to lower the frame
- * rate when the player is unplugged.
- *
- * @see FlixelHostIntegration#getBatteryState()
+ * Safe default {@link FlixelWindow} for mobile, web, and headless targets.
  */
-public enum FlixelBatteryState {
+public enum FlixelNoopWindow implements FlixelWindow {
 
-  /** The platform cannot report the power state. */
-  UNKNOWN,
-
-  /** The device has no battery and runs from wall power, like most desktop computers. */
-  NO_BATTERY,
-
-  /** The device is running on its battery and is not plugged in. */
-  DISCHARGING,
-
-  /** The device is plugged in and its battery is charging. */
-  CHARGING,
-
-  /** The device is plugged in and its battery is full. */
-  CHARGED
+  /** Shared no-op instance. */
+  INSTANCE;
 }

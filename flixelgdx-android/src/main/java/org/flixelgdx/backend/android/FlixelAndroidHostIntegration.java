@@ -24,12 +24,6 @@
 package org.flixelgdx.backend.android;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.backend.FlixelBatteryState;
-import org.flixelgdx.backend.FlixelCpuArchitecture;
-import org.flixelgdx.backend.FlixelHostIntegration;
-import org.flixelgdx.backend.FlixelMonitor;
-import org.flixelgdx.backend.FlixelPlatform;
-import org.flixelgdx.backend.FlixelThermalState;
 import org.flixelgdx.backend.android.file.FlixelAndroidUriFile;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelList;
@@ -37,6 +31,12 @@ import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.file.FlixelFilePickListener;
 import org.flixelgdx.file.FlixelFilePickerHelpers;
 import org.flixelgdx.file.FlixelFileSaveListener;
+import org.flixelgdx.host.FlixelBatteryState;
+import org.flixelgdx.host.FlixelCpuArchitecture;
+import org.flixelgdx.host.FlixelHostIntegration;
+import org.flixelgdx.host.FlixelMonitor;
+import org.flixelgdx.host.FlixelPlatform;
+import org.flixelgdx.host.FlixelThermalState;
 import org.flixelgdx.logging.FlixelLogger;
 import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
