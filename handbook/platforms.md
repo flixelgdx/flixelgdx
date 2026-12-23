@@ -68,6 +68,8 @@ The second starts the game in debug mode (it passes `-Dflixel.mode=debug`).
   one with `-Dflixel.render.backend=vulkan` (also `metal`, `direct3d11`, `direct3d12`, `opengl`, `opengles`, `noop`).
   Games can also force one from code with `Flixel.graphics.setApi(...)` in a boot callback (see
   [Graphics and Shaders](graphics-and-shaders.md#which-gpu-api-is-running)); the system property wins over it.
+  On Windows, use `direct3d11` as the fallback: the bundled WebGPU library has no OpenGL support there, so `opengl` and
+  `opengles` end with "No compatible GPU adapter was found".
 
 ### Window icons
 
