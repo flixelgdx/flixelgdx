@@ -52,7 +52,7 @@ import java.util.zip.ZipException;
  * Reading starts at the first byte and moves from one entry to the next until something that is not
  * an entry header shows up, which is normally the index at the end of the archive.
  */
-final class FlixelHtml5ZipReader {
+public final class FlixelHtml5ZipReader {
 
   /** The size value that means "the real size is in the zip64 extra field". */
   private static final long ZIP64_MARKER = 0xFFFFFFFFL;
@@ -79,7 +79,7 @@ final class FlixelHtml5ZipReader {
    *
    * @param data The bytes of the archive; the array is kept, not copied.
    */
-  FlixelHtml5ZipReader(byte @NotNull [] data) {
+  public FlixelHtml5ZipReader(byte @NotNull [] data) {
     this.data = data;
   }
 
@@ -90,7 +90,7 @@ final class FlixelHtml5ZipReader {
    * @throws IOException If the bytes are not a zip archive, or if the archive is damaged, encrypted,
    *     or uses a compression method other than stored or deflate.
    */
-  FlixelFile @NotNull [] read() throws IOException {
+  public FlixelFile @NotNull [] read() throws IOException {
     if (data.length >= END_RECORD_SIZE && readInt(0) == END_SIGNATURE) {
       return new FlixelFile[0];
     }
