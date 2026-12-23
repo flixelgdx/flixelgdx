@@ -147,6 +147,9 @@
  * other object. {@link org.flixelgdx.debug.FlixelDebugNodes FlixelDebugNodes} is the helper that reads children from
  * either kind.
  *
+ * <p>{@link org.flixelgdx.debug.FlixelDebugUtil FlixelDebugUtil} walks the current state's object tree for the
+ * debugger, to count active members and to visit everything that can draw a hitbox.
+ *
  * <h2>Grouped values, assets, and textures</h2>
  *
  * <p>For a tidy, always current table of related values (an inventory, an AI state machine, spawn weights), extend

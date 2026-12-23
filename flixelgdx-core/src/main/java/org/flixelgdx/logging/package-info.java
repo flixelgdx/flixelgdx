@@ -41,6 +41,11 @@
  * {@link org.flixelgdx.logging.FlixelPlainConsoleSink FlixelPlainConsoleSink}, prints plain text.
  * Platform launchers install sinks that suit their platform before the game starts.
  *
+ * <p>Sinks that print in color can use {@link org.flixelgdx.logging.FlixelAsciiCodes FlixelAsciiCodes}, which holds
+ * the ANSI escape sequences for console styling. To describe a caught exception in text,
+ * {@link org.flixelgdx.logging.FlixelExceptionUtil FlixelExceptionUtil} gives where it was thrown from and its full
+ * message.
+ *
  * <h2>Call sites</h2>
  * <p>The file and line of a log call are found lazily, only when a sink asks for
  * {@link org.flixelgdx.logging.FlixelLogEntry#site() FlixelLogEntry.site()}. The platform supplies a

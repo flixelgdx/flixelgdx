@@ -49,6 +49,11 @@
  * {@link org.flixelgdx.FlixelCamera FlixelCamera}, and the scene graph drive it automatically
  * each frame.
  *
+ * <p>{@link org.flixelgdx.graphics.FlixelBlendMode FlixelBlendMode} picks how a sprite's pixels mix with what is
+ * already on screen, such as additive blending for glows. Changing the blend mode flushes the batch, so group
+ * sprites that share a mode where you can. {@link org.flixelgdx.graphics.FlixelSpriteUtil FlixelSpriteUtil} has
+ * ready-made sprite helpers, such as drawing lines and rectangles, building gradients, or keeping a sprite on screen.
+ *
  * <h2>Render targets and post-processing</h2>
  *
  * <p>A {@link org.flixelgdx.graphics.FlixelRenderTarget FlixelRenderTarget} is an off-screen

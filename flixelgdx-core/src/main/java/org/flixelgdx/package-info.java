@@ -747,7 +747,7 @@
  * which sides are touching something this frame, and
  * {@link org.flixelgdx.FlixelObject#justTouched(int) justTouched(...)} tells you if that contact
  * just started (good for landing sounds). Use the constants in
- * {@link org.flixelgdx.util.FlixelDirectionFlags FlixelDirectionFlags}, such as {@code FLOOR},
+ * {@link org.flixelgdx.physics.FlixelDirectionFlags FlixelDirectionFlags}, such as {@code FLOOR},
  * {@code CEILING}, {@code LEFT}, {@code RIGHT}, and {@code ANY}.
  *
  * <p>Collision callbacks are lambdas. If you check collisions every frame, store the lambda in a
@@ -1416,7 +1416,7 @@
  *       checks.</li>
  *   <li>{@link org.flixelgdx.graphics graphics}: shaders, blend modes, and rendering.</li>
  *   <li>{@link org.flixelgdx.math math} and {@link org.flixelgdx.util util}: vectors, rectangles,
- *       random numbers, and helpers.</li>
+ *       random numbers, string helpers, and the bar.</li>
  *   <li>{@link org.flixelgdx.color color}: colors, color bounds, and color ranges.</li>
  *   <li>{@link org.flixelgdx.collections collections}: the garbage-free collections.</li>
  *   <li>{@link org.flixelgdx.save save} and {@link org.flixelgdx.json json}: saving and
