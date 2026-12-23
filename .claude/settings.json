@@ -12,7 +12,7 @@
   },
   "attribution": {
     "commit": "",
-    "pr": ""
+    "pr": "Pull request made with Claude"
   },
   "env": {
     "CLAUDE_CODE_USE_POWERSHELL_TOOL": "0"
