@@ -64,7 +64,7 @@ import org.jetbrains.annotations.NotNull;
  * }
  *
  * // Open and read a zip archive.
- * FlixelFile archive = Flixel.files.local("mods/my_mod.mod");
+ * FlixelFile archive = Flixel.files.local("mods/my_mod.zip");
  * Flixel.files.zip(archive, (contents, error) -> {
  *   for (FlixelFile file : contents) {
  *     Flixel.info("Found {}", file.getPath());
