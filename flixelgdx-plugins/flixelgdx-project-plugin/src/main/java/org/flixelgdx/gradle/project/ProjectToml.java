@@ -111,7 +111,7 @@ public final class ProjectToml {
    * @return The checked model.
    * @throws GradleException if {@link #parse(String, String)} would fail, or a listed platform does not exist.
    */
-  static ProjectModel parse(String text, @Nullable String profile, @Nullable PlatformRegistry registry) {
+  static ProjectModel parse(String text, @Nullable String profile, @Nullable ModuleRegistry registry) {
     TomlParseResult toml = Toml.parse(text);
     if (toml.hasErrors()) {
       StringBuilder message = new StringBuilder("project.toml is not valid TOML:");

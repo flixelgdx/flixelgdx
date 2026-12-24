@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ProfileTasksTest {
 
   private static final List<String> PROFILES = List.of("playtest", "demo", "steam-demo");
-  private static final PlatformRegistry REGISTRY = PlatformRegistry.builtIn(null);
+  private static final ModuleRegistry REGISTRY = ModuleRegistry.builtIn(null);
 
   @Test
   void onlyPlainUnusedNamesGetATask() {

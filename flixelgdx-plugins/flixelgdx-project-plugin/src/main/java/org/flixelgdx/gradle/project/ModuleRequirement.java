@@ -23,19 +23,19 @@
  */
 package org.flixelgdx.gradle.project;
 
-import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /**
- * Everything the plugin knows about one platform a game can list in {@code platforms}.
+ * Something the computer needs before a platform's module can be included, such as the Android SDK.
  *
- * @param id The name used in {@code project.toml}, which is also the name of the platform's module and folder.
- * @param tasks The tasks the module gets for each profile.
- * @param requirements What the computer needs before the module can be included, empty when it always can be.
+ * <p>A platform that is listed but misses a requirement is skipped with a warning instead of failing the build, so a
+ * teammate without the Android SDK can still work on the desktop version.
+ *
+ * @param check Tells whether the requirement is met. It is only asked when a game lists the platform.
+ * @param reason What is missing, worded to follow "but" in the warning, such as {@code no Android SDK was found}.
+ * @param help Full sentences for the warning that say how to fix it.
+ * @param passed What the {@code doctor} report says when the requirement is met.
+ * @param failed What the {@code doctor} report says when it is not, with how to fix it.
  */
-record PlatformDefinition(String id, List<PlatformTask> tasks, List<PlatformRequirement> requirements) {
-
-  PlatformDefinition {
-    tasks = List.copyOf(tasks);
-    requirements = List.copyOf(requirements);
-  }
+record ModuleRequirement(BooleanSupplier check, String reason, String help, String passed, String failed) {
 }

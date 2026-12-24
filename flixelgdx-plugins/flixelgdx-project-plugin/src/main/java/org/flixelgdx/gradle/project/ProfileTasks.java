@@ -120,7 +120,7 @@ final class ProfileTasks {
    * @throws GradleException if a requested profile task belongs to a platform the selected profile leaves out.
    */
   static void checkModules(List<String> taskNames, String profile, List<String> platforms,
-      PlatformRegistry registry) {
+      ModuleRegistry registry) {
     if (profile.isEmpty()) {
       return;
     }
@@ -148,13 +148,13 @@ final class ProfileTasks {
    * @param registry The platforms a game can list, which say what tasks the module gets.
    */
   static void register(Project project, List<String> profiles, String active, String mode,
-      PlatformRegistry registry) {
-    PlatformDefinition platform = registry.find(project.getName());
+      ModuleRegistry registry) {
+    ModuleDefinition platform = registry.find(project.getName());
     if (platform == null || !project.getPath().equals(":" + project.getName())) {
       return;
     }
     for (String profile : taskProfiles(profiles, false)) {
-      for (PlatformTask kind : platform.tasks()) {
+      for (ModuleTask kind : platform.tasks()) {
         if (!project.getTasks().getNames().contains(kind.task())) {
           continue;
         }

@@ -37,17 +37,17 @@ import java.util.Map;
  * says what that name stands for. Every part of the plugin that treats platforms differently asks the registry, so a
  * platform is described in one place.
  */
-final class PlatformRegistry {
+final class ModuleRegistry {
 
-  private final Map<String, PlatformDefinition> platforms = new LinkedHashMap<>();
+  private final Map<String, ModuleDefinition> platforms = new LinkedHashMap<>();
 
   /**
    * Creates a registry.
    *
    * @param definitions The platforms, in the order error messages list them.
    */
-  PlatformRegistry(List<PlatformDefinition> definitions) {
-    for (PlatformDefinition definition : definitions) {
+  ModuleRegistry(List<ModuleDefinition> definitions) {
+    for (ModuleDefinition definition : definitions) {
       platforms.put(definition.id(), definition);
     }
   }
@@ -58,21 +58,21 @@ final class PlatformRegistry {
    * @param androidSdk The Android SDK folder that was found, or {@code null} when there is none.
    * @return The registry with {@code desktop}, {@code html5} and {@code android}.
    */
-  static PlatformRegistry builtIn(@Nullable String androidSdk) {
-    PlatformRequirement sdk = new PlatformRequirement(() -> androidSdk != null, "no Android SDK was found",
+  static ModuleRegistry builtIn(@Nullable String androidSdk) {
+    ModuleRequirement sdk = new ModuleRequirement(() -> androidSdk != null, "no Android SDK was found",
         "Install the Android SDK (for example through Android Studio) and set sdk.dir in local.properties next to the "
             + "settings file, or set the ANDROID_HOME environment variable.",
         "Android SDK at " + androidSdk,
         "Android SDK: not found, so the android module was skipped. Install Android Studio, then set sdk.dir in "
             + "local.properties next to the settings file, or set the ANDROID_HOME environment variable.");
-    return new PlatformRegistry(List.of(
-        new PlatformDefinition("desktop",
-            List.of(new PlatformTask("run", "", false), new PlatformTask("packageAll", "Package", true)), List.of()),
-        new PlatformDefinition("html5",
-            List.of(new PlatformTask("run", "", false), new PlatformTask("package", "Package", true)), List.of()),
-        new PlatformDefinition("android",
-            List.of(new PlatformTask("installDebug", "", false), new PlatformTask("assembleRelease", "Package", true),
-                new PlatformTask("bundleRelease", "Bundle", true)),
+    return new ModuleRegistry(List.of(
+        new ModuleDefinition("desktop",
+            List.of(new ModuleTask("run", "", false), new ModuleTask("packageAll", "Package", true)), List.of()),
+        new ModuleDefinition("html5",
+            List.of(new ModuleTask("run", "", false), new ModuleTask("package", "Package", true)), List.of()),
+        new ModuleDefinition("android",
+            List.of(new ModuleTask("installDebug", "", false), new ModuleTask("assembleRelease", "Package", true),
+                new ModuleTask("bundleRelease", "Bundle", true)),
             List.of(sdk))));
   }
 
@@ -83,7 +83,7 @@ final class PlatformRegistry {
    * @return The platform, or {@code null} when none has that ID.
    */
   @Nullable
-  PlatformDefinition find(String id) {
+  ModuleDefinition find(String id) {
     return platforms.get(id);
   }
 

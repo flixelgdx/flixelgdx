@@ -137,7 +137,7 @@ public class ProjectPlugin implements Plugin<Settings> {
         .getAsText().getOrNull();
     // Also read through the providers, so switching profiles drops a configuration cache entry too.
     String property = settings.getProviders().gradleProperty(PROFILE_PROPERTY).getOrElse("").strip();
-    PlatformRegistry registry = PlatformRegistry.builtIn(androidSdk(settings, dir));
+    ModuleRegistry registry = ModuleRegistry.builtIn(androidSdk(settings, dir));
     ProjectModel model = null;
     String problem = null;
     List<String> profiles = List.of();
@@ -203,12 +203,12 @@ public class ProjectPlugin implements Plugin<Settings> {
   }
 
   private static void includeModules(Settings settings, ProjectModel model, File dir,
-      PlatformRegistry registry, boolean lenient, List<String> modules, List<String> checks, List<String> notes) {
+      ModuleRegistry registry, boolean lenient, List<String> modules, List<String> checks, List<String> notes) {
     List<String> wanted = new ArrayList<>();
     wanted.add(CORE);
     wanted.addAll(model.platforms());
     for (String module : wanted) {
-      PlatformDefinition platform = registry.find(module);
+      ModuleDefinition platform = registry.find(module);
       if (platform != null && !meetsRequirements(platform, checks)) {
         continue;
       }
@@ -234,9 +234,9 @@ public class ProjectPlugin implements Plugin<Settings> {
    * @param checks Gets one line for the {@code doctor} report per requirement.
    * @return Whether the platform's module can be included.
    */
-  private static boolean meetsRequirements(PlatformDefinition platform, List<String> checks) {
+  private static boolean meetsRequirements(ModuleDefinition platform, List<String> checks) {
     boolean met = true;
-    for (PlatformRequirement requirement : platform.requirements()) {
+    for (ModuleRequirement requirement : platform.requirements()) {
       if (requirement.check().getAsBoolean()) {
         checks.add("[ok] " + requirement.passed());
         continue;
@@ -281,7 +281,7 @@ public class ProjectPlugin implements Plugin<Settings> {
   }
 
   private static void configure(Project project, @Nullable ProjectExtension info, File file,
-      ProjectDoctor.Facts facts, List<String> profiles, PlatformRegistry registry) {
+      ProjectDoctor.Facts facts, List<String> profiles, ModuleRegistry registry) {
     if (project == project.getRootProject()) {
       // Registered after the build script ran, so a game that already has a task with this name keeps its own.
       // The report itself is built when the task runs, once every module (and its Java toolchain) is configured.

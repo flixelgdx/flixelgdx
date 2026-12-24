@@ -215,7 +215,7 @@ class ProjectTomlTest {
     assertEquals(List.of("switch"), ProjectToml.parse(text).platforms());
 
     String message = assertThrows(GradleException.class,
-        () -> ProjectToml.parse(text, null, PlatformRegistry.builtIn(null))).getMessage();
+        () -> ProjectToml.parse(text, null, ModuleRegistry.builtIn(null))).getMessage();
     assertTrue(message.contains("Invalid platforms") && message.contains("\"switch\" is not a platform"), message);
   }
 
@@ -224,7 +224,7 @@ class ProjectTomlTest {
     String text = APP + "[profile.dev]\nplatforms = [\"ios\"]\n";
 
     String message = assertThrows(GradleException.class,
-        () -> ProjectToml.parse(text, "dev", PlatformRegistry.builtIn(null))).getMessage();
+        () -> ProjectToml.parse(text, "dev", ModuleRegistry.builtIn(null))).getMessage();
     assertTrue(message.contains("Invalid profile.dev.platforms") && message.contains("not supported yet"), message);
   }
 

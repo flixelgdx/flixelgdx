@@ -34,9 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class PlatformRegistryTest {
+class ModuleRegistryTest {
 
-  private static final PlatformRegistry BUILT_IN = PlatformRegistry.builtIn(null);
+  private static final ModuleRegistry BUILT_IN = ModuleRegistry.builtIn(null);
 
   @Test
   void builtInPlatformsAreKnown() {
@@ -73,7 +73,7 @@ class PlatformRegistryTest {
 
   @Test
   void theAndroidRequirementIsMetWithAnSdk() {
-    PlatformRequirement sdk = PlatformRegistry.builtIn("/opt/sdk").find("android").requirements().get(0);
+    ModuleRequirement sdk = ModuleRegistry.builtIn("/opt/sdk").find("android").requirements().get(0);
 
     assertTrue(sdk.check().getAsBoolean());
     assertEquals("Android SDK at /opt/sdk", sdk.passed());
@@ -81,7 +81,7 @@ class PlatformRegistryTest {
 
   @Test
   void theAndroidRequirementExplainsAMissingSdk() {
-    PlatformRequirement sdk = BUILT_IN.find("android").requirements().get(0);
+    ModuleRequirement sdk = BUILT_IN.find("android").requirements().get(0);
 
     assertFalse(sdk.check().getAsBoolean());
     assertEquals("no Android SDK was found", sdk.reason());
@@ -91,12 +91,12 @@ class PlatformRegistryTest {
 
   @Test
   void eachPlatformHasItsTasks() {
-    assertEquals(List.of(new PlatformTask("run", "", false), new PlatformTask("packageAll", "Package", true)),
+    assertEquals(List.of(new ModuleTask("run", "", false), new ModuleTask("packageAll", "Package", true)),
         BUILT_IN.find("desktop").tasks());
-    assertEquals(List.of(new PlatformTask("run", "", false), new PlatformTask("package", "Package", true)),
+    assertEquals(List.of(new ModuleTask("run", "", false), new ModuleTask("package", "Package", true)),
         BUILT_IN.find("html5").tasks());
-    assertEquals(List.of(new PlatformTask("installDebug", "", false),
-        new PlatformTask("assembleRelease", "Package", true), new PlatformTask("bundleRelease", "Bundle", true)),
+    assertEquals(List.of(new ModuleTask("installDebug", "", false),
+        new ModuleTask("assembleRelease", "Package", true), new ModuleTask("bundleRelease", "Bundle", true)),
         BUILT_IN.find("android").tasks());
   }
 

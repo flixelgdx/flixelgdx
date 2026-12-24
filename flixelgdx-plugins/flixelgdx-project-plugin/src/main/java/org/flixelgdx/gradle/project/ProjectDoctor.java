@@ -150,6 +150,6 @@ final class ProjectDoctor {
    * @param registry The platforms a game can list.
    */
   record Facts(File dir, @Nullable String text, @Nullable ProjectModel model, @Nullable String problem,
-      List<String> modules, List<String> checks, List<String> notes, PlatformRegistry registry) {
+      List<String> modules, List<String> checks, List<String> notes, ModuleRegistry registry) {
   }
 }

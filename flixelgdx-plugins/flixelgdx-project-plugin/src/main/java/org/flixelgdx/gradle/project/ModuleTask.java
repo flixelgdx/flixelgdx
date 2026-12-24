@@ -30,5 +30,5 @@ package org.flixelgdx.gradle.project;
  * @param ending What the profile task adds to the profile name, empty for the task that starts the game.
  * @param packaging Whether the task packages the game, which warns when the profile is not in release mode.
  */
-record PlatformTask(String task, String ending, boolean packaging) {
+record ModuleTask(String task, String ending, boolean packaging) {
 }
