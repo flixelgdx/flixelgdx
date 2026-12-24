@@ -134,6 +134,8 @@ public class ProjectPlugin implements Plugin<Settings> {
         .getAsText().getOrNull();
     // Also read through the providers, so switching profiles drops a configuration cache entry too.
     String property = settings.getProviders().gradleProperty(PROFILE_PROPERTY).getOrElse("").strip();
+    String sdk = androidSdk(settings, dir);
+    PlatformRegistry registry = PlatformRegistry.builtIn(sdk);
     ProjectModel model = null;
     String problem = null;
     List<String> profiles = List.of();
@@ -143,7 +145,7 @@ public class ProjectPlugin implements Plugin<Settings> {
             + file.getAbsolutePath() + ".");
       }
       profiles = ProjectToml.profileNames(Toml.parse(text));
-      model = ProjectToml.parse(text, selectProfile(settings, profiles, property));
+      model = ProjectToml.parse(text, selectProfile(settings, profiles, property), registry);
     } catch (GradleException e) {
       if (!lenient) {
         throw e;
@@ -151,7 +153,6 @@ public class ProjectPlugin implements Plugin<Settings> {
       problem = e.getMessage();
     }
 
-    String sdk = androidSdk(settings, dir);
     List<String> modules = new ArrayList<>();
     List<String> notes = new ArrayList<>();
     if (model != null) {
@@ -164,7 +165,7 @@ public class ProjectPlugin implements Plugin<Settings> {
 
     ProjectExtension info = model == null ? null : new ProjectExtension(model);
     ProjectDoctor.Facts facts = new ProjectDoctor.Facts(dir, text, model, problem, List.copyOf(modules),
-        List.copyOf(notes), sdk);
+        List.copyOf(notes), sdk, registry);
     List<String> profileNames = profiles;
     settings.getGradle().beforeProject(project -> configure(project, info, file, facts, profileNames));
   }

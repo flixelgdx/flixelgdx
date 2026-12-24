@@ -134,7 +134,7 @@ final class ProjectDoctor {
     // A mistake inside a profile only fails a build that selects it, so every profile is checked here.
     for (String profile : profiles) {
       try {
-        ProjectToml.parse(facts.text(), profile);
+        ProjectToml.parse(facts.text(), profile, facts.registry());
       } catch (GradleException e) {
         lines.add("[!!] Profile '" + profile + "': " + e.getMessage());
       }
@@ -151,8 +151,9 @@ final class ProjectDoctor {
    * @param modules The modules that were included.
    * @param notes Report lines about modules that could not be included.
    * @param androidSdk The Android SDK folder that was found, or {@code null}.
+   * @param registry The platforms a game can list.
    */
   record Facts(File dir, @Nullable String text, @Nullable ProjectModel model, @Nullable String problem,
-      List<String> modules, List<String> notes, @Nullable String androidSdk) {
+      List<String> modules, List<String> notes, @Nullable String androidSdk, PlatformRegistry registry) {
   }
 }
