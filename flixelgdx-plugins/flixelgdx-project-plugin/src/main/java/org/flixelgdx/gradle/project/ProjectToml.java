@@ -75,7 +75,7 @@ public final class ProjectToml {
   /**
    * Parses and checks the text of a {@code project.toml} without a profile.
    *
-   * <p>The names in {@code platforms} are not checked here, see {@link #parse(String, String)}.
+   * <p>The names in {@code platforms} and {@code modules} are not checked here, see {@link #parse(String, String)}.
    *
    * @param text The file contents.
    * @return The checked model, with defaults filled in for every optional value that is missing.
@@ -88,8 +88,8 @@ public final class ProjectToml {
   /**
    * Parses and checks the text of a {@code project.toml} with a profile's overrides applied.
    *
-   * <p>{@code platforms} only has to be a list of strings here. Whether each name is a platform that exists is
-   * checked by the settings plugin, which knows the platforms of the build.
+   * <p>{@code platforms} and {@code modules} only have to be lists of strings here. Whether each name exists is
+   * checked by the settings plugin, which knows what the settings file registers.
    *
    * @param text The file contents.
    * @param profile The name of the profile to apply, or {@code null} or an empty string for none.
@@ -178,13 +178,14 @@ public final class ProjectToml {
     boolean transparent = bool(values, "render.transparent", false);
 
     List<ProjectDefine> defines = ProjectDefines.parse(toml, values.profile(), name);
-    List<String> platforms = platforms(values);
+    List<String> platforms = list(values, "platforms", List.of("desktop"), "[\"desktop\", \"html5\"]");
+    List<String> modules = list(values, "modules", List.of(), "[\"engine\"]");
     if (registry != null) {
       registry.check(values.where("platforms"), platforms);
     }
     return new ProjectModel(width, height, framerate, build, renderWidth, renderHeight, renderScale, title, company,
-        version, packageName, language, platforms, defines, name, mode, vsync, fullscreen, hasRender,
-        renderResolution, renderSmooth, transparent);
+        version, packageName, language, platforms, modules, defines, name, mode, vsync, fullscreen,
+        hasRender, renderResolution, renderSmooth, transparent);
   }
 
   /**
@@ -225,26 +226,34 @@ public final class ProjectToml {
     return profile;
   }
 
-  private static List<String> platforms(Lookup values) {
-    Object value = values.get("platforms");
+  /**
+   * Reads a list of module IDs, such as {@code platforms}.
+   *
+   * @param values The file and the selected profile.
+   * @param name The key of the list.
+   * @param fallback The IDs used when the key is left out.
+   * @param example A list to show in the error message.
+   * @return The IDs in the order they were written, without repeats.
+   */
+  private static List<String> list(Lookup values, String name, List<String> fallback, String example) {
+    Object value = values.get(name);
     if (value == null) {
-      return List.of("desktop");
+      return fallback;
     }
-    String key = values.where("platforms");
+    String key = values.where(name);
     if (!(value instanceof TomlArray array)) {
-      throw new GradleException("Invalid " + key + " in project.toml: it must be a list such as "
-          + "[\"desktop\", \"html5\"].");
+      throw new GradleException("Invalid " + key + " in project.toml: it must be a list such as " + example + ".");
     }
-    List<String> platforms = new ArrayList<>();
+    List<String> ids = new ArrayList<>();
     for (int i = 0; i < array.size(); i++) {
-      if (!(array.get(i) instanceof String name)) {
+      if (!(array.get(i) instanceof String id)) {
         throw new GradleException("Invalid " + key + " in project.toml: entry " + (i + 1) + " is not a string.");
       }
-      if (!platforms.contains(name)) {
-        platforms.add(name);
+      if (!ids.contains(id)) {
+        ids.add(id);
       }
     }
-    return List.copyOf(platforms);
+    return List.copyOf(ids);
   }
 
   private static String requiredString(Lookup values, String key) {

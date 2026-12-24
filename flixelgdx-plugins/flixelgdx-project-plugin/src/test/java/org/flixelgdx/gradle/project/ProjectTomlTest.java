@@ -56,6 +56,7 @@ class ProjectTomlTest {
     assertEquals("java", model.language());
     assertEquals(1, model.build());
     assertEquals(List.of("desktop"), model.platforms());
+    assertEquals(List.of(), model.modules());
     assertTrue(model.renderResolution());
     assertEquals(1f, model.renderScale());
     assertTrue(model.renderSmooth());
@@ -206,6 +207,42 @@ class ProjectTomlTest {
   void platformsMustBeAListOfStrings() {
     assertFails("platforms = \"desktop\"\n" + APP, "platforms");
     assertFails("platforms = [\"desktop\", 2]\n" + APP, "entry 2 is not a string");
+  }
+
+  @Test
+  void modulesAreReadApartFromThePlatforms() {
+    ProjectModel model = ProjectToml.parse("modules = [\"engine\", \"tools\", \"engine\"]\n" + APP);
+
+    assertEquals(List.of("engine", "tools"), model.modules());
+    assertEquals(List.of("desktop"), model.platforms());
+  }
+
+  @Test
+  void modulesMustBeAListOfStrings() {
+    assertFails("modules = \"engine\"\n" + APP, "Invalid modules in project.toml: it must be a list");
+    assertFails("modules = [1]\n" + APP, "Invalid modules in project.toml: entry 1 is not a string");
+  }
+
+  @Test
+  void aProfileReplacesTheModules() {
+    String text = "modules = [\"engine\"]\n" + APP + "[profile.demo]\nmodules = []\n[profile.dev]\n"
+        + "window.fullscreen = false\n[profile.bad]\nmodules = 1\n";
+
+    assertEquals(List.of(), ProjectToml.parse(text, "demo").modules());
+    assertEquals(List.of("engine"), ProjectToml.parse(text, "dev").modules());
+    String bad = assertThrows(GradleException.class, () -> ProjectToml.parse(text, "bad")).getMessage();
+    assertTrue(bad.contains("Invalid profile.bad.modules"), bad);
+  }
+
+  @Test
+  void olderModelConstructorsLeaveTheModulesEmpty() {
+    ProjectModel shortest = new ProjectModel(640, 360, 60, 0, 0, 1f, "My Game", "My Studio", "0.1.0",
+        "com.example.mygame", "java", List.of("desktop"), true, false, false, true, true, false);
+    ProjectModel older = new ProjectModel(640, 360, 60, 1, 0, 0, 1f, "My Game", "My Studio", "0.1.0",
+        "com.example.mygame", "java", List.of("desktop"), List.of(), "", "", true, false, false, true, true, false);
+
+    assertEquals(ProjectToml.parse(APP), shortest);
+    assertEquals(ProjectToml.parse(APP), older);
   }
 
   @Test
