@@ -103,13 +103,15 @@ public final class ProjectToml {
   }
 
   /**
-   * Parses and checks the text of a {@code project.toml}, including that every listed platform exists.
+   * Parses and checks the text of a {@code project.toml}, including that every listed platform and module
+   * exists.
    *
    * @param text The file contents.
    * @param profile The name of the profile to apply, or {@code null} or an empty string for none.
-   * @param registry The platforms that can be listed, or {@code null} to accept any name.
+   * @param registry The platforms and modules that can be listed, or {@code null} to accept any name.
    * @return The checked model.
-   * @throws GradleException if {@link #parse(String, String)} would fail, or a listed platform does not exist.
+   * @throws GradleException if {@link #parse(String, String)} would fail, or a listed platform or module does not
+   *     exist.
    */
   static ProjectModel parse(String text, @Nullable String profile, @Nullable ModuleRegistry registry) {
     TomlParseResult toml = Toml.parse(text);
@@ -181,7 +183,8 @@ public final class ProjectToml {
     List<String> platforms = list(values, "platforms", List.of("desktop"), "[\"desktop\", \"html5\"]");
     List<String> modules = list(values, "modules", List.of(), "[\"engine\"]");
     if (registry != null) {
-      registry.check(values.where("platforms"), platforms);
+      registry.checkPlatforms(values.where("platforms"), platforms);
+      registry.checkModules(values.where("modules"), modules);
     }
     return new ProjectModel(width, height, framerate, build, renderWidth, renderHeight, renderScale, title, company,
         version, packageName, language, platforms, modules, defines, name, mode, vsync, fullscreen,
@@ -204,6 +207,19 @@ public final class ProjectToml {
       throw new GradleException("Invalid profile in project.toml: it must hold tables such as [profile.dev].");
     }
     return List.copyOf(table.keySet());
+  }
+
+  /**
+   * Finds out whether a value of a file that was already checked comes from the selected profile.
+   *
+   * @param text The file contents.
+   * @param profile The selected profile, or an empty string for none.
+   * @param key A top-level key, such as {@code platforms}.
+   * @return The key to edit to change the value, such as {@code profile.demo.platforms}.
+   */
+  static String keyOf(String text, String profile, String key) {
+    boolean overridden = !profile.isEmpty() && Toml.parse(text).get(List.of(PROFILES, profile, key)) != null;
+    return overridden ? PROFILES + "." + profile + "." + key : key;
   }
 
   private static TomlTable profileTable(TomlTable toml, String name) {

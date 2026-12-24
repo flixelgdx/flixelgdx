@@ -26,95 +26,193 @@ package org.flixelgdx.gradle.project;
 import org.gradle.api.GradleException;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.File;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * The platforms a game can list in its {@code project.toml}, looked up by their ID.
+ * The platforms and modules a game can list in its {@code project.toml}, looked up by their ID.
  *
- * <p>Think of it as the menu the {@code platforms} list orders from: the file only names a platform, and the registry
- * says what that name stands for. Every part of the plugin that treats platforms differently asks the registry, so a
- * platform is described in one place.
+ * <p>Think of it as the menu the {@code platforms} and {@code modules} lists order from: the file only names an entry,
+ * and the registry says what that name stands for. It is a checked copy of the {@link GameSettings} block, made once
+ * the settings file has run, and holds only plain data.
  */
 final class ModuleRegistry {
 
-  private final Map<String, ModuleDefinition> platforms = new LinkedHashMap<>();
+  private final Map<String, ModuleDefinition> modules = new LinkedHashMap<>();
+  private final String core;
 
   /**
    * Creates a registry.
    *
-   * @param definitions The platforms, in the order error messages list them.
+   * @param core The path of the core module, with or without its leading colon.
+   * @param definitions The platforms and modules, in the order error messages list them.
+   * @throws GradleException if the core module is nested, an ID is not a plain name, or two entries (or an entry and
+   *     the core module) share an ID.
    */
-  ModuleRegistry(List<ModuleDefinition> definitions) {
+  ModuleRegistry(String core, List<ModuleDefinition> definitions) {
+    this.core = coreName(core);
     for (ModuleDefinition definition : definitions) {
-      platforms.put(definition.id(), definition);
+      String id = definition.id();
+      if (!ProjectValidator.isPlainName(id)) {
+        throw invalid(definition.kind() + " \"" + id + "\"", "an ID can only use letters, digits, '_' and '-', "
+            + "because it is also the name of the module. Use dir to put the module in another folder.");
+      }
+      if (id.equals(this.core)) {
+        throw invalid("core", "\"" + id + "\" is also registered under " + definition.group() + ". The core module is "
+            + "always included, so give one of them another name.");
+      }
+      if (modules.putIfAbsent(id, definition) != null) {
+        throw invalid("module \"" + id + "\"", "it is registered under both platforms and modules. Keep the one that "
+            + "fits: a platform is a device the game runs on, and a module is anything else.");
+      }
     }
   }
 
   /**
-   * Creates the registry of the platforms FlixelGDX itself supports.
+   * Copies what the settings file registered.
    *
-   * @param androidSdk The Android SDK folder that was found, or {@code null} when there is none.
-   * @return The registry with {@code desktop}, {@code html5} and {@code android}.
+   * @param game The {@code game} block.
+   * @param root The folder of the settings file, which holds every module that sets no folder of its own.
+   * @return The registry.
+   * @throws GradleException if the block has a mistake, see the constructor.
    */
-  static ModuleRegistry builtIn(@Nullable String androidSdk) {
-    ModuleRequirement sdk = new ModuleRequirement(() -> androidSdk != null, "no Android SDK was found",
-        "Install the Android SDK (for example through Android Studio) and set sdk.dir in local.properties next to the "
-            + "settings file, or set the ANDROID_HOME environment variable.",
-        "Android SDK at " + androidSdk,
-        "Android SDK: not found, so the android module was skipped. Install Android Studio, then set sdk.dir in "
-            + "local.properties next to the settings file, or set the ANDROID_HOME environment variable.");
-    return new ModuleRegistry(List.of(
-        new ModuleDefinition("desktop",
-            List.of(new ModuleTask("run", "", false), new ModuleTask("packageAll", "Package", true)), List.of()),
-        new ModuleDefinition("html5",
-            List.of(new ModuleTask("run", "", false), new ModuleTask("package", "Package", true)), List.of()),
-        new ModuleDefinition("android",
-            List.of(new ModuleTask("installDebug", "", false), new ModuleTask("assembleRelease", "Package", true),
-                new ModuleTask("bundleRelease", "Bundle", true)),
-            List.of(sdk))));
+  static ModuleRegistry of(GameSettings game, File root) {
+    List<ModuleDefinition> definitions = new ArrayList<>();
+    // The container sorts by name, but messages list the built-in platforms in their own order, before any others.
+    for (String id : BuiltInPlatforms.IDS) {
+      GameModule platform = game.getPlatforms().findByName(id);
+      if (platform != null) {
+        definitions.add(define(platform, true, root));
+      }
+    }
+    for (GameModule platform : game.getPlatforms()) {
+      if (!BuiltInPlatforms.IDS.contains(platform.getName())) {
+        definitions.add(define(platform, true, root));
+      }
+    }
+    for (GameModule module : game.getModules()) {
+      definitions.add(define(module, false, root));
+    }
+    return new ModuleRegistry(game.getCore().getOrElse(ProjectPlugin.CORE), definitions);
+  }
+
+  private static ModuleDefinition define(GameModule module, boolean platform, File root) {
+    File dir = module.getDir().isPresent() ? module.getDir().get().getAsFile() : new File(root, module.getName());
+    return new ModuleDefinition(module.getName(), platform, dir, module.profileTasks());
+  }
+
+  private static String coreName(String path) {
+    String name = path.startsWith(":") ? path.substring(1) : path;
+    if (name.contains(":")) {
+      throw invalid("core \"" + path + "\"", "a nested module cannot be the core module. Use one that sits directly in "
+          + "the settings file's folder, such as \":game\".");
+    }
+    if (!ProjectValidator.isPlainName(name)) {
+      throw invalid("core \"" + path + "\"", "it must be the path of a module, such as \":game\", and can only use "
+          + "letters, digits, '_' and '-'.");
+    }
+    return name;
+  }
+
+  private static GradleException invalid(String what, String problem) {
+    return new GradleException("Invalid " + what + " in the game block of the settings file: " + problem);
   }
 
   /**
-   * Finds a platform.
+   * Finds a platform or module.
    *
-   * @param id The platform's ID, such as {@code desktop}.
-   * @return The platform, or {@code null} when none has that ID.
+   * @param id The ID, such as {@code desktop}.
+   * @return The definition, or {@code null} when nothing is registered under that ID.
    */
   @Nullable
   ModuleDefinition find(String id) {
-    return platforms.get(id);
+    return modules.get(id);
   }
 
   /**
-   * Checks that every listed platform exists.
+   * Checks that every entry of the {@code platforms} list is a registered platform.
    *
    * @param field The key the list was read from, named in the error message.
-   * @param ids The listed platform IDs.
+   * @param ids The listed IDs.
    * @throws GradleException if one of the IDs is not a platform.
    */
-  void check(String field, List<String> ids) {
+  void checkPlatforms(String field, List<String> ids) {
     for (String id : ids) {
-      if (platforms.containsKey(id)) {
-        continue;
+      ModuleDefinition found = modules.get(id);
+      if (found == null) {
+        throw unlisted(field, id, (id.equals("ios") ? "supported yet" : "a platform") + ". Use " + choices(true));
       }
-      throw new GradleException("Invalid " + field + " in project.toml: \"" + id + "\" is not "
-          + (id.equals("ios") ? "supported yet" : "a platform") + ". Use " + choices() + ".");
+      if (!found.platform()) {
+        throw unlisted(field, id, "a platform, it is registered as a module. List it under "
+            + sibling(field, "platforms", "modules") + " instead");
+      }
     }
   }
 
-  /** Lists the known IDs the way a sentence does, such as {@code "desktop", "html5" or "android"}. */
-  private String choices() {
-    StringBuilder out = new StringBuilder();
-    int left = platforms.size();
-    for (String id : platforms.keySet()) {
-      out.append('"').append(id).append('"');
-      left--;
-      if (left > 0) {
-        out.append(left == 1 ? " or " : ", ");
+  /**
+   * Checks that every entry of the {@code modules} list is a registered module.
+   *
+   * @param field The key the list was read from, named in the error message.
+   * @param ids The listed IDs.
+   * @throws GradleException if one of the IDs is not a module.
+   */
+  void checkModules(String field, List<String> ids) {
+    for (String id : ids) {
+      ModuleDefinition found = modules.get(id);
+      if (id.equals(core)) {
+        throw unlisted(field, id, "needed there, because the core module is always included. Remove it from the list");
+      }
+      if (found == null) {
+        String choices = choices(false);
+        throw unlisted(field, id, "a registered module. " + (choices.isEmpty()
+            ? "The settings file registers none yet. Add one with game { modules { register(\"" + id + "\") } }"
+            : "Use " + choices));
+      }
+      if (found.platform()) {
+        throw unlisted(field, id, "a module, it is registered as a platform. List it under "
+            + sibling(field, "modules", "platforms") + " instead");
       }
     }
-    return out.toString();
+  }
+
+  private static GradleException unlisted(String field, String id, String problem) {
+    return new GradleException("Invalid " + field + " in project.toml: \"" + id + "\" is not " + problem + ".");
+  }
+
+  /** Names the other list next to the one a mistake was found in, such as profile.dev.modules. */
+  private static String sibling(String field, String key, String other) {
+    return field.substring(0, field.length() - key.length()) + other;
+  }
+
+  /** Lists the known IDs the way a sentence does, such as {@code "desktop", "html5" or "android"}. */
+  private String choices(boolean platforms) {
+    List<String> ids = new ArrayList<>();
+    for (ModuleDefinition definition : modules.values()) {
+      if (definition.platform() == platforms) {
+        ids.add("\"" + definition.id() + "\"");
+      }
+    }
+    if (ids.size() < 2) {
+      return String.join("", ids);
+    }
+    int last = ids.size() - 1;
+    return String.join(", ", ids.subList(0, last)) + " or " + ids.get(last);
+  }
+
+  /**
+   * Lists everything that is registered, whether the game uses it or not.
+   *
+   * @return The platforms first, then the modules.
+   */
+  List<ModuleDefinition> definitions() {
+    return List.copyOf(modules.values());
+  }
+
+  /** The name of the core module, without a leading colon. */
+  String core() {
+    return core;
   }
 }

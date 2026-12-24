@@ -36,16 +36,16 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Registers the tasks each profile gets in each platform module, such as {@code :desktop:demo} and
+ * Registers the tasks each profile gets in each platform and registered module, such as {@code :desktop:demo} and
  * {@code :desktop:demoPackage}.
  *
  * <p>The task named after the profile starts the game the way the module normally does ({@code run} on desktop and
  * the web, {@code installDebug} on Android), with that profile applied. The packaging tasks add {@code Package} (and
  * {@code Bundle} on Android) to the name and run the module's packaging task ({@code packageAll} on desktop,
  * {@code package} on the web, {@code assembleRelease} and {@code bundleRelease} on Android), for builds such as a
- * demo. The runtime mode comes only from the profile's
- * {@code app.mode}, never from the task, so {@code :desktop:playtest} starts in whatever mode the {@code playtest}
- * profile asks for.
+ * demo. A module registered in the settings file names its own tasks, see {@link GameModule#getRunTask()} and
+ * {@link GameModule#getPackageTask()}. The runtime mode comes only from the profile's {@code app.mode}, never from
+ * the task, so {@code :desktop:playtest} starts in whatever mode the {@code playtest} profile asks for.
  *
  * <p>A profile is chosen once for a whole Gradle run, because it decides which modules are included and what the
  * shared {@code Project} class contains. So a profile task cannot switch profiles by itself. Instead, the settings
@@ -110,16 +110,18 @@ final class ProfileTasks {
   /**
    * Fails with a clear message when a requested profile task belongs to a module the selected profile leaves out.
    *
-   * <p>A profile can change {@code platforms}, so {@code :android:demo} exists in a normal run but not in a run with
-   * the {@code demo} profile when that profile drops Android. Gradle would only say that the project was not found.
+   * <p>A profile can change {@code platforms} and {@code modules}, so {@code :android:demo} exists in a normal run but
+   * not in a run with the {@code demo} profile when that profile drops Android. Gradle would only say that the project
+   * was not found.
    *
    * @param taskNames The task names given to Gradle.
    * @param profile The selected profile.
    * @param platforms The platforms of the selected profile.
-   * @param registry The platforms a game can list.
-   * @throws GradleException if a requested profile task belongs to a platform the selected profile leaves out.
+   * @param modules The other modules of the selected profile.
+   * @param registry The platforms and modules a game can list.
+   * @throws GradleException if a requested profile task belongs to a module the selected profile leaves out.
    */
-  static void checkModules(List<String> taskNames, String profile, List<String> platforms,
+  static void checkModules(List<String> taskNames, String profile, List<String> platforms, List<String> modules,
       ModuleRegistry registry) {
     if (profile.isEmpty()) {
       return;
@@ -130,31 +132,39 @@ final class ProfileTasks {
         continue;
       }
       String module = path.substring(path.startsWith(":") ? 1 : 0, colon);
-      if (registry.find(module) != null && !platforms.contains(module)) {
+      ModuleDefinition definition = registry.find(module);
+      if (definition == null) {
+        continue;
+      }
+      List<String> listed = definition.platform() ? platforms : modules;
+      if (!listed.contains(module)) {
+        String group = definition.group();
         throw new GradleException("The task " + path + " belongs to the " + module + " module, but the '" + profile
-            + "' profile does not include it (its platforms are " + String.join(", ", platforms) + "). Add \""
-            + module + "\" to its platforms, or run the task of a module it includes.");
+            + "' profile does not include it ("
+            + (listed.isEmpty() ? "it lists no " + group : "its " + group + " are " + String.join(", ", listed))
+            + "). Add \"" + module + "\" to its " + group + ", or run the task of a module it includes.");
       }
     }
   }
 
   /**
-   * Registers the profile tasks of one platform module.
+   * Registers the profile tasks of one platform or registered module.
    *
-   * @param project The platform module, already configured.
+   * @param project The module, already configured.
    * @param profiles The profile names of the file.
    * @param active The profile selected for this run, or an empty string.
    * @param mode The runtime mode the selected profile starts the game in, or an empty string.
-   * @param registry The platforms a game can list, which say what tasks the module gets.
+   * @param registry The platforms and modules a game can list, which say what tasks the module gets.
    */
   static void register(Project project, List<String> profiles, String active, String mode,
       ModuleRegistry registry) {
-    ModuleDefinition platform = registry.find(project.getName());
-    if (platform == null || !project.getPath().equals(":" + project.getName())) {
+    ModuleDefinition definition = registry.find(project.getName());
+    if (definition == null || !project.getPath().equals(":" + project.getName())) {
       return;
     }
+    String subject = definition.platform() ? "the game" : "the " + definition.id() + " module";
     for (String profile : taskProfiles(profiles, false)) {
-      for (ModuleTask kind : platform.tasks()) {
+      for (ModuleTask kind : definition.tasks()) {
         if (!project.getTasks().getNames().contains(kind.task())) {
           continue;
         }
@@ -179,7 +189,7 @@ final class ProfileTasks {
         project.getTasks().named(kind.task()).configure(task -> task.mustRunAfter(check));
         project.getTasks().register(name, task -> {
           task.setGroup(GROUP);
-          task.setDescription((kind.packaging() ? "Packages" : "Starts") + " the game (" + kind.task()
+          task.setDescription((kind.packaging() ? "Packages " : "Starts ") + subject + " (" + kind.task()
               + ") with the '" + profile + "' profile from project.toml.");
           task.dependsOn(check, kind.task());
         });
@@ -221,7 +231,7 @@ final class ProfileTasks {
   static List<String> taskProfiles(List<String> profiles, boolean warn) {
     List<String> out = new ArrayList<>();
     for (String profile : profiles) {
-      if (!isPlainName(profile)) {
+      if (!ProjectValidator.isPlainName(profile)) {
         if (warn) {
           LOGGER.warn("The profile '{}' in {} gets no task, because a task name can only use letters, digits, '_' and "
               + "'-'. Select it with -P{}={} instead.", profile, ProjectPlugin.FILE_NAME,
@@ -240,19 +250,5 @@ final class ProfileTasks {
       out.add(profile);
     }
     return out;
-  }
-
-  private static boolean isPlainName(String name) {
-    if (name.isEmpty()) {
-      return false;
-    }
-    for (int i = 0; i < name.length(); i++) {
-      char c = name.charAt(i);
-      boolean ok = c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c == '-';
-      if (!ok) {
-        return false;
-      }
-    }
-    return true;
   }
 }

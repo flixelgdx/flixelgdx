@@ -26,6 +26,7 @@ package org.flixelgdx.gradle.project;
 import org.gradle.api.GradleException;
 import org.junit.jupiter.api.Test;
 
+import java.io.File;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -36,7 +37,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ProfileTasksTest {
 
   private static final List<String> PROFILES = List.of("playtest", "demo", "steam-demo");
-  private static final ModuleRegistry REGISTRY = ModuleRegistry.builtIn(null);
+  private static final ModuleRegistry REGISTRY = new ModuleRegistry("core", List.of(
+      new ModuleDefinition("desktop", true, new File("desktop"), List.of()),
+      new ModuleDefinition("html5", true, new File("html5"), List.of()),
+      new ModuleDefinition("android", true, new File("android"), List.of()),
+      new ModuleDefinition("engine", false, new File("engine"), List.of())));
 
   @Test
   void onlyPlainUnusedNamesGetATask() {
@@ -89,15 +94,28 @@ class ProfileTasksTest {
   @Test
   void aTaskOfALeftOutPlatformSaysSo() {
     String message = assertThrows(GradleException.class, () -> ProfileTasks.checkModules(
-        List.of(":android:demo"), "demo", List.of("desktop", "html5"), REGISTRY)).getMessage();
+        List.of(":android:demo"), "demo", List.of("desktop", "html5"), List.of(), REGISTRY)).getMessage();
 
     assertTrue(message.contains(":android:demo") && message.contains("'demo'"), message);
 
     String bundle = assertThrows(GradleException.class, () -> ProfileTasks.checkModules(
-        List.of(":android:demoBundle"), "demo", List.of("desktop"), REGISTRY)).getMessage();
+        List.of(":android:demoBundle"), "demo", List.of("desktop"), List.of(), REGISTRY)).getMessage();
     assertTrue(bundle.contains(":android:demoBundle"), bundle);
 
     ProfileTasks.checkModules(List.of(":desktop:demo", ":desktop:demoPackage", ":android:installDebug"), "demo",
-        List.of("desktop"), REGISTRY);
+        List.of("desktop"), List.of(), REGISTRY);
+  }
+
+  @Test
+  void aTaskOfALeftOutModuleNamesTheModulesList() {
+    String none = assertThrows(GradleException.class, () -> ProfileTasks.checkModules(
+        List.of(":engine:demo"), "demo", List.of("desktop"), List.of(), REGISTRY)).getMessage();
+    assertTrue(none.contains("(it lists no modules). Add \"engine\" to its modules"), none);
+
+    String others = assertThrows(GradleException.class, () -> ProfileTasks.checkModules(
+        List.of(":engine:demo"), "demo", List.of("desktop"), List.of("tools"), REGISTRY)).getMessage();
+    assertTrue(others.contains("(its modules are tools)"), others);
+
+    ProfileTasks.checkModules(List.of(":engine:demo", ":other:demo"), "demo", List.of(), List.of("engine"), REGISTRY);
   }
 }

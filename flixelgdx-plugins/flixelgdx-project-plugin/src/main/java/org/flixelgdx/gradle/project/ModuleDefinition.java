@@ -23,19 +23,33 @@
  */
 package org.flixelgdx.gradle.project;
 
+import java.io.File;
 import java.util.List;
 
 /**
- * Everything the plugin knows about one platform a game can list in {@code platforms}.
+ * What the build knows about one registered platform or module once the settings file has run.
  *
- * @param id The name used in {@code project.toml}, which is also the name of the platform's module and folder.
+ * <p>It is plain data on purpose. The conditions of a {@link GameModule} are code from the settings file, which must
+ * not be kept around after the settings file ran because the configuration cache cannot store them.
+ *
+ * @param id The name used in {@code project.toml}, which is also the name of the module.
+ * @param platform Whether it is a platform, {@code false} for an entry of {@code modules}.
+ * @param dir The module's folder.
  * @param tasks The tasks the module gets for each profile.
- * @param requirements What the computer needs before the module can be included, empty when it always can be.
  */
-record ModuleDefinition(String id, List<ModuleTask> tasks, List<ModuleRequirement> requirements) {
+record ModuleDefinition(String id, boolean platform, File dir, List<ModuleTask> tasks) {
 
   ModuleDefinition {
     tasks = List.copyOf(tasks);
-    requirements = List.copyOf(requirements);
+  }
+
+  /** The key of {@code project.toml} and block of the settings file it belongs to. */
+  String group() {
+    return platform ? "platforms" : "modules";
+  }
+
+  /** What it is called in messages. */
+  String kind() {
+    return platform ? "platform" : "module";
   }
 }

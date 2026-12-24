@@ -182,6 +182,26 @@ public final class ProjectValidator {
     }
   }
 
+  /**
+   * Tells whether a name can be the name of a Gradle task or module.
+   *
+   * @param name The name to check.
+   * @return Whether it is not empty and only has ASCII letters, digits, {@code _} and {@code -}.
+   */
+  static boolean isPlainName(String name) {
+    if (name.isEmpty()) {
+      return false;
+    }
+    for (int i = 0; i < name.length(); i++) {
+      char c = name.charAt(i);
+      boolean ok = c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c == '-';
+      if (!ok) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   private static String describe(char c) {
     if (c < 0x20 || c > 0x7E) {
       return String.format("the character U+%04X", (int) c);

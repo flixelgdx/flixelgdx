@@ -26,6 +26,7 @@ package org.flixelgdx.gradle.project;
 import org.gradle.api.GradleException;
 import org.junit.jupiter.api.Test;
 
+import java.io.File;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -42,6 +43,10 @@ class ProjectTomlTest {
       company = "My Studio"
       version = "0.1.0"
       """;
+
+  private static final ModuleRegistry REGISTRY = new ModuleRegistry("core", List.of(
+      new ModuleDefinition("desktop", true, new File("desktop"), List.of()),
+      new ModuleDefinition("engine", false, new File("engine"), List.of())));
 
   @Test
   void defaultsMatchTheConfigBuilder() {
@@ -252,7 +257,7 @@ class ProjectTomlTest {
     assertEquals(List.of("switch"), ProjectToml.parse(text).platforms());
 
     String message = assertThrows(GradleException.class,
-        () -> ProjectToml.parse(text, null, ModuleRegistry.builtIn(null))).getMessage();
+        () -> ProjectToml.parse(text, null, REGISTRY)).getMessage();
     assertTrue(message.contains("Invalid platforms") && message.contains("\"switch\" is not a platform"), message);
   }
 
@@ -261,8 +266,27 @@ class ProjectTomlTest {
     String text = APP + "[profile.dev]\nplatforms = [\"ios\"]\n";
 
     String message = assertThrows(GradleException.class,
-        () -> ProjectToml.parse(text, "dev", ModuleRegistry.builtIn(null))).getMessage();
+        () -> ProjectToml.parse(text, "dev", REGISTRY)).getMessage();
     assertTrue(message.contains("Invalid profile.dev.platforms") && message.contains("not supported yet"), message);
+  }
+
+  @Test
+  void modulesAreCheckedAgainstARegistry() {
+    String text = "modules = [\"engine\"]\n" + APP + "[profile.dev]\nmodules = [\"desktop\"]\n";
+
+    assertEquals(List.of("engine"), ProjectToml.parse(text, null, REGISTRY).modules());
+    String message = assertThrows(GradleException.class, () -> ProjectToml.parse(text, "dev", REGISTRY)).getMessage();
+    assertTrue(message.contains("Invalid profile.dev.modules") && message.contains("under profile.dev.platforms"),
+        message);
+  }
+
+  @Test
+  void theKeyToEditIsTheProfilesOwnWhenItHasOne() {
+    String text = "platforms = [\"desktop\"]\n" + APP + "[profile.demo]\nplatforms = [\"html5\"]\n";
+
+    assertEquals("profile.demo.platforms", ProjectToml.keyOf(text, "demo", "platforms"));
+    assertEquals("modules", ProjectToml.keyOf(text, "demo", "modules"));
+    assertEquals("platforms", ProjectToml.keyOf(text, "", "platforms"));
   }
 
   @Test
