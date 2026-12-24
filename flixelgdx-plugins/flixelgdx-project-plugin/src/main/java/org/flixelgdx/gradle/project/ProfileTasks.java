@@ -173,8 +173,8 @@ final class ProfileTasks {
       return;
     }
     LOGGER.warn("The '{}' {} sets {} to '{}' in the game block of the settings file, but {} has no task with that "
-        + "name. Check the spelling, or register the task in the module's build script.", definition.id(), definition.kind(),
-        setting, task, project.getPath());
+        + "name. Check the spelling, or register the task in the module's build script.", definition.id(),
+        definition.kind(), setting, task, project.getPath());
   }
 
   /** Finds what a project was registered as, or returns {@code null} for the root, the core and nested projects. */
