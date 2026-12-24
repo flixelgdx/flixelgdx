@@ -108,6 +108,9 @@ constants in a `[defines]` table, and profiles that change a few values for one 
 [Building and Shipping](building-and-shipping.md#project-info-the-project-plugin) for those, and the
 [project plugin README](../flixelgdx-plugins/flixelgdx-project-plugin/README.md) for every key.
 
+A larger game can also register modules of its own, such as a level editor or a custom platform. See
+[Your own platforms and modules](building-and-shipping.md#your-own-platforms-and-modules).
+
 ### Dependencies
 
 Libraries and Gradle plugins live in `gradle/libs.versions.toml`, grouped into bundles that the module build files

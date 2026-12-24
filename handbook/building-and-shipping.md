@@ -254,6 +254,42 @@ android {
 
 `versionCode` comes from `app.build`, the build number (see [Versioning your game](#versioning-your-game)).
 
+### Your own platforms and modules
+
+A game is not limited to `core` and the built-in launchers. An optional `game` block in the settings file registers
+more modules, and `project.toml` lists the ones this game wants, like a menu and an order:
+
+```kotlin
+// settings.gradle.kts
+game {
+  platforms {
+    register("switch") {
+      dir = file("platforms/switch")
+      requires("The Switch SDK was not found. Set SWITCH_SDK.") {
+        providers.environmentVariable("SWITCH_SDK").isPresent
+      }
+    }
+  }
+  modules {
+    register("engine") { runTask = "run" }
+  }
+}
+```
+
+```toml
+platforms = ["desktop", "switch"]
+modules   = ["engine"]
+```
+
+When a requirement is not met, that module is skipped with a warning and the rest of the game still builds. The block
+can also replace `core` (`core = ":game"`) and move a built-in platform to another folder. A custom platform still needs
+its own launcher and backend code, see
+[Writing a new backend](extending-the-framework.md#writing-a-new-backend). The
+[plugin README](../flixelgdx-plugins/flixelgdx-project-plugin/README.md#your-own-platforms-and-modules-the-game-block)
+covers every setting.
+
+This block is not the `game` extension that build scripts read values from. They only share the name.
+
 ### Your own constants
 
 A `[defines]` table holds values of your own, such as a demo flag or the number of save slots. Each one becomes a
@@ -298,7 +334,7 @@ platforms    = ["desktop", "html5"]
 ./gradlew :desktop:demoPackage
 ```
 
-Every profile gets tasks in each platform module, listed under **profiles** in your IDE's Gradle tool window:
+Every profile gets tasks in each platform module (and in your own modules that set `runTask` or `packageTask`), listed under **profiles** in your IDE's Gradle tool window:
 
 - `:desktop:playtest`, `:html5:playtest` and `:android:playtest` start the game with that profile, the same as
   `./gradlew :desktop:run -Pflixel.profile=playtest`.

@@ -49,7 +49,7 @@ demo      = false
 max_saves = 3
 ```
 
-`platforms` is a top-level key, so it has to come before the first `[table]`. Tables and keys the plugin does not
+`platforms` (like the optional `modules`) is a top-level key, so it has to come before the first `[table]`. Tables and keys the plugin does not
 know (such as an `[installed]` table that tools write) are ignored.
 
 ## The values
@@ -71,7 +71,8 @@ know (such as an `[installed]` table that tools write) are ignored.
 | `render.scale`           | no       | `1.0`                  | Greater than 0.                                                       |
 | `render.smooth`          | no       | `true`                 | `false` for crisp nearest-neighbor stretching (pixel art).            |
 | `render.transparent`     | no       | `false`                | Requests an alpha-capable framebuffer.                                |
-| `platforms`              | no       | `["desktop"]`          | Any of `desktop`, `html5` and `android`. `ios` is not supported yet.  |
+| `platforms`              | no       | `["desktop"]`          | Any of `desktop`, `html5` and `android`, or a platform you registered. `ios` is not supported yet. |
+| `modules`                | no       | `[]`                   | Other modules you registered, see your own platforms and modules below. |
 
 The defaults are the ones of `FlixelConfig.Builder`, so leaving a value out behaves like never setting it.
 
@@ -88,8 +89,8 @@ A value that breaks a rule fails the build with a message that names the field a
 
 ## What the plugin does
 
-1. **Includes the modules.** `core` is always included, plus every listed platform. Each module's folder must exist,
-   or the build fails and says which one is missing. `android` is only included when an Android SDK is found
+1. **Includes the modules.** `core` is always included, plus every listed platform and module. Each module's folder must
+   exist, or the build fails and says where it was expected and what to edit. `android` is only included when an Android SDK is found
    (`sdk.dir` in `local.properties`, or the `ANDROID_HOME` or `ANDROID_SDK_ROOT` environment variable pointing to a
    folder). Otherwise it is skipped with a warning that explains how to point to one.
 2. **Sets the project info.** Every project gets `group` set to the package and `version` set to the version, and a
@@ -116,6 +117,7 @@ A value that breaks a rule fails the build with a message that names the field a
    | `game.width`, `game.height`, `game.framerate` | The `[window]` numbers.                        |
    | `game.isVsync`, `game.isFullscreen` | The `[window]` switches. |
    | `game.platforms`   | `platforms`                                                            |
+   | `game.modules`     | `modules`, which never includes the platforms.                         |
    | `game.profile`     | The selected profile, or an empty string, see profiles below.          |
    | `game.mode`        | The selected profile's `app.mode`, or an empty string.                  |
    | `game.defines`     | The `[defines]` table, looked up by key, such as `game.defines["demo"]`. |
@@ -127,11 +129,136 @@ A value that breaks a rule fails the build with a message that names the field a
    `flixel.project.title` and `flixel.project.version`, so those plugins do not depend on this one.
 4. **Adds `bumpBuild` and `doctor` tasks** to the root project. `bumpBuild` raises the build number and the version,
    see the build number and checking your setup below.
-5. **Generates a `Project` class** for the `core` module when it has the `java` plugin, before the code compiles.
+5. **Generates a `Project` class** for the core module when it has the `java` plugin, before the code compiles.
+
+## Your own platforms and modules: the `game` block
+
+A larger game often outgrows `core` plus three launchers. It might support a console through its own backend, or ship a
+level editor next to the game. The optional `game` block in the settings file teaches the build about such modules:
+
+```kotlin
+// settings.gradle.kts
+plugins {
+  id("org.flixelgdx.project") version "<flixel-version>"
+}
+
+game {
+  core = ":game"                         // default ":core"
+  platforms {
+    register("switch") {
+      dir = file("platforms/switch")     // default: the folder named after the ID
+      requires("The Switch SDK was not found. Set SWITCH_SDK.") {
+        providers.environmentVariable("SWITCH_SDK").isPresent
+      }
+      runTask = "deploy"                 // powers :switch:demo
+      packageTask = "bundleRom"          // powers :switch:demoPackage
+    }
+  }
+  modules {
+    register("engine") { runTask = "run" }
+  }
+}
+```
+
+```toml
+# project.toml
+platforms = ["desktop", "switch"]
+modules   = ["engine"]
+```
+
+Think of a restaurant. The `game` block is the menu, `project.toml` is the order, and `requires` is the kitchen
+checking its ingredients:
+
+- **The settings file says what exists.** Registering something includes nothing yet.
+- **`project.toml` says what this game wants.** Only listed IDs are included, and a profile can list different ones.
+- **`requires` says whether this computer can build it.** If not, the module is skipped and the rest still builds.
+
+A platform is a device the game runs on. A module is anything else, such as an editor or a tool, and it never shows up in
+`game.platforms`. An ID can only be one of the two. It becomes the name of the Gradle module (`switch` is `:switch`), so
+it can only use letters, digits, `_` and `-`.
+
+> [!NOTE]
+> Registering a platform only tells the build about its module. The module still needs its own launcher and a
+> FlixelGDX backend for the device, which you write yourself. See
+> [Writing a new backend](../../handbook/extending-the-framework.md#writing-a-new-backend).
+
+| Setting                       | Default                       | Does                                                                  |
+|-------------------------------|-------------------------------|-----------------------------------------------------------------------|
+| `core`                        | `":core"`                     | The module with the game's shared code, see below.                    |
+| `dir`                         | The folder named after the ID | Where the module is.                                                  |
+| `requires(message) { ... }`   | none                          | What this computer needs. Can be used more than once, and all have to be met. |
+| `runTask`                     | none                          | The module's own task that a profile's task runs, such as `:switch:demo`. |
+| `packageTask`                 | none                          | The module's own task that a profile's `Package` task runs, such as `:switch:demoPackage`. |
+
+### Replacing `core`
+
+`core = ":game"` makes `game` the core module **instead of** `core`. It is always included, it gets the generated
+`Project` class, and `doctor` checks its Java toolchain. `core` is not included at all. `"game"` without the colon
+means the same. The module has to sit directly next to the settings file, so a nested path such as `":shared:game"`
+is rejected.
+
+### Moving a built-in platform
+
+`desktop`, `html5` and `android` are registered before your settings file runs, so they are changed with `named`
+instead of `register`:
+
+```kotlin
+game {
+  platforms {
+    named("desktop") { dir = file("launchers/desktop") }
+  }
+}
+```
+
+> [!IMPORTANT]
+> The modules are included after the whole settings file has run. A settings file that looks one up itself, such as
+> `project(":desktop").projectDir = file("launchers/desktop")`, fails because `:desktop` does not exist yet. Set `dir`
+> as shown above instead.
+
+### Checking what a computer has
+
+A condition is only asked when `project.toml` lists the ID. When it is `false`, the build prints a warning with your
+message and leaves the module out, and `doctor` shows the same message as a problem. That is also how `android` works
+without an Android SDK. A condition that throws an error fails the build and names the module.
+
+Read environment variables, Gradle properties and files through `providers`. Gradle's configuration cache then notices
+when they change, for example when someone installs the SDK.
+
+### Two things named `game`
+
+They share a name because both describe the game, but they are different objects:
+
+- `game { ... }` in **`settings.gradle.kts`** is where you register modules (`GameSettings`).
+- `game.title` in a module's **`build.gradle.kts`** only reads the values of `project.toml` (`ProjectExtension`).
+
+### Registering a platform from a plugin
+
+A backend can bring its own settings plugin, so games do not have to copy the block. It uses the same `game` extension,
+and `withPlugin` makes the order in which the plugins are applied irrelevant:
+
+```java
+public class SwitchPlugin implements Plugin<Settings> {
+
+  @Override
+  public void apply(Settings settings) {
+    settings.getPluginManager().withPlugin("org.flixelgdx.project", applied -> {
+      GameSettings game = settings.getExtensions().getByType(GameSettings.class);
+      game.getPlatforms().register("switch", platform -> {
+        platform.requires("The Switch SDK was not found. Set SWITCH_SDK.",
+            () -> settings.getProviders().environmentVariable("SWITCH_SDK").isPresent());
+        platform.getRunTask().set("deploy");
+      });
+    });
+  }
+}
+```
+
+A game applies both plugins and lists `switch` in its `project.toml`. It can still change the entry with
+`named("switch") { ... }`.
 
 ## The generated class
 
-With the file above, the `core` module gets `com.example.mygame.Project`:
+With the first `project.toml` above, the core module gets `com.example.mygame.Project`:
 
 ```java
 public final class Project {
@@ -257,7 +384,8 @@ Select one with the `flixel.profile` Gradle property:
 ./gradlew desktop:packagr                         # no profile: the file as written
 ```
 
-Every profile also gets tasks in each platform module: one named after the profile that starts the game, and ones
+Every profile also gets tasks in each platform module, and in each registered module that sets `runTask` or
+`packageTask`: one named after the profile that starts the game, and ones
 that package it, for builds such as a demo. They are listed under **profiles** in your IDE's Gradle tool window,
 each profile's tasks next to each other:
 
@@ -279,14 +407,14 @@ meant for players. For any other task, add `-Pflixel.profile=<name>`. The packag
 a profile is chosen once for a whole Gradle run, so the plugin looks at the task names you asked for before anything
 else runs, selects that profile, and the profile task then runs the module's normal task.
 
-- Use the module path (`:desktop:playtest`). A bare `./gradlew playtest` runs the task in every platform module.
+- Use the module path (`:desktop:playtest`). A bare `./gradlew playtest` runs the task in every module that has it.
 - One run can only use one profile, so `./gradlew :desktop:demo :desktop:playtest`, or a profile task together with
   a different `-Pflixel.profile`, fails with a message that says so.
 - Run a profile task by its full name. A shortened one, such as `playt` for `playtest`, fails before the game
   starts, because the profile is picked from the exact name.
 - A task is only added when the module has the task it runs (for example, no `demoPackage` on desktop without the
   packagr plugin).
-- When a profile leaves a platform out of `platforms`, that module's task for it says so instead of failing with
+- When a profile leaves a platform out of `platforms` (or a module out of `modules`), that module's task for it says so instead of failing with
   "project not found".
 - A profile gets no task, with a warning, when its name is not a plain task name (letters, digits, `_` and `-`), when
   it is the name of a common task (such as `build`, `run`, `test` or `clean`). When the module already has a task
@@ -407,9 +535,10 @@ field: https://github.com/flixelgdx/flixelgdx/issues/new?template=bug_report.yml
 - `[ok]` means a check passed, `[!!]` is a problem with how to fix it, and `[--]` is worth knowing but not a problem.
 - **A broken `project.toml` is reported, not fatal.** Normally a mistake in the file stops every build before any task
   runs. When `doctor` is the only task requested, the plugin keeps going and the report shows the mistake instead.
+- **Your own requirements are checked too.** Each unmet `requires` of a listed module is a problem with your message.
 - **Every profile is checked**, even the ones that are not selected, because a mistake inside a profile otherwise only
   shows up when someone selects it.
-- The Java toolchain line appears when the `core` module asks for one with `java { toolchain { ... } }`.
+- The Java toolchain line appears when the core module asks for one with `java { toolchain { ... } }`.
 - The report never fails the build, so it can always be pasted into a bug report. Its last lines link to the
   [bug report form](https://github.com/flixelgdx/flixelgdx/issues/new?template=bug_report.yml), whose "Logs or
   Screenshots" field is the place for it. If a build script already has its
