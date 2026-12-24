@@ -23,12 +23,33 @@
  */
 package org.flixelgdx.gradle.project;
 
+import java.io.File;
+import java.util.List;
+
 /**
- * A task a platform module gets per profile, see {@link ProfileTasks}.
+ * What the build knows about one registered platform or module once the settings file has run.
  *
- * @param task The module's own task the profile task runs.
- * @param ending What the profile task adds to the profile name, empty for the task that starts the game.
- * @param packaging Whether the task packages the game, which warns when the profile is not in release mode.
+ * <p>It is plain data on purpose. The conditions of a {@link GameModule} are code from the settings file, which must
+ * not be kept around after the settings file ran because the configuration cache cannot store them.
+ *
+ * @param id The name used in {@code project.toml}, which is also the name of the module.
+ * @param platform Whether it is a platform, {@code false} for an entry of {@code modules}.
+ * @param dir The module's folder.
+ * @param tasks The tasks the module gets for each profile.
  */
-record PlatformTask(String task, String ending, boolean packaging) {
+record ModuleDefinition(String id, boolean platform, File dir, List<ModuleTask> tasks) {
+
+  ModuleDefinition {
+    tasks = List.copyOf(tasks);
+  }
+
+  /** The key of {@code project.toml} and block of the settings file it belongs to. */
+  String group() {
+    return platform ? "platforms" : "modules";
+  }
+
+  /** What it is called in messages. */
+  String kind() {
+    return platform ? "platform" : "module";
+  }
 }

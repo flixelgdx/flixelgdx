@@ -193,6 +193,17 @@ public final class ProjectExtension {
   }
 
   /**
+   * The other modules the game includes, such as a level editor, listed under {@code modules} in the file.
+   *
+   * <p>They are not platforms, so they never show up in {@link #getPlatforms()}.
+   *
+   * @return The module names, in the order they were listed. Empty when the file lists none.
+   */
+  public List<String> getModules() {
+    return model.modules();
+  }
+
+  /**
    * The values of the {@code [defines]} table, looked up by the key written in the file.
    *
    * <p>Build scripts can branch on the same flags the game's code uses:

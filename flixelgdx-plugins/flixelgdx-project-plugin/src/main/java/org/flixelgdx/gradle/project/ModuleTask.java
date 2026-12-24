@@ -23,19 +23,12 @@
  */
 package org.flixelgdx.gradle.project;
 
-import java.util.List;
-
 /**
- * Everything the plugin knows about one platform a game can list in {@code platforms}.
+ * A task a platform module gets per profile, see {@link ProfileTasks}.
  *
- * @param id The name used in {@code project.toml}, which is also the name of the platform's module and folder.
- * @param tasks The tasks the module gets for each profile.
- * @param requirements What the computer needs before the module can be included, empty when it always can be.
+ * @param task The module's own task the profile task runs.
+ * @param ending What the profile task adds to the profile name, empty for the task that starts the game.
+ * @param packaging Whether the task packages the game, which warns when the profile is not in release mode.
  */
-record PlatformDefinition(String id, List<PlatformTask> tasks, List<PlatformRequirement> requirements) {
-
-  PlatformDefinition {
-    tasks = List.copyOf(tasks);
-    requirements = List.copyOf(requirements);
-  }
+record ModuleTask(String task, String ending, boolean packaging) {
 }

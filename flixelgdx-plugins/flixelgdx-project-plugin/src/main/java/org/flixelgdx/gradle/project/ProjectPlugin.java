@@ -41,9 +41,10 @@ import org.tomlj.Toml;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringReader;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Settings plugin that makes a game's {@code project.toml} the single source of truth for what the game is called and
@@ -80,18 +81,20 @@ import java.util.Properties;
  * <p>The plugin then:
  *
  * <ul>
- *   <li>Includes {@code core} and every listed platform module. {@code android} is only included when an Android SDK
- *       is found, otherwise a warning explains how to install or point to one.</li>
+ *   <li>Includes {@code core} and every listed platform and module. {@code android} is only included when an Android
+ *       SDK is found, otherwise a warning explains how to install or point to one.</li>
+ *   <li>Adds the {@code game} block to the settings file, where a game can register its own platforms and modules or
+ *       replace {@code core}, see {@link GameSettings}.</li>
  *   <li>Sets {@code group} to the package and {@code version} to the version on every project, and adds the
  *       {@link ProjectExtension} as {@code game}.</li>
  *   <li>Applies a profile's overrides when one is selected with {@value #PROFILE_PROPERTY}, see
  *       {@link ProjectToml}.</li>
- *   <li>Adds tasks per profile to each platform module, such as {@code :desktop:demo} to start the game and
+ *   <li>Adds tasks per profile to each platform and module, such as {@code :desktop:demo} to start the game and
  *       {@code :desktop:demoPackage} to package it with that profile, see {@link ProfileTasks}.</li>
  *   <li>Adds a {@code bumpBuild} task to the root project, see {@link BumpBuildTask}.</li>
  *   <li>Adds a {@code doctor} task to the root project, see {@link DoctorTask}. When it is the only task requested, a
  *       broken {@code project.toml} is shown in its report instead of failing the build first.</li>
- *   <li>Generates a {@code Project} class for the {@code core} module, see {@link GenerateProjectClassTask}. It is
+ *   <li>Generates a {@code Project} class for the core module, see {@link GenerateProjectClassTask}. It is
  *       also written when an IDE reloads the Gradle project, so it resolves without a build first.</li>
  *   <li>Makes the defaults of the {@code org.flixelgdx.html5} (page title) and {@code org.flixelgdx.packagr}
  *       (application name and version) plugins follow the file, by publishing the values as the project properties
@@ -99,7 +102,12 @@ import java.util.Properties;
  *       dependency on this one.</li>
  * </ul>
  *
+ * <p>The plugin reads the file and includes the modules once the whole settings file has run, because the {@code game}
+ * block has to be filled in first. A settings file therefore cannot look a module up with {@code project(":desktop")}.
+ * Set its folder with {@link GameModule#getDir()} instead.
+ *
  * @see ProjectToml
+ * @see GameSettings
  */
 public class ProjectPlugin implements Plugin<Settings> {
 
@@ -121,15 +129,29 @@ public class ProjectPlugin implements Plugin<Settings> {
   /** The project property that holds the version, read by other FlixelGDX plugins for their defaults. */
   public static final String VERSION_PROPERTY = "flixel.project.version";
 
-  /** The name of the module every game has, which holds the game's shared code and its {@code Project} class. */
+  /** The name of the core module, unless the settings file replaces it with {@link GameSettings#getCore()}. */
   static final String CORE = "core";
 
   private static final Logger LOGGER = Logging.getLogger(ProjectPlugin.class);
 
   @Override
   public void apply(Settings settings) {
+    GameSettings game = settings.getExtensions().create(GameSettings.NAME, GameSettings.class);
+    game.getCore().convention(":" + CORE);
+    BuiltInPlatforms.register(game.getPlatforms(), androidSdk(settings, settings.getSettingsDir()));
+
+    // The settings file runs after this method, so its game block can only be read once the whole file has run. The
+    // listener for the projects is still added now, so it runs before the ones the settings file adds.
+    AtomicReference<Loaded> loaded = new AtomicReference<>();
+    settings.getGradle().settingsEvaluated(evaluated -> loaded.set(load(evaluated, game)));
+    settings.getGradle().beforeProject(project -> configure(project, loaded.get()));
+  }
+
+  /** Reads the file, checks it against the {@code game} block and includes the modules it lists. */
+  private static Loaded load(Settings settings, GameSettings game) {
     File dir = settings.getSettingsDir();
     File file = new File(dir, FILE_NAME);
+    List<String> tasks = settings.getGradle().getStartParameter().getTaskNames();
     // When only the doctor runs, a broken file is reported by it instead of failing the build before it can start.
     boolean lenient = isDoctorOnly(settings);
     // Read through the providers, so a configuration cache entry is dropped when the file changes.
@@ -137,11 +159,12 @@ public class ProjectPlugin implements Plugin<Settings> {
         .getAsText().getOrNull();
     // Also read through the providers, so switching profiles drops a configuration cache entry too.
     String property = settings.getProviders().gradleProperty(PROFILE_PROPERTY).getOrElse("").strip();
-    PlatformRegistry registry = PlatformRegistry.builtIn(androidSdk(settings, dir));
+    ModuleRegistry registry = null;
     ProjectModel model = null;
     String problem = null;
     List<String> profiles = List.of();
     try {
+      registry = ModuleRegistry.of(game, dir);
       if (text == null) {
         throw new GradleException("Could not find " + FILE_NAME + ". It is expected next to the settings file, at "
             + file.getAbsolutePath() + ".");
@@ -155,22 +178,15 @@ public class ProjectPlugin implements Plugin<Settings> {
       problem = e.getMessage();
     }
 
-    List<String> modules = new ArrayList<>();
-    List<String> checks = new ArrayList<>();
-    List<String> notes = new ArrayList<>();
+    ModuleIncluder.Result modules = new ModuleIncluder.Result(List.of(), Map.of(), List.of(), List.of());
     if (model != null) {
-      includeModules(settings, model, dir, registry, lenient, modules, checks, notes);
+      modules = new ModuleIncluder(settings, game, registry, lenient).include(model, text);
       if (!lenient) {
-        ProfileTasks.checkModules(settings.getGradle().getStartParameter().getTaskNames(), model.profile(),
-            model.platforms(), registry);
+        ProfileTasks.checkModules(tasks, model.profile(), model.platforms(), model.modules(), registry);
       }
     }
-
-    ProjectExtension info = model == null ? null : new ProjectExtension(model);
-    ProjectDoctor.Facts facts = new ProjectDoctor.Facts(dir, text, model, problem, List.copyOf(modules),
-        List.copyOf(checks), List.copyOf(notes), registry);
-    List<String> profileNames = profiles;
-    settings.getGradle().beforeProject(project -> configure(project, info, file, facts, profileNames, registry));
+    ProjectDoctor.Facts facts = new ProjectDoctor.Facts(dir, text, model, problem, modules, registry);
+    return new Loaded(model == null ? null : new ProjectExtension(model), file, facts, profiles);
   }
 
   /**
@@ -200,53 +216,6 @@ public class ProjectPlugin implements Plugin<Settings> {
       }
     }
     return true;
-  }
-
-  private static void includeModules(Settings settings, ProjectModel model, File dir,
-      PlatformRegistry registry, boolean lenient, List<String> modules, List<String> checks, List<String> notes) {
-    List<String> wanted = new ArrayList<>();
-    wanted.add(CORE);
-    wanted.addAll(model.platforms());
-    for (String module : wanted) {
-      PlatformDefinition platform = registry.find(module);
-      if (platform != null && !meetsRequirements(platform, checks)) {
-        continue;
-      }
-      if (!new File(dir, module).isDirectory()) {
-        String message = "The module '" + module + "' is needed by " + FILE_NAME + ", but its folder "
-            + new File(dir, module).getAbsolutePath() + " does not exist. Create the folder or remove it from "
-            + "platforms.";
-        if (!lenient) {
-          throw new GradleException(message);
-        }
-        notes.add("[!!] " + message);
-        continue;
-      }
-      settings.include(module);
-      modules.add(module);
-    }
-  }
-
-  /**
-   * Checks what a listed platform needs, and warns about everything that is missing.
-   *
-   * @param platform The listed platform.
-   * @param checks Gets one line for the {@code doctor} report per requirement.
-   * @return Whether the platform's module can be included.
-   */
-  private static boolean meetsRequirements(PlatformDefinition platform, List<String> checks) {
-    boolean met = true;
-    for (PlatformRequirement requirement : platform.requirements()) {
-      if (requirement.check().getAsBoolean()) {
-        checks.add("[ok] " + requirement.passed());
-        continue;
-      }
-      LOGGER.warn("The '{}' platform is listed in {}, but {}, so the {} module is not included. {}", platform.id(),
-          FILE_NAME, requirement.reason(), platform.id(), requirement.help());
-      checks.add("[!!] " + requirement.failed());
-      met = false;
-    }
-    return met;
   }
 
   /** Finds the Android SDK folder, or returns {@code null} when there is none. */
@@ -280,8 +249,12 @@ public class ProjectPlugin implements Plugin<Settings> {
     return path != null && !path.isBlank() && new File(path.trim()).isDirectory();
   }
 
-  private static void configure(Project project, @Nullable ProjectExtension info, File file,
-      ProjectDoctor.Facts facts, List<String> profiles, PlatformRegistry registry) {
+  private static void configure(Project project, Loaded loaded) {
+    ProjectExtension info = loaded.info();
+    File file = loaded.file();
+    ProjectDoctor.Facts facts = loaded.facts();
+    List<String> profiles = loaded.profiles();
+    ModuleRegistry registry = facts.registry();
     if (project == project.getRootProject()) {
       // Registered after the build script ran, so a game that already has a task with this name keeps its own.
       // The report itself is built when the task runs, once every module (and its Java toolchain) is configured.
@@ -296,18 +269,18 @@ public class ProjectPlugin implements Plugin<Settings> {
       return;
     }
     ProjectModel model = info.getModel();
-    if (!profiles.isEmpty()) {
-      // Once every module is configured, so the tasks of other plugins (such as Android's installDebug) exist.
-      project.getGradle().projectsEvaluated(
-          gradle -> ProfileTasks.register(project, profiles, model.profile(), model.mode(), registry));
-    }
+    // Once every module is configured, so the tasks of other plugins (such as Android's installDebug) exist.
+    project.getGradle().projectsEvaluated(gradle -> {
+      ProfileTasks.warnMissing(project, registry);
+      ProfileTasks.register(project, profiles, model.profile(), model.mode(), registry);
+    });
     project.setGroup(model.packageName());
     project.setVersion(model.version());
     project.getExtensions().add(ProjectExtension.class, ProjectExtension.NAME, info);
     project.getExtensions().getExtraProperties().set(TITLE_PROPERTY, model.title());
     project.getExtensions().getExtraProperties().set(VERSION_PROPERTY, model.version());
 
-    if (project.getPath().equals(":" + CORE)) {
+    if (project.getPath().equals(":" + registry.core())) {
       project.getPlugins().withId("java", plugin -> registerCodegen(project, info, file));
     }
     if (project == project.getRootProject()) {
@@ -377,5 +350,17 @@ public class ProjectPlugin implements Plugin<Settings> {
       // A reload should never fail because of the file. The same error fails the next build, where it belongs.
       project.getLogger().warn("Could not generate the project class: {}", e.getMessage());
     }
+  }
+
+  /**
+   * Everything the projects need to know, found once the settings file had run.
+   *
+   * @param info The extension for the build scripts, or {@code null} when only the doctor runs and found a problem.
+   * @param file The {@code project.toml} file.
+   * @param facts What the doctor reports, including the modules that are registered.
+   * @param profiles The profile names of the file.
+   */
+  private record Loaded(@Nullable ProjectExtension info, File file, ProjectDoctor.Facts facts,
+      List<String> profiles) {
   }
 }

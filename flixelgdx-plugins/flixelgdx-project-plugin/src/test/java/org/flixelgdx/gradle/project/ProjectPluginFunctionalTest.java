@@ -24,33 +24,18 @@
 package org.flixelgdx.gradle.project;
 
 import org.gradle.testkit.runner.BuildResult;
-import org.gradle.testkit.runner.GradleRunner;
 import org.gradle.testkit.runner.TaskOutcome;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class ProjectPluginFunctionalTest {
-
-  private static final String TOML = """
-      platforms = ["desktop"]
-
-      [app]
-      title = "My Game"
-      package = "com.example.mygame"
-      company = "My Studio"
-      version = "0.1.0"
-      """;
+class ProjectPluginFunctionalTest extends PluginFunctionalTest {
 
   private static final String CONFIG_STUB = """
       package org.flixelgdx;
@@ -82,9 +67,6 @@ class ProjectPluginFunctionalTest {
         }
       }
       """;
-
-  @TempDir
-  Path dir;
 
   @Test
   void gameCodeCompilesAgainstTheGeneratedClass() throws IOException {
@@ -644,34 +626,5 @@ class ProjectPluginFunctionalTest {
   private String generated() throws IOException {
     return Files.readString(dir.resolve(
         "core/build/generated/flixelgdx/project/com/example/mygame/Project.java"));
-  }
-
-  private void setUp(String toml) throws IOException {
-    write("settings.gradle", "plugins {\n  id 'org.flixelgdx.project'\n}\nrootProject.name = 'game'\n");
-    write("project.toml", toml);
-    write("core/build.gradle", "plugins {\n  id 'java-library'\n}\n");
-    Files.createDirectories(dir.resolve("desktop"));
-  }
-
-  private GradleRunner runner(String... arguments) {
-    Map<String, String> environment = new HashMap<>(System.getenv());
-    environment.remove("ANDROID_HOME");
-    environment.remove("ANDROID_SDK_ROOT");
-    GradleRunner runner = GradleRunner.create()
-        .withProjectDir(dir.toFile())
-        .withPluginClasspath()
-        .withEnvironment(environment)
-        .withArguments(arguments);
-    String home = System.getProperty("flixel.test.gradleUserHome");
-    if (home != null) {
-      runner.withTestKitDir(Path.of(home).toFile());
-    }
-    return runner;
-  }
-
-  private void write(String relative, String text) throws IOException {
-    Path file = dir.resolve(relative);
-    Files.createDirectories(file.getParent());
-    Files.writeString(file, text, StandardCharsets.UTF_8);
   }
 }

@@ -340,6 +340,10 @@ them to the shared `FlixelGpuGraphics` renderer. A new platform can also define 
 `FlixelPlatform.of("MyConsole")`. Read the desktop, web, and Android launchers in the framework's source as working
 examples, and the `org.flixelgdx.debug.remote` package documentation for the debugger transport contract.
 
+To build the launcher as part of a game, register its module as a platform in the settings file and list it in
+`project.toml`. See
+[Your own platforms and modules](building-and-shipping.md#your-own-platforms-and-modules).
+
 ## Contributing to FlixelGDX itself
 
 If your extension would help everyone, consider contributing it. The repository's `CONTRIBUTING.md` explains the

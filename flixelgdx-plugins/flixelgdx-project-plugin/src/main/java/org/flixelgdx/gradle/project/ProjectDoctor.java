@@ -53,7 +53,7 @@ final class ProjectDoctor {
    * Builds the report.
    *
    * @param facts What the settings plugin found while it read the file and included the modules.
-   * @param root The root project, used to find the Gradle version and the {@code core} module's Java toolchain.
+   * @param root The root project, used to find the Gradle version and the core module's Java toolchain.
    * @return The lines of the report, ending with a summary line.
    */
   static List<String> report(Facts facts, Project root) {
@@ -61,23 +61,24 @@ final class ProjectDoctor {
     ProjectModel model = facts.model();
     lines.add("");
     if (model == null) {
-      lines.add("FlixelGDX project: " + ProjectPlugin.FILE_NAME + " could not be read");
+      lines.add("FlixelGDX project: " + (facts.registry() == null ? "the game block of the settings file has a mistake"
+          : ProjectPlugin.FILE_NAME + " could not be read"));
     } else {
       lines.add("FlixelGDX project: " + model.title() + " " + model.version() + " (build " + model.build() + ")");
       lines.add("Profile:  " + (model.profile().isEmpty() ? "(none)" : model.profile())
           + (model.mode().isEmpty() ? "" : ", starts in " + model.mode() + " mode"));
-      lines.add("Modules:  " + String.join(", ", facts.modules()));
+      lines.add("Modules:  " + String.join(", ", facts.modules().included()));
     }
     lines.add("");
 
     lines.add("[ok] Gradle " + root.getGradle().getGradleVersion());
     lines.add("[ok] Gradle runs on Java " + System.getProperty("java.version") + " ("
         + System.getProperty("java.vendor") + ")");
-    toolchain(root, lines);
-    lines.addAll(facts.checks());
+    toolchain(facts, root, lines);
+    lines.addAll(facts.modules().checks());
     lines.add(new File(facts.dir(), "assets").isDirectory() ? "[ok] assets folder found"
         : "[--] No assets folder next to the settings file. That is fine if the game has no files to load.");
-    lines.addAll(facts.notes());
+    lines.addAll(facts.modules().notes());
     projectFile(facts, lines);
 
     int problems = 0;
@@ -96,8 +97,8 @@ final class ProjectDoctor {
     return lines;
   }
 
-  private static void toolchain(Project root, List<String> lines) {
-    Project core = root.findProject(":" + ProjectPlugin.CORE);
+  private static void toolchain(Facts facts, Project root, List<String> lines) {
+    Project core = facts.registry() == null ? null : root.findProject(":" + facts.registry().core());
     JavaPluginExtension java = core == null ? null : core.getExtensions().findByType(JavaPluginExtension.class);
     JavaToolchainService service = core == null ? null : core.getExtensions().findByType(JavaToolchainService.class);
     if (java == null || service == null || !java.getToolchain().getLanguageVersion().isPresent()) {
@@ -118,7 +119,8 @@ final class ProjectDoctor {
 
   private static void projectFile(Facts facts, List<String> lines) {
     if (facts.problem() != null) {
-      lines.add("[!!] " + ProjectPlugin.FILE_NAME + ": " + facts.problem());
+      lines.add("[!!] " + (facts.registry() == null ? "settings file" : ProjectPlugin.FILE_NAME) + ": "
+          + facts.problem());
       return;
     }
     ProjectModel model = facts.model();
@@ -142,14 +144,13 @@ final class ProjectDoctor {
    *
    * @param dir The folder of the settings file.
    * @param text The contents of {@code project.toml}, or {@code null} when it is missing.
-   * @param model The checked values, or {@code null} when the file could not be read.
-   * @param problem Why the file could not be read, or {@code null} when it was read.
-   * @param modules The modules that were included.
-   * @param checks Report lines about what the listed platforms need, such as the Android SDK.
-   * @param notes Report lines about modules that could not be included.
-   * @param registry The platforms a game can list.
+   * @param model The checked values, or {@code null} when there is a problem.
+   * @param problem Why the file or the {@code game} block could not be read, or {@code null} when both were.
+   * @param modules Which modules were included, and why others were not.
+   * @param registry The platforms and modules a game can list, or {@code null} when the {@code game} block of the
+   *     settings file has a mistake.
    */
   record Facts(File dir, @Nullable String text, @Nullable ProjectModel model, @Nullable String problem,
-      List<String> modules, List<String> checks, List<String> notes, PlatformRegistry registry) {
+      ModuleIncluder.Result modules, @Nullable ModuleRegistry registry) {
   }
 }
