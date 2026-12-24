@@ -190,6 +190,9 @@ it can only use letters, digits, `_` and `-`.
 | `runTask`                     | none                          | The module's own task that a profile's task runs, such as `:switch:demo`. |
 | `packageTask`                 | none                          | The module's own task that a profile's `Package` task runs, such as `:switch:demoPackage`. |
 
+The task settings are only names. The tasks themselves, and any logic of your own, belong in the module's build script.
+When the module has no task with a name you set, the build prints a warning, which catches a misspelled one.
+
 ### Replacing `core`
 
 `core = ":game"` makes `game` the core module **instead of** `core`. It is always included, it gets the generated
