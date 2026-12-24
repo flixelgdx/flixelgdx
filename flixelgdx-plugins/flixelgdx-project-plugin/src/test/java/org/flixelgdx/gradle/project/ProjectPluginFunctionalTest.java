@@ -346,6 +346,11 @@ class ProjectPluginFunctionalTest {
     assertTrue(output.contains("[!!] Android SDK: not found"), output);
     assertTrue(output.contains("ANDROID_HOME"), output);
     assertTrue(output.contains("1 problem found."), output);
+
+    Files.createDirectories(dir.resolve("sdk"));
+    write("local.properties", "sdk.dir=" + dir.resolve("sdk").toString().replace("\\", "\\\\") + "\n");
+    String found = runner("doctor").build().getOutput();
+    assertTrue(found.contains("[ok] Android SDK at " + dir.resolve("sdk")), found);
   }
 
   @Test

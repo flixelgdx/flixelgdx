@@ -134,8 +134,7 @@ public class ProjectPlugin implements Plugin<Settings> {
         .getAsText().getOrNull();
     // Also read through the providers, so switching profiles drops a configuration cache entry too.
     String property = settings.getProviders().gradleProperty(PROFILE_PROPERTY).getOrElse("").strip();
-    String sdk = androidSdk(settings, dir);
-    PlatformRegistry registry = PlatformRegistry.builtIn(sdk);
+    PlatformRegistry registry = PlatformRegistry.builtIn(androidSdk(settings, dir));
     ProjectModel model = null;
     String problem = null;
     List<String> profiles = List.of();
@@ -154,9 +153,10 @@ public class ProjectPlugin implements Plugin<Settings> {
     }
 
     List<String> modules = new ArrayList<>();
+    List<String> checks = new ArrayList<>();
     List<String> notes = new ArrayList<>();
     if (model != null) {
-      includeModules(settings, model, dir, sdk, lenient, modules, notes);
+      includeModules(settings, model, dir, registry, lenient, modules, checks, notes);
       if (!lenient) {
         ProfileTasks.checkModules(settings.getGradle().getStartParameter().getTaskNames(), model.profile(),
             model.platforms(), registry);
@@ -165,7 +165,7 @@ public class ProjectPlugin implements Plugin<Settings> {
 
     ProjectExtension info = model == null ? null : new ProjectExtension(model);
     ProjectDoctor.Facts facts = new ProjectDoctor.Facts(dir, text, model, problem, List.copyOf(modules),
-        List.copyOf(notes), sdk, registry);
+        List.copyOf(checks), List.copyOf(notes), registry);
     List<String> profileNames = profiles;
     settings.getGradle().beforeProject(project -> configure(project, info, file, facts, profileNames, registry));
   }
@@ -199,17 +199,14 @@ public class ProjectPlugin implements Plugin<Settings> {
     return true;
   }
 
-  private static void includeModules(Settings settings, ProjectModel model, File dir, @Nullable String sdk,
-      boolean lenient, List<String> modules, List<String> notes) {
+  private static void includeModules(Settings settings, ProjectModel model, File dir,
+      PlatformRegistry registry, boolean lenient, List<String> modules, List<String> checks, List<String> notes) {
     List<String> wanted = new ArrayList<>();
     wanted.add("core");
     wanted.addAll(model.platforms());
     for (String module : wanted) {
-      if (module.equals("android") && sdk == null) {
-        LOGGER.warn("The 'android' platform is listed in {}, but no Android SDK was found, so the android module is "
-            + "not included. Install the Android SDK (for example through Android Studio) and set sdk.dir in "
-            + "local.properties next to the settings file, or set the ANDROID_HOME environment variable.",
-            FILE_NAME);
+      PlatformDefinition platform = registry.find(module);
+      if (platform != null && !meetsRequirements(platform, checks)) {
         continue;
       }
       if (!new File(dir, module).isDirectory()) {
@@ -225,6 +222,28 @@ public class ProjectPlugin implements Plugin<Settings> {
       settings.include(module);
       modules.add(module);
     }
+  }
+
+  /**
+   * Checks what a listed platform needs, and warns about everything that is missing.
+   *
+   * @param platform The listed platform.
+   * @param checks Gets one line for the {@code doctor} report per requirement.
+   * @return Whether the platform's module can be included.
+   */
+  private static boolean meetsRequirements(PlatformDefinition platform, List<String> checks) {
+    boolean met = true;
+    for (PlatformRequirement requirement : platform.requirements()) {
+      if (requirement.check().getAsBoolean()) {
+        checks.add("[ok] " + requirement.passed());
+        continue;
+      }
+      LOGGER.warn("The '{}' platform is listed in {}, but {}, so the {} module is not included. {}", platform.id(),
+          FILE_NAME, requirement.reason(), platform.id(), requirement.help());
+      checks.add("[!!] " + requirement.failed());
+      met = false;
+    }
+    return met;
   }
 
   /** Finds the Android SDK folder, or returns {@code null} when there is none. */
