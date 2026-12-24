@@ -97,7 +97,7 @@ final class ProjectDoctor {
   }
 
   private static void toolchain(Project root, List<String> lines) {
-    Project core = root.findProject(":core");
+    Project core = root.findProject(":" + ProjectPlugin.CORE);
     JavaPluginExtension java = core == null ? null : core.getExtensions().findByType(JavaPluginExtension.class);
     JavaToolchainService service = core == null ? null : core.getExtensions().findByType(JavaToolchainService.class);
     if (java == null || service == null || !java.getToolchain().getLanguageVersion().isPresent()) {

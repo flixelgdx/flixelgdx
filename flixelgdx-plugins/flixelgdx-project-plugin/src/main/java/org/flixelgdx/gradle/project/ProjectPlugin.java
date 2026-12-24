@@ -121,6 +121,9 @@ public class ProjectPlugin implements Plugin<Settings> {
   /** The project property that holds the version, read by other FlixelGDX plugins for their defaults. */
   public static final String VERSION_PROPERTY = "flixel.project.version";
 
+  /** The name of the module every game has, which holds the game's shared code and its {@code Project} class. */
+  static final String CORE = "core";
+
   private static final Logger LOGGER = Logging.getLogger(ProjectPlugin.class);
 
   @Override
@@ -202,7 +205,7 @@ public class ProjectPlugin implements Plugin<Settings> {
   private static void includeModules(Settings settings, ProjectModel model, File dir,
       PlatformRegistry registry, boolean lenient, List<String> modules, List<String> checks, List<String> notes) {
     List<String> wanted = new ArrayList<>();
-    wanted.add("core");
+    wanted.add(CORE);
     wanted.addAll(model.platforms());
     for (String module : wanted) {
       PlatformDefinition platform = registry.find(module);
@@ -304,7 +307,7 @@ public class ProjectPlugin implements Plugin<Settings> {
     project.getExtensions().getExtraProperties().set(TITLE_PROPERTY, model.title());
     project.getExtensions().getExtraProperties().set(VERSION_PROPERTY, model.version());
 
-    if (project.getPath().equals(":core")) {
+    if (project.getPath().equals(":" + CORE)) {
       project.getPlugins().withId("java", plugin -> registerCodegen(project, info, file));
     }
     if (project == project.getRootProject()) {
