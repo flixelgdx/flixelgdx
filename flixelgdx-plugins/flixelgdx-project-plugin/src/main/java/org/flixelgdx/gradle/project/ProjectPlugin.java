@@ -271,11 +271,11 @@ public class ProjectPlugin implements Plugin<Settings> {
       return;
     }
     ProjectModel model = info.getModel();
-    if (!profiles.isEmpty()) {
-      // Once every module is configured, so the tasks of other plugins (such as Android's installDebug) exist.
-      project.getGradle().projectsEvaluated(
-          gradle -> ProfileTasks.register(project, profiles, model.profile(), model.mode(), registry));
-    }
+    // Once every module is configured, so the tasks of other plugins (such as Android's installDebug) exist.
+    project.getGradle().projectsEvaluated(gradle -> {
+      ProfileTasks.warnMissing(project, registry);
+      ProfileTasks.register(project, profiles, model.profile(), model.mode(), registry);
+    });
     project.setGroup(model.packageName());
     project.setVersion(model.version());
     project.getExtensions().add(ProjectExtension.class, ProjectExtension.NAME, info);

@@ -27,6 +27,8 @@ import org.gradle.api.NamedDomainObjectContainer;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * The platforms FlixelGDX itself supports, which every game can list without registering them.
@@ -38,6 +40,15 @@ final class BuiltInPlatforms {
 
   /** The IDs, in the order error messages list them. */
   static final List<String> IDS = List.of("desktop", "html5", "android");
+
+  /**
+   * The tasks each platform names by default. A game does not have to have them, such as {@code packageAll} without the
+   * packagr plugin, so a missing one is not a mistake.
+   */
+  private static final Map<String, Set<String>> DEFAULT_TASKS = Map.of(
+      "desktop", Set.of("run", "packageAll"),
+      "html5", Set.of("run", "package"),
+      "android", Set.of("installDebug", "assembleRelease", "bundleRelease"));
 
   private BuiltInPlatforms() {}
 
@@ -64,6 +75,17 @@ final class BuiltInPlatforms {
       platform.addTask(new ModuleTask("bundleRelease", "Bundle", true));
       platform.require(androidSdk(androidSdk));
     });
+  }
+
+  /**
+   * Tells whether a task name is one a platform has by default, instead of one the settings file chose.
+   *
+   * @param id The ID of a platform or module.
+   * @param task The task name.
+   * @return {@code true} for a default of a built-in platform.
+   */
+  static boolean isDefaultTask(String id, String task) {
+    return DEFAULT_TASKS.getOrDefault(id, Set.of()).contains(task);
   }
 
   private static ModuleRequirement androidSdk(@Nullable String folder) {

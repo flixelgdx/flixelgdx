@@ -192,6 +192,9 @@ it can only use letters, digits, `_` and `-`.
 | `debugTask`                   | none                          | The module's own task that starts it in debug mode. Only tools such as an IDE plugin read it, so it adds no profile task. `desktop` and `html5` use `debug`. |
 | `packageTask`                 | none                          | The module's own task that a profile's `Package` task runs, such as `:switch:demoPackage`. |
 
+The task settings are only names. The tasks themselves, and any logic of your own, belong in the module's build script.
+When the module has no task with a name you set, the build prints a warning, which catches a misspelled one.
+
 ### Replacing `core`
 
 `core = ":game"` makes `game` the core module **instead of** `core`. It is always included, it gets the generated

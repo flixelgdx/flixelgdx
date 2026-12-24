@@ -148,6 +148,39 @@ final class ProfileTasks {
   }
 
   /**
+   * Warns about tasks the settings file names for a module that the module does not have, such as a misspelled one.
+   *
+   * <p>Without the warning, the profile tasks would just be missing and nothing would say why.
+   *
+   * @param project The module, already configured.
+   * @param registry The platforms and modules a game can list, which say what tasks the module names.
+   */
+  static void warnMissing(Project project, ModuleRegistry registry) {
+    ModuleDefinition definition = definition(project, registry);
+    if (definition == null) {
+      return;
+    }
+    for (ModuleTask kind : definition.tasks()) {
+      warnMissing(project, definition, kind.packaging() ? "packageTask" : "runTask", kind.task());
+    }
+  }
+
+  private static void warnMissing(Project project, ModuleDefinition definition, String setting, String task) {
+    if (BuiltInPlatforms.isDefaultTask(definition.id(), task) || project.getTasks().getNames().contains(task)) {
+      return;
+    }
+    LOGGER.warn("The '{}' {} sets {} to '{}' in the game block of the settings file, but {} has no task with that "
+        + "name. Check the spelling, or register the task in the module's build script.", definition.id(), definition.kind(),
+        setting, task, project.getPath());
+  }
+
+  /** Finds what a project was registered as, or returns {@code null} for the root, the core and nested projects. */
+  @Nullable
+  private static ModuleDefinition definition(Project project, ModuleRegistry registry) {
+    return project.getPath().equals(":" + project.getName()) ? registry.find(project.getName()) : null;
+  }
+
+  /**
    * Registers the profile tasks of one platform or registered module.
    *
    * @param project The module, already configured.
@@ -158,8 +191,8 @@ final class ProfileTasks {
    */
   static void register(Project project, List<String> profiles, String active, String mode,
       ModuleRegistry registry) {
-    ModuleDefinition definition = registry.find(project.getName());
-    if (definition == null || !project.getPath().equals(":" + project.getName())) {
+    ModuleDefinition definition = definition(project, registry);
+    if (definition == null) {
       return;
     }
     String subject = definition.platform() ? "the game" : "the " + definition.id() + " module";
