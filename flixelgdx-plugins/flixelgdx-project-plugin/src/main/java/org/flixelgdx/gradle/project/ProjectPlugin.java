@@ -159,7 +159,7 @@ public class ProjectPlugin implements Plugin<Settings> {
       includeModules(settings, model, dir, sdk, lenient, modules, notes);
       if (!lenient) {
         ProfileTasks.checkModules(settings.getGradle().getStartParameter().getTaskNames(), model.profile(),
-            model.platforms());
+            model.platforms(), registry);
       }
     }
 
@@ -167,7 +167,7 @@ public class ProjectPlugin implements Plugin<Settings> {
     ProjectDoctor.Facts facts = new ProjectDoctor.Facts(dir, text, model, problem, List.copyOf(modules),
         List.copyOf(notes), sdk, registry);
     List<String> profileNames = profiles;
-    settings.getGradle().beforeProject(project -> configure(project, info, file, facts, profileNames));
+    settings.getGradle().beforeProject(project -> configure(project, info, file, facts, profileNames, registry));
   }
 
   /**
@@ -259,7 +259,7 @@ public class ProjectPlugin implements Plugin<Settings> {
   }
 
   private static void configure(Project project, @Nullable ProjectExtension info, File file,
-      ProjectDoctor.Facts facts, List<String> profiles) {
+      ProjectDoctor.Facts facts, List<String> profiles, PlatformRegistry registry) {
     if (project == project.getRootProject()) {
       // Registered after the build script ran, so a game that already has a task with this name keeps its own.
       // The report itself is built when the task runs, once every module (and its Java toolchain) is configured.
@@ -276,8 +276,8 @@ public class ProjectPlugin implements Plugin<Settings> {
     ProjectModel model = info.getModel();
     if (!profiles.isEmpty()) {
       // Once every module is configured, so the tasks of other plugins (such as Android's installDebug) exist.
-      project.getGradle()
-          .projectsEvaluated(gradle -> ProfileTasks.register(project, profiles, model.profile(), model.mode()));
+      project.getGradle().projectsEvaluated(
+          gradle -> ProfileTasks.register(project, profiles, model.profile(), model.mode(), registry));
     }
     project.setGroup(model.packageName());
     project.setVersion(model.version());
