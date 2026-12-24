@@ -24,16 +24,16 @@ platform is a separate, incremental task.
 
 ## Applying the plugin
 
-In the game module's `build.gradle`:
+In the game module's `build.gradle.kts`:
 
-```groovy
+```kotlin
 plugins {
-  id 'java'
-  id 'org.flixelgdx.packagr' version '<flixel-version>'
+  java
+  id("org.flixelgdx.packagr") version "<flixel-version>"
 }
 
 packagr {
-  mainClass = 'com.mygame.DesktopLauncher'
+  mainClass = "com.mygame.DesktopLauncher"
 
   targets {
     linuxX64()
@@ -50,9 +50,9 @@ plugin's tasks live in the `packagr` group.
 
 The `targets` block offers a one-liner for each common platform:
 
-```groovy
+```kotlin
 packagr {
-  mainClass = 'com.mygame.DesktopLauncher'
+  mainClass = "com.mygame.DesktopLauncher"
 
   targets {
     linuxX64()
@@ -89,12 +89,12 @@ Everything below is optional except `mainClass`.
 
 Example using several of these:
 
-```groovy
+```kotlin
 packagr {
-  mainClass = 'com.mygame.DesktopLauncher'
-  appName = 'MyGame'
+  mainClass = "com.mygame.DesktopLauncher"
+  appName = "MyGame"
 
-  jvmArg('-Xmx1G')
+  jvmArg("-Xmx1G")
   jdkVersion = 21
 
   targets {

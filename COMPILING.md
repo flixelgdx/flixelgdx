@@ -523,13 +523,13 @@ Then run your Gradle command again.
 ### Path with spaces or special characters
 
 - **Symptom**: Gradle or scripts fail when the project path contains spaces (e.g. `C:\Users\My Name\flixelgdx`).
-- **Fix**: Prefer a path without spaces (e.g. `C:\dev\flixelgdx`). If you must use spaces, quote the path in scripts and in composite build: `includeBuild('C:/Users/My Name/flixelgdx') { ... }`.
+- **Fix**: Prefer a path without spaces (e.g. `C:\dev\flixelgdx`). If you must use spaces, quote the path in scripts and in composite build: `includeBuild("C:/Users/My Name/flixelgdx") { ... }`.
 
 ### Dependency not found
 
 - **Symptom**: The test project fails to resolve the FlixelGDX dependency.
 - **Fix**:  
-  - If using **Maven Local**: run `./gradlew publishToMavenLocal` in the FlixelGDX repo, and ensure the test project’s root `build.gradle` has `mavenLocal()` in `repositories`.  
+  - If using **Maven Local**: run `./gradlew publishToMavenLocal` in the FlixelGDX repo, and ensure the test project’s `settings.gradle.kts` has `mavenLocal()` in its `repositories` blocks (in `pluginManagement` and in `dependencyResolutionManagement`).  
   - If using **composite build**: check that `includeBuild(...)` in the test project’s `settings.gradle.kts` uses the correct **absolute** path to the FlixelGDX directory and that the module name is `:flixelgdx-core`.
 
 ### Composite build path wrong (Windows)

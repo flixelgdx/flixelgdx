@@ -9,12 +9,12 @@ filled in from the file. The file can be written by hand or by tools.
 
 ## Usage
 
-Apply the plugin in `settings.gradle` (it is a settings plugin, not a project plugin):
+Apply the plugin in `settings.gradle.kts` (it is a settings plugin, not a project plugin):
 
-```groovy
-// settings.gradle
+```kotlin
+// settings.gradle.kts
 plugins {
-  id 'org.flixelgdx.project' version '<flixel-version>'
+  id("org.flixelgdx.project") version "<flixel-version>"
 }
 ```
 
@@ -114,7 +114,7 @@ A value that breaks a rule fails the build with a message that names the field a
    | `game.build`       | `app.build`                                                            |
    | `game.language`    | `app.language`                                                         |
    | `game.width`, `game.height`, `game.framerate` | The `[window]` numbers.                        |
-   | `game.isVsync`, `game.isFullscreen` | The `[window]` switches (`game.vsync` and `game.fullscreen` in Groovy). |
+   | `game.isVsync`, `game.isFullscreen` | The `[window]` switches. |
    | `game.platforms`   | `platforms`                                                            |
    | `game.profile`     | The selected profile, or an empty string, see profiles below.          |
    | `game.mode`        | The selected profile's `app.mode`, or an empty string.                  |

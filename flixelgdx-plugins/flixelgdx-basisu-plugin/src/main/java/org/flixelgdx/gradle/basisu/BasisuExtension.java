@@ -42,10 +42,10 @@ import org.gradle.api.provider.Property;
  *   enabled = true
  *
  *   // Directory scanned for .png files to compress (default: rootProject/assets/).
- *   assetsDir = file('../assets')
+ *   assetsDir = file("../assets")
  *
  *   // Where compressed .ktx2 files are written (default: build/generated/flixelgdx/basisu).
- *   outputDir = file('build/compressedAssets')
+ *   outputDir = file("build/compressedAssets")
  *
  *   // Generate mipmaps for each compressed texture (default: false).
  *   generateMipmaps = true
@@ -63,10 +63,10 @@ import org.gradle.api.provider.Property;
  *
  *   // Ant-style glob patterns, relative to assetsDir, to skip. A plain path excludes just that
  *   // one file; a path ending in /** excludes an entire folder (e.g. bitmap fonts).
- *   excludes = [
- *     'foo/bar/icon.png',
- *     'fonts/**'
- *   ]
+ *   excludes = listOf(
+ *     "foo/bar/icon.png",
+ *     "fonts/**"
+ *   )
  * }
  * }</pre>
  *

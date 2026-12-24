@@ -46,7 +46,7 @@ import org.gradle.api.provider.Property;
  *   className = "Assets"
  *
  *   // Ant-style patterns, relative to assetsDir, for files that should not get a constant.
- *   excludes = ["source-art/**", "notes.txt"]
+ *   excludes = listOf("source-art/**", "notes.txt")
  * }
  * }</pre>
  */

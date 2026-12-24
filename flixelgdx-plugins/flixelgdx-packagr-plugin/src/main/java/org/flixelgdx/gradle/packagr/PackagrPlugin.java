@@ -45,16 +45,16 @@ import java.util.List;
  *
  * <h2>Usage</h2>
  *
- * <p>Apply the plugin and describe the package in the game module's {@code build.gradle}:
+ * <p>Apply the plugin and describe the package in the game module's {@code build.gradle.kts}:
  *
  * <pre>{@code
  * plugins {
- *   id 'java'
- *   id 'org.flixelgdx.packagr' version '<flixel-version>'
+ *   java
+ *   id("org.flixelgdx.packagr") version "<flixel-version>"
  * }
  *
  * packagr {
- *   mainClass = 'com.mygame.DesktopLauncher'
+ *   mainClass = "com.mygame.DesktopLauncher"
  *
  *   targets {
  *     linuxX64()

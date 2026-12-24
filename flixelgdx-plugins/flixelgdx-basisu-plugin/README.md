@@ -28,12 +28,12 @@ keep loading the plain PNGs, since only the Android backend ships the Basis Univ
 
 ## Applying the plugin
 
-In the Android module's `build.gradle` alongside `com.android.application` or `com.android.library`:
+In the Android module's `build.gradle.kts` alongside `com.android.application` or `com.android.library`:
 
-```groovy
+```kotlin
 plugins {
-  id 'com.android.application'
-  id 'org.flixelgdx.basisu' version '<flixel-version>'
+  id("com.android.application")
+  id("org.flixelgdx.basisu") version "<flixel-version>"
 }
 ```
 
@@ -51,16 +51,16 @@ enableBasisuCompression=true
 
 ## Configuring the extension
 
-```groovy
+```kotlin
 basisu {
   // Explicit override. When absent, reads the enableBasisuCompression property (default: false).
   enabled = true
 
   // Directory scanned recursively for .png files (default: rootProject/assets/).
-  assetsDir = file('../assets')
+  assetsDir = file("../assets")
 
   // Where .ktx2 files are written, mirroring the source layout (default: build/generated/flixelgdx/basisu).
-  outputDir = file('build/compressedAssets')
+  outputDir = file("build/compressedAssets")
 
   // Generate a full mipmap chain for each texture (default: false).
   generateMipmaps = true
@@ -78,10 +78,10 @@ basisu {
 
   // Ant-style glob patterns, relative to assetsDir, for assets that must stay as plain PNGs.
   // A trailing /** excludes an entire folder. Default: empty.
-  excludes = [
-    'ui/icons/app-icon.png',
-    'fonts/**'
-  ]
+  excludes = listOf(
+    "ui/icons/app-icon.png",
+    "fonts/**"
+  )
 }
 ```
 
@@ -136,12 +136,12 @@ fine detail that ETC1S's block compression can lose.
 Some PNGs must stay uncompressed, for example bitmap font pages where the runtime reads exact pixel
 values to compute glyph metrics. Use the `excludes` list for those:
 
-```groovy
+```kotlin
 basisu {
-  excludes = [
-    'fonts/**',          // all bitmap font textures
-    'ui/cursor.png'      // a single file
-  ]
+  excludes = listOf(
+    "fonts/**",          // all bitmap font textures
+    "ui/cursor.png"      // a single file
+  )
 }
 ```
 

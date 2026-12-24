@@ -10,10 +10,10 @@ build time it compiles each shader with **Dawn** (the exact compiler the game us
 
 ## Usage
 
-```groovy
+```kotlin
 plugins {
-  id 'java'
-  id 'org.flixelgdx.shaders' version '0.1.0-beta'
+  java
+  id("org.flixelgdx.shaders") version "0.1.0-beta"
 }
 ```
 
@@ -157,11 +157,11 @@ repositories, and their version defaults to the one the framework is built with.
 
 All optional:
 
-```groovy
+```kotlin
 shaders {
-  sourceDir = layout.projectDirectory.dir('assets/shaders')  // default: src/main/shaders
+  sourceDir = layout.projectDirectory.dir("assets/shaders")  // default: src/main/shaders
   validate = true                                            // false only copies the files
-  jwebgpuVersion = '0.1.0'                                   // default: the framework's jwebgpu version
+  jwebgpuVersion = "0.1.0"                                   // default: the framework's jwebgpu version
 }
 ```
 

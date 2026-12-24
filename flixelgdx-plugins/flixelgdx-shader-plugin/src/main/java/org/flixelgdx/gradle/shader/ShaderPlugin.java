@@ -56,8 +56,8 @@ import java.util.Properties;
  *
  * <pre>{@code
  * plugins {
- *   id 'java'
- *   id 'org.flixelgdx.shaders' version '0.1.0-beta'
+ *   java
+ *   id("org.flixelgdx.shaders") version "0.1.0-beta"
  * }
  * }</pre>
  *

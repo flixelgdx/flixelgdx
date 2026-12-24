@@ -33,7 +33,7 @@ import org.gradle.api.provider.Property;
 import javax.inject.Inject;
 
 /**
- * Configuration exposed as the {@code packagr} DSL block in a game module's {@code build.gradle}.
+ * Configuration exposed as the {@code packagr} DSL block in a game module's {@code build.gradle.kts}.
  *
  * <p>The block describes what to package (the {@link #getMainClass() main class} and app metadata),
  * which runtime to bundle (the {@link #getJdkVersion() version} and {@link #getJlinkModules()
@@ -44,10 +44,10 @@ import javax.inject.Inject;
  *
  * <pre>{@code
  * packagr {
- *   mainClass = 'com.mygame.DesktopLauncher'
- *   appName = 'MyGame'
+ *   mainClass = "com.mygame.DesktopLauncher"
+ *   appName = "MyGame"
  *
- *   jvmArg('-Xmx1G')
+ *   jvmArg("-Xmx1G")
  *
  *   targets {
  *     linuxX64()
