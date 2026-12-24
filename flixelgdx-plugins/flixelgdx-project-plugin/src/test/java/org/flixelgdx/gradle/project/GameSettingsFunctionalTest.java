@@ -261,6 +261,35 @@ class GameSettingsFunctionalTest extends PluginFunctionalTest {
     assertTrue(output.contains("AT :switch " + at("platforms/switch")), output);
   }
 
+  @Test
+  void aTaskNameTheModuleDoesNotHaveIsReported() throws IOException {
+    setUp(toml(LISTS));
+    write("settings.gradle", Files.readString(dir.resolve("settings.gradle")) + """
+        game {
+          platforms {
+            register('switch') {
+              runTask = 'depoly'
+              packageTask = 'bundleRom'
+            }
+          }
+          modules {
+            register('engine') { packageTask = 'zip' }
+          }
+        }
+        """);
+    write("switch/build.gradle", task("deploy") + task("bundleRom"));
+    Files.createDirectories(dir.resolve("engine"));
+
+    String output = runner("projects").build().getOutput();
+
+    assertTrue(output.contains("The 'switch' platform sets runTask to 'depoly'"), output);
+    assertTrue(output.contains("but :switch has no task with that name"), output);
+    assertTrue(output.contains("The 'engine' module sets packageTask to 'zip'"), output);
+    assertFalse(output.contains("'bundleRom'"), output);
+    // The desktop module has no tasks here either, but nobody asked for its default ones.
+    assertFalse(output.contains("The 'desktop' platform sets"), output);
+  }
+
   private static String toml(String lists) {
     return lists + TOML.replace("platforms = [\"desktop\"]\n", "");
   }
