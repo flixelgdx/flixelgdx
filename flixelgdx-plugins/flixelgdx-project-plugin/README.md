@@ -582,8 +582,8 @@ The interfaces are in the package `org.flixelgdx.gradle.project.model`:
 | `FlixelModule`           | A module's ID, Gradle path and folder.                                                        |
 | `FlixelRegisteredModule` | Also whether it is a platform, is built in, is listed and is included, why it was skipped, and its run, debug and package tasks. |
 
-The run, debug and package tasks are the ones the settings file names, and can be `null` or empty. Gradle does not check
-that the module really has them. The model follows the selected profile, so add `-Pflixel.profile=demo` to the arguments of the
+The run, debug and package tasks are the ones the settings file names, and can be `null` or empty. The build only
+warns when the module does not have a task that was set there. The model follows the selected profile, so add `-Pflixel.profile=demo` to the arguments of the
 request to see the lists of `demo`. A build that nobody asks for the model does no extra work.
 
 **You can copy the interfaces.** Gradle finds the model by the interface's full name, not by its class file, so a tool
