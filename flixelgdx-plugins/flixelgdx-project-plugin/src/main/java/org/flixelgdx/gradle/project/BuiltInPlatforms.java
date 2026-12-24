@@ -46,8 +46,8 @@ final class BuiltInPlatforms {
    * packagr plugin, so a missing one is not a mistake.
    */
   private static final Map<String, Set<String>> DEFAULT_TASKS = Map.of(
-      "desktop", Set.of("run", "packageAll"),
-      "html5", Set.of("run", "package"),
+      "desktop", Set.of("run", "debug", "packageAll"),
+      "html5", Set.of("run", "debug", "package"),
       "android", Set.of("installDebug", "assembleRelease", "bundleRelease"));
 
   private BuiltInPlatforms() {}
