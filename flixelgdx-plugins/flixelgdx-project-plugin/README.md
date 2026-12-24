@@ -151,6 +151,7 @@ game {
         providers.environmentVariable("SWITCH_SDK").isPresent
       }
       runTask = "deploy"                 // powers :switch:demo
+      debugTask = "deployDebug"          // tells an IDE how to debug it
       packageTask = "bundleRom"          // powers :switch:demoPackage
     }
   }
@@ -188,6 +189,7 @@ it can only use letters, digits, `_` and `-`.
 | `dir`                         | The folder named after the ID | Where the module is.                                                  |
 | `requires(message) { ... }`   | none                          | What this computer needs. Can be used more than once, and all have to be met. |
 | `runTask`                     | none                          | The module's own task that a profile's task runs, such as `:switch:demo`. |
+| `debugTask`                   | none                          | The module's own task that starts it in debug mode. Only tools such as an IDE plugin read it, so it adds no profile task. `desktop` and `html5` use `debug`. |
 | `packageTask`                 | none                          | The module's own task that a profile's `Package` task runs, such as `:switch:demoPackage`. |
 
 ### Replacing `core`
@@ -575,10 +577,10 @@ The interfaces are in the package `org.flixelgdx.gradle.project.model`:
 |--------------------------|-----------------------------------------------------------------------------------------------|
 | `FlixelProjectModel`     | The core module, every registered platform and module, the selected profile and the profile names. |
 | `FlixelModule`           | A module's ID, Gradle path and folder.                                                        |
-| `FlixelRegisteredModule` | Also whether it is a platform, is built in, is listed and is included, why it was skipped, and its run and package tasks. |
+| `FlixelRegisteredModule` | Also whether it is a platform, is built in, is listed and is included, why it was skipped, and its run, debug and package tasks. |
 
-The run and package tasks are the ones the settings file names, and can be `null` or empty. Gradle does not check that the
-module really has them. The model follows the selected profile, so add `-Pflixel.profile=demo` to the arguments of the
+The run, debug and package tasks are the ones the settings file names, and can be `null` or empty. Gradle does not check
+that the module really has them. The model follows the selected profile, so add `-Pflixel.profile=demo` to the arguments of the
 request to see the lists of `demo`. A build that nobody asks for the model does no extra work.
 
 **You can copy the interfaces.** Gradle finds the model by the interface's full name, not by its class file, so a tool
