@@ -26,7 +26,10 @@ package org.flixelgdx.backend.html5.file;
 import org.flixelgdx.backend.html5.file.FlixelHtml5File.Kind;
 import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.file.FlixelFiles;
+import org.flixelgdx.file.FlixelZipCallback;
 import org.jetbrains.annotations.NotNull;
+
+import java.io.IOException;
 
 /**
  * The web file system, mapping FlixelGDX's file roots onto what a browser actually provides.
@@ -84,6 +87,32 @@ public class FlixelHtml5Files implements FlixelFiles {
   @NotNull
   public FlixelFile absolute(@NotNull String path) {
     return new FlixelHtml5File(path, path, Kind.ASSET);
+  }
+
+  @Override
+  public void zip(@NotNull FlixelFile path, @NotNull FlixelZipCallback callback) {
+    if (!path.exists() || path.isDirectory()) {
+      callback.onResult(new FlixelFile[0], null);
+      return;
+    }
+
+    byte[] archiveBytes = path.readBytes();
+    if (archiveBytes.length == 0) {
+      callback.onResult(new FlixelFile[0], null);
+      return;
+    }
+
+    // The callback stays outside of the try block, so an exception thrown by the game's own code is
+    // never mistaken for a broken archive and never causes a second call.
+    FlixelFile[] contents;
+    Throwable error = null;
+    try {
+      contents = new FlixelHtml5ZipReader(archiveBytes).read();
+    } catch (IOException | RuntimeException e) {
+      contents = new FlixelFile[0];
+      error = e;
+    }
+    callback.onResult(contents, error);
   }
 
   /**

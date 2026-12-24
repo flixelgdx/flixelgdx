@@ -24,7 +24,7 @@
 package org.flixelgdx;
 
 import org.flixelgdx.audio.FlixelDefaultSoundManager;
-import org.flixelgdx.backend.FlixelBootManager;
+import org.flixelgdx.boot.FlixelBootManager;
 import org.flixelgdx.debug.FlixelDebugManager;
 import org.flixelgdx.graphics.FlixelBatch;
 import org.flixelgdx.input.gamepad.FlixelDefaultGamepadInputManager;

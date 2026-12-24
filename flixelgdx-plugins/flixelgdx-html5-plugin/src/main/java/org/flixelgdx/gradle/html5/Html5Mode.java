@@ -33,6 +33,8 @@ package org.flixelgdx.gradle.html5;
  * <p>Example usage in a build file:
  *
  * <pre>{@code
+ * import org.flixelgdx.gradle.html5.Html5Mode
+ *
  * html5 {
  *   mode = Html5Mode.DEBUG
  * }

@@ -310,10 +310,10 @@ shader in `src/main/shaders` during the build, with the same compiler the game u
 `file:line:column` messages. It then copies the shaders into your resources so `FlixelShader.load(...)` finds them on
 every platform:
 
-```groovy
+```kotlin
 plugins {
-  id 'java'
-  id 'org.flixelgdx.shaders' version '<flixel-version>'
+  java
+  id("org.flixelgdx.shaders") version "<flixel-version>"
 }
 ```
 

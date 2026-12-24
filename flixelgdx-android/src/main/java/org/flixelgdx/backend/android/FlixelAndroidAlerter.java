@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.backend.android;
 
-import org.flixelgdx.backend.FlixelAlerter;
+import org.flixelgdx.host.FlixelAlerter;
 import org.jetbrains.annotations.NotNull;
 
 import android.app.Activity;

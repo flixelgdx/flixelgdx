@@ -25,7 +25,7 @@
  * }</pre>
  *
  * <p>The two-argument overload accepts a
- * {@link org.flixelgdx.backend.FlixelRuntimeMode FlixelRuntimeMode} to force a fixed mode,
+ * {@link org.flixelgdx.runtime.FlixelRuntimeMode FlixelRuntimeMode} to force a fixed mode,
  * bypassing the URL parameter resolution the single-argument version uses.
  *
  * <h2>Runtime mode</h2>
@@ -33,10 +33,10 @@
  * <p>A desktop game reads its runtime mode from a JVM property ({@code -Dflixel.mode=debug}). A
  * browser game has no launch arguments, so the web backend reads from the page URL instead.
  * Appending {@code ?flixel.mode=debug} (or the shorthand {@code ?debug}) to the address starts the
- * game in {@link org.flixelgdx.backend.FlixelRuntimeMode#DEBUG DEBUG} without a rebuild.
- * {@code ?flixel.mode=test} selects {@link org.flixelgdx.backend.FlixelRuntimeMode#TEST TEST}.
+ * game in {@link org.flixelgdx.runtime.FlixelRuntimeMode#DEBUG DEBUG} without a rebuild.
+ * {@code ?flixel.mode=test} selects {@link org.flixelgdx.runtime.FlixelRuntimeMode#TEST TEST}.
  * With no such parameter the game runs in
- * {@link org.flixelgdx.backend.FlixelRuntimeMode#RELEASE RELEASE}, unless the build plugin baked
+ * {@link org.flixelgdx.runtime.FlixelRuntimeMode#RELEASE RELEASE}, unless the build plugin baked
  * in a different default through the {@code flixelgdx { mode = ... }} DSL option.
  *
  * <h2>What the launcher installs</h2>
@@ -46,7 +46,7 @@
  * <ul>
  *   <li><b>Window</b>:
  *       {@link org.flixelgdx.backend.html5.FlixelHtml5Window FlixelHtml5Window} maps the
- *       {@link org.flixelgdx.backend.FlixelWindow FlixelWindow} contract onto a single HTML
+ *       {@link org.flixelgdx.host.FlixelWindow FlixelWindow} contract onto a single HTML
  *       {@code <canvas>} element. Tab title, canvas dimensions, fullscreen (via the Fullscreen
  *       API), and focus state are supported. Operations with no browser equivalent (window
  *       position, opacity, decorations) are no-ops.</li>

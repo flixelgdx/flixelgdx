@@ -257,7 +257,7 @@
  * import org.flixelgdx.FlixelSprite;
  * import org.flixelgdx.FlixelState;
  * import org.flixelgdx.input.keyboard.FlixelKey;
- * import org.flixelgdx.util.FlixelColor;
+ * import org.flixelgdx.color.FlixelColor;
  *
  * public class PlayState extends FlixelState {
  *
@@ -499,7 +499,7 @@
  * <h3>Background color</h3>
  *
  * <p>Set the color behind everything with
- * {@link org.flixelgdx.FlixelState#setBgColor(org.flixelgdx.util.FlixelColor) setBgColor(...)} in
+ * {@link org.flixelgdx.FlixelState#setBgColor(org.flixelgdx.color.FlixelColor) setBgColor(...)} in
  * your state's {@code create()}:
  *
  * <pre>{@code
@@ -747,7 +747,7 @@
  * which sides are touching something this frame, and
  * {@link org.flixelgdx.FlixelObject#justTouched(int) justTouched(...)} tells you if that contact
  * just started (good for landing sounds). Use the constants in
- * {@link org.flixelgdx.util.FlixelDirectionFlags FlixelDirectionFlags}, such as {@code FLOOR},
+ * {@link org.flixelgdx.physics.FlixelDirectionFlags FlixelDirectionFlags}, such as {@code FLOOR},
  * {@code CEILING}, {@code LEFT}, {@code RIGHT}, and {@code ANY}.
  *
  * <p>Collision callbacks are lambdas. If you check collisions every frame, store the lambda in a
@@ -1416,15 +1416,18 @@
  *       checks.</li>
  *   <li>{@link org.flixelgdx.graphics graphics}: shaders, blend modes, and rendering.</li>
  *   <li>{@link org.flixelgdx.math math} and {@link org.flixelgdx.util util}: vectors, rectangles,
- *       random numbers, colors, and helpers.</li>
+ *       random numbers, string helpers, and the bar.</li>
+ *   <li>{@link org.flixelgdx.color color}: colors, color bounds, and color ranges.</li>
  *   <li>{@link org.flixelgdx.collections collections}: the garbage-free collections.</li>
  *   <li>{@link org.flixelgdx.save save} and {@link org.flixelgdx.json json}: saving and
  *       serialization.</li>
  *   <li>{@link org.flixelgdx.signal signal}: events.</li>
  *   <li>{@link org.flixelgdx.debug debug} and {@link org.flixelgdx.logging logging}: the remote
  *       debugger and logging.</li>
- *   <li>{@link org.flixelgdx.backend backend}: for power users who want to replace a platform
- *       service or add a platform.</li>
+ *   <li>{@link org.flixelgdx.host host} and {@link org.flixelgdx.runtime runtime}: the device and window
+ *       around the game, and the running program itself.</li>
+ *   <li>{@link org.flixelgdx.boot boot}: startup callbacks, and the main loop for power users who want to
+ *       add a platform.</li>
  * </ul>
  *
  * <p>Have fun creating! Now go make something great. &lt;3

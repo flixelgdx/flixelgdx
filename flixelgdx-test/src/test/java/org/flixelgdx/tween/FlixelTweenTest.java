@@ -24,13 +24,13 @@
 package org.flixelgdx.tween;
 
 import org.flixelgdx.FlixelObject;
+import org.flixelgdx.color.FlixelColor;
+import org.flixelgdx.math.FlixelAxes;
 import org.flixelgdx.tween.ease.FlixelEase;
 import org.flixelgdx.tween.settings.FlixelTweenSettings;
 import org.flixelgdx.tween.settings.FlixelTweenType;
 import org.flixelgdx.tween.type.FlixelColorTween;
 import org.flixelgdx.tween.type.FlixelNumTween;
-import org.flixelgdx.util.FlixelAxes;
-import org.flixelgdx.util.FlixelColor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

@@ -174,7 +174,7 @@ class ProjectClassWriterTest {
     String file = APP + "\n[profile.dev]\napp.mode = \"debug\"\n";
 
     String source = ProjectClassWriter.write(ProjectToml.parse(file, "dev"));
-    assertTrue(source.contains("import org.flixelgdx.backend.FlixelRuntimeMode;\n"), source);
+    assertTrue(source.contains("import org.flixelgdx.runtime.FlixelRuntimeMode;\n"), source);
     assertTrue(source.contains("""
                 .fullscreen(FULLSCREEN)
                 .mode(FlixelRuntimeMode.DEBUG);

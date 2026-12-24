@@ -332,7 +332,8 @@ on every pull request.
 ## How to run unit tests
 
 Most unit tests live in a separate Gradle module, `flixelgdx-test`, which does not depend on any platform backend. The
-Gradle plugins in `flixelgdx-plugins` have tests of their own. Run all of them, in every module,
+Gradle plugins in `flixelgdx-plugins` have tests of their own, and so does `flixelgdx-html5` for its plain Java parts
+(code that calls the browser cannot run in a unit test). Run all of them, in every module,
 with Gradle's own `test` task from the root folder:
 
 ```bash
@@ -347,7 +348,7 @@ another module is caught. CI runs the same command on every pull request.
 `./gradlew test` also measures which lines of the framework the tests actually run, using
 [JaCoCo](https://www.jacoco.org/jacoco/), and fails when the tests cover less than **70% of the lines** or **60% of the
 branches**. A run narrowed with `--tests` skips that check, since it only runs part of the suite. Code that only
-forwards to a platform backend (the `audio` package and the interfaces in `org.flixelgdx.backend`) is left out of the
+forwards to a platform backend (the `audio` package and the interfaces in `org.flixelgdx.host`) is left out of the
 numbers.
 
 To see what is covered, open `flixelgdx-test/build/reports/jacoco/testCodeCoverageReport/html/index.html` in a browser. Green lines ran
@@ -522,13 +523,13 @@ Then run your Gradle command again.
 ### Path with spaces or special characters
 
 - **Symptom**: Gradle or scripts fail when the project path contains spaces (e.g. `C:\Users\My Name\flixelgdx`).
-- **Fix**: Prefer a path without spaces (e.g. `C:\dev\flixelgdx`). If you must use spaces, quote the path in scripts and in composite build: `includeBuild('C:/Users/My Name/flixelgdx') { ... }`.
+- **Fix**: Prefer a path without spaces (e.g. `C:\dev\flixelgdx`). If you must use spaces, quote the path in scripts and in composite build: `includeBuild("C:/Users/My Name/flixelgdx") { ... }`.
 
 ### Dependency not found
 
 - **Symptom**: The test project fails to resolve the FlixelGDX dependency.
 - **Fix**:  
-  - If using **Maven Local**: run `./gradlew publishToMavenLocal` in the FlixelGDX repo, and ensure the test project’s root `build.gradle` has `mavenLocal()` in `repositories`.  
+  - If using **Maven Local**: run `./gradlew publishToMavenLocal` in the FlixelGDX repo, and ensure the test project’s `settings.gradle.kts` has `mavenLocal()` in its `repositories` blocks (in `pluginManagement` and in `dependencyResolutionManagement`).  
   - If using **composite build**: check that `includeBuild(...)` in the test project’s `settings.gradle.kts` uses the correct **absolute** path to the FlixelGDX directory and that the module name is `:flixelgdx-core`.
 
 ### Composite build path wrong (Windows)

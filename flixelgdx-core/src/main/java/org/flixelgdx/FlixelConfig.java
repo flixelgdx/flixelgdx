@@ -23,9 +23,9 @@
  */
 package org.flixelgdx;
 
-import org.flixelgdx.backend.FlixelRuntimeMode;
-import org.flixelgdx.backend.FlixelWindow;
 import org.flixelgdx.graphics.FlixelGraphicsManager;
+import org.flixelgdx.host.FlixelWindow;
+import org.flixelgdx.runtime.FlixelRuntimeMode;
 import org.flixelgdx.save.FlixelSave;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

@@ -9,8 +9,11 @@
  * uniform grid of cells so each object is only tested against its neighbors, and falls back to testing every pair
  * when there are too few objects for the grid to pay off.
  *
- * <p>Most games never use this package directly. Call {@code Flixel.overlap(...)} and {@code Flixel.collide(...)}
- * instead:
+ * <p>{@link org.flixelgdx.physics.FlixelDirectionFlags FlixelDirectionFlags} holds the bit flags for the sides of an
+ * object, such as which side is touching a wall or whether it is standing on a floor.
+ *
+ * <p>Most games never need the collision grid directly. Call {@code Flixel.overlap(...)} and
+ * {@code Flixel.collide(...)} instead:
  *
  * <pre>{@code
  * Flixel.collide(player, walls);

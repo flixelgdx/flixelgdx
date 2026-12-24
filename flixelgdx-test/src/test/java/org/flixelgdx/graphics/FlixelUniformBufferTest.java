@@ -24,9 +24,9 @@
 package org.flixelgdx.graphics;
 
 import org.flixelgdx.backend.gpu.wgsl.FlixelWgslLayout;
+import org.flixelgdx.color.FlixelColor;
 import org.flixelgdx.math.FlixelMatrix;
 import org.flixelgdx.math.FlixelVector;
-import org.flixelgdx.util.FlixelColor;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

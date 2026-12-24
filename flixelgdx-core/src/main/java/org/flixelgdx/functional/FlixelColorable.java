@@ -24,7 +24,7 @@
 package org.flixelgdx.functional;
 
 import org.flixelgdx.FlixelSprite;
-import org.flixelgdx.util.FlixelColor;
+import org.flixelgdx.color.FlixelColor;
 import org.jetbrains.annotations.NotNull;
 
 /**

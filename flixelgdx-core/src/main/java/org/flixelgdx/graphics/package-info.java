@@ -20,7 +20,7 @@
  * <p>The typical path is through {@link org.flixelgdx.FlixelSprite FlixelSprite}: call
  * {@link org.flixelgdx.FlixelSprite#loadGraphic(org.flixelgdx.file.FlixelFile) FlixelSprite.loadGraphic(FlixelFile)} to load a
  * path, or
- * {@link org.flixelgdx.FlixelSprite#makeGraphic(int, int, org.flixelgdx.util.FlixelColor) FlixelSprite.makeGraphic(...)}
+ * {@link org.flixelgdx.FlixelSprite#makeGraphic(int, int, org.flixelgdx.color.FlixelColor) FlixelSprite.makeGraphic(...)}
  * to generate a solid-color rectangle on the fly. Both handle the graphic lifecycle automatically.
  *
  * <p>For cases where you need to build or decode pixels on the CPU first, use
@@ -48,6 +48,11 @@
  * {@link org.flixelgdx.FlixelSprite FlixelSprite},
  * {@link org.flixelgdx.FlixelCamera FlixelCamera}, and the scene graph drive it automatically
  * each frame.
+ *
+ * <p>{@link org.flixelgdx.graphics.FlixelBlendMode FlixelBlendMode} picks how a sprite's pixels mix with what is
+ * already on screen, such as additive blending for glows. Changing the blend mode flushes the batch, so group
+ * sprites that share a mode where you can. {@link org.flixelgdx.graphics.FlixelSpriteUtil FlixelSpriteUtil} has
+ * ready-made sprite helpers, such as drawing lines and rectangles, building gradients, or keeping a sprite on screen.
  *
  * <h2>Render targets and post-processing</h2>
  *

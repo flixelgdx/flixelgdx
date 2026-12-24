@@ -25,10 +25,10 @@ package org.flixelgdx.tween.type;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.functional.FlixelShakeable;
+import org.flixelgdx.math.FlixelAxes;
 import org.flixelgdx.tween.FlixelTween;
 import org.flixelgdx.tween.settings.FlixelShakeUnit;
 import org.flixelgdx.tween.settings.FlixelTweenSettings;
-import org.flixelgdx.util.FlixelAxes;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;

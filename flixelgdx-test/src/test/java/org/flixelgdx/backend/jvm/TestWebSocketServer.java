@@ -111,11 +111,12 @@ final class TestWebSocketServer implements AutoCloseable {
       if (badAccept) {
         accept = "AAAAAAAAAAAAAAAAAAAAAAAAAAA=";
       }
+      // The client counts as connected once the reply arrives, so everything a test may use is set before it.
+      out = output;
+      connections++;
       output.write(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
           + "Sec-WebSocket-Accept: " + accept + "\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
       output.flush();
-      out = output;
-      connections++;
       readFrames(socket, in, output);
     } catch (Exception e) {
     } finally {

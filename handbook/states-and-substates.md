@@ -44,8 +44,8 @@ Subclass `FlixelState`, build the scene in `create()`, and run logic in `update(
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelState;
 import org.flixelgdx.input.keyboard.FlixelKey;
+import org.flixelgdx.math.FlixelAxes;
 import org.flixelgdx.text.FlixelText;
-import org.flixelgdx.util.FlixelAxes;
 
 public class TitleState extends FlixelState {
 
@@ -208,9 +208,9 @@ of the stage: the play behind it is still there and still visible, but it is fro
 ```java
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelSubState;
+import org.flixelgdx.color.FlixelColor;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.text.FlixelText;
-import org.flixelgdx.util.FlixelColor;
 
 public class PauseSubState extends FlixelSubState {
 

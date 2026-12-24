@@ -156,7 +156,7 @@
  * frame, which is an easy way to get variety from one sprite sheet. Set
  * {@code animateFrames} to make each particle step through every frame over its life instead, like
  * a short flipbook. For quick tests,
- * {@link org.flixelgdx.particle.FlixelEmitter#makeGraphic(int, int, org.flixelgdx.util.FlixelColor) makeGraphic(...)}
+ * {@link org.flixelgdx.particle.FlixelEmitter#makeGraphic(int, int, org.flixelgdx.color.FlixelColor) makeGraphic(...)}
  * gives every particle a plain rectangle.
  *
  * <pre>{@code

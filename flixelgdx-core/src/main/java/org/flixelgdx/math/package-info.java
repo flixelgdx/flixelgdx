@@ -54,6 +54,10 @@
  * rect.put();
  * }</pre>
  *
+ * <h2>Axes</h2>
+ * <p>{@link org.flixelgdx.math.FlixelAxes FlixelAxes} names the X axis, the Y axis, or both. Cameras, sprites, and
+ * tweens use it to know which directions to act on, such as {@code screenCenter(FlixelAxes.X)}.
+ *
  * <h2>Bounds and ranges</h2>
  * <p>Two small families describe values that vary. Bounds say "pick something between these";
  * ranges say "slide from this to that over a lifetime":
@@ -72,7 +76,7 @@
  *
  * <p>Particle emitters are the main user, but the types work anywhere you want controlled
  * randomness, such as spawners or procedural effects. The color versions live next to
- * {@link org.flixelgdx.util.FlixelColor FlixelColor} in {@link org.flixelgdx.util}.
+ * {@link org.flixelgdx.color.FlixelColor FlixelColor} in {@link org.flixelgdx.color}.
  *
  * <pre>{@code
  * // Each enemy spawns with a slightly different speed.

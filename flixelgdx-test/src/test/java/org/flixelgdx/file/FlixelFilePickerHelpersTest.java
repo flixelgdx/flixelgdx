@@ -23,8 +23,8 @@
  */
 package org.flixelgdx.file;
 
-import org.flixelgdx.backend.FlixelHostIntegration;
-import org.flixelgdx.backend.FlixelNoopHostIntegration;
+import org.flixelgdx.host.FlixelHostIntegration;
+import org.flixelgdx.host.FlixelNoopHostIntegration;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;

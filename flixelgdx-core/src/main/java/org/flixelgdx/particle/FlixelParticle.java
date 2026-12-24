@@ -24,11 +24,11 @@
 package org.flixelgdx.particle;
 
 import org.flixelgdx.FlixelSprite;
+import org.flixelgdx.color.FlixelColor;
+import org.flixelgdx.color.FlixelColorRange;
 import org.flixelgdx.math.FlixelPointRange;
 import org.flixelgdx.math.FlixelRange;
 import org.flixelgdx.tween.ease.FlixelEaseFunction;
-import org.flixelgdx.util.FlixelColor;
-import org.flixelgdx.util.FlixelColorRange;
 import org.jetbrains.annotations.Nullable;
 
 /**

@@ -67,13 +67,13 @@ import java.util.Set;
  * {@link BasisuExtension} for the {@code enableBasisuCompression} Gradle property and other
  * configuration.
  *
- * <p>Apply in the Android module's {@code build.gradle}, alongside {@code com.android.application}
+ * <p>Apply in the Android module's {@code build.gradle.kts}, alongside {@code com.android.application}
  * or {@code com.android.library}:
  *
  * <pre>{@code
  * plugins {
- *   id 'com.android.application'
- *   id 'org.flixelgdx.basisu' version "${flixelVersion}"
+ *   id("com.android.application")
+ *   id("org.flixelgdx.basisu") version "<flixel-version>"
  * }
  * }</pre>
  *
@@ -117,7 +117,7 @@ public class BasisuPlugin implements Plugin<Project> {
       task.getInputs().files(sourceImages).skipWhenEmpty();
       // Encoder flags below are read inside doLast, not just used to configure the task, so
       // Gradle has no way to know they affect the outputs unless declared explicitly. Without
-      // this, flipping useUastc or generateMipmaps in build.gradle without touching any PNGs
+      // this, flipping useUastc or generateMipmaps in build.gradle.kts without touching any PNGs
       // leaves the task UP-TO-DATE and silently keeps the stale, previously encoded output.
       task.getInputs().property("useUastc", ext.getUseUastc());
       task.getInputs().property("generateMipmaps", ext.getGenerateMipmaps());

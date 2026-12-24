@@ -9,15 +9,15 @@ compile error.
 
 ## Usage
 
-```groovy
-// core/build.gradle
+```kotlin
+// core/build.gradle.kts
 plugins {
-  id 'java'
-  id 'org.flixelgdx.assets' version '<flixel-version>'
+  java
+  id("org.flixelgdx.assets") version "<flixel-version>"
 }
 
 assetsClass {
-  packageName = 'com.mygame'
+  packageName = "com.mygame"
 }
 ```
 
@@ -84,18 +84,18 @@ Rename the file, or leave it out with `excludes`.
 
 All settings are optional except the package when the project has no `group`.
 
-```groovy
+```kotlin
 assetsClass {
   // The folder that is scanned (default: the assets folder at the root of the project).
-  assetsDir = rootProject.layout.projectDirectory.dir('assets')
+  assetsDir = rootProject.layout.projectDirectory.dir("assets")
 
   // The package of the class (default: the project's group).
-  packageName = 'com.mygame'
+  packageName = "com.mygame"
 
   // The name of the class (default: Assets).
-  className = 'Assets'
+  className = "Assets"
 
   // Ant-style patterns, relative to assetsDir, for files that should not get a constant.
-  excludes = ['source-art/**', '**/*.psd']
+  excludes = listOf("source-art/**", "**/*.psd")
 }
 ```

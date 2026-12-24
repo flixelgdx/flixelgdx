@@ -1,0 +1,551 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 stringdotjar
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.flixelgdx.graphics;
+
+import org.flixelgdx.Flixel;
+import org.flixelgdx.FlixelCamera;
+import org.flixelgdx.FlixelSprite;
+import org.flixelgdx.asset.FlixelAsset;
+import org.flixelgdx.asset.FlixelAssetManager;
+import org.flixelgdx.color.FlixelColor;
+import org.flixelgdx.math.FlixelMath;
+import org.flixelgdx.math.FlixelVector;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Objects;
+
+/**
+ * Helper class related to {@link FlixelSprite}.
+ *
+ * <p>These utilities are designed to work with FlixelGDX's normal Batch-based draw flow.
+ * Everything draws through the shared batch; no separate shape renderer is involved.
+ *
+ * <p>Do not call {@link #createWhitePixelTexture()} every frame or per
+ * sprite instance in hot paths. That allocates new {@link FlixelImage} and {@link FlixelTexture} objects and
+ * will spike heap usage on most JVMs. Prefer {@link #obtainWhitePixel(FlixelAssetManager)},
+ * which registers a single persistent texture with the asset manager and reuses it for the
+ * lifetime of the game.
+ *
+ * <p>{@link #fill} writes solid pixels into the active frame when possible, and {@link #setBrightness} adjusts tint
+ * like Animate brightness.
+ */
+public final class FlixelSpriteUtil {
+
+  /**
+   * Fixed asset key for the framework-owned 1x1 white texture registered via
+   * {@link #obtainWhitePixel(FlixelAssetManager)}.
+   */
+  public static final String WHITE_PIXEL_TEXTURE_KEY = "__flixel_internal__/white_pixel_1x1";
+
+  private static final Object WHITE_PIXEL_LOCK = new Object();
+
+  /**
+   * Returns the shared 1x1 white pixel as a full-texture {@link FlixelFrame}, ready for the
+   * batch's draw calls. The first call creates the texture, wraps it in a persistent
+   * {@link FlixelGraphic}, and registers it with the asset manager; callers must not destroy
+   * the texture, since its lifecycle follows the asset manager.
+   *
+   * @param assets Non-null manager, typically {@link Flixel#assets}.
+   * @return The shared white pixel frame; never {@code null}.
+   */
+  @NotNull
+  public static FlixelFrame obtainWhitePixel(@NotNull FlixelAssetManager assets) {
+    synchronized (WHITE_PIXEL_LOCK) {
+      FlixelAsset<?> existing = assets.peek(WHITE_PIXEL_TEXTURE_KEY);
+      if (existing != null) {
+        return ((FlixelGraphic) existing).getFrame();
+      }
+      FlixelTexture t = createWhitePixelTexture();
+      FlixelGraphic g = new FlixelGraphic(assets, WHITE_PIXEL_TEXTURE_KEY, t);
+      // This is an owned graphic (it wraps a generated texture rather than a file path). Owned
+      // graphics ignore setPersist(...) and are always treated as non-persistent, so they get
+      // evicted by clearNonPersist() at the next state switch whenever their reference count is
+      // zero. The white pixel must outlive every state switch because cameras draw their
+      // background fill and flash/fade overlays through it, so hold one permanent reference here.
+      // Only the full asset-manager teardown in clear() destroys it, which is exactly what we want.
+      g.retain();
+      assets.register(g);
+      return g.getFrame();
+    }
+  }
+
+  /**
+   * Creates a 1x1 white pixel texture.
+   *
+   * <p><b>Ownership:</b> Prefer {@link #obtainWhitePixel(FlixelAssetManager)} so only one
+   * instance exists. If you call this directly, you own the returned texture and must destroy it.
+   *
+   * @return The created white pixel texture.
+   */
+  public static FlixelTexture createWhitePixelTexture() {
+    FlixelImage px = new FlixelImage(1, 1);
+    px.fill(FlixelColor.WHITE);
+    return Flixel.graphics.createTexture(px);
+  }
+
+  /**
+   * Draws a rectangle with the given color.
+   *
+   * @param batch The batch to draw the rectangle on.
+   * @param whitePixel The white pixel texture to use for the rectangle.
+   * @param x The x position of the rectangle.
+   * @param y The y position of the rectangle.
+   * @param w The width of the rectangle.
+   * @param h The height of the rectangle.
+   * @param color The color of the rectangle.
+   */
+  public static void drawRect(@NotNull FlixelBatch batch,
+      @NotNull FlixelFrame whitePixel,
+      float x,
+      float y,
+      float w,
+      float h,
+      @NotNull FlixelColor color) {
+    Objects.requireNonNull(batch, "The batch provided cannot be null!");
+    Objects.requireNonNull(whitePixel, "The white pixel texture provided cannot be null!");
+    Objects.requireNonNull(color, "The color provided cannot be null!");
+    batch.setColor(color);
+    batch.draw(whitePixel, x, y, w, h);
+    batch.setColor(FlixelColor.WHITE);
+  }
+
+  /**
+   * Draws a border around the given rectangle.
+   *
+   * @param batch The batch to draw the border on.
+   * @param whitePixel The white pixel texture to use for the border.
+   * @param x The x position of the rectangle.
+   * @param y The y position of the rectangle.
+   * @param w The width of the rectangle.
+   * @param h The height of the rectangle.
+   * @param thickness The thickness of the border.
+   * @param color The color of the border.
+   */
+  public static void drawBorder(@NotNull FlixelBatch batch,
+      @NotNull FlixelFrame whitePixel,
+      float x,
+      float y,
+      float w,
+      float h,
+      float thickness,
+      @NotNull FlixelColor color) {
+    Objects.requireNonNull(batch, "The batch provided cannot be null!");
+    Objects.requireNonNull(whitePixel, "The white pixel texture provided cannot be null!");
+    Objects.requireNonNull(color, "The color provided cannot be null!");
+    thickness = Math.max(0f, thickness);
+    if (thickness <= 0f) {
+      return;
+    }
+    batch.setColor(color);
+    // Top.
+    batch.draw(whitePixel, x, y + h - thickness, w, thickness);
+    // Bottom.
+    batch.draw(whitePixel, x, y, w, thickness);
+    // Left.
+    batch.draw(whitePixel, x, y, thickness, h);
+    // Right.
+    batch.draw(whitePixel, x + w - thickness, y, thickness, h);
+    batch.setColor(FlixelColor.WHITE);
+  }
+
+  /**
+   * Creates a 2-color linear gradient {@link FlixelImage}.
+   *
+   * @param width The width of the gradient.
+   * @param height The height of the gradient.
+   * @param start The start color of the gradient.
+   * @param end The end color of the gradient.
+   * @param horizontal Whether the gradient is horizontal.
+   * @return The created gradient image.
+   */
+  public static FlixelImage createLinearGradientImage(int width,
+      int height,
+      @NotNull FlixelColor start,
+      @NotNull FlixelColor end,
+      boolean horizontal) {
+    Objects.requireNonNull(start, "The start color provided cannot be null!");
+    Objects.requireNonNull(end, "The end color provided cannot be null!");
+    width = Math.max(1, width);
+    height = Math.max(1, height);
+    FlixelImage image = new FlixelImage(width, height);
+
+    int steps = horizontal ? width : height;
+    for (int i = 0; i < steps; i++) {
+      float t = steps <= 1 ? 1f : (i / (float) (steps - 1));
+      int rgba = packLerp(start, end, t);
+      for (int j = 0; j < (horizontal ? height : width); j++) {
+        image.setPixel(horizontal ? i : j, horizontal ? j : i, rgba);
+      }
+    }
+    return image;
+  }
+
+  /**
+   * Creates a 2-color linear gradient {@link FlixelTexture}.
+   *
+   * <p>Caller owns the returned texture and must destroy it themselves.
+   *
+   * @param width The width of the gradient.
+   * @param height The height of the gradient.
+   * @param start The start color of the gradient.
+   * @param end The end color of the gradient.
+   * @param horizontal Whether the gradient is horizontal.
+   * @return The created gradient texture.
+   */
+  public static FlixelTexture createLinearGradientTexture(int width,
+      int height,
+      @NotNull FlixelColor start,
+      @NotNull FlixelColor end,
+      boolean horizontal) {
+    Objects.requireNonNull(start, "The start color provided cannot be null!");
+    Objects.requireNonNull(end, "The end color provided cannot be null!");
+    return Flixel.graphics.createTexture(createLinearGradientImage(width, height, start, end, horizontal));
+  }
+
+  /** Packs the interpolation of two colors at {@code t} into RGBA8888. */
+  private static int packLerp(@NotNull FlixelColor start, @NotNull FlixelColor end, float t) {
+    int r = (int) (FlixelMath.lerp(start.getRed(), end.getRed(), t) * 255f);
+    int g = (int) (FlixelMath.lerp(start.getGreen(), end.getGreen(), t) * 255f);
+    int b = (int) (FlixelMath.lerp(start.getBlue(), end.getBlue(), t) * 255f);
+    int a = (int) (FlixelMath.lerp(start.getAlpha(), end.getAlpha(), t) * 255f);
+    return (r << 24) | (g << 16) | (b << 8) | a;
+  }
+
+  /**
+   * Clamps the sprite inside a world rectangle. When {@code maxX} or {@code maxY} are {@code 0} or less, the game
+   * view size from {@link Flixel#getVisibleWidth()} / {@link Flixel#getVisibleHeight()} is used for that axis.
+   *
+   * @param sprite The sprite to bound.
+   * @param minX The minimum x position.
+   * @param maxX The maximum x position.
+   * @param minY The minimum y position.
+   * @param maxY The maximum y position.
+   * @return The bounded sprite.
+   */
+  @NotNull
+  public static FlixelSprite bound(@NotNull FlixelSprite sprite,
+      float minX,
+      float maxX,
+      float minY,
+      float maxY) {
+    Objects.requireNonNull(sprite, "The sprite provided cannot be null!");
+    float maxXb = maxX > 0f ? maxX : Flixel.getVisibleWidth();
+    float maxYb = maxY > 0f ? maxY : Flixel.getVisibleHeight();
+    float w = sprite.getWidth() * Math.abs(sprite.getScaleX());
+    float h = sprite.getHeight() * Math.abs(sprite.getScaleY());
+    if (sprite.getX() < minX) {
+      sprite.setX(minX);
+    }
+    if (sprite.getY() < minY) {
+      sprite.setY(minY);
+    }
+    if (sprite.getX() + w > maxXb) {
+      sprite.setX(maxXb - w);
+    }
+    if (sprite.getY() + h > maxYb) {
+      sprite.setY(maxYb - h);
+    }
+    return sprite;
+  }
+
+  /**
+   * Wraps the sprite when it leaves the game view (same default max as {@link #bound} when zeros).
+   *
+   * @param sprite The sprite to wrap.
+   * @param left Whether to wrap the sprite when it leaves the left edge of the game view.
+   * @param right Whether to wrap the sprite when it leaves the right edge of the game view.
+   * @param top Whether to wrap the sprite when it leaves the top edge of the game view.
+   * @param bottom Whether to wrap the sprite when it leaves the bottom edge of the game view.
+   * @return The wrapped sprite.
+   */
+  @NotNull
+  public static FlixelSprite screenWrap(@NotNull FlixelSprite sprite,
+      boolean left,
+      boolean right,
+      boolean top,
+      boolean bottom) {
+    Objects.requireNonNull(sprite, "The sprite provided cannot be null!");
+    float maxXb = Flixel.getVisibleWidth();
+    float maxYb = Flixel.getVisibleHeight();
+    float w = sprite.getWidth() * Math.abs(sprite.getScaleX());
+    float h = sprite.getHeight() * Math.abs(sprite.getScaleY());
+    float x = sprite.getX();
+    float y = sprite.getY();
+    if (left && x + w < 0f) {
+      sprite.setX(maxXb);
+    }
+    if (right && x > maxXb) {
+      sprite.setX(-w);
+    }
+    if (top && y + h < 0f) {
+      sprite.setY(maxYb);
+    }
+    if (bottom && y > maxYb) {
+      sprite.setY(-h);
+    }
+    return sprite;
+  }
+
+  /**
+   * Keeps the sprite inside the given camera world view ({@link FlixelCamera#getViewLeft()} etc.).
+   *
+   * @param sprite The sprite to bound.
+   * @param camera The camera to bound the sprite to.
+   * @param left Whether to bound the sprite when it leaves the left edge of the camera view.
+   * @param right Whether to bound the sprite when it leaves the right edge of the camera view.
+   * @param top Whether to bound the sprite when it leaves the top edge of the camera view.
+   * @param bottom Whether to bound the sprite when it leaves the bottom edge of the camera view.
+   * @return The bounded sprite.
+   */
+  @NotNull
+  public static FlixelSprite cameraBound(@NotNull FlixelSprite sprite,
+      @Nullable FlixelCamera camera,
+      boolean left,
+      boolean right,
+      boolean top,
+      boolean bottom) {
+    Objects.requireNonNull(sprite, "The sprite provided cannot be null!");
+    FlixelCamera cam = camera != null ? camera : Flixel.cameras.first();
+    float minX = cam.getViewLeft();
+    float minY = cam.getViewTop();
+    float maxX = cam.getViewRight();
+    float maxY = cam.getViewBottom();
+    float w = sprite.getWidth() * Math.abs(sprite.getScaleX());
+    float h = sprite.getHeight() * Math.abs(sprite.getScaleY());
+    if (left && sprite.getX() < minX) {
+      sprite.setX(minX);
+    }
+    if (top && sprite.getY() < minY) {
+      sprite.setY(minY);
+    }
+    if (right && sprite.getX() + w > maxX) {
+      sprite.setX(maxX - w);
+    }
+    if (bottom && sprite.getY() + h > maxY) {
+      sprite.setY(maxY - h);
+    }
+    return sprite;
+  }
+
+  /**
+   * Wraps the sprite relative to the camera view edges.
+   *
+   * @param sprite The sprite to wrap.
+   * @param camera The camera to wrap the sprite relative to.
+   * @param left Whether to wrap the sprite when it leaves the left edge of the camera view.
+   * @param right Whether to wrap the sprite when it leaves the right edge of the camera view.
+   * @param top Whether to wrap the sprite when it leaves the top edge of the camera view.
+   * @param bottom Whether to wrap the sprite when it leaves the bottom edge of the camera view.
+   * @return The wrapped sprite.
+   */
+  @NotNull
+  public static FlixelSprite cameraWrap(@NotNull FlixelSprite sprite,
+      @Nullable FlixelCamera camera,
+      boolean left,
+      boolean right,
+      boolean top,
+      boolean bottom) {
+    Objects.requireNonNull(sprite, "The sprite provided cannot be null!");
+    FlixelCamera cam = camera != null ? camera : Flixel.cameras.first();
+    float minX = cam.getViewLeft();
+    float minY = cam.getViewTop();
+    float maxX = cam.getViewRight();
+    float maxY = cam.getViewBottom();
+    float w = sprite.getWidth() * Math.abs(sprite.getScaleX());
+    float h = sprite.getHeight() * Math.abs(sprite.getScaleY());
+    float x = sprite.getX();
+    float y = sprite.getY();
+    if (left && x + w < minX) {
+      sprite.setX(maxX);
+    }
+    if (right && x > maxX) {
+      sprite.setX(minX - w);
+    }
+    if (top && y + h < minY) {
+      sprite.setY(maxY);
+    }
+    if (bottom && y > maxY) {
+      sprite.setY(minY - h);
+    }
+    return sprite;
+  }
+
+  /**
+   * Fills the active bitmap area with a solid color, similar to HaxeFlixel {@code FlxSpriteUtil.fill}.
+   *
+   * <p>When the sprite uses an <strong>owned</strong> texture ({@link FlixelSprite#hasOwnedGraphic()}),
+   * every pixel in the current frame region is overwritten in place via
+   * {@link FlixelTexture#update(int, int, FlixelImage)} without replacing the graphic.
+   *
+   * <p>Otherwise (shared atlas or unloaded graphic) this falls back to
+   * {@link FlixelSprite#makeGraphic(int, int, FlixelColor)} sized to the logical frame ({@link FlixelFrame#originalWidth} /
+   * {@link FlixelFrame#originalHeight} when set, else region size, else object size).
+   *
+   * @param sprite The sprite to fill.
+   * @param fillColor The color to fill with (including alpha).
+   * @return {@code sprite} for chaining.
+   */
+  @NotNull
+  public static FlixelSprite fill(@NotNull FlixelSprite sprite, @NotNull FlixelColor fillColor) {
+    Objects.requireNonNull(sprite, "The sprite provided cannot be null!");
+    Objects.requireNonNull(fillColor, "The fill color provided cannot be null!");
+    if (tryFillActiveRegionPixels(sprite, fillColor)) {
+      return sprite;
+    }
+    int iw = resolveFillBufferWidth(sprite);
+    int ih = resolveFillBufferHeight(sprite);
+    return sprite.makeGraphic(iw, ih, fillColor);
+  }
+
+  /**
+   * Adjusts RGB toward white ({@code brightness = 1}) or black ({@code brightness = -1}), matching Adobe Animate style
+   * brightness as described for FlixelGDX {@code FlixelSpriteUtil.setBrightness}. Alpha is preserved.
+   *
+   * @param sprite The sprite to set the brightness of.
+   * @param brightness Clamped to {@code [-1, 1]}.
+   */
+  public static void setBrightness(@NotNull FlixelSprite sprite, float brightness) {
+    Objects.requireNonNull(sprite, "The sprite provided cannot be null!");
+    brightness = FlixelMath.clamp(brightness, -1f, 1f);
+    FlixelColor c = sprite.getColor();
+    float r = c.getRed();
+    float g = c.getGreen();
+    float b = c.getBlue();
+    float a = c.getAlpha();
+    if (brightness >= 0f) {
+      r = FlixelMath.lerp(r, 1f, brightness);
+      g = FlixelMath.lerp(g, 1f, brightness);
+      b = FlixelMath.lerp(b, 1f, brightness);
+    } else {
+      float t = -brightness;
+      r = FlixelMath.lerp(r, 0f, t);
+      g = FlixelMath.lerp(g, 0f, t);
+      b = FlixelMath.lerp(b, 0f, t);
+    }
+    sprite.setColor(r, g, b, a);
+  }
+
+  private static boolean tryFillActiveRegionPixels(@NotNull FlixelSprite sprite, @NotNull FlixelColor fillColor) {
+    if (!sprite.hasOwnedGraphic()) {
+      return false;
+    }
+    FlixelFrame region = sprite.getCurrentFrame();
+    if (region == null) {
+      return false;
+    }
+    FlixelTexture tex = region.getTexture();
+    int rw = region.getRegionWidth();
+    int rh = region.getRegionHeight();
+    if (rw <= 0 || rh <= 0) {
+      return false;
+    }
+    FlixelImage pixels = new FlixelImage(rw, rh);
+    pixels.fill(fillColor);
+    tex.update(region.getRegionX(), region.getRegionY(), pixels);
+    return true;
+  }
+
+  private static int resolveFillBufferWidth(@NotNull FlixelSprite sprite) {
+    FlixelFrame f = sprite.getCurrentFrame();
+    if (f != null && f.originalWidth > 0) {
+      return f.originalWidth;
+    }
+    int rw = sprite.getRegionWidth();
+    if (rw > 0) {
+      return rw;
+    }
+    return Math.max(1, Math.round(sprite.getWidth()));
+  }
+
+  private static int resolveFillBufferHeight(@NotNull FlixelSprite sprite) {
+    FlixelFrame f = sprite.getCurrentFrame();
+    if (f != null && f.originalHeight > 0) {
+      return f.originalHeight;
+    }
+    int rh = sprite.getRegionHeight();
+    if (rh > 0) {
+      return rh;
+    }
+    return Math.max(1, Math.round(sprite.getHeight()));
+  }
+
+  /**
+   * Draws a line segment using the 1x1 white pixel and a {@link FlixelBatch}. Does not allocate.
+   *
+   * @param batch The batch to draw the line on.
+   * @param whitePixel The white pixel texture to use for the line.
+   * @param startX The x position of the start of the line.
+   * @param startY The y position of the start of the line.
+   * @param endX The x position of the end of the line.
+   * @param endY The y position of the end of the line.
+   * @param thickness The thickness of the line.
+   * @param color The color of the line.
+   */
+  public static void drawLine(@NotNull FlixelBatch batch,
+      @NotNull FlixelFrame whitePixel,
+      float startX,
+      float startY,
+      float endX,
+      float endY,
+      float thickness,
+      @NotNull FlixelColor color) {
+    Objects.requireNonNull(batch, "The batch provided cannot be null!");
+    Objects.requireNonNull(whitePixel, "The white pixel texture provided cannot be null!");
+    Objects.requireNonNull(color, "The color provided cannot be null!");
+    thickness = Math.max(0f, thickness);
+    if (thickness <= 0f) {
+      return;
+    }
+    float dx = endX - startX;
+    float dy = endY - startY;
+    float len = (float) Math.sqrt(dx * dx + dy * dy);
+    if (len <= 0.0001f) {
+      return;
+    }
+    float angle = FlixelMath.atan2(dy, dx) * FlixelMath.RAD_TO_DEG;
+    batch.setColor(color);
+    batch.draw(whitePixel, startX, startY - thickness * 0.5f, 0f, thickness * 0.5f, len, thickness, 1f, 1f, angle,
+        false, false);
+    batch.setColor(FlixelColor.WHITE);
+  }
+
+  /**
+   * Midpoint of the given sprite's hitbox in world space. Reuses {@code out} when non-null.
+   *
+   * @param sprite The sprite to get the midpoint of.
+   * @param out The vector to store the midpoint in.
+   * @return The midpoint of the sprite.
+   */
+  @NotNull
+  public static FlixelVector getMidpoint(@NotNull FlixelSprite sprite, @NotNull FlixelVector out) {
+    Objects.requireNonNull(sprite, "The sprite provided cannot be null!");
+    float w = sprite.getWidth() * Math.abs(sprite.getScaleX());
+    float h = sprite.getHeight() * Math.abs(sprite.getScaleY());
+    out.set(sprite.getX() + w * 0.5f, sprite.getY() + h * 0.5f);
+    return out;
+  }
+
+  private FlixelSpriteUtil() {}
+}

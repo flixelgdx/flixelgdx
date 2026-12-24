@@ -24,12 +24,12 @@
 package org.flixelgdx;
 
 import org.flixelgdx.collections.FlixelArray;
+import org.flixelgdx.color.FlixelColor;
 import org.flixelgdx.functional.FlixelAntialiasable;
 import org.flixelgdx.functional.FlixelCreatable;
 import org.flixelgdx.functional.IFlixelBasic;
 import org.flixelgdx.graphics.FlixelBatch;
 import org.flixelgdx.group.FlixelBasicGroup;
-import org.flixelgdx.util.FlixelColor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

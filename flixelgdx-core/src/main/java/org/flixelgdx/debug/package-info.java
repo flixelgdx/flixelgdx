@@ -147,6 +147,9 @@
  * other object. {@link org.flixelgdx.debug.FlixelDebugNodes FlixelDebugNodes} is the helper that reads children from
  * either kind.
  *
+ * <p>{@link org.flixelgdx.debug.FlixelDebugUtil FlixelDebugUtil} walks the current state's object tree for the
+ * debugger, to count active members and to visit everything that can draw a hitbox.
+ *
  * <h2>Grouped values, assets, and textures</h2>
  *
  * <p>For a tidy, always current table of related values (an inventory, an AI state machine, spawn weights), extend
@@ -161,7 +164,7 @@
  *
  * <ul>
  *   <li>Call every debugger method from the game's main thread. From another thread, queue the call with
- *       {@link org.flixelgdx.backend.FlixelRuntimeDevice#queueMainThread Flixel.runtime.queueMainThread(...)}.
+ *       {@link org.flixelgdx.runtime.FlixelRuntimeDevice#queueMainThread Flixel.runtime.queueMainThread(...)}.
  *       </li>
  *   <li>The debugger runs every frame in debug mode, so its frame work never allocates. Getters you give it
  *       (watches, properties rows, labels) are read every frame or every few frames, so keep them cheap and

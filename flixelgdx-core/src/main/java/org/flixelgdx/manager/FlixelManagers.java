@@ -26,7 +26,7 @@ package org.flixelgdx.manager;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.backend.FlixelBootManager;
+import org.flixelgdx.boot.FlixelBootManager;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.functional.FlixelCreatable;
 import org.flixelgdx.functional.FlixelDestroyable;

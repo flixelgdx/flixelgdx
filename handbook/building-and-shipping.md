@@ -44,17 +44,17 @@ There is nothing to remove from your code: debugger calls cost nothing in releas
 A Java game normally needs players to install Java and run a command. packagr removes both: each package is a folder
 with a native launcher (named after your game), a trimmed Java runtime, and your game's jar.
 
-```groovy
-// desktop/build.gradle
+```kotlin
+// desktop/build.gradle.kts
 plugins {
-  id 'java'
-  id 'org.flixelgdx.packagr' version '<flixel-version>'
+  java
+  id("org.flixelgdx.packagr") version "<flixel-version>"
 }
 
 packagr {
-  mainClass = 'com.mygame.DesktopLauncher'
-  appName = 'MyGame'
-  jvmArg('-Xmx1G')
+  mainClass = "com.mygame.DesktopLauncher"
+  appName = "MyGame"
+  jvmArg("-Xmx1G")
   targets {
     linuxX64()
     linuxArm64()
@@ -101,16 +101,16 @@ The web module applies TeaVM (which compiles Java to JavaScript or WebAssembly) 
 does everything else a browser needs: the HTML page, asset copying, the asset preload list, a dev server with the right
 file types, and packaging.
 
-```groovy
-// html5/build.gradle
+```kotlin
+// html5/build.gradle.kts
 plugins {
-  id 'org.teavm' version '0.13.0'
-  id 'org.flixelgdx.html5' version '<flixel-version>'
+  id("org.teavm") version "0.13.0"
+  id("org.flixelgdx.html5") version "<flixel-version>"
 }
 
 teavm {
   all {
-    mainClass = 'com.mygame.web.WebLauncher'
+    mainClass = "com.mygame.web.WebLauncher"
   }
   js {
     addedToWebApp = true   // The JavaScript fallback.
@@ -123,9 +123,9 @@ teavm {
 }
 
 html5 {
-  title = 'My Game'           // The browser tab title.
-  favicon = file('src/main/webapp/favicon.ico')
-  excludes = ['debug/**', '**/*.psd']
+  title = "My Game"           // The browser tab title.
+  favicon = file("src/main/webapp/favicon.ico")
+  excludes = listOf("debug/**", "**/*.psd")
 }
 ```
 
@@ -158,11 +158,11 @@ every `.wgsl` file in `src/main/shaders` during the build, with the same WebGPU 
 build with `file:line:column` errors. It needs no GPU. It then copies the shaders into the game's resources, so
 `FlixelShader.load(name)` finds them on every platform:
 
-```groovy
-// core/build.gradle
+```kotlin
+// core/build.gradle.kts
 plugins {
-  id 'java'
-  id 'org.flixelgdx.shaders' version '<flixel-version>'
+  java
+  id("org.flixelgdx.shaders") version "<flixel-version>"
 }
 ```
 
@@ -181,15 +181,15 @@ plugin turns the `assets/` folder into a generated `Assets` class: each folder i
 file is an UPPER_SNAKE_CASE constant holding its path. A missing file then becomes a compile error, and your IDE can
 autocomplete every path.
 
-```groovy
-// core/build.gradle
+```kotlin
+// core/build.gradle.kts
 plugins {
-  id 'java'
-  id 'org.flixelgdx.assets' version '<flixel-version>'
+  java
+  id("org.flixelgdx.assets") version "<flixel-version>"
 }
 
 assetsClass {
-  packageName = 'com.mygame'
+  packageName = "com.mygame"
 }
 ```
 
@@ -204,12 +204,12 @@ The class is generated before the code compiles and whenever the IDE reloads the
 
 A game's name, version and window size tend to get typed into several build files and the game's code, and then
 drift apart. The project plugin is a *settings* plugin that reads one file, `project.toml`, next to
-`settings.gradle`. The file can be written by hand or by tools.
+`settings.gradle.kts`. The file can be written by hand or by tools.
 
-```groovy
-// settings.gradle
+```kotlin
+// settings.gradle.kts
 plugins {
-  id 'org.flixelgdx.project' version '<flixel-version>'
+  id("org.flixelgdx.project") version "<flixel-version>"
 }
 ```
 
@@ -355,15 +355,15 @@ A 1024 by 1024 PNG that is 1 MB on disk becomes 4 MB of video memory once decode
 compresses PNGs at build time into `.ktx2` files that stay compressed in GPU memory; at runtime the Android backend
 picks the best format the device supports (ASTC or ETC2). Your code keeps asking for `.png` paths.
 
-```groovy
-// android/build.gradle
+```kotlin
+// android/build.gradle.kts
 plugins {
-  id 'com.android.application'
-  id 'org.flixelgdx.basisu' version '<flixel-version>'
+  id("com.android.application")
+  id("org.flixelgdx.basisu") version "<flixel-version>"
 }
 
 basisu {
-  excludes = ['ui/icons/app-icon.png', 'fonts/**'] // Keep these as plain PNGs.
+  excludes = listOf("ui/icons/app-icon.png", "fonts/**") // Keep these as plain PNGs.
   // useUastc = true      // Higher quality, larger files, for art where exact color matters.
   // generateMipmaps = true
 }
@@ -444,7 +444,7 @@ by the Gradle plugins while the game is built, and some by the game itself while
 ### Build settings (Gradle properties)
 
 Pass these to Gradle with `-P` (`./gradlew build -Pflixel.profile=dev`), or put them in a `gradle.properties` file.
-The one next to `settings.gradle` is shared with everyone who builds the game; the one in your Gradle user home
+The one next to `settings.gradle.kts` is shared with everyone who builds the game; the one in your Gradle user home
 (`~/.gradle/gradle.properties`) is only yours.
 
 | Property                  | Values           | Does                                                                         |

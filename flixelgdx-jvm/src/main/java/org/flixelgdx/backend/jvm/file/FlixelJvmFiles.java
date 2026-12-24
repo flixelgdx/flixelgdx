@@ -25,9 +25,19 @@ package org.flixelgdx.backend.jvm.file;
 
 import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.file.FlixelFiles;
+import org.flixelgdx.file.FlixelMemoryFile;
+import org.flixelgdx.file.FlixelZipCallback;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipException;
+import java.util.zip.ZipInputStream;
 
 /**
  * The file system shared by every JVM backend (desktop and Android).
@@ -86,6 +96,117 @@ public abstract class FlixelJvmFiles implements FlixelFiles {
   @Override
   public FlixelFile absolute(@NotNull String path) {
     return new FlixelJvmFile(path, new File(path), false);
+  }
+
+  @Override
+  public void zip(@NotNull FlixelFile path, @NotNull FlixelZipCallback callback) {
+    if (!path.exists() || path.isDirectory()) {
+      callback.onResult(new FlixelFile[0], null);
+      return;
+    }
+
+    byte[] archiveBytes = path.readBytes();
+    if (archiveBytes.length == 0) {
+      callback.onResult(new FlixelFile[0], null);
+      return;
+    }
+
+    // The callback stays outside of the try block, so an exception thrown by the game's own code is
+    // never mistaken for a broken archive and never causes a second call.
+    FlixelFile[] contents;
+    Throwable error = null;
+    try {
+      contents = readEntries(archiveBytes);
+    } catch (IOException | RuntimeException e) {
+      contents = new FlixelFile[0];
+      error = e;
+    }
+    callback.onResult(contents, error);
+  }
+
+  private static FlixelFile @NotNull [] readEntries(byte @NotNull [] archiveBytes) throws IOException {
+    FlixelFile[] entries = new FlixelFile[8];
+    int count = 0;
+    boolean foundEntry = false;
+    byte[] buffer = new byte[8192];
+    ByteArrayOutputStream out = new ByteArrayOutputStream(8192);
+
+    try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(archiveBytes))) {
+      ZipEntry entry;
+      while ((entry = zip.getNextEntry()) != null) {
+        foundEntry = true;
+        String cleanName = sanitizeEntryName(entry.getName());
+        if (cleanName == null || entry.isDirectory()) {
+          zip.closeEntry();
+          continue;
+        }
+
+        out.reset();
+        int read;
+        while ((read = zip.read(buffer)) != -1) {
+          out.write(buffer, 0, read);
+        }
+
+        if (count == entries.length) {
+          entries = Arrays.copyOf(entries, entries.length * 2);
+        }
+        entries[count++] = new FlixelMemoryFile(cleanName, out.toByteArray());
+        zip.closeEntry();
+      }
+    }
+    if (!foundEntry && !isEmptyArchive(archiveBytes)) {
+      throw new ZipException("Not a zip archive");
+    }
+    return Arrays.copyOf(entries, count);
+  }
+
+  /**
+   * Checks for the end record that a valid archive without any entries starts with.
+   *
+   * <p>{@link ZipInputStream} reports no entries for both an empty archive and a file that is not an
+   * archive at all, so this tells the two apart.
+   *
+   * @param bytes The whole archive.
+   * @return {@code true} when the bytes are an archive with nothing inside.
+   */
+  private static boolean isEmptyArchive(byte @NotNull [] bytes) {
+    return bytes.length >= 22 && bytes[0] == 'P' && bytes[1] == 'K' && bytes[2] == 5 && bytes[3] == 6;
+  }
+
+  @Nullable
+  private static String sanitizeEntryName(@Nullable String rawName) {
+    if (rawName == null || rawName.isEmpty()) {
+      return null;
+    }
+    String normalized = rawName.replace('\\', '/');
+    if (normalized.startsWith("/") || normalized.indexOf(':') >= 0) {
+      return null;
+    }
+
+    String[] parts = normalized.split("/");
+    String[] stack = new String[parts.length];
+    int depth = 0;
+    for (String part : parts) {
+      if (part.isEmpty() || ".".equals(part)) {
+        continue;
+      }
+      if ("..".equals(part)) {
+        return null;
+      }
+      stack[depth++] = part;
+    }
+    if (depth == 0) {
+      return null;
+    }
+
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0; i < depth; i++) {
+      if (i > 0) {
+        sb.append('/');
+      }
+      sb.append(stack[i]);
+    }
+    return sb.toString();
   }
 
   @NotNull

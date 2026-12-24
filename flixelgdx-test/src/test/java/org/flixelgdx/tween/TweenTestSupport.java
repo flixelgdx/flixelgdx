@@ -24,6 +24,7 @@
 package org.flixelgdx.tween;
 
 import org.flixelgdx.FlixelObject;
+import org.flixelgdx.color.FlixelColor;
 import org.flixelgdx.functional.FlixelAngleable;
 import org.flixelgdx.functional.FlixelColorable;
 import org.flixelgdx.functional.FlixelShakeable;
@@ -40,7 +41,6 @@ import org.flixelgdx.tween.type.motion.FlixelLinearMotion;
 import org.flixelgdx.tween.type.motion.FlixelLinearPath;
 import org.flixelgdx.tween.type.motion.FlixelQuadMotion;
 import org.flixelgdx.tween.type.motion.FlixelQuadPath;
-import org.flixelgdx.util.FlixelColor;
 import org.jetbrains.annotations.NotNull;
 
 public final class TweenTestSupport {

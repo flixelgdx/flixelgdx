@@ -24,7 +24,7 @@
  * }</pre>
  *
  * <p>The two-argument overload accepts a
- * {@link org.flixelgdx.backend.FlixelRuntimeMode FlixelRuntimeMode}, which runs after all default
+ * {@link org.flixelgdx.runtime.FlixelRuntimeMode FlixelRuntimeMode}, which runs after all default
  * services are installed but before the game starts.
  *
  * <h2>What the launcher installs</h2>

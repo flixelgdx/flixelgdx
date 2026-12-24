@@ -41,9 +41,13 @@
  * {@link org.flixelgdx.text.FlixelText#setFieldHeight(float) FlixelText.setFieldHeight(...)} to
  * adjust these after construction.
  *
+ * <h2>Alignment</h2>
+ * <p>{@link org.flixelgdx.text.FlixelAlign FlixelAlign} holds the bit flags that describe how something sits inside
+ * a box, such as left, right, top, or centered. Combine them with the bitwise OR operator.
+ *
  * <h2>Border styles</h2>
  * <p>A drop shadow or outline can be added via
- * {@link org.flixelgdx.text.FlixelText#setBorderStyle(org.flixelgdx.text.FlixelText.BorderStyle, org.flixelgdx.util.FlixelColor, float, float) FlixelText.setBorderStyle(...)}:
+ * {@link org.flixelgdx.text.FlixelText#setBorderStyle(org.flixelgdx.text.FlixelText.BorderStyle, org.flixelgdx.color.FlixelColor, float, float) FlixelText.setBorderStyle(...)}:
  *
  * <pre>{@code
  * // Black drop shadow, 2 px offset, full opacity.

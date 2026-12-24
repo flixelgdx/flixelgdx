@@ -28,7 +28,6 @@ import org.flixelgdx.collections.FlixelFloatArray;
 import org.flixelgdx.collections.FlixelIntArray;
 import org.flixelgdx.graphics.FlixelBatch;
 import org.flixelgdx.graphics.FlixelFrame;
-import org.flixelgdx.util.FlixelAlign;
 import org.jetbrains.annotations.NotNull;
 
 /**

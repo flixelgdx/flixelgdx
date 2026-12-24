@@ -24,7 +24,7 @@
 package org.flixelgdx.logging;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.backend.FlixelRuntimeDevice;
+import org.flixelgdx.runtime.FlixelRuntimeDevice;
 import org.flixelgdx.util.FlixelString;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

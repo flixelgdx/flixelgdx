@@ -30,6 +30,22 @@ Full installation steps for Windows, macOS, and Linux are in [COMPILING.md](COMP
 
 Framework unit tests live in the **`flixelgdx-test`** Gradle module. Put each test in the same package as the class it covers. They use JUnit 5 and depend on **`flixelgdx-core`**, `flixelgdx-gpu`, and `flixelgdx-jvm`, but on no platform backend, so they never need a window, a GPU, or a disk. Every test runs under `FlixelHeadlessExtension`, which is registered automatically. It installs an in-memory file system (`FlixelMemoryFiles`) and puts every global `Flixel` field back after each test, so a test can swap one for a fake without cleaning up after itself. Fakes such as `FlixelMemorySaveHandler` live in the `org.flixelgdx.testing` package of that module.
 
+### Where a new test goes
+
+Shared code is tested in `flixelgdx-test`, and platform code is tested next to itself:
+
+| The test covers | Put it in |
+|-----------------|-----------|
+| `flixelgdx-core`, `flixelgdx-gpu`, or `flixelgdx-jvm` | `flixelgdx-test` |
+| A single platform backend, such as `flixelgdx-html5` | That module's own `src/test` folder |
+| A Gradle plugin in `flixelgdx-plugins` | That plugin's own `src/test` folder |
+
+Never add a platform backend as a dependency of `flixelgdx-test`. Its tests must run on any computer, and a backend on
+the class path makes it easy to call code that only works in a browser or on one operating system by accident.
+
+Tests in a backend module still run on a plain JVM, so they can only cover code that does not call the platform itself.
+They also do not count toward the coverage check, which only measures what the tests in `flixelgdx-test` run.
+
 Run every test, in every module, with `./gradlew test`.
 
 ## Workflow

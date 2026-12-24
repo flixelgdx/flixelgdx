@@ -25,11 +25,11 @@ package org.flixelgdx.backend.gpu;
 
 import org.flixelgdx.backend.gpu.wgsl.FlixelWgsl;
 import org.flixelgdx.backend.gpu.wgsl.FlixelWgslLayout;
+import org.flixelgdx.color.FlixelColor;
 import org.flixelgdx.graphics.FlixelShaderProgram;
 import org.flixelgdx.graphics.FlixelUniformBuffer;
 import org.flixelgdx.math.FlixelMatrix;
 import org.flixelgdx.math.FlixelVector;
-import org.flixelgdx.util.FlixelColor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

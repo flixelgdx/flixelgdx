@@ -42,7 +42,7 @@ import org.jetbrains.annotations.NotNull;
  * projection matrix batches draw with.
  *
  * <p>Screen coordinates follow the renderer's convention: the viewport rectangle is measured
- * in physical pixels from the window's bottom-left corner.
+ * in physical pixels from the window's top-left corner.
  */
 public class FlixelViewport {
 

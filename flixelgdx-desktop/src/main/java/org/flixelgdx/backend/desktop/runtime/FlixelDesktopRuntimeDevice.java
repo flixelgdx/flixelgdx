@@ -24,17 +24,17 @@
 package org.flixelgdx.backend.desktop.runtime;
 
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.backend.FlixelCrashHandler;
-import org.flixelgdx.backend.FlixelGcTracker;
-import org.flixelgdx.backend.FlixelHeapWatcher;
-import org.flixelgdx.backend.FlixelLaunchArgs;
-import org.flixelgdx.backend.FlixelMainThreadQueue;
-import org.flixelgdx.backend.FlixelRuntimeDevice;
-import org.flixelgdx.backend.FlixelRuntimeEnvironment;
-import org.flixelgdx.backend.FlixelRuntimeKind;
-import org.flixelgdx.backend.FlixelRuntimeMode;
 import org.flixelgdx.backend.desktop.FlixelDesktopLauncher;
 import org.flixelgdx.collections.FlixelArray;
+import org.flixelgdx.runtime.FlixelCrashHandler;
+import org.flixelgdx.runtime.FlixelGcTracker;
+import org.flixelgdx.runtime.FlixelHeapWatcher;
+import org.flixelgdx.runtime.FlixelLaunchArgs;
+import org.flixelgdx.runtime.FlixelMainThreadQueue;
+import org.flixelgdx.runtime.FlixelRuntimeDevice;
+import org.flixelgdx.runtime.FlixelRuntimeEnvironment;
+import org.flixelgdx.runtime.FlixelRuntimeKind;
+import org.flixelgdx.runtime.FlixelRuntimeMode;
 import org.flixelgdx.signal.FlixelSignal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

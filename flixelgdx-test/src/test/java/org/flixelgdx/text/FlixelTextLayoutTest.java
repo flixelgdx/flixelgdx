@@ -23,7 +23,6 @@
  */
 package org.flixelgdx.text;
 
-import org.flixelgdx.util.FlixelAlign;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -273,11 +273,11 @@ public class LevelData {
 The annotation lives in `flixelgdx-core`, but the code generator is a separate artifact so it never ships with your
 game. Add it as an annotation processor in the module that holds your annotated classes (usually `core`):
 
-```groovy
-// core/build.gradle
+```kotlin
+// core/build.gradle.kts
 dependencies {
-  api "org.flixelgdx:flixelgdx-core:$flixelVersion"
-  annotationProcessor "org.flixelgdx:flixelgdx-json-processor:$flixelVersion"
+  api("org.flixelgdx:flixelgdx-core:$flixelVersion")
+  annotationProcessor("org.flixelgdx:flixelgdx-json-processor:$flixelVersion")
 }
 ```
 

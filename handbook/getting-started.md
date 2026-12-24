@@ -253,8 +253,8 @@ package com.example.mygame;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelSprite;
 import org.flixelgdx.FlixelState;
+import org.flixelgdx.color.FlixelColor;
 import org.flixelgdx.input.keyboard.FlixelKey;
-import org.flixelgdx.util.FlixelColor;
 
 public class PlayState extends FlixelState {
 

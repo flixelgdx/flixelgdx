@@ -26,13 +26,13 @@ package org.flixelgdx.group;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.FlixelSprite;
+import org.flixelgdx.color.FlixelColor;
 import org.flixelgdx.graphics.FlixelTexture;
 import org.flixelgdx.graphics.FlixelUnsupportedBatch;
 import org.flixelgdx.group.FlixelSpriteGroup.RotationMode;
 import org.flixelgdx.math.FlixelRect;
 import org.flixelgdx.math.FlixelVector;
-import org.flixelgdx.util.FlixelColor;
-import org.flixelgdx.util.FlixelDirectionFlags;
+import org.flixelgdx.physics.FlixelDirectionFlags;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

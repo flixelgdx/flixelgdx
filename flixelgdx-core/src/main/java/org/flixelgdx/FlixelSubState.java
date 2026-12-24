@@ -24,10 +24,10 @@
 package org.flixelgdx;
 
 import org.flixelgdx.collections.FlixelArray;
+import org.flixelgdx.color.FlixelColor;
 import org.flixelgdx.graphics.FlixelBatch;
 import org.flixelgdx.graphics.FlixelFrame;
-import org.flixelgdx.util.FlixelColor;
-import org.flixelgdx.util.FlixelSpriteUtil;
+import org.flixelgdx.graphics.FlixelSpriteUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

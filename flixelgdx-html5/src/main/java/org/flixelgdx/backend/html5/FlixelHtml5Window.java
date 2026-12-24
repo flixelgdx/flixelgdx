@@ -24,8 +24,8 @@
 package org.flixelgdx.backend.html5;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.backend.FlixelWindow;
 import org.flixelgdx.graphics.FlixelDisplayMode;
+import org.flixelgdx.host.FlixelWindow;
 import org.jetbrains.annotations.Nullable;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.JSFunctor;

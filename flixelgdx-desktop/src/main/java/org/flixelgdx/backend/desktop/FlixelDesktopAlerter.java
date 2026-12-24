@@ -24,7 +24,7 @@
 package org.flixelgdx.backend.desktop;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.backend.FlixelAlerter;
+import org.flixelgdx.host.FlixelAlerter;
 import org.lwjgl.sdl.SDLMessageBox;
 
 /**
