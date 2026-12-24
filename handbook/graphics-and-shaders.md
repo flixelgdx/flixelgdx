@@ -364,9 +364,11 @@ launch, like in most commercial games.
 | Android  | `VULKAN`, `OPENGL_ES`                                                           |
 | Web      | None. The browser always chooses, so the forced API is ignored with a warning.  |
 
-The machine must actually have the API you force, or the game cannot start the GPU. Passing `WEBGPU` goes back to the
-automatic choice. On desktop, the `-Dflixel.render.backend=...` JVM flag (for example `vulkan`) wins over
-the API forced in code, so a player can still rescue a game whose forced API does not work on their machine.
+The machine must actually have the API you force, or the game cannot start the GPU. On Windows, the bundled WebGPU
+library has no OpenGL support, so `OPENGL` and `OPENGL_ES` never work there; `DIRECT3D11` is the fallback to use.
+Passing `WEBGPU` goes back to the automatic choice. On desktop, the `-Dflixel.render.backend=...` JVM flag (for example
+`vulkan`) wins over the API forced in code, so a player can still rescue a game whose forced API does not work on their
+machine.
 
 #### OpenGL, OpenGL ES and Direct3D 11 run in compatibility mode
 
