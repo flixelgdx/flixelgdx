@@ -38,10 +38,10 @@ class ProfileTasksTest {
 
   private static final List<String> PROFILES = List.of("playtest", "demo", "steam-demo");
   private static final ModuleRegistry REGISTRY = new ModuleRegistry("core", List.of(
-      new ModuleDefinition("desktop", true, new File("desktop"), List.of()),
-      new ModuleDefinition("html5", true, new File("html5"), List.of()),
-      new ModuleDefinition("android", true, new File("android"), List.of()),
-      new ModuleDefinition("engine", false, new File("engine"), List.of())));
+      new ModuleDefinition("desktop", true, new File("desktop"), null, List.of()),
+      new ModuleDefinition("html5", true, new File("html5"), null, List.of()),
+      new ModuleDefinition("android", true, new File("android"), null, List.of()),
+      new ModuleDefinition("engine", false, new File("engine"), null, List.of())));
 
   @Test
   void onlyPlainUnusedNamesGetATask() {

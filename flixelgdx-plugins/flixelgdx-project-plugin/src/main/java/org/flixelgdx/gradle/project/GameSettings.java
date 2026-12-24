@@ -46,6 +46,7 @@ import org.gradle.api.provider.Property;
  *         providers.environmentVariable("SWITCH_SDK").isPresent
  *       }
  *       runTask = "deploy"                 // powers :switch:demo
+ *       debugTask = "deployDebug"          // tells an IDE how to debug it
  *       packageTask = "bundleRom"          // powers :switch:demoPackage
  *     }
  *   }

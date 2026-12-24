@@ -151,6 +151,7 @@ game {
         providers.environmentVariable("SWITCH_SDK").isPresent
       }
       runTask = "deploy"                 // powers :switch:demo
+      debugTask = "deployDebug"          // tells an IDE how to debug it
       packageTask = "bundleRom"          // powers :switch:demoPackage
     }
   }
@@ -188,6 +189,7 @@ it can only use letters, digits, `_` and `-`.
 | `dir`                         | The folder named after the ID | Where the module is.                                                  |
 | `requires(message) { ... }`   | none                          | What this computer needs. Can be used more than once, and all have to be met. |
 | `runTask`                     | none                          | The module's own task that a profile's task runs, such as `:switch:demo`. |
+| `debugTask`                   | none                          | The module's own task that starts it in debug mode. Only tools such as an IDE plugin read it, so it adds no profile task. `desktop` and `html5` use `debug`. |
 | `packageTask`                 | none                          | The module's own task that a profile's `Package` task runs, such as `:switch:demoPackage`. |
 
 The task settings are only names. The tasks themselves, and any logic of your own, belong in the module's build script.
@@ -546,3 +548,75 @@ field: https://github.com/flixelgdx/flixelgdx/issues/new?template=bug_report.yml
   [bug report form](https://github.com/flixelgdx/flixelgdx/issues/new?template=bug_report.yml), whose "Logs or
   Screenshots" field is the place for it. If a build script already has its
   own task named `doctor`, that one is kept and the plugin does not add its own.
+
+## For tool authors: asking Gradle what a game has
+
+An IDE plugin might want to offer a run button for every platform. It cannot get that list by reading files, because the
+settings file is code: another plugin can register a platform, and a `requires` can decide that this computer cannot
+build it. Think of asking the waiter what is on today instead of guessing from the recipe book. The plugin answers that
+question through Gradle's [Tooling API](https://docs.gradle.org/current/userguide/tooling_api.html), which is what IDEs
+already use to load a project:
+
+```java
+GradleConnector connector = GradleConnector.newConnector().forProjectDirectory(gameFolder);
+try (ProjectConnection connection = connector.connect()) {
+  FlixelProjectModel model = connection.getModel(FlixelProjectModel.class);
+  System.out.println("Core module: " + model.getCore().getPath());
+  for (FlixelRegisteredModule module : model.getModules()) {
+    if (module.isIncluded()) {
+      System.out.println(module.getPath() + " starts with " + module.getRunTask());
+    } else if (module.isListed()) {
+      System.out.println(module.getId() + " was skipped: " + module.getSkipReason());
+    } else {
+      System.out.println(module.getId() + " is registered, but project.toml does not list it");
+    }
+  }
+}
+```
+
+The interfaces are in the package `org.flixelgdx.gradle.project.model`:
+
+| Interface                | Tells you                                                                                     |
+|--------------------------|-----------------------------------------------------------------------------------------------|
+| `FlixelProjectModel`     | The core module, every registered platform and module, the selected profile and the profile names. |
+| `FlixelModule`           | A module's ID, Gradle path and folder.                                                        |
+| `FlixelRegisteredModule` | Also whether it is a platform, is built in, is listed and is included, why it was skipped, and its run, debug and package tasks. |
+
+The run, debug and package tasks are the ones the settings file names, and can be `null` or empty. The build only
+warns when the module does not have a task that was set there. The model follows the selected profile, so add `-Pflixel.profile=demo` to the arguments of the
+request to see the lists of `demo`. A build that nobody asks for the model does no extra work.
+
+**You can copy the interfaces.** Gradle finds the model by the interface's full name, not by its class file, so a tool
+does not need this plugin on its class path. Keep the package and the names the same.
+
+**Mind the Java version.** This plugin is compiled for Java 25. With `connection.getModel(...)`, as above, Gradle hands
+your tool an object of one of the plugin's classes, so the tool itself has to run on Java 25 or newer. A tool on an older
+Java, which many IDEs are, sends a small
+[build action](https://docs.gradle.org/current/javadoc/org/gradle/tooling/BuildAction.html) instead. It runs inside
+Gradle's own process and returns only plain values, and it uses copies of the interfaces compiled for the tool's Java:
+
+```java
+final class IncludedModules implements BuildAction<ArrayList<String>> {
+
+  @Override
+  public ArrayList<String> execute(BuildController controller) {
+    ArrayList<String> paths = new ArrayList<>();
+    FlixelProjectModel model = controller.findModel(FlixelProjectModel.class);
+    if (model != null) {   // null when the build does not use this plugin
+      for (FlixelRegisteredModule module : model.getModules()) {
+        if (module.isIncluded()) {
+          paths.add(module.getPath());
+        }
+      }
+    }
+    return paths;
+  }
+}
+```
+
+```java
+List<String> paths = connection.action(new IncludedModules()).run();
+```
+
+Later versions of the plugin may add methods to the interfaces. When a game still uses an older version, calling a new
+method throws Gradle's `UnsupportedMethodException`, and everything else keeps working.

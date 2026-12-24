@@ -23,6 +23,8 @@
  */
 package org.flixelgdx.gradle.project;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.io.File;
 import java.util.List;
 
@@ -35,9 +37,10 @@ import java.util.List;
  * @param id The name used in {@code project.toml}, which is also the name of the module.
  * @param platform Whether it is a platform, {@code false} for an entry of {@code modules}.
  * @param dir The module's folder.
+ * @param debugTask The module's own task that starts it in debug mode, or {@code null} when none is set.
  * @param tasks The tasks the module gets for each profile.
  */
-record ModuleDefinition(String id, boolean platform, File dir, List<ModuleTask> tasks) {
+record ModuleDefinition(String id, boolean platform, File dir, @Nullable String debugTask, List<ModuleTask> tasks) {
 
   ModuleDefinition {
     tasks = List.copyOf(tasks);

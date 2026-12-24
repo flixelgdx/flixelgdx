@@ -163,6 +163,9 @@ final class ProfileTasks {
     for (ModuleTask kind : definition.tasks()) {
       warnMissing(project, definition, kind.packaging() ? "packageTask" : "runTask", kind.task());
     }
+    if (definition.debugTask() != null) {
+      warnMissing(project, definition, "debugTask", definition.debugTask());
+    }
   }
 
   private static void warnMissing(Project project, ModuleDefinition definition, String setting, String task) {

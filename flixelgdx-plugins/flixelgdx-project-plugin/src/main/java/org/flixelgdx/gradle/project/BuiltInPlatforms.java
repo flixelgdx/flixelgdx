@@ -46,8 +46,8 @@ final class BuiltInPlatforms {
    * packagr plugin, so a missing one is not a mistake.
    */
   private static final Map<String, Set<String>> DEFAULT_TASKS = Map.of(
-      "desktop", Set.of("run", "packageAll"),
-      "html5", Set.of("run", "package"),
+      "desktop", Set.of("run", "debug", "packageAll"),
+      "html5", Set.of("run", "debug", "package"),
       "android", Set.of("installDebug", "assembleRelease", "bundleRelease"));
 
   private BuiltInPlatforms() {}
@@ -61,10 +61,12 @@ final class BuiltInPlatforms {
   static void register(NamedDomainObjectContainer<GameModule> platforms, @Nullable String androidSdk) {
     platforms.register("desktop", platform -> {
       platform.getRunTask().convention("run");
+      platform.getDebugTask().convention("debug");
       platform.getPackageTask().convention("packageAll");
     });
     platforms.register("html5", platform -> {
       platform.getRunTask().convention("run");
+      platform.getDebugTask().convention("debug");
       platform.getPackageTask().convention("package");
     });
     platforms.register("android", platform -> {

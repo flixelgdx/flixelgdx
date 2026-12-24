@@ -45,8 +45,8 @@ class ProjectTomlTest {
       """;
 
   private static final ModuleRegistry REGISTRY = new ModuleRegistry("core", List.of(
-      new ModuleDefinition("desktop", true, new File("desktop"), List.of()),
-      new ModuleDefinition("engine", false, new File("engine"), List.of())));
+      new ModuleDefinition("desktop", true, new File("desktop"), null, List.of()),
+      new ModuleDefinition("engine", false, new File("engine"), null, List.of())));
 
   @Test
   void defaultsMatchTheConfigBuilder() {

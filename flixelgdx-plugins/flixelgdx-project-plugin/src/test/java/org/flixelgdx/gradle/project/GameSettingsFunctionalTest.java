@@ -269,6 +269,7 @@ class GameSettingsFunctionalTest extends PluginFunctionalTest {
           platforms {
             register('switch') {
               runTask = 'depoly'
+              debugTask = 'deployDebgu'
               packageTask = 'bundleRom'
             }
           }
@@ -283,6 +284,7 @@ class GameSettingsFunctionalTest extends PluginFunctionalTest {
     String output = runner("projects").build().getOutput();
 
     assertTrue(output.contains("The 'switch' platform sets runTask to 'depoly'"), output);
+    assertTrue(output.contains("The 'switch' platform sets debugTask to 'deployDebgu'"), output);
     assertTrue(output.contains("but :switch has no task with that name"), output);
     assertTrue(output.contains("The 'engine' module sets packageTask to 'zip'"), output);
     assertFalse(output.contains("'bundleRom'"), output);

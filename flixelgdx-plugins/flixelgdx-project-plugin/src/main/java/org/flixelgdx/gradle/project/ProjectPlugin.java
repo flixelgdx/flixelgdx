@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.gradle.project;
 
+import org.flixelgdx.gradle.project.model.FlixelProjectModel;
 import org.gradle.api.Action;
 import org.gradle.api.GradleException;
 import org.gradle.api.Plugin;
@@ -100,6 +101,7 @@ import java.util.concurrent.atomic.AtomicReference;
  *       (application name and version) plugins follow the file, by publishing the values as the project properties
  *       {@value #TITLE_PROPERTY} and {@value #VERSION_PROPERTY}. Those plugins read plain properties, so they need no
  *       dependency on this one.</li>
+ *   <li>Tells tools such as an IDE plugin what is registered when they ask for the {@link FlixelProjectModel}.</li>
  * </ul>
  *
  * <p>The plugin reads the file and includes the modules once the whole settings file has run, because the {@code game}
@@ -284,6 +286,7 @@ public class ProjectPlugin implements Plugin<Settings> {
       project.getPlugins().withId("java", plugin -> registerCodegen(project, info, file));
     }
     if (project == project.getRootProject()) {
+      ToolingModelProvider.register(project, facts, profiles);
       // Registered after the build script ran, so a game that already has a task with this name keeps its own.
       project.afterEvaluate(p -> registerIfFree(p, BumpBuildTask.NAME, BumpBuildTask.class, task -> {
         task.setGroup("build");
