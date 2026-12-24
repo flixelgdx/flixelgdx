@@ -21,15 +21,15 @@ produces a complete, deployable web app.
 
 Apply it alongside `org.teavm` in the web module:
 
-```groovy
+```kotlin
 plugins {
-  id 'org.teavm' version '0.13.0'
-  id 'org.flixelgdx.html5' version '<flixel-version>'
+  id("org.teavm") version "0.13.0"
+  id("org.flixelgdx.html5") version "<flixel-version>"
 }
 
 teavm {
   all {
-    mainClass = 'com.mygame.web.WebLauncher'
+    mainClass = "com.mygame.web.WebLauncher"
   }
   js {
     addedToWebApp = true
@@ -74,13 +74,15 @@ resulting directory.
 
 ## Configuring the extension
 
-```groovy
+```kotlin
+import org.flixelgdx.gradle.html5.Html5Mode
+
 html5 {
   // Title shown in the browser tab (default: "My FlixelGDX Game").
-  title = 'My Game'
+  title = "My Game"
 
   // ID of the <canvas> element the launcher binds to (default: "flixelgdx-canvas").
-  canvasId = 'game-canvas'
+  canvasId = "game-canvas"
 
   // Runtime mode baked into the page as the default (default: none, which means release mode).
   // The ?flixel.mode= URL parameter overrides this at load time.
@@ -90,16 +92,16 @@ html5 {
   devServerPort = 9000
 
   // Source directory for game assets (default: rootProject/assets/).
-  assetsDir = file('../assets')
+  assetsDir = file("../assets")
 
   // Ant-style glob patterns, relative to assetsDir, for assets to leave out of the web build
   // (default: none). See "Excluding assets" below.
-  excludes = ['debug/**', '**/*.psd', 'music/old_track.ogg']
+  excludes = listOf("debug/**", "**/*.psd", "music/old_track.ogg")
 
   // Source directory for user-provided web resources (default: src/main/webapp/).
   // Files here are copied verbatim into the web output. An index.html here suppresses
   // auto-generation.
-  webappDir = file('src/main/webapp')
+  webappDir = file("src/main/webapp")
 
   // Set to false to skip index.html auto-generation entirely (default: true).
   generateDefaultIndexHtml = true
@@ -108,10 +110,10 @@ html5 {
   injectHtmlTags = true
 
   // Provide a hand-crafted index.html instead of the generated default.
-  indexHtml = file('src/main/webapp/index.html')
+  indexHtml = file("src/main/webapp/index.html")
 
   // Provide a favicon that is copied to the output and linked in the generated index.html.
-  favicon = file('src/main/webapp/favicon.ico')
+  favicon = file("src/main/webapp/favicon.ico")
 }
 ```
 
@@ -122,9 +124,9 @@ JavaScript build automatically when the browser does not support WebAssembly GC.
 targets you want in the `teavm` block; the plugin detects which are present and generates the
 loader accordingly:
 
-```groovy
+```kotlin
 teavm {
-  all { mainClass = 'com.mygame.web.WebLauncher' }
+  all { mainClass = "com.mygame.web.WebLauncher" }
   // JavaScript fallback
   js { 
     addedToWebApp = true 
@@ -168,13 +170,13 @@ Some files in the assets directory are only useful during development, such as s
 data. Leave them out of the web build with the `excludes` option. It takes Ant-style glob patterns
 relative to `assetsDir`:
 
-```groovy
+```kotlin
 html5 {
-  excludes = [
-    'debug/**',             // an entire folder
-    '**/*.psd',             // a file extension, in any folder
-    'music/old_track.ogg'   // a single file
-  ]
+  excludes = listOf(
+    "debug/**",             // an entire folder
+    "**/*.psd",             // a file extension, in any folder
+    "music/old_track.ogg"   // a single file
+  )
 }
 ```
 
@@ -184,21 +186,21 @@ are always bundled. Changing the list re-runs `copyAssets` on the next build.
 
 Desktop and Android do not need this option because Gradle already has a way to do it for each:
 
-- **Desktop:** add an `exclude` inside the jar's `from` block in the game's `desktop/build.gradle`:
+- **Desktop:** add an `exclude` inside the jar's `from` block in the game's `desktop/build.gradle.kts`:
 
-  ```groovy
-  from(rootProject.file('assets')) {
-    exclude 'debug/**', '**/*.psd'
+  ```kotlin
+  from(rootProject.file("assets")) {
+    exclude("debug/**", "**/*.psd")
   }
   ```
 
 - **Android:** use `ignoreAssetsPattern` in the `android` block. It matches file and folder names,
   not full paths:
 
-  ```groovy
+  ```kotlin
   android {
     androidResources {
-      ignoreAssetsPattern = '!debug:!*.psd'
+      ignoreAssetsPattern = "!debug:!*.psd"
     }
   }
   ```
@@ -277,10 +279,12 @@ Gradle picks up everything in `src/main/resources/` as JAR resources automatical
 project depends on your library, the plugin finds both files inside the JAR, extracts them to
 `native/`, and injects a `<script>` tag for `my_module.js`.
 
-If you use a different resources directory, register it explicitly in your `build.gradle`:
+If you use a different resources directory, register it explicitly in your `build.gradle.kts`:
 
-```groovy
-sourceSets.main.resources.srcDir = 'src/main/emcc-output'
+```kotlin
+sourceSets.main {
+  resources.srcDir("src/main/emcc-output")
+}
 ```
 
 ### Notes
