@@ -70,12 +70,12 @@ public final class ProjectToml {
   /** The table that holds the profiles, one {@code [profile.<name>]} table each. */
   public static final String PROFILES = "profile";
 
-  private static final List<String> PLATFORMS = List.of("desktop", "html5", "android");
-
   private ProjectToml() {}
 
   /**
    * Parses and checks the text of a {@code project.toml} without a profile.
+   *
+   * <p>The names in {@code platforms} are not checked here, see {@link #parse(String, String)}.
    *
    * @param text The file contents.
    * @return The checked model, with defaults filled in for every optional value that is missing.
@@ -88,6 +88,9 @@ public final class ProjectToml {
   /**
    * Parses and checks the text of a {@code project.toml} with a profile's overrides applied.
    *
+   * <p>{@code platforms} only has to be a list of strings here. Whether each name is a platform that exists is
+   * checked by the settings plugin, which knows the platforms of the build.
+   *
    * @param text The file contents.
    * @param profile The name of the profile to apply, or {@code null} or an empty string for none.
    * @return The checked model, with the profile's values applied and defaults filled in for every optional value that
@@ -96,6 +99,19 @@ public final class ProjectToml {
    *     a required value is missing, or a value is wrong.
    */
   public static ProjectModel parse(String text, @Nullable String profile) {
+    return parse(text, profile, null);
+  }
+
+  /**
+   * Parses and checks the text of a {@code project.toml}, including that every listed platform exists.
+   *
+   * @param text The file contents.
+   * @param profile The name of the profile to apply, or {@code null} or an empty string for none.
+   * @param registry The platforms that can be listed, or {@code null} to accept any name.
+   * @return The checked model.
+   * @throws GradleException if {@link #parse(String, String)} would fail, or a listed platform does not exist.
+   */
+  static ProjectModel parse(String text, @Nullable String profile, @Nullable PlatformRegistry registry) {
     TomlParseResult toml = Toml.parse(text);
     if (toml.hasErrors()) {
       StringBuilder message = new StringBuilder("project.toml is not valid TOML:");
@@ -162,8 +178,12 @@ public final class ProjectToml {
     boolean transparent = bool(values, "render.transparent", false);
 
     List<ProjectDefine> defines = ProjectDefines.parse(toml, values.profile(), name);
+    List<String> platforms = platforms(values);
+    if (registry != null) {
+      registry.check(values.where("platforms"), platforms);
+    }
     return new ProjectModel(width, height, framerate, build, renderWidth, renderHeight, renderScale, title, company,
-        version, packageName, language, platforms(values), defines, name, mode, vsync, fullscreen, hasRender,
+        version, packageName, language, platforms, defines, name, mode, vsync, fullscreen, hasRender,
         renderResolution, renderSmooth, transparent);
   }
 
@@ -219,14 +239,6 @@ public final class ProjectToml {
     for (int i = 0; i < array.size(); i++) {
       if (!(array.get(i) instanceof String name)) {
         throw new GradleException("Invalid " + key + " in project.toml: entry " + (i + 1) + " is not a string.");
-      }
-      if (name.equals("ios")) {
-        throw new GradleException("Invalid " + key + " in project.toml: \"ios\" is not supported yet. "
-            + "Use \"desktop\", \"html5\" or \"android\".");
-      }
-      if (!PLATFORMS.contains(name)) {
-        throw new GradleException("Invalid " + key + " in project.toml: \"" + name + "\" is not a platform. "
-            + "Use \"desktop\", \"html5\" or \"android\".");
       }
       if (!platforms.contains(name)) {
         platforms.add(name);

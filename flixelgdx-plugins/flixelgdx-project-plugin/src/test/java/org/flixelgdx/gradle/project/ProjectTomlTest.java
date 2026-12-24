@@ -203,10 +203,29 @@ class ProjectTomlTest {
   }
 
   @Test
-  void platformsAreChecked() {
-    assertFails("platforms = [\"ios\"]\n" + APP, "not supported yet");
-    assertFails("platforms = [\"switch\"]\n" + APP, "not a platform");
+  void platformsMustBeAListOfStrings() {
     assertFails("platforms = \"desktop\"\n" + APP, "platforms");
+    assertFails("platforms = [\"desktop\", 2]\n" + APP, "entry 2 is not a string");
+  }
+
+  @Test
+  void platformNamesAreOnlyCheckedAgainstARegistry() {
+    String text = "platforms = [\"switch\"]\n" + APP;
+
+    assertEquals(List.of("switch"), ProjectToml.parse(text).platforms());
+
+    String message = assertThrows(GradleException.class,
+        () -> ProjectToml.parse(text, null, PlatformRegistry.builtIn(null))).getMessage();
+    assertTrue(message.contains("Invalid platforms") && message.contains("\"switch\" is not a platform"), message);
+  }
+
+  @Test
+  void anUnknownPlatformInAProfileNamesTheProfileLine() {
+    String text = APP + "[profile.dev]\nplatforms = [\"ios\"]\n";
+
+    String message = assertThrows(GradleException.class,
+        () -> ProjectToml.parse(text, "dev", PlatformRegistry.builtIn(null))).getMessage();
+    assertTrue(message.contains("Invalid profile.dev.platforms") && message.contains("not supported yet"), message);
   }
 
   @Test

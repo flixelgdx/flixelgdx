@@ -74,11 +74,7 @@ final class ProjectDoctor {
     lines.add("[ok] Gradle runs on Java " + System.getProperty("java.version") + " ("
         + System.getProperty("java.vendor") + ")");
     toolchain(root, lines);
-    if (model != null && model.platforms().contains("android")) {
-      lines.add(facts.androidSdk() != null ? "[ok] Android SDK at " + facts.androidSdk()
-          : "[!!] Android SDK: not found, so the android module was skipped. Install Android Studio, then set sdk.dir "
-              + "in local.properties next to the settings file, or set the ANDROID_HOME environment variable.");
-    }
+    lines.addAll(facts.checks());
     lines.add(new File(facts.dir(), "assets").isDirectory() ? "[ok] assets folder found"
         : "[--] No assets folder next to the settings file. That is fine if the game has no files to load.");
     lines.addAll(facts.notes());
@@ -101,7 +97,7 @@ final class ProjectDoctor {
   }
 
   private static void toolchain(Project root, List<String> lines) {
-    Project core = root.findProject(":core");
+    Project core = root.findProject(":" + ProjectPlugin.CORE);
     JavaPluginExtension java = core == null ? null : core.getExtensions().findByType(JavaPluginExtension.class);
     JavaToolchainService service = core == null ? null : core.getExtensions().findByType(JavaToolchainService.class);
     if (java == null || service == null || !java.getToolchain().getLanguageVersion().isPresent()) {
@@ -134,7 +130,7 @@ final class ProjectDoctor {
     // A mistake inside a profile only fails a build that selects it, so every profile is checked here.
     for (String profile : profiles) {
       try {
-        ProjectToml.parse(facts.text(), profile);
+        ProjectToml.parse(facts.text(), profile, facts.registry());
       } catch (GradleException e) {
         lines.add("[!!] Profile '" + profile + "': " + e.getMessage());
       }
@@ -149,10 +145,11 @@ final class ProjectDoctor {
    * @param model The checked values, or {@code null} when the file could not be read.
    * @param problem Why the file could not be read, or {@code null} when it was read.
    * @param modules The modules that were included.
+   * @param checks Report lines about what the listed platforms need, such as the Android SDK.
    * @param notes Report lines about modules that could not be included.
-   * @param androidSdk The Android SDK folder that was found, or {@code null}.
+   * @param registry The platforms a game can list.
    */
   record Facts(File dir, @Nullable String text, @Nullable ProjectModel model, @Nullable String problem,
-      List<String> modules, List<String> notes, @Nullable String androidSdk) {
+      List<String> modules, List<String> checks, List<String> notes, PlatformRegistry registry) {
   }
 }

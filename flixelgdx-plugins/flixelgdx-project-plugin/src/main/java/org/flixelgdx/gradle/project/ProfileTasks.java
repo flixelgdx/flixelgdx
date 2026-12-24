@@ -33,7 +33,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -64,16 +63,6 @@ final class ProfileTasks {
   static final String GROUP = "profiles";
 
   private static final Logger LOGGER = Logging.getLogger(ProfileTasks.class);
-
-  /**
-   * The tasks each platform module gets per profile: the one that starts the game (named after the profile) and the
-   * ones that package it (named after the profile plus {@code Package} or {@code Bundle}).
-   */
-  private static final Map<String, List<Kind>> BASES = Map.of(
-      "desktop", List.of(new Kind("run", "", false), new Kind("packageAll", "Package", true)),
-      "html5", List.of(new Kind("run", "", false), new Kind("package", "Package", true)),
-      "android", List.of(new Kind("installDebug", "", false), new Kind("assembleRelease", "Package", true),
-          new Kind("bundleRelease", "Bundle", true)));
 
   /** The endings a packaging task adds to the profile name. */
   private static final List<String> ENDINGS = List.of("Package", "Bundle");
@@ -127,9 +116,11 @@ final class ProfileTasks {
    * @param taskNames The task names given to Gradle.
    * @param profile The selected profile.
    * @param platforms The platforms of the selected profile.
+   * @param registry The platforms a game can list.
    * @throws GradleException if a requested profile task belongs to a platform the selected profile leaves out.
    */
-  static void checkModules(List<String> taskNames, String profile, List<String> platforms) {
+  static void checkModules(List<String> taskNames, String profile, List<String> platforms,
+      PlatformRegistry registry) {
     if (profile.isEmpty()) {
       return;
     }
@@ -139,7 +130,7 @@ final class ProfileTasks {
         continue;
       }
       String module = path.substring(path.startsWith(":") ? 1 : 0, colon);
-      if (BASES.containsKey(module) && !platforms.contains(module)) {
+      if (registry.find(module) != null && !platforms.contains(module)) {
         throw new GradleException("The task " + path + " belongs to the " + module + " module, but the '" + profile
             + "' profile does not include it (its platforms are " + String.join(", ", platforms) + "). Add \""
             + module + "\" to its platforms, or run the task of a module it includes.");
@@ -154,14 +145,16 @@ final class ProfileTasks {
    * @param profiles The profile names of the file.
    * @param active The profile selected for this run, or an empty string.
    * @param mode The runtime mode the selected profile starts the game in, or an empty string.
+   * @param registry The platforms a game can list, which say what tasks the module gets.
    */
-  static void register(Project project, List<String> profiles, String active, String mode) {
-    List<Kind> kinds = BASES.get(project.getName());
-    if (kinds == null || !project.getPath().equals(":" + project.getName())) {
+  static void register(Project project, List<String> profiles, String active, String mode,
+      PlatformRegistry registry) {
+    PlatformDefinition platform = registry.find(project.getName());
+    if (platform == null || !project.getPath().equals(":" + project.getName())) {
       return;
     }
     for (String profile : taskProfiles(profiles, false)) {
-      for (Kind kind : kinds) {
+      for (PlatformTask kind : platform.tasks()) {
         if (!project.getTasks().getNames().contains(kind.task())) {
           continue;
         }
@@ -261,15 +254,5 @@ final class ProfileTasks {
       }
     }
     return true;
-  }
-
-  /**
-   * A task a platform module gets per profile.
-   *
-   * @param task The module's own task the profile task runs.
-   * @param ending What the profile task adds to the profile name, empty for the task that starts the game.
-   * @param packaging Whether the task packages the game, which warns when the profile is not in release mode.
-   */
-  private record Kind(String task, String ending, boolean packaging) {
   }
 }

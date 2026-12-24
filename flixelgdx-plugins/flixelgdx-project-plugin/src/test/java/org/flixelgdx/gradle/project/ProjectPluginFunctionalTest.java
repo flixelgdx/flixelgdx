@@ -198,6 +198,15 @@ class ProjectPluginFunctionalTest {
   }
 
   @Test
+  void anUnknownPlatformFailsTheBuild() throws IOException {
+    setUp(TOML.replace("[\"desktop\"]", "[\"desktop\", \"switch\"]"));
+
+    String output = runner("projects").buildAndFail().getOutput();
+
+    assertTrue(output.contains("Invalid platforms in project.toml: \"switch\" is not a platform."), output);
+  }
+
+  @Test
   void groupAndVersionAreSetOnEveryProject() throws IOException {
     setUp(TOML);
     write("build.gradle",
@@ -337,6 +346,11 @@ class ProjectPluginFunctionalTest {
     assertTrue(output.contains("[!!] Android SDK: not found"), output);
     assertTrue(output.contains("ANDROID_HOME"), output);
     assertTrue(output.contains("1 problem found."), output);
+
+    Files.createDirectories(dir.resolve("sdk"));
+    write("local.properties", "sdk.dir=" + dir.resolve("sdk").toString().replace("\\", "\\\\") + "\n");
+    String found = runner("doctor").build().getOutput();
+    assertTrue(found.contains("[ok] Android SDK at " + dir.resolve("sdk")), found);
   }
 
   @Test
@@ -361,6 +375,20 @@ class ProjectPluginFunctionalTest {
     assertTrue(output.contains("[!!] The module 'html5' is needed"), output);
     assertTrue(output.contains("[!!] Profile 'bad': Invalid profile.bad.window.width"), output);
     assertTrue(output.contains("2 problems found."), output);
+  }
+
+  @Test
+  void doctorReportsUnknownPlatforms() throws IOException {
+    setUp(TOML.replace("[\"desktop\"]", "[\"switch\"]"));
+
+    String file = runner("doctor").build().getOutput();
+    assertTrue(file.contains("[!!] project.toml: Invalid platforms in project.toml: \"switch\" is not a"), file);
+
+    write("project.toml", TOML + "\n[profile.phone]\nplatforms = [\"ios\"]\n");
+    String profile = runner("doctor").build().getOutput();
+    assertTrue(profile.contains("[!!] Profile 'phone': Invalid profile.phone.platforms in project.toml: \"ios\" is "
+        + "not supported yet."), profile);
+    assertTrue(profile.contains("1 problem found."), profile);
   }
 
   @Test

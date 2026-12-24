@@ -36,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ProfileTasksTest {
 
   private static final List<String> PROFILES = List.of("playtest", "demo", "steam-demo");
+  private static final PlatformRegistry REGISTRY = PlatformRegistry.builtIn(null);
 
   @Test
   void onlyPlainUnusedNamesGetATask() {
@@ -88,15 +89,15 @@ class ProfileTasksTest {
   @Test
   void aTaskOfALeftOutPlatformSaysSo() {
     String message = assertThrows(GradleException.class, () -> ProfileTasks.checkModules(
-        List.of(":android:demo"), "demo", List.of("desktop", "html5"))).getMessage();
+        List.of(":android:demo"), "demo", List.of("desktop", "html5"), REGISTRY)).getMessage();
 
     assertTrue(message.contains(":android:demo") && message.contains("'demo'"), message);
 
     String bundle = assertThrows(GradleException.class, () -> ProfileTasks.checkModules(
-        List.of(":android:demoBundle"), "demo", List.of("desktop"))).getMessage();
+        List.of(":android:demoBundle"), "demo", List.of("desktop"), REGISTRY)).getMessage();
     assertTrue(bundle.contains(":android:demoBundle"), bundle);
 
     ProfileTasks.checkModules(List.of(":desktop:demo", ":desktop:demoPackage", ":android:installDebug"), "demo",
-        List.of("desktop"));
+        List.of("desktop"), REGISTRY);
   }
 }
