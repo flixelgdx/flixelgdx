@@ -85,12 +85,12 @@ import java.util.stream.Stream;
  *
  * <pre>{@code
  * plugins {
- *   id 'org.teavm' version '0.13.0'
- *   id 'org.flixelgdx.html5' version '<flixelgdx-version>'
+ *   id("org.teavm") version "0.13.0"
+ *   id("org.flixelgdx.html5") version "<flixelgdx-version>"
  * }
  *
  * teavm {
- *   all { mainClass = 'com.mygame.web.WebLauncher' }
+ *   all { mainClass = "com.mygame.web.WebLauncher" }
  *   js { addedToWebApp = true; obfuscated = true }
  *   wasmGC { addedToWebApp = true; obfuscated = true }
  * }

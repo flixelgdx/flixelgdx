@@ -30,7 +30,7 @@ import org.gradle.api.provider.Property;
 
 /**
  * Configuration extension exposed as the {@code html5} DSL block in a web module's
- * {@code build.gradle}.
+ * {@code build.gradle.kts}.
  *
  * <p>All properties have sensible defaults and are optional. The only required configuration is
  * {@code teavm.all.mainClass} in the {@code org.teavm} plugin block (see
@@ -39,12 +39,14 @@ import org.gradle.api.provider.Property;
  * <h2>Example</h2>
  *
  * <pre>{@code
+ * import org.flixelgdx.gradle.html5.Html5Mode
+ *
  * html5 {
  *   // Title of the game (default: "My FlixelGDX Game").
- *   title = 'My Game Title'
+ *   title = "My Game Title"
  *
  *   // Override the canvas element ID (default: "flixelgdx-canvas").
- *   canvasId = 'my-game-canvas'
+ *   canvasId = "my-game-canvas"
  *
  *   // Runtime mode baked into the page as a default (default: none). The ?flixel.mode= URL
  *   // parameter overrides this at load time.
@@ -54,14 +56,14 @@ import org.gradle.api.provider.Property;
  *   devServerPort = 8080
  *
  *   // Specify the directory where game assets are stored (default: rootProject/assets/).
- *   assetsDir = file('../assets')
+ *   assetsDir = file("../assets")
  *
  *   // Ant-style glob patterns, relative to assetsDir, for assets to leave out of the web build.
- *   // 'debug/**' skips a whole folder and a plain path skips one file (default: none).
- *   excludes = ['debug/**', 'music/old_track.ogg']
+ *   // "debug/**" skips a whole folder and a plain path skips one file (default: none).
+ *   excludes = listOf("debug/**", "music/old_track.ogg")
  *
  *   // Specify the directory where user-provided web resources are stored (default: src/main/webapp/).
- *   webappDir = file('src/main/webapp')
+ *   webappDir = file("src/main/webapp")
  *
  *   // Set to false to disable index.html auto-generation entirely (default: true).
  *   generateDefaultIndexHtml = true
@@ -70,10 +72,10 @@ import org.gradle.api.provider.Property;
  *   injectHtmlTags = true
  *
  *   // Provide a custom index.html instead of the generated default.
- *   indexHtml = file('src/main/webapp/index.html')
+ *   indexHtml = file("src/main/webapp/index.html")
  *
  *   // Provide a favicon that is copied to the output and linked in the generated index.html.
- *   favicon = file('src/main/webapp/favicon.ico')
+ *   favicon = file("src/main/webapp/favicon.ico")
  * }
  * }</pre>
  */

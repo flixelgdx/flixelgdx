@@ -46,12 +46,12 @@ import java.util.List;
  *
  * <pre>{@code
  * plugins {
- *   id 'java'
- *   id 'org.flixelgdx.assets' version '<flixel-version>'
+ *   java
+ *   id("org.flixelgdx.assets") version "<flixel-version>"
  * }
  *
  * assetsClass {
- *   packageName = 'com.mygame'
+ *   packageName = "com.mygame"
  * }
  * }</pre>
  *

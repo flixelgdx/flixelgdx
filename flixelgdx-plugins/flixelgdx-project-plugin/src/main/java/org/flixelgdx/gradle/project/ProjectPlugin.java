@@ -50,10 +50,12 @@ import java.util.Properties;
  * how it starts.
  *
  * <p>Without it, the same facts (the title, the version, the window size) get typed into several build files and the
- * game's code, and they drift apart. With it, they live in one file next to {@code settings.gradle}, which can be
+ * game's code, and they drift apart. With it, they live in one file next to {@code settings.gradle.kts}, which can be
  * written by hand or by tools:
  *
  * <pre>{@code
+ * platforms = ["desktop", "html5", "android"]
+ *
  * [app]
  * title    = "My Game"
  * package  = "com.example.mygame"
@@ -64,16 +66,14 @@ import java.util.Properties;
  * [window]
  * width  = 640
  * height = 360
- *
- * platforms = ["desktop", "html5", "android"]
  * }</pre>
  *
  * <h2>Usage</h2>
  *
  * <pre>{@code
- * // settings.gradle
+ * // settings.gradle.kts
  * plugins {
- *   id 'org.flixelgdx.project' version '<flixel-version>'
+ *   id("org.flixelgdx.project") version "<flixel-version>"
  * }
  * }</pre>
  *
