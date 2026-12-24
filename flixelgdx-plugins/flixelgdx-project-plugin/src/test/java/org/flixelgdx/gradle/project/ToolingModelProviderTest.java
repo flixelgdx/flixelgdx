@@ -77,6 +77,7 @@ class ToolingModelProviderTest {
     assertTrue(desktop.isPlatform() && desktop.isBuiltIn() && desktop.isListed() && desktop.isIncluded());
     assertNull(desktop.getSkipReason());
     assertEquals("run", desktop.getRunTask());
+    assertEquals("debug", desktop.getDebugTask());
     assertEquals(List.of("packageAll"), desktop.getPackageTasks());
 
     FlixelRegisteredModule android = module(model, "android");
@@ -84,6 +85,7 @@ class ToolingModelProviderTest {
     assertFalse(android.isListed() || android.isIncluded());
     assertNull(android.getSkipReason());
     assertEquals("installDebug", android.getRunTask());
+    assertNull(android.getDebugTask());
     assertEquals(List.of("assembleRelease", "bundleRelease"), android.getPackageTasks());
   }
 
@@ -101,6 +103,7 @@ class ToolingModelProviderTest {
     assertTrue(console.isPlatform() && console.isListed() && console.isIncluded());
     assertFalse(console.isBuiltIn());
     assertEquals("deploy", console.getRunTask());
+    assertEquals("deployDebug", console.getDebugTask());
     assertEquals(List.of("bundleRom"), console.getPackageTasks());
 
     FlixelRegisteredModule engine = module(model, "engine");
@@ -108,6 +111,7 @@ class ToolingModelProviderTest {
     assertFalse(engine.isPlatform() || engine.isBuiltIn());
     assertTrue(engine.isListed() && engine.isIncluded());
     assertNull(engine.getRunTask());
+    assertNull(engine.getDebugTask());
     assertEquals(List.of(), engine.getPackageTasks());
   }
 
@@ -154,6 +158,7 @@ class ToolingModelProviderTest {
     game.getPlatforms().register("switch", platform -> {
       platform.getDir().set(folder);
       platform.getRunTask().set("deploy");
+      platform.getDebugTask().set("deployDebug");
       platform.getPackageTask().set("bundleRom");
     });
     game.getModules().register("engine");

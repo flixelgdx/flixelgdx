@@ -102,7 +102,7 @@ final class ToolingModelProvider implements ToolingModelBuilder {
     }
     List<String> listed = definition.platform() ? facts.model().platforms() : facts.model().modules();
     return new ToolingModels.Registered(id, definition.dir(), facts.modules().skipped().get(id), runTask,
-        List.copyOf(packageTasks), definition.platform(),
+        definition.debugTask(), List.copyOf(packageTasks), definition.platform(),
         definition.platform() && BuiltInPlatforms.IDS.contains(id), listed.contains(id),
         facts.modules().included().contains(id));
   }

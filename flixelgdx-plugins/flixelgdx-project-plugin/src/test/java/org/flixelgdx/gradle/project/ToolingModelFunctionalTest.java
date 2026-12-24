@@ -66,6 +66,7 @@ class ToolingModelFunctionalTest extends PluginFunctionalTest {
               dir = file('platforms/switch')
               requires('The Switch SDK was not found. Set SWITCH_SDK.') { false }
               runTask = 'deploy'
+              debugTask = 'deployDebug'
               packageTask = 'bundleRom'
             }
           }
@@ -113,6 +114,7 @@ class ToolingModelFunctionalTest extends PluginFunctionalTest {
     FlixelRegisteredModule desktop = model.getModules().get(0);
     assertTrue(desktop.isPlatform() && desktop.isBuiltIn() && desktop.isListed() && desktop.isIncluded());
     assertEquals("run", desktop.getRunTask());
+    assertEquals("debug", desktop.getDebugTask());
     assertEquals(List.of("packageAll"), desktop.getPackageTasks());
 
     FlixelRegisteredModule console = model.getModules().get(3);
@@ -123,11 +125,13 @@ class ToolingModelFunctionalTest extends PluginFunctionalTest {
     assertEquals("The switch module was skipped: The Switch SDK was not found. Set SWITCH_SDK.",
         console.getSkipReason());
     assertEquals("deploy", console.getRunTask());
+    assertEquals("deployDebug", console.getDebugTask());
     assertEquals(List.of("bundleRom"), console.getPackageTasks());
 
     FlixelRegisteredModule engine = model.getModules().get(4);
     assertTrue(engine.isIncluded() && !engine.isPlatform());
     assertNull(engine.getRunTask());
+    assertNull(engine.getDebugTask());
 
     FlixelRegisteredModule tools = model.getModules().get(5);
     assertFalse(tools.isListed() || tools.isIncluded());

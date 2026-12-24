@@ -50,10 +50,12 @@ final class BuiltInPlatforms {
   static void register(NamedDomainObjectContainer<GameModule> platforms, @Nullable String androidSdk) {
     platforms.register("desktop", platform -> {
       platform.getRunTask().convention("run");
+      platform.getDebugTask().convention("debug");
       platform.getPackageTask().convention("packageAll");
     });
     platforms.register("html5", platform -> {
       platform.getRunTask().convention("run");
+      platform.getDebugTask().convention("debug");
       platform.getPackageTask().convention("package");
     });
     platforms.register("android", platform -> {

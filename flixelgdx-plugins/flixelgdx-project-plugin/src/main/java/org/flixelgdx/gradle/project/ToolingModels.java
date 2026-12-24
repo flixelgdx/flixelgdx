@@ -105,6 +105,7 @@ final class ToolingModels {
    * @param dir The module's folder.
    * @param skipReason Why it was skipped, or {@code null} when it was not.
    * @param runTask The task that starts it, or {@code null} when there is none.
+   * @param debugTask The task that starts it in debug mode, or {@code null} when there is none.
    * @param packageTasks The tasks that package it.
    * @param isPlatform Whether it is a platform.
    * @param isBuiltIn Whether FlixelGDX registers it.
@@ -112,7 +113,8 @@ final class ToolingModels {
    * @param isIncluded Whether it is part of the build.
    */
   record Registered(String id, File dir, @Nullable String skipReason, @Nullable String runTask,
-      List<String> packageTasks, boolean isPlatform, boolean isBuiltIn, boolean isListed, boolean isIncluded)
+      @Nullable String debugTask, List<String> packageTasks, boolean isPlatform, boolean isBuiltIn, boolean isListed,
+      boolean isIncluded)
       implements FlixelRegisteredModule, Serializable {
 
     @Override
@@ -138,6 +140,11 @@ final class ToolingModels {
     @Override
     public String getRunTask() {
       return runTask;
+    }
+
+    @Override
+    public String getDebugTask() {
+      return debugTask;
     }
 
     @Override

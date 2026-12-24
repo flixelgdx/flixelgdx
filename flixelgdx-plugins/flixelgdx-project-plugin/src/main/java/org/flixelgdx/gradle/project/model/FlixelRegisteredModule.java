@@ -87,6 +87,14 @@ public interface FlixelRegisteredModule extends FlixelModule {
   String getRunTask();
 
   /**
+   * Returns the module's own task that starts it in debug mode, which the FlixelGDX debugger can connect to.
+   *
+   * @return The name of the task without a path, such as {@code debug}, or {@code null} when there is none.
+   */
+  @Nullable
+  String getDebugTask();
+
+  /**
    * Returns the module's own tasks that package it.
    *
    * @return The names of the tasks without a path, such as {@code packageAll}. Empty when there are none.

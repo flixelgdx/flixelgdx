@@ -174,6 +174,7 @@ class ModuleRegistryTest {
       platforms.register("switch", platform -> {
         platform.getDir().set(folder);
         platform.getRunTask().set("deploy");
+        platform.getDebugTask().set("deployDebug");
         platform.getPackageTask().set("bundleRom");
       });
       platforms.named("desktop", platform -> platform.getRunTask().set("debug"));
@@ -182,10 +183,12 @@ class ModuleRegistryTest {
 
     ModuleRegistry registry = ModuleRegistry.of(game, root);
 
-    assertEquals(new ModuleDefinition("switch", true, folder, List.of(new ModuleTask("deploy", "", false),
-        new ModuleTask("bundleRom", "Package", true))), registry.find("switch"));
+    assertEquals(new ModuleDefinition("switch", true, folder, "deployDebug",
+        List.of(new ModuleTask("deploy", "", false), new ModuleTask("bundleRom", "Package", true))),
+        registry.find("switch"));
     assertEquals(new ModuleTask("debug", "", false), registry.find("desktop").tasks().get(0));
-    assertEquals(new ModuleDefinition("engine", false, new File(root, "engine"), List.of()), registry.find("engine"));
+    assertEquals(new ModuleDefinition("engine", false, new File(root, "engine"), null, List.of()),
+        registry.find("engine"));
     assertEquals(List.of("desktop", "html5", "android", "switch", "engine"),
         registry.definitions().stream().map(ModuleDefinition::id).toList());
   }
@@ -201,6 +204,9 @@ class ModuleRegistryTest {
     assertEquals(List.of(new ModuleTask("installDebug", "", false),
         new ModuleTask("assembleRelease", "Package", true), new ModuleTask("bundleRelease", "Bundle", true)),
         registry.find("android").tasks());
+    assertEquals("debug", registry.find("desktop").debugTask());
+    assertEquals("debug", registry.find("html5").debugTask());
+    assertNull(registry.find("android").debugTask());
   }
 
   @Test

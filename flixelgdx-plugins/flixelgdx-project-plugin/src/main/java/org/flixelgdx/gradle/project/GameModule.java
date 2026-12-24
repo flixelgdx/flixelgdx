@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.gradle.project;
 
+import org.flixelgdx.gradle.project.model.FlixelRegisteredModule;
 import org.gradle.api.Named;
 import org.gradle.api.file.DirectoryProperty;
 import org.gradle.api.provider.Property;
@@ -49,6 +50,7 @@ import javax.inject.Inject;
  *     providers.environmentVariable("SWITCH_SDK").isPresent
  *   }
  *   runTask = "deploy"
+ *   debugTask = "deployDebug"
  *   packageTask = "bundleRom"
  * }
  * }</pre>
@@ -133,6 +135,17 @@ public abstract class GameModule implements Named {
    * @return The task name property.
    */
   public abstract Property<String> getRunTask();
+
+  /**
+   * The module's own task that starts it in debug mode, such as {@code debug}.
+   *
+   * <p>It is a label for tools, like a sign that says which door to use. An IDE plugin can read it from the
+   * {@link FlixelRegisteredModule} and open the debugger before that task runs. Naming a task here neither creates it
+   * nor adds profile tasks, because a profile picks its mode with {@code app.mode}.
+   *
+   * @return The task name property, which is {@code debug} for {@code desktop} and {@code html5} and otherwise empty.
+   */
+  public abstract Property<String> getDebugTask();
 
   /**
    * The module's own task that packages it, such as {@code packageAll}.

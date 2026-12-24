@@ -101,7 +101,8 @@ final class ModuleRegistry {
 
   private static ModuleDefinition define(GameModule module, boolean platform, File root) {
     File dir = module.getDir().isPresent() ? module.getDir().get().getAsFile() : new File(root, module.getName());
-    return new ModuleDefinition(module.getName(), platform, dir, module.profileTasks());
+    return new ModuleDefinition(module.getName(), platform, dir, module.getDebugTask().getOrNull(),
+        module.profileTasks());
   }
 
   private static String coreName(String path) {
