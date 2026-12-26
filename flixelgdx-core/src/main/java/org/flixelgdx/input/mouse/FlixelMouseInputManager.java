@@ -28,7 +28,7 @@ import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.FlixelGame;
 import org.flixelgdx.boot.FlixelGameRunner;
 import org.flixelgdx.functional.FlixelPositional;
-import org.flixelgdx.input.FlixelInputManager;
+import org.flixelgdx.input.FlixelDeviceInputManager;
 import org.flixelgdx.input.FlixelMouseListener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -65,7 +65,7 @@ import org.jetbrains.annotations.Nullable;
  * {@link #endFrame()} clears it (same timing as other per-frame input you consume in your game loop).
  * </p>
  */
-public interface FlixelMouseInputManager extends FlixelInputManager, FlixelMouseListener {
+public interface FlixelMouseInputManager extends FlixelDeviceInputManager, FlixelMouseListener {
 
   @Override
   default int getOrder() {
@@ -76,6 +76,29 @@ public interface FlixelMouseInputManager extends FlixelInputManager, FlixelMouse
   @Override
   default String getName() {
     return "flixel.mouse";
+  }
+
+  /**
+   * Returns how many buttons the mouse has, as a device: {@link FlixelMouseButton#LEFT} through
+   * {@link FlixelMouseButton#FORWARD}.
+   *
+   * @return {@link FlixelMouseButton#COUNT}.
+   */
+  @Override
+  default int getButtonCount() {
+    return FlixelMouseButton.COUNT;
+  }
+
+  /**
+   * Returns a mouse button's name, as {@link FlixelMouseButton#toString(int)} gives it.
+   *
+   * @param code The button.
+   * @return The name, for example {@code "LEFT"}, or {@code null} for a code that is not a button.
+   */
+  @Nullable
+  @Override
+  default String getButtonName(int code) {
+    return FlixelMouseButton.toString(code);
   }
 
   /**

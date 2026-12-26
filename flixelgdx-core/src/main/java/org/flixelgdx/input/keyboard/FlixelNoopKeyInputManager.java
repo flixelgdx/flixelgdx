@@ -24,6 +24,9 @@
 package org.flixelgdx.input.keyboard;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.input.FlixelAxisListener;
+import org.flixelgdx.input.FlixelButtonListener;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Safe default {@link FlixelKeyInputManager} that {@link Flixel#keys Flixel.keys} holds before the game starts.
@@ -42,6 +45,18 @@ public enum FlixelNoopKeyInputManager implements FlixelKeyInputManager {
 
   @Override
   public void endFrame() {}
+
+  @Override
+  public void addButtonListener(@NotNull FlixelButtonListener listener) {}
+
+  @Override
+  public void removeButtonListener(@NotNull FlixelButtonListener listener) {}
+
+  @Override
+  public void addAxisListener(@NotNull FlixelAxisListener listener) {}
+
+  @Override
+  public void removeAxisListener(@NotNull FlixelAxisListener listener) {}
 
   @Override
   public boolean pressed(int key) {

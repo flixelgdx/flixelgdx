@@ -24,6 +24,7 @@
 package org.flixelgdx.input.mouse;
 
 import org.flixelgdx.input.FlixelMouseListener;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Mouse button codes for {@link FlixelMouseInputManager} and the pointer events on
@@ -49,5 +50,27 @@ public final class FlixelMouseButton {
   /** The "forward" side button found on many mice. */
   public static final int FORWARD = 4;
 
+  /** How many buttons there are, from {@link #LEFT} to {@link #FORWARD}. */
+  public static final int COUNT = 5;
+
   private FlixelMouseButton() {}
+
+  /**
+   * Returns the name of a mouse button.
+   *
+   * @param button The button.
+   * @return {@code "LEFT"}, {@code "RIGHT"}, {@code "MIDDLE"}, {@code "BACK"}, or {@code "FORWARD"},
+   *     or {@code null} when {@code button} is not one of them.
+   */
+  @Nullable
+  public static String toString(int button) {
+    return switch (button) {
+      case LEFT -> "LEFT";
+      case RIGHT -> "RIGHT";
+      case MIDDLE -> "MIDDLE";
+      case BACK -> "BACK";
+      case FORWARD -> "FORWARD";
+      default -> null;
+    };
+  }
 }

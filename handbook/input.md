@@ -42,6 +42,9 @@ described at the end of this guide provides them.
 The "just" versions are true for exactly one frame. If you used `pressed(...)` for jumping, the player would jump
 again every frame they held the key.
 
+A key or mouse button pressed and released inside the same frame (a very quick tap at a low frame rate) is not lost:
+for that frame both `justPressed(...)` and `justReleased(...)` are true, while `pressed(...)` stays false.
+
 ## Keyboard
 
 The keyboard lives on `Flixel.keys`. Key codes are constants in `FlixelKey`.

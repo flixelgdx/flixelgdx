@@ -24,9 +24,10 @@
 package org.flixelgdx.input.keyboard;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.input.FlixelInputManager;
+import org.flixelgdx.input.FlixelDeviceInputManager;
 import org.flixelgdx.input.FlixelKeyboardListener;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Keyboard input manager, reached through {@link Flixel#keys Flixel.keys}.
@@ -50,7 +51,7 @@ import org.jetbrains.annotations.NotNull;
  * <p>Write your own implementation only when you need to replace how the keyboard is read, for
  * example to feed recorded input back into a replay.
  */
-public interface FlixelKeyInputManager extends FlixelInputManager, FlixelKeyboardListener {
+public interface FlixelKeyInputManager extends FlixelDeviceInputManager, FlixelKeyboardListener {
 
   @Override
   default int getOrder() {
@@ -510,6 +511,44 @@ public interface FlixelKeyInputManager extends FlixelInputManager, FlixelKeyboar
    */
   default boolean isValidKeycode(int key) {
     return key >= 0 && key <= FlixelKey.MAX_KEYCODE;
+  }
+
+  /**
+   * Returns how many key codes the keyboard has, as a device: one per code from {@code 0} to
+   * {@link FlixelKey#MAX_KEYCODE}.
+   *
+   * @return {@link FlixelKey#MAX_KEYCODE} plus one.
+   */
+  @Override
+  default int getButtonCount() {
+    return FlixelKey.MAX_KEYCODE + 1;
+  }
+
+  /**
+   * Returns a key's name, as {@link FlixelKey#toString(int)} gives it.
+   *
+   * @param code The key code.
+   * @return The name, for example {@code "SPACE"}, or {@code null} for a code with no name.
+   */
+  @Nullable
+  @Override
+  default String getButtonName(int code) {
+    if (!isValidKeycode(code)) {
+      return null;
+    }
+    String name = FlixelKey.toString(code);
+    return "UNKNOWN".equals(name) ? null : name;
+  }
+
+  /**
+   * Presses or releases a key on the player's behalf. This is the same as {@link #injectKey(int, boolean)}.
+   *
+   * @param code The key code.
+   * @param down {@code true} to press, {@code false} to release.
+   */
+  @Override
+  default void injectButton(int code, boolean down) {
+    injectKey(code, down);
   }
 
   /**

@@ -24,104 +24,49 @@
 package org.flixelgdx.input.keyboard;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.collections.FlixelIntArray;
-import org.flixelgdx.collections.FlixelIntSet;
+import org.flixelgdx.input.FlixelBaseDeviceInputManager;
 import org.flixelgdx.input.FlixelBaseInputDevice;
+import org.flixelgdx.input.FlixelButtonStates;
 import org.flixelgdx.input.FlixelInputDevice;
 import org.flixelgdx.input.FlixelKeyboardListener;
 
 /**
  * The standard {@link FlixelKeyInputManager}, installed as {@code Flixel.keys} when the game starts.
  *
- * <p>Tracks pressed keys by implementing {@link FlixelKeyboardListener} directly. This is the
- * authoritative source of "is key X currently pressed", which keeps state correct across every
- * platform backend. Some backends (notably the web one) do not reliably report every key through
- * polling, so the framework cannot rebuild its set from {@link Flixel#input}
- * each frame; doing so would erase any state the listener callbacks just wrote and break
- * {@link #justPressed(int)} / {@link #justReleased(int)} there. Instead, {@link #update()} simply
- * records this frame's snapshot for "just" detection without ever touching {@link #currentPressedKeys}.
+ * <p>The keyboard is an input device like any other: one button per {@link FlixelKey} code. This
+ * class builds on {@link FlixelBaseDeviceInputManager}, so its frame edges, blocking, injection, and
+ * {@linkplain FlixelBaseDeviceInputManager#addButtonListener button listeners} work exactly like
+ * every other device's. A key pressed and released inside one frame counts as both just pressed and
+ * just released, so a quick tap is never lost.
  *
- * <p>This manager is registered with the active {@link FlixelInputDevice}
- * automatically in {@code FlixelGame.create()}.
+ * <p>It tracks keys by implementing {@link FlixelKeyboardListener}, which is the authoritative
+ * source of "is key X pressed" on every backend. Some backends (notably the web one) do not report
+ * every key through polling, so the manager never rebuilds its state from {@link Flixel#input}; it
+ * only uses polling as an extra hint in {@link #rawPressed(int)}.
+ *
+ * <p>This manager is registered with the active {@link FlixelInputDevice} in {@link #create()}.
  */
-public class FlixelDefaultKeyInputManager implements FlixelKeyInputManager {
-
-  /** Keys currently pressed (updated only by {@link #keyDown(int)} and {@link #keyUp(int)}). */
-  private final FlixelIntSet currentPressedKeys = new FlixelIntSet();
-
-  /** Keys that were pressed last frame, used to compute {@link #justPressed(int)} and {@link #justReleased(int)}. */
-  private final FlixelIntSet previousPressedKeys = new FlixelIntSet();
-
-  /** Order keys were pressed (chronological), so {@link #firstPressed()} returns the first key held. */
-  private final FlixelIntArray pressedOrder = new FlixelIntArray();
-
-  /** Keys the game must not see, which is used by tools such as the debugger's free camera. */
-  private final FlixelIntSet blockedKeys = new FlixelIntSet();
-
-  /** Keys that a tool pressed through {@link #injectKey(int, boolean)} and has not released yet. */
-  private final FlixelIntSet injectedKeys = new FlixelIntSet();
-
-  /** Scratch list for {@link #releaseInjected()}, so releasing does not change the set it walks. */
-  private final FlixelIntArray releasing = new FlixelIntArray();
-
-  private boolean enabled = true;
+public class FlixelDefaultKeyInputManager extends FlixelBaseDeviceInputManager implements FlixelKeyInputManager {
 
   /** Creates a new key input manager with all keys in the released state. */
-  public FlixelDefaultKeyInputManager() {}
+  public FlixelDefaultKeyInputManager() {
+    super("flixel.keys", FlixelKey.MAX_KEYCODE + 1);
+  }
 
   @Override
   public void keyDown(int keycode) {
-    if (keycode < 0) {
-      return;
-    }
-    if (currentPressedKeys.add(keycode) && pressedOrder.indexOf(keycode) < 0) {
-      pressedOrder.add(keycode);
-    }
+    setButton(keycode, true);
   }
 
   @Override
   public void keyUp(int keycode) {
-    if (keycode < 0) {
-      return;
-    }
-    currentPressedKeys.remove(keycode);
-    pressedOrder.removeValue(keycode);
+    setButton(keycode, false);
   }
 
   /** Starts listening to the keyboard of {@link Flixel#input}. */
   @Override
   public void create() {
     Flixel.input.addKeyboardListener(this);
-  }
-
-  /**
-   * Called once per frame from the game loop. Reserved for future polling-based fallbacks; today
-   * {@link #keyDown(int)} and {@link #keyUp(int)} keep {@link #currentPressedKeys} up to date in
-   * real time, so this method intentionally does nothing.
-   *
-   * <p>Earlier versions rebuilt {@link #currentPressedKeys} from
-   * {@link Flixel#input Flixel.input.isKeyPressed} every frame, which clobbered any
-   * state the listener callbacks had just written and silently broke {@link #justPressed(int)},
-   * {@link #justReleased(int)}, and the "first" helpers on the web backend (where not every key is
-   * exposed through polling). The listener is now the only writer.
-   *
-   * <p>Call {@link #endFrame()} at the end of the frame so "just pressed/released" detection works
-   * next frame.
-   */
-  @Override
-  public void update() {
-    // Intentionally empty: state is maintained by keyDown() and keyUp() callbacks.
-  }
-
-  /**
-   * Captures current key state as "previous" for the next frame. Must be called once per frame
-   * at the <i>end</i> of the update cycle (after all state updates) so that
-   * {@link #firstJustPressed()} and {@link #firstJustReleased()} work correctly next frame.
-   */
-  @Override
-  public void endFrame() {
-    previousPressedKeys.clear();
-    previousPressedKeys.addAll(currentPressedKeys);
   }
 
   @Override
@@ -131,16 +76,16 @@ public class FlixelDefaultKeyInputManager implements FlixelKeyInputManager {
 
   @Override
   public boolean rawPressed(int key) {
-    if (!enabled) {
+    if (!isEnabled()) {
       return false;
     }
     if (key == FlixelKey.ANY) {
-      return anyUnblocked(currentPressedKeys);
+      return buttons.anyPressed();
     }
     if (!isValidKeycode(key)) {
       return false;
     }
-    return currentPressedKeys.contains(key) || Flixel.input.isKeyPressed(key);
+    return buttons.rawPressed(key) || Flixel.input.isKeyPressed(key);
   }
 
   @Override
@@ -150,22 +95,13 @@ public class FlixelDefaultKeyInputManager implements FlixelKeyInputManager {
 
   @Override
   public boolean rawJustPressed(int key) {
-    if (!enabled) {
+    if (!isEnabled()) {
       return false;
     }
     if (key == FlixelKey.ANY) {
-      for (FlixelIntSet.IntSetIterator it = currentPressedKeys.iterator(); it.hasNext;) {
-        int pressedKey = it.next();
-        if (!previousPressedKeys.contains(pressedKey) && !isBlocked(pressedKey)) {
-          return true;
-        }
-      }
-      return false;
+      return buttons.anyJustPressed();
     }
-    if (!isValidKeycode(key)) {
-      return false;
-    }
-    return currentPressedKeys.contains(key) && !previousPressedKeys.contains(key);
+    return buttons.rawJustPressed(key);
   }
 
   @Override
@@ -175,100 +111,68 @@ public class FlixelDefaultKeyInputManager implements FlixelKeyInputManager {
 
   @Override
   public boolean rawJustReleased(int key) {
-    if (!enabled) {
+    if (!isEnabled()) {
       return false;
     }
     if (key == FlixelKey.ANY) {
-      for (FlixelIntSet.IntSetIterator it = previousPressedKeys.iterator(); it.hasNext;) {
-        int pressedKey = it.next();
-        if (!currentPressedKeys.contains(pressedKey) && !isBlocked(pressedKey)) {
-          return true;
-        }
-      }
-      return false;
+      return buttons.anyJustReleased();
     }
-    if (!isValidKeycode(key)) {
-      return false;
-    }
-    return previousPressedKeys.contains(key) && !currentPressedKeys.contains(key);
+    return buttons.rawJustReleased(key);
   }
 
   @Override
   public int firstPressed() {
-    if (!enabled) {
-      return FlixelKey.NONE;
-    }
-    for (int i = 0, n = pressedOrder.getSize(); i < n; i++) {
-      int key = pressedOrder.get(i);
-      if (!isBlocked(key)) {
-        return key;
-      }
-    }
-    return FlixelKey.NONE;
+    return isEnabled() ? toKey(buttons.firstPressed()) : FlixelKey.NONE;
   }
 
   @Override
   public int firstJustPressed() {
-    if (!enabled) {
-      return FlixelKey.NONE;
-    }
-    for (FlixelIntSet.IntSetIterator it = currentPressedKeys.iterator(); it.hasNext;) {
-      int key = it.next();
-      if (!previousPressedKeys.contains(key) && !isBlocked(key)) {
-        return key;
-      }
-    }
-    return FlixelKey.NONE;
+    return isEnabled() ? toKey(buttons.firstJustPressed()) : FlixelKey.NONE;
   }
 
   @Override
   public int firstJustReleased() {
-    if (!enabled) {
-      return FlixelKey.NONE;
-    }
-    for (FlixelIntSet.IntSetIterator it = previousPressedKeys.iterator(); it.hasNext;) {
-      int key = it.next();
-      if (!currentPressedKeys.contains(key) && !isBlocked(key)) {
-        return key;
-      }
-    }
-    return FlixelKey.NONE;
+    return isEnabled() ? toKey(buttons.firstJustReleased()) : FlixelKey.NONE;
   }
 
   @Override
   public void block(int key) {
-    if (isValidKeycode(key)) {
-      blockedKeys.add(key);
-    }
+    buttons.block(key);
   }
 
   @Override
   public void unblock(int key) {
-    blockedKeys.remove(key);
+    buttons.unblock(key);
   }
 
   @Override
   public void unblockAll() {
-    blockedKeys.clear();
+    buttons.unblockAll();
   }
 
   @Override
   public boolean isBlocked(int key) {
-    return blockedKeys.getSize() > 0 && blockedKeys.contains(key) && !isInjected(key);
+    return buttons.isHidden(key);
   }
 
   @Override
   public void injectKey(int key, boolean down) {
-    if (!isValidKeycode(key)) {
+    injectButton(key, down);
+  }
+
+  /**
+   * Presses or releases a key on the player's behalf, then tells every keyboard listener of
+   * {@link Flixel#input}, so text boxes and other listeners see the injected key too.
+   *
+   * @param key The key code. Invalid codes are ignored.
+   * @param down {@code true} to press, {@code false} to release.
+   */
+  @Override
+  public void injectButton(int key, boolean down) {
+    if (!isValidKeycode(key) || (!down && !isInjected(key))) {
       return;
     }
-    if (down) {
-      injectedKeys.add(key);
-      keyDown(key);
-    } else {
-      injectedKeys.remove(key);
-      keyUp(key);
-    }
+    super.injectButton(key, down);
     if (Flixel.input instanceof FlixelBaseInputDevice device) {
       if (down) {
         device.injectKeyDown(key);
@@ -286,49 +190,11 @@ public class FlixelDefaultKeyInputManager implements FlixelKeyInputManager {
   }
 
   @Override
-  public void releaseInjected() {
-    releasing.clear();
-    for (FlixelIntSet.IntSetIterator it = injectedKeys.iterator(); it.hasNext;) {
-      releasing.add(it.next());
-    }
-    for (int i = 0, n = releasing.getSize(); i < n; i++) {
-      injectKey(releasing.get(i), false);
-    }
+  public int getOrder() {
+    return ORDER_KEYS;
   }
 
-  @Override
-  public boolean isInjected(int key) {
-    return injectedKeys.getSize() > 0 && injectedKeys.contains(key);
-  }
-
-  private boolean anyUnblocked(FlixelIntSet keys) {
-    if (blockedKeys.getSize() == 0) {
-      return keys.getSize() > 0;
-    }
-    for (FlixelIntSet.IntSetIterator it = keys.iterator(); it.hasNext;) {
-      int key = it.next();
-      if (!blockedKeys.contains(key) || isInjected(key)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  @Override
-  public void reset() {
-    injectedKeys.clear();
-    currentPressedKeys.clear();
-    previousPressedKeys.clear();
-    pressedOrder.clear();
-  }
-
-  @Override
-  public boolean isEnabled() {
-    return enabled;
-  }
-
-  @Override
-  public void setEnabled(boolean enabled) {
-    this.enabled = enabled;
+  private static int toKey(int code) {
+    return code == FlixelButtonStates.NONE ? FlixelKey.NONE : code;
   }
 }

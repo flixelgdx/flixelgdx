@@ -26,6 +26,8 @@ package org.flixelgdx.input.mouse;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.functional.FlixelPositional;
+import org.flixelgdx.input.FlixelAxisListener;
+import org.flixelgdx.input.FlixelButtonListener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -46,6 +48,18 @@ public enum FlixelNoopMouseInputManager implements FlixelMouseInputManager {
 
   @Override
   public void endFrame() {}
+
+  @Override
+  public void addButtonListener(@NotNull FlixelButtonListener listener) {}
+
+  @Override
+  public void removeButtonListener(@NotNull FlixelButtonListener listener) {}
+
+  @Override
+  public void addAxisListener(@NotNull FlixelAxisListener listener) {}
+
+  @Override
+  public void removeAxisListener(@NotNull FlixelAxisListener listener) {}
 
   @Override
   public boolean supportsSetPosition() {
