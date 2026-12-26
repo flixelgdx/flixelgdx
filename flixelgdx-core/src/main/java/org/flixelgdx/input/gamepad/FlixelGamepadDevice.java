@@ -23,7 +23,14 @@
  */
 package org.flixelgdx.input.gamepad;
 
+import org.flixelgdx.collections.FlixelArray;
+import org.flixelgdx.input.FlixelAxisListener;
+import org.flixelgdx.input.FlixelButtonListener;
+import org.flixelgdx.input.FlixelDeviceInputManager;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Objects;
 
 /**
  * A per-slot facade that makes it easier to query a single controller without passing a gamepad ID
@@ -48,18 +55,171 @@ import org.jetbrains.annotations.NotNull;
  * <p>A device object is just a convenience wrapper; it always delegates to the
  * {@link FlixelGamepadInputManager}, so every query reflects the current frame's state.
  *
+ * <h2>As a generic input device</h2>
+ *
+ * <p>Each slot is also a {@link FlixelDeviceInputManager}, named {@code "flixel.gamepad0"},
+ * {@code "flixel.gamepad1"}, and so on, so a {@link FlixelButtonListener} or an input action can
+ * treat a controller like any other device. As a device it numbers the standard logical buttons
+ * from {@link #BUTTON_A} to {@link #BUTTON_DPAD_RIGHT} and the axes from {@link #AXIS_LEFT_X} to
+ * {@link #AXIS_R2}; {@link #codeOf(FlixelGamepadButton)} and {@link #codeOf(FlixelGamepadAxis)}
+ * convert between the two. Button and axis listeners are told about changes once per frame, right
+ * after the manager reads the controllers. A gamepad cannot be pressed through
+ * {@link #injectButton(int, boolean)}; that call does nothing.
+ *
  * @see FlixelGamepadInputManager
  * @see FlixelGamepadButton
  * @see FlixelGamepadAxis
  */
-public final class FlixelGamepadDevice {
+public final class FlixelGamepadDevice implements FlixelDeviceInputManager {
+
+  /** The device code of {@link FlixelGamepadButton#A}. */
+  public static final int BUTTON_A = 0;
+
+  /** The device code of {@link FlixelGamepadButton#B}. */
+  public static final int BUTTON_B = 1;
+
+  /** The device code of {@link FlixelGamepadButton#X}. */
+  public static final int BUTTON_X = 2;
+
+  /** The device code of {@link FlixelGamepadButton#Y}. */
+  public static final int BUTTON_Y = 3;
+
+  /** The device code of {@link FlixelGamepadButton#L1}. */
+  public static final int BUTTON_L1 = 4;
+
+  /** The device code of {@link FlixelGamepadButton#R1}. */
+  public static final int BUTTON_R1 = 5;
+
+  /** The device code of {@link FlixelGamepadButton#L2}. */
+  public static final int BUTTON_L2 = 6;
+
+  /** The device code of {@link FlixelGamepadButton#R2}. */
+  public static final int BUTTON_R2 = 7;
+
+  /** The device code of {@link FlixelGamepadButton#LEFT_STICK}. */
+  public static final int BUTTON_LEFT_STICK = 8;
+
+  /** The device code of {@link FlixelGamepadButton#RIGHT_STICK}. */
+  public static final int BUTTON_RIGHT_STICK = 9;
+
+  /** The device code of {@link FlixelGamepadButton#START}. */
+  public static final int BUTTON_START = 10;
+
+  /** The device code of {@link FlixelGamepadButton#BACK}. */
+  public static final int BUTTON_BACK = 11;
+
+  /** The device code of {@link FlixelGamepadButton#MODE}. */
+  public static final int BUTTON_MODE = 12;
+
+  /** The device code of {@link FlixelGamepadButton#DPAD_UP}. */
+  public static final int BUTTON_DPAD_UP = 13;
+
+  /** The device code of {@link FlixelGamepadButton#DPAD_DOWN}. */
+  public static final int BUTTON_DPAD_DOWN = 14;
+
+  /** The device code of {@link FlixelGamepadButton#DPAD_LEFT}. */
+  public static final int BUTTON_DPAD_LEFT = 15;
+
+  /** The device code of {@link FlixelGamepadButton#DPAD_RIGHT}. */
+  public static final int BUTTON_DPAD_RIGHT = 16;
+
+  /** The device code of {@link FlixelGamepadAxis#LEFT_X}. */
+  public static final int AXIS_LEFT_X = 0;
+
+  /** The device code of {@link FlixelGamepadAxis#LEFT_Y}. */
+  public static final int AXIS_LEFT_Y = 1;
+
+  /** The device code of {@link FlixelGamepadAxis#RIGHT_X}. */
+  public static final int AXIS_RIGHT_X = 2;
+
+  /** The device code of {@link FlixelGamepadAxis#RIGHT_Y}. */
+  public static final int AXIS_RIGHT_Y = 3;
+
+  /** The device code of {@link FlixelGamepadAxis#L2}. */
+  public static final int AXIS_L2 = 4;
+
+  /** The device code of {@link FlixelGamepadAxis#R2}. */
+  public static final int AXIS_R2 = 5;
+
+  private static final FlixelGamepadButton[] BUTTONS = {
+      FlixelGamepadButton.A, FlixelGamepadButton.B, FlixelGamepadButton.X, FlixelGamepadButton.Y,
+      FlixelGamepadButton.L1, FlixelGamepadButton.R1, FlixelGamepadButton.L2, FlixelGamepadButton.R2,
+      FlixelGamepadButton.LEFT_STICK, FlixelGamepadButton.RIGHT_STICK, FlixelGamepadButton.START,
+      FlixelGamepadButton.BACK, FlixelGamepadButton.MODE, FlixelGamepadButton.DPAD_UP,
+      FlixelGamepadButton.DPAD_DOWN, FlixelGamepadButton.DPAD_LEFT, FlixelGamepadButton.DPAD_RIGHT
+  };
+
+  private static final FlixelGamepadAxis[] AXES = {
+      FlixelGamepadAxis.LEFT_X, FlixelGamepadAxis.LEFT_Y, FlixelGamepadAxis.RIGHT_X,
+      FlixelGamepadAxis.RIGHT_Y, FlixelGamepadAxis.L2, FlixelGamepadAxis.R2
+  };
 
   private final FlixelGamepadInputManager manager;
+  private final FlixelArray<FlixelButtonListener> buttonListeners = new FlixelArray<>();
+  private final FlixelArray<FlixelAxisListener> axisListeners = new FlixelArray<>();
+  private final float[] reportedAxes = new float[AXES.length];
+  private final String name;
   private final int id;
+
+  private boolean enabled = true;
 
   FlixelGamepadDevice(@NotNull FlixelGamepadInputManager manager, int id) {
     this.manager = manager;
     this.id = id;
+    this.name = "flixel.gamepad" + id;
+  }
+
+  /**
+   * Returns the device code of a standard logical button.
+   *
+   * @param button The button.
+   * @return Its code, from {@link #BUTTON_A} to {@link #BUTTON_DPAD_RIGHT}, or {@code -1} for a
+   *     custom button that has no device code.
+   */
+  public static int codeOf(@NotNull FlixelGamepadButton button) {
+    for (int i = 0; i < BUTTONS.length; i++) {
+      if (BUTTONS[i].equals(button)) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  /**
+   * Returns the device code of a standard axis.
+   *
+   * @param axis The axis.
+   * @return Its code, from {@link #AXIS_LEFT_X} to {@link #AXIS_R2}, or {@code -1} for a custom axis.
+   */
+  public static int codeOf(@NotNull FlixelGamepadAxis axis) {
+    for (int i = 0; i < AXES.length; i++) {
+      if (AXES[i].equals(axis)) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  /**
+   * Returns the logical button that has a device code.
+   *
+   * @param code The code.
+   * @return The button, or {@code null} when the code is out of range.
+   */
+  @Nullable
+  public static FlixelGamepadButton buttonAt(int code) {
+    return code >= 0 && code < BUTTONS.length ? BUTTONS[code] : null;
+  }
+
+  /**
+   * Returns the axis that has a device code.
+   *
+   * @param code The code.
+   * @return The axis, or {@code null} when the code is out of range.
+   */
+  @Nullable
+  public static FlixelGamepadAxis axisAt(int code) {
+    return code >= 0 && code < AXES.length ? AXES[code] : null;
   }
 
   /**
@@ -91,6 +251,7 @@ public final class FlixelGamepadDevice {
    *
    * @return {@code true} when a controller is connected to this slot right now.
    */
+  @Override
   public boolean isConnected() {
     return manager.isConnected(id);
   }
@@ -388,5 +549,177 @@ public final class FlixelGamepadDevice {
    */
   public float getTriggerR() {
     return manager.getTriggerR(id);
+  }
+
+  @Override
+  public boolean pressed(int code) {
+    FlixelGamepadButton button = buttonAt(code);
+    return enabled && button != null && manager.pressed(id, button);
+  }
+
+  @Override
+  public boolean justPressed(int code) {
+    FlixelGamepadButton button = buttonAt(code);
+    return enabled && button != null && manager.justPressed(id, button);
+  }
+
+  @Override
+  public boolean justReleased(int code) {
+    FlixelGamepadButton button = buttonAt(code);
+    return enabled && button != null && manager.justReleased(id, button);
+  }
+
+  @Override
+  public float getAxis(int code) {
+    FlixelGamepadAxis axis = axisAt(code);
+    return enabled && axis != null ? manager.getAxis(id, axis) : 0f;
+  }
+
+  @Nullable
+  @Override
+  public String getButtonName(int code) {
+    FlixelGamepadButton button = buttonAt(code);
+    return button != null ? button.getId() : null;
+  }
+
+  @Nullable
+  @Override
+  public String getAxisName(int code) {
+    FlixelGamepadAxis axis = axisAt(code);
+    return axis != null ? axis.getId() : null;
+  }
+
+  /**
+   * Does nothing: gamepads cannot be pressed on the player's behalf.
+   *
+   * @param code Ignored.
+   * @param down Ignored.
+   */
+  @Override
+  public void injectButton(int code, boolean down) {}
+
+  /** Does nothing, since a gamepad never holds injected buttons. */
+  @Override
+  public void releaseInjected() {}
+
+  /**
+   * Returns {@code false}, since a gamepad never holds injected buttons.
+   *
+   * @param code Ignored.
+   * @return Always {@code false}.
+   */
+  @Override
+  public boolean isInjected(int code) {
+    return false;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>A listener stays on this object, so if {@link FlixelGamepadInputManager#reset()} replaces the
+   * slot's device, add the listener again to the new one.
+   */
+  @Override
+  public void addButtonListener(@NotNull FlixelButtonListener listener) {
+    Objects.requireNonNull(listener, "listener cannot be null.");
+    if (!buttonListeners.contains(listener, true)) {
+      buttonListeners.add(listener);
+    }
+  }
+
+  @Override
+  public void removeButtonListener(@NotNull FlixelButtonListener listener) {
+    buttonListeners.removeValue(listener, true);
+  }
+
+  @Override
+  public void addAxisListener(@NotNull FlixelAxisListener listener) {
+    Objects.requireNonNull(listener, "listener cannot be null.");
+    if (!axisListeners.contains(listener, true)) {
+      axisListeners.add(listener);
+    }
+  }
+
+  @Override
+  public void removeAxisListener(@NotNull FlixelAxisListener listener) {
+    axisListeners.removeValue(listener, true);
+  }
+
+  /** Does nothing: the {@link FlixelGamepadInputManager} reads the controllers for every slot. */
+  @Override
+  public void update() {}
+
+  /** Does nothing: the {@link FlixelGamepadInputManager} finishes the frame for every slot. */
+  @Override
+  public void endFrame() {}
+
+  /**
+   * Tells the listeners about this frame's button and axis changes. The manager calls this once per
+   * frame, after it reads the controllers. It does nothing when no listener is registered.
+   */
+  void dispatchChanges() {
+    if (buttonListeners.getSize() > 0) {
+      for (int code = 0; code < BUTTONS.length; code++) {
+        boolean down = justPressed(code);
+        if (!down && !justReleased(code)) {
+          continue;
+        }
+        for (int i = 0; i < buttonListeners.getSize(); i++) {
+          if (down) {
+            buttonListeners.get(i).buttonDown(this, code);
+          } else {
+            buttonListeners.get(i).buttonUp(this, code);
+          }
+        }
+      }
+    }
+    if (axisListeners.getSize() > 0) {
+      for (int code = 0; code < AXES.length; code++) {
+        float value = getAxis(code);
+        if (value == reportedAxes[code]) {
+          continue;
+        }
+        reportedAxes[code] = value;
+        for (int i = 0; i < axisListeners.getSize(); i++) {
+          axisListeners.get(i).axisMoved(this, code, value);
+        }
+      }
+    }
+  }
+
+  @NotNull
+  @Override
+  public String getName() {
+    return name;
+  }
+
+  @Override
+  public int getOrder() {
+    return ORDER_GAMEPADS;
+  }
+
+  @Override
+  public int getButtonCount() {
+    return BUTTONS.length;
+  }
+
+  @Override
+  public int getAxisCount() {
+    return AXES.length;
+  }
+
+  @Override
+  public boolean isEnabled() {
+    return enabled;
+  }
+
+  /**
+   * Turns this slot's input on or off, without affecting the other slots or the manager.
+   *
+   * @param enabled {@code true} to report this slot's input, {@code false} to report nothing.
+   */
+  @Override
+  public void setEnabled(boolean enabled) {
+    this.enabled = enabled;
   }
 }

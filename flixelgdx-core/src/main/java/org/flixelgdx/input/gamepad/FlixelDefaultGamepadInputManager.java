@@ -139,6 +139,12 @@ public class FlixelDefaultGamepadInputManager implements FlixelGamepadInputManag
     }
     syncGamepads();
     pollHardware();
+    for (int i = 0; i < MAX_GAMEPADS; i++) {
+      FlixelGamepadDevice device = ensuredDevices[i];
+      if (device != null) {
+        device.dispatchChanges();
+      }
+    }
   }
 
   @Override

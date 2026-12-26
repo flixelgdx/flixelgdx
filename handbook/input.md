@@ -312,6 +312,11 @@ if (pad != null) {
 FlixelGamepadDevice second = Flixel.gamepads.ensureDevice(1); // Always the same object for slot 1.
 ```
 
+A `FlixelGamepadDevice` is also a generic input device (see [Your own devices](#your-own-devices)), named
+`flixel.gamepad0`, `flixel.gamepad1`, and so on. As a device it numbers its buttons with codes such as
+`FlixelGamepadDevice.BUTTON_A` and its axes with codes such as `FlixelGamepadDevice.AXIS_LEFT_X`, so a
+`FlixelButtonListener` can hear a controller exactly like the keyboard or your own hardware.
+
 ### Dead zones
 
 Analog sticks rarely rest at exactly zero, so a character can drift slowly with nobody touching the stick. A dead zone
