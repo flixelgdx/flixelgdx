@@ -32,10 +32,8 @@ import org.flixelgdx.debug.feeds.FlixelDebugControls;
 import org.flixelgdx.debug.remote.FlixelDebugMessageReader;
 import org.flixelgdx.debug.remote.FlixelDebugProtocol;
 import org.flixelgdx.input.FlixelInputs;
-import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
-import org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
 import org.flixelgdx.input.mouse.FlixelMouseInputManager;
 import org.flixelgdx.logging.FlixelDefaultLogger;
@@ -60,7 +58,6 @@ class FlixelDebugFreeCamTest {
   private FlixelDebugControls controls;
   private FlixelKeyInputManager keys;
   private FlixelMouseInputManager mouse;
-  private PointerDevice device;
   private FlixelCamera cam;
   private FlixelObject target;
 
@@ -69,10 +66,9 @@ class FlixelDebugFreeCamTest {
     FlixelDefaultLogger log = new FlixelDefaultLogger(FlixelLogMode.SIMPLE);
     log.setConsoleSink(null);
     Flixel.log = log;
-    device = new PointerDevice();
-    Flixel.inputs = device;
-    keys = new FlixelDefaultKeyInputManager();
-    mouse = new FlixelDefaultMouseInputManager();
+    Flixel.inputs = new FlixelInputs();
+    keys = new FlixelKeyInputManager();
+    mouse = new FlixelMouseInputManager();
     Flixel.keys = keys;
     Flixel.mouse = mouse;
     debug = new FlixelDebugManager();
@@ -143,7 +139,7 @@ class FlixelDebugFreeCamTest {
     float startX = cam.scrollX;
     float perPixel = 1f / cam.getZoom();
 
-    keys.keyDown(FlixelKey.D);
+    keys.setButton(FlixelKey.D, true);
     controls.updateInput(0.5f);
     assertEquals(startX + 600f * 0.5f * perPixel, cam.scrollX, EPS);
 
@@ -159,18 +155,18 @@ class FlixelDebugFreeCamTest {
     float x = cam.scrollX;
     float y = cam.scrollY;
 
-    keys.keyDown(FlixelKey.LEFT);
+    keys.setButton(FlixelKey.LEFT, true);
     controls.updateInput(0.1f);
     assertEquals(x - 60f, cam.scrollX, EPS);
-    keys.keyUp(FlixelKey.LEFT);
+    keys.setButton(FlixelKey.LEFT, false);
 
-    keys.keyDown(FlixelKey.W);
+    keys.setButton(FlixelKey.W, true);
     controls.updateInput(0.1f);
     assertEquals(y - 60f, cam.scrollY, EPS);
-    keys.keyUp(FlixelKey.W);
+    keys.setButton(FlixelKey.W, false);
 
-    keys.keyDown(FlixelKey.S);
-    keys.keyDown(FlixelKey.SHIFT_LEFT);
+    keys.setButton(FlixelKey.S, true);
+    keys.setButton(FlixelKey.SHIFT_LEFT, true);
     float beforeY = cam.scrollY;
     controls.updateInput(0.1f);
     assertEquals(beforeY + 240f, cam.scrollY, EPS);
@@ -181,8 +177,8 @@ class FlixelDebugFreeCamTest {
     controls.setFreeCam(true);
     float x = cam.scrollX;
     float y = cam.scrollY;
-    keys.keyDown(FlixelKey.D);
-    keys.keyDown(FlixelKey.S);
+    keys.setButton(FlixelKey.D, true);
+    keys.setButton(FlixelKey.S, true);
     controls.updateInput(1f);
     double distance = Math.hypot(cam.scrollX - x, cam.scrollY - y);
     assertEquals(600.0, distance, 0.5);
@@ -194,7 +190,7 @@ class FlixelDebugFreeCamTest {
     assertEquals(100f, controls.getFreeCamSpeed(), 0f);
     controls.setFreeCam(true);
     float x = cam.scrollX;
-    keys.keyDown(FlixelKey.D);
+    keys.setButton(FlixelKey.D, true);
     controls.updateInput(1f);
     assertEquals(x + 100f, cam.scrollX, EPS);
     controls.setFreeCamSpeed(-5f);
@@ -204,22 +200,22 @@ class FlixelDebugFreeCamTest {
   @Test
   void theWheelAndQAndEZoomInSteps() {
     controls.setFreeCam(true);
-    mouse.scrolled(0f, -1f);
+    mouse.scroll(0f, -1f);
     controls.updateInput(0.016f);
     assertEquals(1.25f, cam.getZoom(), EPS);
 
     mouse.endFrame();
-    mouse.scrolled(0f, 2f);
+    mouse.scroll(0f, 2f);
     controls.updateInput(0.016f);
     assertEquals(1.25f / (1.25f * 1.25f), cam.getZoom(), EPS);
 
     cam.setZoom(1f);
     mouse.endFrame();
-    keys.keyDown(FlixelKey.E);
+    keys.setButton(FlixelKey.E, true);
     controls.updateInput(1f);
     assertEquals((float) Math.pow(1.25, 3), cam.getZoom(), EPS);
-    keys.keyUp(FlixelKey.E);
-    keys.keyDown(FlixelKey.Q);
+    keys.setButton(FlixelKey.E, false);
+    keys.setButton(FlixelKey.Q, true);
     controls.updateInput(1f);
     assertEquals(1f, cam.getZoom(), 1e-2f);
   }
@@ -229,14 +225,14 @@ class FlixelDebugFreeCamTest {
     controls.setFreeCam(true);
     for (int i = 0; i < 40; i++) {
       mouse.endFrame();
-      mouse.scrolled(0f, -1f);
+      mouse.scroll(0f, -1f);
       controls.updateInput(0.016f);
     }
     assertEquals(10f, cam.getZoom(), 0f);
 
     for (int i = 0; i < 80; i++) {
       mouse.endFrame();
-      mouse.scrolled(0f, 1f);
+      mouse.scroll(0f, 1f);
       controls.updateInput(0.016f);
     }
     assertEquals(0.1f, cam.getZoom(), 0f);
@@ -317,25 +313,23 @@ class FlixelDebugFreeCamTest {
     controls.setFreeCam(true);
     float x = cam.scrollX;
     float y = cam.scrollY;
-    device.buttons[FlixelMouseButton.RIGHT] = true;
-    device.x = 100;
-    device.y = 100;
-    mouse.update();
+    mouse.moveTo(100, 100);
+    mouse.setButton(FlixelMouseButton.RIGHT, true);
+    mouse.update(0f);
     controls.updateInput(0.016f);
     assertEquals(x, cam.scrollX, 0f, "the first frame only grabs");
 
     mouse.endFrame();
-    device.x = 130;
-    device.y = 90;
-    mouse.update();
+    mouse.moveTo(130, 90);
+    mouse.update(0f);
     controls.updateInput(0.016f);
     assertEquals(x - 30f, cam.scrollX, EPS);
     assertEquals(y + 10f, cam.scrollY, EPS);
 
     mouse.endFrame();
-    device.buttons[FlixelMouseButton.RIGHT] = false;
-    device.x = 500;
-    mouse.update();
+    mouse.moveTo(500, 90);
+    mouse.setButton(FlixelMouseButton.RIGHT, false);
+    mouse.update(0f);
     controls.updateInput(0.016f);
     assertEquals(x - 30f, cam.scrollX, EPS, "letting go stops the drag");
   }
@@ -343,11 +337,11 @@ class FlixelDebugFreeCamTest {
   @Test
   void theGameDoesNotSeeTheFreeCameraInputWhileItIsOnAndSeesItAgainAfterwards() {
     controls.setFreeCam(true);
-    keys.keyDown(FlixelKey.W);
-    keys.keyDown(FlixelKey.SPACE);
-    device.buttons[FlixelMouseButton.RIGHT] = true;
-    mouse.scrolled(0f, -1f);
-    mouse.update();
+    keys.setButton(FlixelKey.W, true);
+    keys.setButton(FlixelKey.SPACE, true);
+    mouse.setButton(FlixelMouseButton.RIGHT, true);
+    mouse.scroll(0f, -1f);
+    mouse.update(0f);
 
     assertFalse(keys.pressed(FlixelKey.W));
     assertTrue(keys.pressed(FlixelKey.SPACE), "other keys still reach the game");
@@ -422,7 +416,7 @@ class FlixelDebugFreeCamTest {
 
     assertEquals(77f, cam.scrollX, 0f);
     assertTrue(controls.isFreeCamActive());
-    keys.keyDown(FlixelKey.D);
+    keys.setButton(FlixelKey.D, true);
     controls.updateInput(1f);
     assertEquals(600f / replacement.getZoom(), replacement.scrollX, EPS);
   }
@@ -500,9 +494,9 @@ class FlixelDebugFreeCamTest {
     Flixel.state.add(object);
     placeMouseOverWorld(120f, 120f);
 
-    keys.keyDown(FlixelKey.ALT_LEFT);
-    device.buttons[FlixelMouseButton.LEFT] = true;
-    mouse.update();
+    keys.setButton(FlixelKey.ALT_LEFT, true);
+    mouse.setButton(FlixelMouseButton.LEFT, true);
+    mouse.update(0f);
     assertTrue(mouse.justPressed(FlixelMouseButton.LEFT), "before the debugger runs, the game could see it");
 
     Object[] seen = new Object[1];
@@ -521,8 +515,8 @@ class FlixelDebugFreeCamTest {
     FlixelObject object = new FlixelObject(100f, 100f, 50f, 50f);
     Flixel.state.add(object);
     placeMouseOverWorld(120f, 120f);
-    device.buttons[FlixelMouseButton.LEFT] = true;
-    mouse.update();
+    mouse.setButton(FlixelMouseButton.LEFT, true);
+    mouse.update(0f);
 
     debug.updateInput(0.016f);
 
@@ -531,13 +525,13 @@ class FlixelDebugFreeCamTest {
 
     debug.properties.select(object);
     mouse.endFrame();
-    device.buttons[FlixelMouseButton.LEFT] = false;
-    mouse.update();
+    mouse.setButton(FlixelMouseButton.LEFT, false);
+    mouse.update(0f);
     mouse.endFrame();
     placeMouseOverWorld(350f, 250f);
-    keys.keyDown(FlixelKey.ALT_RIGHT);
-    device.buttons[FlixelMouseButton.LEFT] = true;
-    mouse.update();
+    keys.setButton(FlixelKey.ALT_RIGHT, true);
+    mouse.setButton(FlixelMouseButton.LEFT, true);
+    mouse.update(0f);
     debug.updateInput(0.016f);
     assertSame(object, debug.properties.getSelected());
     assertFalse(mouse.justPressed(FlixelMouseButton.LEFT), "it still counted as a debugger click");
@@ -548,7 +542,7 @@ class FlixelDebugFreeCamTest {
     FlixelObject object = new FlixelObject(100f, 100f, 50f, 50f);
     Flixel.state.add(object);
     placeMouseOverWorld(120f, 120f);
-    mouse.update();
+    mouse.update(0f);
 
     assertTrue(debug.console.execute("select"));
 
@@ -571,10 +565,10 @@ class FlixelDebugFreeCamTest {
   }
 
   private void tap(int key) {
-    keys.keyDown(key);
+    keys.setButton(key, true);
     controls.update(0.016f);
     keys.endFrame();
-    keys.keyUp(key);
+    keys.setButton(key, false);
     keys.endFrame();
   }
 
@@ -606,8 +600,7 @@ class FlixelDebugFreeCamTest {
     cam.getViewport().setCameraPosition(200f, 150f);
     FlixelVector screen = new FlixelVector(viewX, viewY);
     cam.getViewport().project(screen);
-    device.x = Math.round(screen.x);
-    device.y = Math.round(screen.y);
+    mouse.moveTo(Math.round(screen.x), Math.round(screen.y));
   }
 
   private static float centerX(FlixelCamera camera) {
@@ -619,27 +612,5 @@ class FlixelDebugFreeCamTest {
   }
 
   private static final class TestState extends FlixelState {
-  }
-
-  private static final class PointerDevice extends FlixelInputs {
-
-    final boolean[] buttons = new boolean[8];
-    int x;
-    int y;
-
-    @Override
-    public boolean isButtonPressed(int button) {
-      return button >= 0 && button < buttons.length && buttons[button];
-    }
-
-    @Override
-    public int getX() {
-      return x;
-    }
-
-    @Override
-    public int getY() {
-      return y;
-    }
   }
 }

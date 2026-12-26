@@ -25,468 +25,583 @@ package org.flixelgdx.input.mouse;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
-import org.flixelgdx.FlixelGame;
-import org.flixelgdx.boot.FlixelGameRunner;
 import org.flixelgdx.functional.FlixelPositional;
-import org.flixelgdx.input.FlixelInputManager;
-import org.flixelgdx.input.FlixelMouseListener;
+import org.flixelgdx.input.FlixelInputDevice;
+import org.flixelgdx.input.FlixelInputListener;
+import org.flixelgdx.math.FlixelVector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
+
 /**
- * Mouse and pointer input with screen and world coordinates, reached through {@link Flixel#mouse Flixel.mouse}.
+ * The mouse, reached through {@link Flixel#mouse Flixel.mouse}, as one {@link FlixelInputDevice}
+ * with the {@link FlixelMouseButton} buttons and four axes: the pointer position and the scroll
+ * wheel.
  *
- * <p>Until {@link Flixel#start(FlixelGame, FlixelGameRunner)} runs, {@code Flixel.mouse} holds
- * {@link FlixelNoopMouseInputManager}, which reports every button as released and the pointer at
- * {@code (0, 0)}, so reading it early never crashes. Starting the game replaces it with a
- * {@link FlixelDefaultMouseInputManager}.
+ * <p>The axes are {@link #AXIS_X} and {@link #AXIS_Y}, the pointer position in screen pixels from
+ * the top-left corner of the window, and {@link #AXIS_SCROLL_X} and {@link #AXIS_SCROLL_Y}, how far
+ * the wheel turned this frame. A {@link FlixelInputListener} hears a click as
+ * {@code buttonDown}/{@code buttonUp} and a move or a scroll as {@code axisMoved}; read
+ * {@link #getScreenX()} and {@link #getScreenY()} in either to know where it happened. Before the
+ * game starts, {@code Flixel.mouse} already holds a mouse at {@code (0, 0)} with nothing pressed.
  *
  * <h2>Scroll wheel deltas</h2>
- * <p>
- * {@link FlixelMouseListener#scrolled(float, float)} supplies {@code amountX} and {@code amountY}.
- * This manager <strong>accumulates</strong> them into {@link #getScrollDeltaX()} and
- * {@link #getScrollDeltaY()} until {@link #endFrame()}.
- * </p>
- * <ul>
- *   <li><strong>{@link #getScrollDeltaX()}</strong>: horizontal scroll (e.g. trackpad sideways,
- *       some Shift+wheel setups). Not the usual mouse-wheel up/down axis. This is typically used by
- *       trackpad users for horizontal scrolling.</li>
- *   <li><strong>{@link #getScrollDeltaY()}</strong>: vertical scroll. This is what you normally use
- *       for standard wheel up/down. You'll most likely use this a lot of the time.</li>
- * </ul>
- * <p>
- * Values are <strong>deltas</strong>, not fixed {@code -1}/{@code 1}: magnitude varies by device (notched
- * wheel vs trackpad, high-resolution wheels). The <strong>sign</strong> indicates direction, but which sign
- * means "up" vs "down" can depend on the backend/OS; verify on your target platform if
- * input feels inverted.
- * </p>
- * <p>
- * Read accumulated scroll <strong>after</strong> {@link #update()} and <strong>before</strong>
- * {@link #endFrame()} clears it (same timing as other per-frame input you consume in your game loop).
- * </p>
+ *
+ * <p>{@link #getScrollDeltaY()} is the usual wheel up and down; {@link #getScrollDeltaX()} is
+ * sideways scrolling, mostly from trackpads. Values are deltas, not fixed {@code -1} or {@code 1}:
+ * their size depends on the device (a notched wheel, a trackpad, a high-resolution wheel). The sign
+ * gives the direction, but which sign means "up" can depend on the platform, so check it on each
+ * platform you ship to. They add up during the frame and go back to zero at the end of it.
+ *
+ * <h2>World coordinates</h2>
+ *
+ * <p>{@link #getWorldX()} and {@link #getWorldY()} convert the pointer into the world of a camera
+ * each time you read them,
+ * by default the first camera in {@link Flixel#cameras}; see
+ * {@link #setWorldCamera(FlixelCamera)}.
+ *
+ * <p>Example:
+ *
+ * <pre>{@code
+ * if (Flixel.mouse.justPressed(FlixelMouseButton.LEFT) && Flixel.mouse.overlap(button)) {
+ *   button.click();
+ * }
+ * camera.zoom += Flixel.mouse.getScrollDeltaY() * 0.1f;
+ * }</pre>
  */
-public interface FlixelMouseInputManager extends FlixelInputManager, FlixelMouseListener {
+public class FlixelMouseInputManager extends FlixelInputDevice {
 
+  /** The name of the mouse device. */
+  public static final String NAME = "flixel.mouse";
+
+  /** The axis of the pointer's X position, in screen pixels from the left edge. */
+  public static final int AXIS_X = 0;
+
+  /** The axis of the pointer's Y position, in screen pixels from the top edge. */
+  public static final int AXIS_Y = 1;
+
+  /** The axis of this frame's sideways scrolling. */
+  public static final int AXIS_SCROLL_X = 2;
+
+  /** The axis of this frame's up and down scrolling. */
+  public static final int AXIS_SCROLL_Y = 3;
+
+  private static final String[] AXIS_NAMES = { "X", "Y", "ScrollX", "ScrollY" };
+
+  /** The buttons a tool took with {@link #consume(int)}, hidden until they are released. */
+  protected final boolean[] consumed = new boolean[FlixelMouseButton.COUNT];
+
+  /** The buttons whose release this frame belongs to a consumed press, so it is hidden too. */
+  protected final boolean[] swallowed = new boolean[FlixelMouseButton.COUNT];
+
+  /** The cursor icons, which a platform replaces with its own. */
+  @NotNull
+  protected FlixelMouseIconManager icons = FlixelNoopMouseIconManager.INSTANCE;
+
+  /** The camera world coordinates use, or {@code null} for the first camera. */
+  @Nullable
+  protected FlixelCamera worldCamera;
+
+  /** The last position the platform reported, so a tool's pointer stays until the real one moves. */
+  protected int realX;
+
+  /** The last position the platform reported, so a tool's pointer stays until the real one moves. */
+  protected int realY;
+
+  /** The scrolling a tool injected this frame, which shows through {@link #setScrollBlocked(boolean)}. */
+  protected float injectedScrollX;
+
+  /** The scrolling a tool injected this frame, which shows through {@link #setScrollBlocked(boolean)}. */
+  protected float injectedScrollY;
+
+  private final FlixelVector tmp = new FlixelVector();
+
+  /** Whether game code sees no scrolling from the real wheel. */
+  protected boolean scrollBlocked;
+
+  /** Whether a tool moved the pointer and the real mouse has not moved since. */
+  protected boolean injectedPointer;
+
+  /** Creates a mouse at {@code (0, 0)} with every button released. */
+  public FlixelMouseInputManager() {
+    super(NAME, FlixelMouseButton.COUNT, AXIS_NAMES.length);
+  }
+
+  /**
+   * Reports where the real pointer is, in screen pixels. Platforms call this whenever the mouse
+   * moves and before each click, so listeners can read the position of the click.
+   *
+   * <p>If a tool moved the pointer with {@link #injectPosition(int, int)}, the tool keeps it until
+   * the real pointer moves to a new spot.
+   *
+   * @param x The X position, from the left edge of the window.
+   * @param y The Y position, from the top edge of the window.
+   */
+  public void moveTo(int x, int y) {
+    if (injectedPointer && x == realX && y == realY) {
+      return;
+    }
+    realX = x;
+    realY = y;
+    injectedPointer = false;
+    setAxis(AXIS_X, x);
+    setAxis(AXIS_Y, y);
+  }
+
+  /**
+   * Reports that the real wheel turned. The amounts add up until the end of the frame.
+   *
+   * @param amountX The sideways scrolling.
+   * @param amountY The up and down scrolling.
+   */
+  public void scroll(float amountX, float amountY) {
+    addScroll(amountX, amountY);
+  }
+
+  /**
+   * Moves the pointer on behalf of a tool, such as the remote debugger. The pointer stays there
+   * until the real mouse moves.
+   *
+   * @param x The X position, in screen pixels.
+   * @param y The Y position, in screen pixels.
+   */
+  public void injectPosition(int x, int y) {
+    if (!canInject()) {
+      return;
+    }
+    injectedPointer = true;
+    setAxis(AXIS_X, x);
+    setAxis(AXIS_Y, y);
+  }
+
+  /**
+   * Turns the wheel on behalf of a tool. Injected scrolling shows through
+   * {@link #setScrollBlocked(boolean)}, but {@link #getRawScrollDeltaY()} leaves it out.
+   *
+   * @param amountX The sideways scrolling.
+   * @param amountY The up and down scrolling.
+   */
+  public void injectScroll(float amountX, float amountY) {
+    if (!canInject()) {
+      return;
+    }
+    injectedScrollX += amountX;
+    injectedScrollY += amountY;
+    addScroll(amountX, amountY);
+  }
+
+  /**
+   * Hides a held button from the game until it is released, release included. Use it when a tool
+   * or an overlay takes a click so the game never sees it. Does nothing for a button that is not
+   * held.
+   *
+   * @param button The {@link FlixelMouseButton} code.
+   */
+  public void consume(int button) {
+    if (isValid(button) && rawPressed(button)) {
+      consumed[button] = true;
+    }
+  }
+
+  /**
+   * Sets a button, and turns the release of a consumed press into a hidden one.
+   *
+   * @param code The {@link FlixelMouseButton} code.
+   * @param down {@code true} for down, {@code false} for up.
+   * @return {@code true} if the button changed.
+   */
   @Override
-  default int getOrder() {
+  public boolean setButton(int code, boolean down) {
+    boolean changed = super.setButton(code, down);
+    if (changed && !down && consumed[code]) {
+      consumed[code] = false;
+      swallowed[code] = true;
+    }
+    return changed;
+  }
+
+  /**
+   * Returns {@code true} on the frame the button went up, unless that release belongs to a press
+   * taken with {@link #consume(int)}.
+   *
+   * @param code The button code, or {@link #ANY} for any button.
+   * @return {@code true} if the button was just released.
+   */
+  @Override
+  public boolean rawJustReleased(int code) {
+    if (isValid(code) && swallowed[code]) {
+      return false;
+    }
+    return super.rawJustReleased(code);
+  }
+
+  /** Releases every injected button and gives the pointer back to the real mouse. */
+  @Override
+  public void releaseInjected() {
+    super.releaseInjected();
+    if (injectedPointer) {
+      injectedPointer = false;
+      setAxis(AXIS_X, realX);
+      setAxis(AXIS_Y, realY);
+    }
+  }
+
+  /** Advances the frame and sets the scroll axes back to zero. */
+  @Override
+  public void endFrame() {
+    super.endFrame();
+    axes[AXIS_SCROLL_X] = 0f;
+    axes[AXIS_SCROLL_Y] = 0f;
+    previousAxes[AXIS_SCROLL_X] = 0f;
+    previousAxes[AXIS_SCROLL_Y] = 0f;
+    injectedScrollX = 0f;
+    injectedScrollY = 0f;
+    Arrays.fill(swallowed, false);
+  }
+
+  /** Releases everything, clears consumed clicks, and gives the pointer back to the real mouse. */
+  @Override
+  public void reset() {
+    super.reset();
+    Arrays.fill(consumed, false);
+    Arrays.fill(swallowed, false);
+    injectedPointer = false;
+    injectedScrollX = 0f;
+    injectedScrollY = 0f;
+  }
+
+  /**
+   * Returns whether this platform can move the pointer from code. Desktop can; browsers and touch
+   * screens cannot.
+   *
+   * @return {@code true} if {@link #setScreenPosition(float, float)} moves the pointer.
+   */
+  public boolean supportsSetPosition() {
+    return Flixel.inputs.supportsPointerWarp();
+  }
+
+  /**
+   * Moves the pointer to a screen X position, keeping its Y. Does nothing where the pointer cannot
+   * be moved; see {@link #supportsSetPosition()}.
+   *
+   * @param x The X position, in screen pixels.
+   */
+  public void setScreenX(int x) {
+    setScreenPosition(x, getScreenY());
+  }
+
+  /**
+   * Moves the pointer to a screen Y position, keeping its X. Does nothing where the pointer cannot
+   * be moved; see {@link #supportsSetPosition()}.
+   *
+   * @param y The Y position, in screen pixels.
+   */
+  public void setScreenY(int y) {
+    setScreenPosition(getScreenX(), y);
+  }
+
+  /**
+   * Moves the real pointer to a screen position. Does nothing while the mouse is disabled or where
+   * the pointer cannot be moved; see {@link #supportsSetPosition()}.
+   *
+   * @param x The X position, in screen pixels.
+   * @param y The Y position, in screen pixels.
+   */
+  public void setScreenPosition(float x, float y) {
+    if (!enabled || !supportsSetPosition()) {
+      return;
+    }
+    int px = Math.round(x);
+    int py = Math.round(y);
+    Flixel.inputs.warpPointer(px, py);
+    moveTo(px, py);
+  }
+
+  /**
+   * Moves the pointer to a world X position of the default camera, keeping its Y.
+   *
+   * @param x The X position in world units.
+   */
+  public void setWorldX(float x) {
+    setWorldX(x, resolveCamera());
+  }
+
+  /**
+   * Moves the pointer to a world X position of a camera, keeping its Y.
+   *
+   * @param x The X position in world units.
+   * @param cam The camera, or {@code null} to treat world units as screen pixels.
+   */
+  public void setWorldX(float x, @Nullable FlixelCamera cam) {
+    if (cam == null) {
+      setScreenX((int) x);
+      return;
+    }
+    tmp.set(x, getWorldY(cam));
+    cam.project(tmp);
+    setScreenPosition(tmp.x, getScreenY());
+  }
+
+  /**
+   * Moves the pointer to a world Y position of the default camera, keeping its X.
+   *
+   * @param y The Y position in world units.
+   */
+  public void setWorldY(float y) {
+    setWorldY(y, resolveCamera());
+  }
+
+  /**
+   * Moves the pointer to a world Y position of a camera, keeping its X.
+   *
+   * @param y The Y position in world units.
+   * @param cam The camera, or {@code null} to treat world units as screen pixels.
+   */
+  public void setWorldY(float y, @Nullable FlixelCamera cam) {
+    if (cam == null) {
+      setScreenY((int) y);
+      return;
+    }
+    tmp.set(getWorldX(cam), y);
+    cam.project(tmp);
+    setScreenPosition(getScreenX(), tmp.y);
+  }
+
+  /**
+   * Moves the pointer to a world position of the default camera.
+   *
+   * @param x The X position in world units.
+   * @param y The Y position in world units.
+   */
+  public void setWorldPosition(float x, float y) {
+    setWorldPosition(x, y, resolveCamera());
+  }
+
+  /**
+   * Moves the pointer to a world position of a camera.
+   *
+   * @param x The X position in world units.
+   * @param y The Y position in world units.
+   * @param cam The camera, or {@code null} to treat world units as screen pixels.
+   */
+  public void setWorldPosition(float x, float y, @Nullable FlixelCamera cam) {
+    if (cam == null) {
+      setScreenPosition(x, y);
+      return;
+    }
+    tmp.set(x, y);
+    cam.project(tmp);
+    setScreenPosition(tmp.x, tmp.y);
+  }
+
+  /**
+   * Sets the cursor icons. Platforms call this at startup.
+   *
+   * @param iconManager The icon manager, or {@code null} for one that does nothing.
+   */
+  public void setMouseIconManager(@Nullable FlixelMouseIconManager iconManager) {
+    icons = iconManager != null ? iconManager : FlixelNoopMouseIconManager.INSTANCE;
+  }
+
+  /**
+   * Returns whether the pointer, in world coordinates, is inside an object's bounds.
+   *
+   * @param obj The object to test.
+   * @return {@code true} if the pointer is over the object.
+   */
+  public boolean overlap(@NotNull FlixelPositional obj) {
+    float x = getWorldX();
+    float y = getWorldY();
+    return x >= obj.getX() && x <= obj.getX() + obj.getWidth() && y >= obj.getY() && y <= obj.getY() + obj.getHeight();
+  }
+
+  /**
+   * Returns the pointer's X position in the world of the world camera, or the screen X position
+   * when there is no camera.
+   *
+   * @return The world X position.
+   */
+  public float getWorldX() {
+    FlixelCamera cam = resolveCamera();
+    return cam != null ? getWorldX(cam) : getScreenX();
+  }
+
+  /**
+   * Returns the pointer's world X position for a specific camera.
+   *
+   * @param cam The camera to convert through.
+   * @return The X position in that camera's world.
+   */
+  public float getWorldX(@NotNull FlixelCamera cam) {
+    tmp.set(getScreenX(), getScreenY());
+    cam.unproject(tmp);
+    return tmp.x;
+  }
+
+  /**
+   * Returns the pointer's Y position in the world of the world camera, or the screen Y position
+   * when there is no camera.
+   *
+   * @return The world Y position.
+   */
+  public float getWorldY() {
+    FlixelCamera cam = resolveCamera();
+    return cam != null ? getWorldY(cam) : getScreenY();
+  }
+
+  /**
+   * Returns the pointer's world Y position for a specific camera.
+   *
+   * @param cam The camera to convert through.
+   * @return The Y position in that camera's world.
+   */
+  public float getWorldY(@NotNull FlixelCamera cam) {
+    tmp.set(getScreenX(), getScreenY());
+    cam.unproject(tmp);
+    return tmp.y;
+  }
+
+  /**
+   * Returns this frame's sideways scrolling. It is zero while the wheel is blocked, except for
+   * scrolling a tool injected.
+   *
+   * @return The sideways scroll delta.
+   */
+  public float getScrollDeltaX() {
+    return scrollBlocked ? injectedScrollX : getAxis(AXIS_SCROLL_X);
+  }
+
+  /**
+   * Returns this frame's up and down scrolling. It is zero while the wheel is blocked, except for
+   * scrolling a tool injected.
+   *
+   * @return The up and down scroll delta.
+   */
+  public float getScrollDeltaY() {
+    return scrollBlocked ? injectedScrollY : getAxis(AXIS_SCROLL_Y);
+  }
+
+  /**
+   * Returns this frame's up and down scrolling from the real wheel, even while it is blocked, and
+   * without any scrolling a tool injected.
+   *
+   * @return The raw up and down scroll delta.
+   */
+  public float getRawScrollDeltaY() {
+    return getRawAxis(AXIS_SCROLL_Y) - injectedScrollY;
+  }
+
+  /**
+   * Returns the readable name of a mouse button, such as {@code "Left"}.
+   *
+   * @param code The {@link FlixelMouseButton} code.
+   * @return The button's name, or {@code null} for a code that is not a mouse button.
+   */
+  @Nullable
+  @Override
+  public String getButtonName(int code) {
+    return FlixelMouseButton.toString(code);
+  }
+
+  /**
+   * Returns the name of an axis: {@code "X"}, {@code "Y"}, {@code "ScrollX"}, or {@code "ScrollY"}.
+   *
+   * @param code The axis code.
+   * @return The axis name, or {@code null} for a code that is not an axis.
+   */
+  @Nullable
+  @Override
+  public String getAxisName(int code) {
+    return isValidAxis(code) ? AXIS_NAMES[code] : null;
+  }
+
+  /**
+   * Hides consumed presses as well as blocked ones.
+   *
+   * @param code A valid button code.
+   * @return {@code true} if game code should not see the button.
+   */
+  @Override
+  protected boolean isHidden(int code) {
+    return super.isHidden(code) || (consumed[code] && !isInjected(code)) || swallowed[code];
+  }
+
+  private void addScroll(float amountX, float amountY) {
+    if (amountX != 0f) {
+      setAxis(AXIS_SCROLL_X, axes[AXIS_SCROLL_X] + amountX);
+    }
+    if (amountY != 0f) {
+      setAxis(AXIS_SCROLL_Y, axes[AXIS_SCROLL_Y] + amountY);
+    }
+  }
+
+  @Nullable
+  private FlixelCamera resolveCamera() {
+    if (worldCamera != null) {
+      return worldCamera;
+    }
+    return Flixel.cameras.isEmpty() ? null : Flixel.cameras.first();
+  }
+
+  /**
+   * The mouse updates right after the keyboard.
+   *
+   * @return {@link #ORDER_MOUSE}.
+   */
+  @Override
+  public int getOrder() {
     return ORDER_MOUSE;
   }
 
-  @NotNull
-  @Override
-  default String getName() {
-    return "flixel.mouse";
+  /**
+   * Returns the pointer's X position in screen pixels from the left edge of the window.
+   *
+   * @return The X position.
+   */
+  public int getScreenX() {
+    return (int) axes[AXIS_X];
   }
 
   /**
-   * Returns {@code true} when the current platform can move the pointer from code. Desktop returns
-   * {@code true}; web, Android, and iOS return {@code false}, and every {@code set...} position
-   * method on this manager is then a no-op.
+   * Returns the pointer's Y position in screen pixels from the top edge of the window.
    *
-   * @return {@code true} if the {@code setScreen...} and {@code setWorld...} methods move the pointer.
+   * @return The Y position.
    */
-  boolean supportsSetPosition();
+  public int getScreenY() {
+    return (int) axes[AXIS_Y];
+  }
 
-  /**
-   * Moves the pointer horizontally to the given game-screen X, keeping the current Y.
-   *
-   * <p>The coordinate is in the same space {@link #getScreenX()} reports. This only works on
-   * desktop; on web and mobile it does nothing and the tracked position does not change (see
-   * {@link #supportsSetPosition()}).
-   *
-   * @param x The target X in screen pixels from the left edge.
-   */
-  void setScreenX(int x);
-
-  /**
-   * Moves the pointer vertically to the given game-screen Y, keeping the current X.
-   *
-   * <p>The coordinate is in the same space {@link #getScreenY()} reports. This only works on
-   * desktop; on web and mobile it does nothing and the tracked position does not change (see
-   * {@link #supportsSetPosition()}).
-   *
-   * @param y The target Y in screen pixels from the top edge.
-   */
-  void setScreenY(int y);
-
-  /**
-   * Moves the pointer to the given game-screen position.
-   *
-   * <p>Think of it as picking up the mouse and putting it down somewhere else on the desk: the
-   * position you read back this frame is already the new one. Coordinates are in the same space
-   * {@link #getScreenX()} and {@link #getScreenY()} report. This only works on desktop; browsers
-   * and mobile systems cannot move the pointer, so on web, Android, and iOS this does nothing and
-   * the tracked position does not change (see {@link #supportsSetPosition()}).
-   *
-   * <pre>{@code
-   * // Snap the cursor back to the middle of a 1280x720 window.
-   * if (Flixel.mouse.supportsSetPosition()) {
-   *   Flixel.mouse.setScreenPosition(640f, 360f);
-   * }
-   * }</pre>
-   *
-   * @param x The target X in screen pixels from the left edge.
-   * @param y The target Y in screen pixels from the top edge.
-   */
-  void setScreenPosition(float x, float y);
-
-  /**
-   * Moves the pointer horizontally to the given world X, keeping the current screen Y.
-   *
-   * <p>The coordinate is in the same space {@link #getWorldX()} reports, converted through the
-   * world camera. Desktop only; see {@link #setScreenPosition(float, float)}.
-   *
-   * @param x The target X in world coordinates.
-   */
-  void setWorldX(float x);
-
-  /**
-   * Moves the pointer horizontally to the given world X of a specific camera, keeping the current
-   * screen Y. Desktop only; see {@link #setScreenPosition(float, float)}.
-   *
-   * @param x The target X in world coordinates of {@code cam}.
-   * @param cam The camera used to project world coordinates onto the screen, or {@code null} to
-   *     treat world coordinates as screen coordinates.
-   */
-  void setWorldX(float x, @Nullable FlixelCamera cam);
-
-  /**
-   * Moves the pointer vertically to the given world Y, keeping the current screen X.
-   *
-   * <p>The coordinate is in the same space {@link #getWorldY()} reports, converted through the
-   * world camera. Desktop only; see {@link #setScreenPosition(float, float)}.
-   *
-   * @param y The target Y in world coordinates.
-   */
-  void setWorldY(float y);
-
-  /**
-   * Moves the pointer vertically to the given world Y of a specific camera, keeping the current
-   * screen X. Desktop only; see {@link #setScreenPosition(float, float)}.
-   *
-   * @param y The target Y in world coordinates of {@code cam}.
-   * @param cam The camera used to project world coordinates onto the screen, or {@code null} to
-   *     treat world coordinates as screen coordinates.
-   */
-  void setWorldY(float y, @Nullable FlixelCamera cam);
-
-  /**
-   * Moves the pointer to the given world position.
-   *
-   * <p>Handy for snapping the cursor onto an object, like dropping a pin on a map. Coordinates are
-   * in the same space {@link #getWorldX()} and {@link #getWorldY()} report, converted through the
-   * world camera (the one from {@link #getWorldCamera()}, or the default camera). This only works
-   * on desktop; on web, Android, and iOS it does nothing (see {@link #supportsSetPosition()}).
-   *
-   * <pre>{@code
-   * // Snap the cursor to the center of a button sprite.
-   * Flixel.mouse.setWorldPosition(button.getX() + button.getWidth() / 2f,
-   *     button.getY() + button.getHeight() / 2f);
-   * }</pre>
-   *
-   * @param x The target X in world coordinates.
-   * @param y The target Y in world coordinates.
-   */
-  void setWorldPosition(float x, float y);
-
-  /**
-   * Moves the pointer to the given world position of a specific camera. Desktop only; see
-   * {@link #setWorldPosition(float, float)}.
-   *
-   * @param x The target X in world coordinates of {@code cam}.
-   * @param y The target Y in world coordinates of {@code cam}.
-   * @param cam The camera used to project world coordinates onto the screen, or {@code null} to
-   *     treat world coordinates as screen coordinates.
-   */
-  void setWorldPosition(float x, float y, @Nullable FlixelCamera cam);
-
-  /**
-   * Returns whether the given mouse button is held down.
-   *
-   * @param button Button index (e.g. {@code 0} for left mouse button).
-   * @return {@code true} if the button is pressed and input is enabled.
-   */
-  boolean pressed(int button);
-
-  /**
-   * Returns whether the given mouse button was just pressed this frame.
-   *
-   * @param button Button index.
-   * @return {@code true} if the button was just pressed and input is enabled.
-   */
-  boolean justPressed(int button);
-
-  /**
-   * Returns whether the given mouse button was just released this frame.
-   *
-   * @param button Button index.
-   * @return {@code true} if the button was just released and input is enabled.
-   */
-  boolean justReleased(int button);
-
-  /**
-   * Returns whether the given mouse button is held down, even when a tool hides it from the game.
-   *
-   * <p>This is for tools such as the debugger. Game code should use {@link #pressed(int)}.
-   *
-   * @param button Button index.
-   * @return {@code true} if the button is pressed and input is enabled.
-   * @see #consume(int)
-   * @see #setBlocked(int, boolean)
-   */
-  boolean rawPressed(int button);
-
-  /**
-   * Returns whether the given mouse button was just pressed this frame, even when a tool hides it from the game.
-   *
-   * @param button Button index.
-   * @return {@code true} if the button was just pressed and input is enabled.
-   * @see #rawPressed(int)
-   */
-  boolean rawJustPressed(int button);
-
-  /**
-   * Returns whether the given mouse button was just released this frame, even when a tool hides it from the game.
-   *
-   * <p>The release of a press that was {@linkplain #consume(int) consumed} is not reported, because
-   * {@link #update()} drops it.
-   *
-   * @param button Button index.
-   * @return {@code true} if the button was just released and input is enabled.
-   * @see #rawPressed(int)
-   */
-  boolean rawJustReleased(int button);
-
-  /**
-   * Hides the current press of a button from the game, so a tool can use a click without the game also reacting
-   * to it.
-   *
-   * <p>The game sees the button as released until the player lets go of it, and it never sees the matching
-   * release. Call this after {@link #update()} and before the game's own update reads the mouse. It only has an
-   * effect while the button is held. {@link #rawPressed(int)} and the other {@code raw...} methods are not affected.
-   *
-   * @param button Button index.
-   */
-  void consume(int button);
-
-  /**
-   * Moves the pointer on behalf of a tool, so the game sees the mouse at that spot.
-   *
-   * <p>From the next {@link #update()} on, {@link #getScreenX()}, {@link #getWorldX()}, and
-   * {@link #getWorldX(FlixelCamera)} (and the matching Y methods) report the injected position instead of the
-   * real one, and every {@link FlixelMouseListener} gets a {@code mouseMoved} (or {@code mouseDragged} while an
-   * injected button is held). The injected position stays until {@link #releaseInjected()} or until the real
-   * mouse moves, whichever comes first.
-   *
-   * @param x The horizontal position in window pixels.
-   * @param y The vertical position in window pixels.
-   */
-  void injectPosition(int x, int y);
-
-  /**
-   * Presses or releases a mouse button on behalf of a tool, so the game sees a real click.
-   *
-   * <p>The button shows up in {@link #pressed(int)}, {@link #justPressed(int)}, {@link #justReleased(int)}, and
-   * every {@link FlixelMouseListener}, and it is never hidden by {@link #setBlocked(int, boolean)} or
-   * {@link #consume(int)}. "Just" detection works like it does for a real button, so release the button in a later
-   * frame than the press. Pointer position comes from {@link #injectPosition(int, int)}.
-   *
-   * @param button The {@link FlixelMouseButton} code.
-   * @param down {@code true} to press, {@code false} to release.
-   */
-  void injectButton(int button, boolean down);
-
-  /**
-   * Scrolls the mouse wheel on behalf of a tool.
-   *
-   * <p>The amount is added to {@link #getScrollDeltaY()} for the current frame, even while scrolling is
-   * {@linkplain #setScrollBlocked(boolean) blocked}, and every {@link FlixelMouseListener} gets
-   * {@code scrolled(...)}. A positive amount scrolls down.
-   *
-   * @param amountX The horizontal scroll amount.
-   * @param amountY The vertical scroll amount.
-   */
-  void injectScroll(float amountX, float amountY);
-
-  /**
-   * Releases every injected button and hands the pointer position back to the real mouse.
-   *
-   * <p>A tool calls this when it goes away, so a button it held down does not stay stuck.
-   */
-  void releaseInjected();
-
-  /**
-   * Returns {@code true} when the current mouse world position falls within the bounds of the given object.
-   *
-   * @param obj The object whose bounding box is tested against.
-   * @return {@code true} if the mouse is inside {@code obj}'s axis-aligned bounding box.
-   */
-  boolean overlap(@NotNull FlixelPositional obj);
-
-  /**
-   * Returns the manager that changes the operating system's cursor.
-   *
-   * <p>Example:
-   * <pre>{@code
-   * Flixel.mouse.getIcons().setCursor(FlixelMouseCursor.HAND);
-   * }</pre>
-   *
-   * @return The active cursor manager, never {@code null}.
-   */
   @NotNull
-  FlixelMouseIconManager getIcons();
+  public FlixelMouseIconManager getIcons() {
+    return icons;
+  }
 
-  /**
-   * Replaces the active {@link FlixelMouseIconManager}, for example with an LWJGL3 or web backend.
-   * Pass {@code null} to force the shared no-op implementation.
-   *
-   * @param iconManager The {@link FlixelMouseIconManager} to implement.
-   */
-  void setMouseIconManager(@Nullable FlixelMouseIconManager iconManager);
-
-  /**
-   * Sets the camera for world coordinates; {@code null} uses {@link Flixel#cameras}.
-   *
-   * @param worldCamera The camera to use for world-coordinate unprojection, or {@code null} to use the default.
-   */
-  void setWorldCamera(@Nullable FlixelCamera worldCamera);
-
-  /**
-   * Returns the camera used for world coordinates.
-   *
-   * @return The camera set with {@link #setWorldCamera(FlixelCamera)}, or {@code null} when the default camera is used.
-   */
   @Nullable
-  FlixelCamera getWorldCamera();
+  public FlixelCamera getWorldCamera() {
+    return worldCamera;
+  }
 
   /**
-   * Returns the pointer's horizontal position on the game screen.
+   * Sets the camera {@link #getWorldX()} and {@link #getWorldY()} use.
    *
-   * @return The X position in screen pixels from the left edge.
+   * @param worldCamera The camera, or {@code null} for the first camera in {@link Flixel#cameras}.
    */
-  int getScreenX();
+  public void setWorldCamera(@Nullable FlixelCamera worldCamera) {
+    this.worldCamera = worldCamera;
+  }
+
+  public boolean isScrollBlocked() {
+    return scrollBlocked;
+  }
 
   /**
-   * Returns the pointer's vertical position on the game screen.
+   * Hides the real wheel from {@link #getScrollDeltaX()} and {@link #getScrollDeltaY()}, for example
+   * while an overlay uses it to zoom. Injected scrolling still shows.
    *
-   * @return The Y position in screen pixels from the top edge.
+   * @param scrollBlocked {@code true} to hide the wheel.
    */
-  int getScreenY();
-
-  /**
-   * Returns the pointer's horizontal position in world coordinates of the world camera.
-   *
-   * @return The world X coordinate, refreshed by {@link #update()}.
-   */
-  float getWorldX();
-
-  /**
-   * Returns the mouse X position in the world coordinates of the given camera.
-   *
-   * @param cam The camera used to unproject screen coordinates.
-   * @return The unprojected world X coordinate.
-   */
-  float getWorldX(@NotNull FlixelCamera cam);
-
-  /**
-   * Returns the pointer's vertical position in world coordinates of the world camera.
-   *
-   * @return The world Y coordinate, refreshed by {@link #update()}.
-   */
-  float getWorldY();
-
-  /**
-   * Returns the mouse Y position in the world coordinates of the given camera.
-   *
-   * @param cam The camera used to unproject screen coordinates.
-   * @return The unprojected world Y coordinate.
-   */
-  float getWorldY(@NotNull FlixelCamera cam);
-
-  /**
-   * Sum of horizontal scroll amounts received this frame via {@link FlixelMouseListener#scrolled(float, float)}
-   * {@code amountX} (not cleared until {@link #endFrame()}). Use for sideways scroll; for typical wheel
-   * up/down use {@link #getScrollDeltaY()}.
-   *
-   * @return The accumulated horizontal scroll delta for the current frame.
-   */
-  float getScrollDeltaX();
-
-  /**
-   * Sum of vertical scroll amounts received this frame via {@link FlixelMouseListener#scrolled(float, float)}
-   * {@code amountY} (not cleared until {@link #endFrame()}). Sign and magnitude are device-dependent; see
-   * class Javadoc.
-   *
-   * @return The accumulated vertical scroll delta for the current frame.
-   */
-  float getScrollDeltaY();
-
-  /**
-   * Returns the vertical scroll of this frame even when scrolling is {@linkplain #setScrollBlocked(boolean) blocked}.
-   *
-   * <p>This is for tools that take the wheel away from the game. Game code should use {@link #getScrollDeltaY()}.
-   *
-   * @return The accumulated vertical scroll delta for the current frame.
-   */
-  float getRawScrollDeltaY();
-
-  /**
-   * Hides a button from the game, or shows it again.
-   *
-   * <p>Unlike {@link #consume(int)} this lasts until it is undone, which suits a tool that owns a button for a
-   * while (the debugger's free camera owns the right button). A tool that blocks a button must unblock it again.
-   *
-   * @param button Button index.
-   * @param blocked {@code true} to hide the button from the game.
-   */
-  void setBlocked(int button, boolean blocked);
-
-  /**
-   * Returns whether a button is hidden from the game by {@link #setBlocked(int, boolean)}.
-   *
-   * @param button Button index.
-   * @return {@code true} if the button is blocked.
-   */
-  boolean isBlocked(int button);
-
-  /**
-   * Hides the scroll wheel from the game, or shows it again.
-   *
-   * <p>While blocked, {@link #getScrollDeltaX()} and {@link #getScrollDeltaY()} return {@code 0}. The raw scroll
-   * stays available through {@link #getRawScrollDeltaY()}.
-   *
-   * @param scrollBlocked {@code true} to hide the wheel from the game.
-   */
-  void setScrollBlocked(boolean scrollBlocked);
-
-  /**
-   * Returns whether the scroll wheel is hidden from the game.
-   *
-   * @return {@code true} if {@link #setScrollBlocked(boolean)} blocked the wheel.
-   */
-  boolean isScrollBlocked();
-
-  /**
-   * Returns whether a tool is holding a mouse button down through {@link #injectButton(int, boolean)}.
-   *
-   * @param button The button to check.
-   * @return {@code true} while the injected press has not been released.
-   */
-  boolean isInjected(int button);
-
-  /**
-   * Returns whether mouse input is read at all.
-   *
-   * @return {@code true} if button checks can report presses; when {@code false}, every query reports inactive state.
-   */
-  boolean isEnabled();
-
-  /**
-   * Turns mouse input on or off.
-   *
-   * <p>While it is off, every button reads as released and the tracked position stops updating.
-   *
-   * @param enabled {@code true} to read the mouse, {@code false} to ignore it.
-   */
-  void setEnabled(boolean enabled);
+  public void setScrollBlocked(boolean scrollBlocked) {
+    this.scrollBlocked = scrollBlocked;
+  }
 }

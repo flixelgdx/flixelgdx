@@ -23,10 +23,12 @@
  */
 package org.flixelgdx.backend.android;
 
+import org.flixelgdx.Flixel;
 import org.flixelgdx.backend.android.input.FlixelAndroidGamepadProvider;
 import org.flixelgdx.backend.android.input.FlixelAndroidKeyMap;
+import org.flixelgdx.input.FlixelInputDevice;
+import org.flixelgdx.input.FlixelInputListener;
 import org.flixelgdx.input.FlixelInputs;
-import org.flixelgdx.input.FlixelKeyboardListener;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
 import org.jetbrains.annotations.NotNull;
@@ -45,12 +47,12 @@ import android.view.inputmethod.InputMethodManager;
  * from the GL thread (consumer).
  *
  * <p>Touch events (all pointers), key events, and IME-committed characters are posted from the
- * UI thread and dispatched to registered listeners on the GL thread by {@link #drain()}. The ring
+ * UI thread and delivered on the GL thread by {@link #drain()}: keys and text go straight into
+ * {@link Flixel#keys}, and touches go to the registered touch listeners. The ring
  * buffer uses parallel primitive arrays so no objects are allocated per event.
  *
- * <p>Touch pointer 0 is also mirrored as a mouse emulation: pointer-0 down fires
- * {@code mouseDown(LEFT)}, moves fire {@code mouseDragged}, and releases fire
- * {@code mouseUp(LEFT)}. This lets mouse-only UI code work on a touch screen without any changes
+ * <p>Touch pointer 0 is also mirrored into {@link Flixel#mouse}: pointer 0 going down presses
+ * {@link FlixelMouseButton#LEFT}, moving it moves the pointer, and lifting it releases the button. This lets mouse-only UI code work on a touch screen without any changes
  * in game code.
  *
  * <p>Coordinates are always in back-buffer pixels (view coordinates scaled by
@@ -127,19 +129,8 @@ public class FlixelAndroidInputs extends FlixelInputs {
   /** Per-pointer Y positions in back-buffer pixels, indexed by pointer ID. */
   private final int[] pointerYs = new int[MAX_POINTERS];
 
-  /**
-   * Key-pressed state. Index is a {@link FlixelKey} code; {@code true} when the key is held.
-   */
-  private final boolean[] keysDown = new boolean[FlixelKey.MAX_KEYCODE + 1];
-
   /** Keys pressed during the current drain, so their release can wait a frame; see drain(). */
   private final int[] keysPressedThisDrain = new int[16];
-
-  /** Current X of the mouse cursor emulated from pointer 0. */
-  private int mouseX;
-
-  /** Current Y of the mouse cursor emulated from pointer 0. */
-  private int mouseY;
 
   @Nullable
   private volatile FlixelAndroidSurfaceView surfaceView;
@@ -155,9 +146,6 @@ public class FlixelAndroidInputs extends FlixelInputs {
    */
   @Nullable
   private volatile FlixelAndroidGamepadProvider gamepadProvider;
-
-  /** Whether the left mouse button is currently pressed (pointer 0 is down). */
-  private boolean mouseDown;
 
   /**
    * Updates the coordinate scale based on the current view and back-buffer dimensions. Call this
@@ -247,7 +235,7 @@ public class FlixelAndroidInputs extends FlixelInputs {
    * so the activity does not finish on Back. Volume keys are passed through unconsumed.
    * Gamepad button events are forwarded to the active {@link FlixelAndroidGamepadProvider} and
    * consumed. For hardware keyboard events, typed Unicode characters are also forwarded through
-   * the char-input path so {@link FlixelKeyboardListener#keyTyped(char)} fires.
+   * the char-input path so {@link FlixelInputListener#textTyped(FlixelInputDevice, char)} fires.
    *
    * @return A key listener safe to call from the UI thread.
    */
@@ -354,10 +342,8 @@ public class FlixelAndroidInputs extends FlixelInputs {
           }
           dispatchTouched(pointer, x, y);
           if (pointer == 0) {
-            mouseX = x;
-            mouseY = y;
-            mouseDown = true;
-            dispatchMouseDown(FlixelMouseButton.LEFT, x, y);
+            Flixel.mouse.moveTo(x, y);
+            Flixel.mouse.setButton(FlixelMouseButton.LEFT, true);
           }
         }
         case TYPE_TOUCH_UP -> {
@@ -367,10 +353,8 @@ public class FlixelAndroidInputs extends FlixelInputs {
           }
           dispatchTouchReleased(pointer, x, y);
           if (pointer == 0) {
-            mouseX = x;
-            mouseY = y;
-            mouseDown = false;
-            dispatchMouseUp(FlixelMouseButton.LEFT, x, y);
+            Flixel.mouse.moveTo(x, y);
+            Flixel.mouse.setButton(FlixelMouseButton.LEFT, false);
           }
         }
         case TYPE_TOUCH_MOVE -> {
@@ -380,9 +364,7 @@ public class FlixelAndroidInputs extends FlixelInputs {
           }
           dispatchTouchDragged(pointer, x, y);
           if (pointer == 0) {
-            mouseX = x;
-            mouseY = y;
-            dispatchMouseDragged(x, y);
+            Flixel.mouse.moveTo(x, y);
           }
         }
         case TYPE_TOUCH_CANCEL -> {
@@ -392,49 +374,17 @@ public class FlixelAndroidInputs extends FlixelInputs {
           }
           dispatchTouchCancelled(pointer, x, y);
           if (pointer == 0) {
-            mouseX = x;
-            mouseY = y;
-            mouseDown = false;
-            dispatchMouseUp(FlixelMouseButton.LEFT, x, y);
+            Flixel.mouse.moveTo(x, y);
+            Flixel.mouse.setButton(FlixelMouseButton.LEFT, false);
           }
         }
-        case TYPE_KEY_DOWN -> {
-          if (keyCode >= 0 && keyCode <= FlixelKey.MAX_KEYCODE) {
-            keysDown[keyCode] = true;
-          }
-          dispatchKeyDown(keyCode);
-        }
-        case TYPE_KEY_UP -> {
-          if (keyCode >= 0 && keyCode <= FlixelKey.MAX_KEYCODE) {
-            keysDown[keyCode] = false;
-          }
-          dispatchKeyUp(keyCode);
-        }
-        case TYPE_CHAR_INPUT -> dispatchKeyTyped((char) keyCode);
+        case TYPE_KEY_DOWN -> Flixel.keys.setButton(keyCode, true);
+        case TYPE_KEY_UP -> Flixel.keys.setButton(keyCode, false);
+        case TYPE_CHAR_INPUT -> Flixel.keys.typeChar((char) keyCode);
         default -> {
         }
       }
     }
-  }
-
-  @Override
-  public boolean isKeyPressed(int key) {
-    return key >= 0 && key <= FlixelKey.MAX_KEYCODE && keysDown[key];
-  }
-
-  @Override
-  public boolean isButtonPressed(int button) {
-    return button == FlixelMouseButton.LEFT && mouseDown;
-  }
-
-  @Override
-  public int getX() {
-    return mouseX;
-  }
-
-  @Override
-  public int getY() {
-    return mouseY;
   }
 
   @Override

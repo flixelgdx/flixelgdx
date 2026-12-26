@@ -32,10 +32,8 @@ import org.flixelgdx.graphics.FlixelOverlayManager;
 import org.flixelgdx.input.action.FlixelActionSets;
 import org.flixelgdx.input.gamepad.FlixelDefaultGamepadInputManager;
 import org.flixelgdx.input.gamepad.FlixelNoopGamepadInputManager;
-import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
-import org.flixelgdx.input.keyboard.FlixelNoopKeyInputManager;
-import org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager;
-import org.flixelgdx.input.mouse.FlixelNoopMouseInputManager;
+import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
+import org.flixelgdx.input.mouse.FlixelMouseInputManager;
 import org.flixelgdx.input.touch.FlixelDefaultTouchManager;
 import org.flixelgdx.input.touch.FlixelNoopTouchManager;
 import org.flixelgdx.logging.FlixelDefaultLogger;
@@ -82,8 +80,8 @@ class FlixelBuiltInManagersTest {
 
   @Test
   void everyBuiltInManagerReportsItsOwnOrder() {
-    assertEquals(FlixelManager.ORDER_KEYS, new FlixelDefaultKeyInputManager().getOrder());
-    assertEquals(FlixelManager.ORDER_MOUSE, new FlixelDefaultMouseInputManager().getOrder());
+    assertEquals(FlixelManager.ORDER_KEYS, new FlixelKeyInputManager().getOrder());
+    assertEquals(FlixelManager.ORDER_MOUSE, new FlixelMouseInputManager().getOrder());
     assertEquals(FlixelManager.ORDER_TOUCHES, new FlixelDefaultTouchManager().getOrder());
     assertEquals(FlixelManager.ORDER_GAMEPADS, new FlixelDefaultGamepadInputManager().getOrder());
     assertEquals(FlixelManager.ORDER_ACTIONS, FlixelActionSets.MANAGER.getOrder());
@@ -96,7 +94,7 @@ class FlixelBuiltInManagersTest {
 
   @Test
   void inputKeepsUpdatingWhileTheGameIsPausedButTheGameSystemsStop() {
-    assertFalse(new FlixelDefaultKeyInputManager().isPausable());
+    assertFalse(new FlixelKeyInputManager().isPausable());
     assertFalse(FlixelActionSets.MANAGER.isPausable());
     assertTrue(FlixelTween.getGlobalManager().isPausable());
     assertTrue(FlixelTimer.getGlobalManager().isPausable());
@@ -125,8 +123,8 @@ class FlixelBuiltInManagersTest {
 
   @Test
   void noopAndEmptyBuiltInFieldsAreSafeToRun() {
-    Flixel.keys = FlixelNoopKeyInputManager.INSTANCE;
-    Flixel.mouse = FlixelNoopMouseInputManager.INSTANCE;
+    Flixel.keys = new FlixelKeyInputManager();
+    Flixel.mouse = new FlixelMouseInputManager();
     Flixel.touches = FlixelNoopTouchManager.INSTANCE;
     Flixel.gamepads = FlixelNoopGamepadInputManager.INSTANCE;
     Flixel.sound = FlixelNoopSoundManager.INSTANCE;
@@ -142,9 +140,9 @@ class FlixelBuiltInManagersTest {
   @Test
   void aThirdPartyManagerSeesThisFramesInputBeforeTheDebugger() {
     StringBuilder log = new StringBuilder();
-    Flixel.keys = new FlixelDefaultKeyInputManager() {
+    Flixel.keys = new FlixelKeyInputManager() {
       @Override
-      public void update() {
+      public void update(float elapsed) {
         log.append("keys ");
       }
     };

@@ -25,8 +25,6 @@ package org.flixelgdx.input;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.collections.FlixelArray;
-import org.flixelgdx.input.keyboard.FlixelKey;
-import org.flixelgdx.input.mouse.FlixelMouseButton;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,52 +34,48 @@ import java.util.Objects;
  * The platform input layer, reached through {@link Flixel#inputs}, that each platform extends so
  * the framework can read input without naming a specific windowing library.
  *
- * <p>Think of it as the building's front desk: every key press, click, and touch from the platform
- * arrives here first, and the desk hands it to whoever asked to hear about it. This is one plain
- * class, not an interface, so every field is {@code protected} and every method can be overridden.
- * A game or extension can subclass it (or a platform's subclass) to change any single behavior.
+ * <p>Think of it as the building's front desk. It keeps the list of every
+ * {@link FlixelInputDevice} (see {@link #add(FlixelInputDevice)}), the
+ * {@link FlixelInputListener}s that hear every device at once, and the services only a platform can
+ * provide: text input and the on-screen keyboard, and moving the pointer. The platform reports
+ * keys and clicks straight into the devices, for example through {@link Flixel#keys} and
+ * {@link Flixel#mouse}.
  *
- * <p>Input arrives two complementary ways. Framework managers (keyboard, mouse, touch) <b>listen</b>:
- * they register a {@link FlixelKeyboardListener}, {@link FlixelMouseListener}, or
- * {@link FlixelTouchListener} so the platform delivers each event to them as it happens. Game code
- * typically <b>polls</b> instead: it asks "is this key down right now?" each frame through
- * {@link #isKeyPressed(int)} and the pointer position getters. The two views describe the same
- * hardware.
- *
- * <p>It also keeps the list of {@link FlixelInputDevice}s a game adds itself (see
- * {@link #add(FlixelInputDevice)}) and the {@link FlixelInputListener}s that hear every device.
+ * <p>This is one plain class, not an interface, so every field is {@code protected} and every
+ * method can be overridden. A game or extension can subclass it (or a platform's subclass) to
+ * change any single behavior.
  *
  * <p>Before startup {@code Flixel.inputs} holds a plain {@code new FlixelInputs()}, so it is never
- * {@code null}. On headless or not-yet-initialized sessions its polls report "nothing pressed" and
- * nothing ever dispatches to its listeners. The real desktop, mobile, and web platforms replace it
- * at launch with their own subclass.
+ * {@code null}. The real desktop, mobile, and web platforms replace it at launch with their own
+ * subclass.
  *
  * <p>Screen coordinates are in pixels with the origin at the top-left corner: X grows to the right
  * and Y grows downward. This matches raw window coordinates; FlixelGDX world coordinates share the
  * same top-left origin and downward Y but are offset and scaled by the camera, so convert through a
  * {@code FlixelCamera} when you need world space.
  *
- * <p>The {@code dispatch*} helpers iterate with indexed {@code for} loops and never allocate, so
- * they are safe to call from a per-frame event pump.
- *
- * <p>Example:
+ * <p>Example of hearing every button on every device:
  *
  * <pre>{@code
- * if (Flixel.inputs.isKeyPressed(FlixelKey.SPACE)) {
- *   charge();
- * }
- * int mouseX = Flixel.inputs.getX();
+ * Flixel.inputs.addListener(new FlixelInputListener() {
+ *   @Override
+ *   public void buttonDown(FlixelInputDevice device, int code) {
+ *     Flixel.log.info(device.getName() + " pressed " + device.getButtonName(code));
+ *   }
+ * });
  * }</pre>
  *
  * @see Flixel#inputs
- * @see FlixelKeyboardListener
- * @see FlixelMouseListener
- * @see FlixelTouchListener
+ * @see FlixelInputDevice
+ * @see FlixelInputListener
  */
 public class FlixelInputs {
 
-  protected FlixelArray<FlixelKeyboardListener> keyboardListeners = new FlixelArray<>();
-  protected FlixelArray<FlixelMouseListener> mouseListeners = new FlixelArray<>();
+  /**
+   * How many built-in devices come first in {@link #getDevice(int)}: the keyboard and the mouse.
+   */
+  public static final int BUILT_IN_DEVICES = 2;
+
   protected FlixelArray<FlixelTouchListener> touchListeners = new FlixelArray<>();
 
   /** The listeners that hear every {@link FlixelInputDevice}, told after each device's own listeners. */
@@ -91,37 +85,6 @@ public class FlixelInputs {
   protected final FlixelArray<FlixelInputDevice> devices = new FlixelArray<>();
 
   protected int textInputRequests;
-
-  /**
-   * Returns {@code true} when the given key is held down this instant, or {@code false} by default.
-   *
-   * @param key The {@link FlixelKey} code to test.
-   * @return {@code true} if the key is currently held down.
-   */
-  public boolean isKeyPressed(int key) {
-    return false;
-  }
-
-  /**
-   * Returns {@code true} when the given mouse button is held down this instant, or {@code false} by default.
-   *
-   * @param button The {@link FlixelMouseButton} code to test.
-   * @return {@code true} if the button is currently held down.
-   */
-  public boolean isButtonPressed(int button) {
-    return false;
-  }
-
-  /**
-   * Returns the pointer's horizontal position in screen pixels from the left edge, or {@code 0} when unknown.
-   *
-   * <p>Equivalent to {@link #getX(int)} with pointer {@code 0}.
-   *
-   * @return The horizontal position in screen pixels from the left edge, or {@code 0} when unknown.
-   */
-  public int getX() {
-    return 0;
-  }
 
   /**
    * Returns the horizontal position of a specific pointer, for multitouch.
@@ -134,17 +97,6 @@ public class FlixelInputs {
   }
 
   /**
-   * Returns the pointer's vertical position in screen pixels from the top edge, or {@code 0} when unknown.
-   *
-   * <p>Equivalent to {@link #getY(int)} with pointer {@code 0}.
-   *
-   * @return The vertical position in screen pixels from the top edge, or {@code 0} when unknown.
-   */
-  public int getY() {
-    return 0;
-  }
-
-  /**
    * Returns the vertical position of a specific pointer, for multitouch.
    *
    * @param pointer The pointer (finger) index, where {@code 0} is the first finger or the mouse.
@@ -152,46 +104,6 @@ public class FlixelInputs {
    */
   public int getY(int pointer) {
     return 0;
-  }
-
-  /**
-   * Registers a listener to receive keyboard events.
-   *
-   * @param listener The listener to add. Ignored when {@code null}.
-   */
-  public void addKeyboardListener(FlixelKeyboardListener listener) {
-    if (listener != null && !keyboardListeners.contains(listener, true)) {
-      keyboardListeners.add(listener);
-    }
-  }
-
-  /**
-   * Removes a previously registered keyboard listener. Does nothing if the listener is not registered.
-   *
-   * @param listener The listener to remove.
-   */
-  public void removeKeyboardListener(FlixelKeyboardListener listener) {
-    keyboardListeners.removeValue(listener, true);
-  }
-
-  /**
-   * Registers a listener to receive mouse events.
-   *
-   * @param listener The listener to add. Ignored when {@code null}.
-   */
-  public void addMouseListener(FlixelMouseListener listener) {
-    if (listener != null && !mouseListeners.contains(listener, true)) {
-      mouseListeners.add(listener);
-    }
-  }
-
-  /**
-   * Removes a previously registered mouse listener. Does nothing if the listener is not registered.
-   *
-   * @param listener The listener to remove.
-   */
-  public void removeMouseListener(FlixelMouseListener listener) {
-    mouseListeners.removeValue(listener, true);
   }
 
   /**
@@ -216,8 +128,8 @@ public class FlixelInputs {
 
   /**
    * Requests that the platform start delivering typed text through
-   * {@link FlixelKeyboardListener#keyTyped(char)} and, on platforms that have one, show the
-   * on-screen keyboard. Does nothing by default.
+   * {@link FlixelInputListener#textTyped(FlixelInputDevice, char)} and, on platforms that have one,
+   * show the on-screen keyboard. Does nothing by default.
    *
    * <p>A UI text box typically calls this when it gains focus, and {@link #stopTextInput()} when it
    * loses it:
@@ -307,8 +219,7 @@ public class FlixelInputs {
   }
 
   /**
-   * Moves the pointer to the given window position, then makes {@link #getX()} and {@link #getY()}
-   * report it immediately. Does nothing by default, which is correct for platforms that cannot move
+   * Moves the real pointer to the given window position. Does nothing by default, which is correct for platforms that cannot move
    * the pointer; see {@link #supportsPointerWarp()}.
    *
    * @param x The target X in window pixels from the left edge.
@@ -351,7 +262,8 @@ public class FlixelInputs {
    * Removes a device added with {@link #add(FlixelInputDevice)} and stops updating it.
    *
    * @param device The device to remove.
-   * @return {@code true} if the device was added and is now removed.
+   * @return {@code true} if the device was added and is now removed, or {@code false} for a device
+   *     that was never added, including the built-in ones.
    */
   public boolean remove(@Nullable FlixelInputDevice device) {
     if (device == null || !devices.removeValue(device, true)) {
@@ -382,7 +294,9 @@ public class FlixelInputs {
   }
 
   /**
-   * Returns a device by its position, for listing every device in a menu or a tool.
+   * Returns a device by its position, for listing every device in a menu or a tool. The built-in
+   * devices come first ({@link Flixel#keys} at {@code 0}, then {@link Flixel#mouse}), followed by
+   * the devices added with {@link #add(FlixelInputDevice)}.
    *
    * @param index The position, from {@code 0} to {@link #getDeviceCount()} minus one.
    * @return The device at that position.
@@ -394,7 +308,11 @@ public class FlixelInputs {
       throw new IndexOutOfBoundsException("Device index " + index + " is out of range (0 to "
           + (getDeviceCount() - 1) + ").");
     }
-    return devices.get(index);
+    return switch (index) {
+      case 0 -> Flixel.keys;
+      case 1 -> Flixel.mouse;
+      default -> devices.get(index - BUILT_IN_DEVICES);
+    };
   }
 
   /**
@@ -420,102 +338,11 @@ public class FlixelInputs {
   }
 
   /**
-   * Delivers a key press to every keyboard listener as if the user had pressed it.
-   *
-   * <p>This is for tools that drive the game, such as the remote debugger. It does not change what the platform
-   * reports through polling, so use {@code Flixel.keys.injectKey(...)}, which keeps the key manager's own state in
-   * step and then calls this.
-   *
-   * @param keycode The {@link FlixelKey} code.
-   */
-  public void injectKeyDown(int keycode) {
-    dispatchKeyDown(keycode);
-  }
-
-  /**
-   * Delivers a key release to every keyboard listener as if the user had released it.
-   *
-   * @param keycode The {@link FlixelKey} code.
-   * @see #injectKeyDown(int)
-   */
-  public void injectKeyUp(int keycode) {
-    dispatchKeyUp(keycode);
-  }
-
-  /**
-   * Delivers a typed character to every keyboard listener, the way text typed on a keyboard arrives.
-   *
-   * @param character The character that was "typed".
-   * @see #injectKeyDown(int)
-   */
-  public void injectKeyTyped(char character) {
-    dispatchKeyTyped(character);
-  }
-
-  /**
-   * Delivers a mouse button press to every mouse listener.
-   *
-   * @param button The {@link FlixelMouseButton} code.
-   * @param x The pointer's horizontal position in window pixels.
-   * @param y The pointer's vertical position in window pixels.
-   * @see #injectKeyDown(int)
-   */
-  public void injectMouseDown(int button, int x, int y) {
-    dispatchMouseDown(button, x, y);
-  }
-
-  /**
-   * Delivers a mouse button release to every mouse listener.
-   *
-   * @param button The {@link FlixelMouseButton} code.
-   * @param x The pointer's horizontal position in window pixels.
-   * @param y The pointer's vertical position in window pixels.
-   * @see #injectKeyDown(int)
-   */
-  public void injectMouseUp(int button, int x, int y) {
-    dispatchMouseUp(button, x, y);
-  }
-
-  /**
-   * Delivers a mouse move to every mouse listener.
-   *
-   * @param x The pointer's horizontal position in window pixels.
-   * @param y The pointer's vertical position in window pixels.
-   * @see #injectKeyDown(int)
-   */
-  public void injectMouseMoved(int x, int y) {
-    dispatchMouseMoved(x, y);
-  }
-
-  /**
-   * Delivers a mouse drag (a move while a button is held) to every mouse listener.
-   *
-   * @param x The pointer's horizontal position in window pixels.
-   * @param y The pointer's vertical position in window pixels.
-   * @see #injectKeyDown(int)
-   */
-  public void injectMouseDragged(int x, int y) {
-    dispatchMouseDragged(x, y);
-  }
-
-  /**
-   * Delivers a mouse wheel scroll to every mouse listener.
-   *
-   * @param amountX The horizontal scroll amount.
-   * @param amountY The vertical scroll amount. Positive scrolls down.
-   * @see #injectKeyDown(int)
-   */
-  public void injectScrolled(float amountX, float amountY) {
-    dispatchScrolled(amountX, amountY);
-  }
-
-  /**
    * Delivers a touch start to every touch listener.
    *
    * @param pointer The finger index.
    * @param x The horizontal position in window pixels.
    * @param y The vertical position in window pixels.
-   * @see #injectKeyDown(int)
    */
   public void injectTouched(int pointer, int x, int y) {
     dispatchTouched(pointer, x, y);
@@ -527,7 +354,6 @@ public class FlixelInputs {
    * @param pointer The finger index.
    * @param x The horizontal position in window pixels.
    * @param y The vertical position in window pixels.
-   * @see #injectKeyDown(int)
    */
   public void injectTouchReleased(int pointer, int x, int y) {
     dispatchTouchReleased(pointer, x, y);
@@ -539,111 +365,9 @@ public class FlixelInputs {
    * @param pointer The finger index.
    * @param x The horizontal position in window pixels.
    * @param y The vertical position in window pixels.
-   * @see #injectKeyDown(int)
    */
   public void injectTouchDragged(int pointer, int x, int y) {
     dispatchTouchDragged(pointer, x, y);
-  }
-
-  protected void dispatchKeyDown(int keycode) {
-    for (int i = 0; i < keyboardListeners.getSize(); i++) {
-      keyboardListeners.get(i).keyDown(keycode);
-    }
-  }
-
-  /**
-   * Delivers a key-up event to every registered keyboard listener.
-   *
-   * @param keycode The {@link FlixelKey} code that came up.
-   */
-  protected void dispatchKeyUp(int keycode) {
-    for (int i = 0; i < keyboardListeners.getSize(); i++) {
-      keyboardListeners.get(i).keyUp(keycode);
-    }
-  }
-
-  /**
-   * Delivers a key-repeated event to every registered keyboard listener.
-   *
-   * @param keycode The {@link FlixelKey} code that is repeating.
-   */
-  protected void dispatchKeyRepeated(int keycode) {
-    for (int i = 0; i < keyboardListeners.getSize(); i++) {
-      keyboardListeners.get(i).keyRepeated(keycode);
-    }
-  }
-
-  /**
-   * Delivers a typed-character event to every registered keyboard listener.
-   *
-   * @param character The Unicode character that was typed.
-   */
-  protected void dispatchKeyTyped(char character) {
-    for (int i = 0; i < keyboardListeners.getSize(); i++) {
-      keyboardListeners.get(i).keyTyped(character);
-    }
-  }
-
-  /**
-   * Delivers a mouse-button-down event to every registered mouse listener.
-   *
-   * @param button The mouse button that went down.
-   * @param x The pointer x in screen pixels from the left edge.
-   * @param y The pointer y in screen pixels from the top edge.
-   */
-  protected void dispatchMouseDown(int button, int x, int y) {
-    for (int i = 0; i < mouseListeners.getSize(); i++) {
-      mouseListeners.get(i).mouseDown(button, x, y);
-    }
-  }
-
-  /**
-   * Delivers a mouse-button-up event to every registered mouse listener.
-   *
-   * @param button The mouse button that came up.
-   * @param x The pointer x in screen pixels from the left edge.
-   * @param y The pointer y in screen pixels from the top edge.
-   */
-  protected void dispatchMouseUp(int button, int x, int y) {
-    for (int i = 0; i < mouseListeners.getSize(); i++) {
-      mouseListeners.get(i).mouseUp(button, x, y);
-    }
-  }
-
-  /**
-   * Delivers a mouse-moved event to every registered mouse listener.
-   *
-   * @param x The pointer x in screen pixels from the left edge.
-   * @param y The pointer y in screen pixels from the top edge.
-   */
-  protected void dispatchMouseMoved(int x, int y) {
-    for (int i = 0; i < mouseListeners.getSize(); i++) {
-      mouseListeners.get(i).mouseMoved(x, y);
-    }
-  }
-
-  /**
-   * Delivers a mouse-dragged event to every registered mouse listener.
-   *
-   * @param x The pointer x in screen pixels from the left edge.
-   * @param y The pointer y in screen pixels from the top edge.
-   */
-  protected void dispatchMouseDragged(int x, int y) {
-    for (int i = 0; i < mouseListeners.getSize(); i++) {
-      mouseListeners.get(i).mouseDragged(x, y);
-    }
-  }
-
-  /**
-   * Delivers a scroll event to every registered mouse listener.
-   *
-   * @param amountX Horizontal scroll delta; positive scrolls right.
-   * @param amountY Vertical scroll delta; positive scrolls down.
-   */
-  protected void dispatchScrolled(float amountX, float amountY) {
-    for (int i = 0; i < mouseListeners.getSize(); i++) {
-      mouseListeners.get(i).scrolled(amountX, amountY);
-    }
   }
 
   /**
@@ -728,6 +452,6 @@ public class FlixelInputs {
    * @return The number of devices.
    */
   public int getDeviceCount() {
-    return devices.getSize();
+    return BUILT_IN_DEVICES + devices.getSize();
   }
 }

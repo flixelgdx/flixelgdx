@@ -55,17 +55,17 @@
  * }
  * }</pre>
  *
- * <p><b>Event callbacks</b> let you react to input the moment it arrives. Register a
- * {@link org.flixelgdx.input.FlixelKeyboardListener}, {@link org.flixelgdx.input.FlixelMouseListener}, or
- * {@link org.flixelgdx.input.FlixelTouchListener} with the active {@link org.flixelgdx.input.FlixelInputs}
- * and the backend fires the relevant method for each raw event. This is useful for systems (such as text-entry fields)
- * that need every keystroke in order, or for low-latency touch processing that cannot wait until the next {@code update()}
- * call. Every registered listener observes each event; listeners do not block one another.
+ * <p><b>Event callbacks</b> let you react to input the moment it arrives. Add a
+ * {@link org.flixelgdx.input.FlixelInputListener FlixelInputListener} to one device, or to
+ * {@link org.flixelgdx.Flixel#inputs Flixel.inputs} to hear every device at once. This is useful
+ * for systems (such as text-entry fields) that need every keystroke in order. Every listener sees
+ * each event; listeners do not block one another. Touch still uses a
+ * {@link org.flixelgdx.input.FlixelTouchListener FlixelTouchListener} on {@code Flixel.inputs}.
  *
  * <pre>{@code
- * Flixel.inputs.addKeyboardListener(new FlixelKeyboardListener() {
+ * Flixel.inputs.addListener(new FlixelInputListener() {
  *   @Override
- *   public void keyTyped(char character) {
+ *   public void textTyped(FlixelInputDevice device, char character) {
  *     textField.append(character);
  *   }
  * });

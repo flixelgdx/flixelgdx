@@ -24,8 +24,8 @@
 package org.flixelgdx.input.action;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
+import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,7 +38,7 @@ class FlixelActionSystemTest {
 
   @BeforeEach
   void saveKeys() {
-    Flixel.keys = new FlixelDefaultKeyInputManager();
+    Flixel.keys = new FlixelKeyInputManager();
     FlixelActionSets.clearRegistryForTests();
   }
 
@@ -55,21 +55,24 @@ class FlixelActionSystemTest {
     fire.addBinding("key", FlixelDigitalBinding.key(FlixelKey.F));
     set.add(fire);
 
-    Flixel.keys.keyDown(FlixelKey.F);
+    Flixel.keys.setButton(FlixelKey.F, true);
     set.update(0f);
     assertTrue(fire.pressed());
     assertTrue(fire.justPressed());
 
+    Flixel.keys.endFrame();
     set.endFrame();
     set.update(0f);
     assertTrue(fire.pressed());
     assertFalse(fire.justPressed());
 
-    Flixel.keys.keyUp(FlixelKey.F);
+    Flixel.keys.endFrame();
+    Flixel.keys.setButton(FlixelKey.F, false);
     set.update(0f);
     assertFalse(fire.pressed());
     assertTrue(fire.justReleased());
 
+    Flixel.keys.endFrame();
     set.endFrame();
     set.update(0f);
     assertFalse(fire.justReleased());
@@ -84,11 +87,11 @@ class FlixelActionSystemTest {
     any.addBinding("b", FlixelDigitalBinding.key(FlixelKey.B));
     set.add(any);
 
-    Flixel.keys.keyDown(FlixelKey.B);
+    Flixel.keys.setButton(FlixelKey.B, true);
     set.update(0f);
     assertTrue(any.pressed());
-    Flixel.keys.keyUp(FlixelKey.B);
-    Flixel.keys.keyDown(FlixelKey.A);
+    Flixel.keys.setButton(FlixelKey.B, false);
+    Flixel.keys.setButton(FlixelKey.A, true);
     set.update(0f);
     assertTrue(any.pressed());
   }
@@ -132,8 +135,8 @@ class FlixelActionSystemTest {
     move.addBinding("posY", FlixelAnalogBinding.posYKey(FlixelKey.DOWN));
     set.add(move);
 
-    Flixel.keys.keyDown(FlixelKey.RIGHT);
-    Flixel.keys.keyDown(FlixelKey.UP);
+    Flixel.keys.setButton(FlixelKey.RIGHT, true);
+    Flixel.keys.setButton(FlixelKey.UP, true);
     set.update(0f);
     float len = (float) Math.sqrt(move.getX() * move.getX() + move.getY() * move.getY());
     assertEquals(1f, len, 1e-5f);
@@ -148,12 +151,12 @@ class FlixelActionSystemTest {
     move.addBinding("down", FlixelAnalogBinding.posYKey(FlixelKey.DOWN));
     set.add(move);
 
-    Flixel.keys.keyDown(FlixelKey.UP);
+    Flixel.keys.setButton(FlixelKey.UP, true);
     set.update(0f);
     assertEquals(-1f, move.getY(), 1e-5f);
 
-    Flixel.keys.keyUp(FlixelKey.UP);
-    Flixel.keys.keyDown(FlixelKey.DOWN);
+    Flixel.keys.setButton(FlixelKey.UP, false);
+    Flixel.keys.setButton(FlixelKey.DOWN, true);
     set.endFrame();
     set.update(0f);
     assertEquals(1f, move.getY(), 1e-5f);
@@ -177,7 +180,7 @@ class FlixelActionSystemTest {
     navigate.addBinding("down", FlixelAnalogBinding.posYKey(FlixelKey.DOWN));
     set.add(navigate);
 
-    Flixel.keys.keyDown(FlixelKey.DOWN);
+    Flixel.keys.setButton(FlixelKey.DOWN, true);
     set.update(0f);
     assertTrue(navigate.flicked());
 
@@ -185,12 +188,12 @@ class FlixelActionSystemTest {
     set.update(0f);
     assertFalse(navigate.flicked());
 
-    Flixel.keys.keyUp(FlixelKey.DOWN);
+    Flixel.keys.setButton(FlixelKey.DOWN, false);
     set.endFrame();
     set.update(0f);
     assertFalse(navigate.flicked());
 
-    Flixel.keys.keyDown(FlixelKey.UP);
+    Flixel.keys.setButton(FlixelKey.UP, true);
     set.endFrame();
     set.update(0f);
     assertTrue(navigate.flicked());
@@ -206,7 +209,7 @@ class FlixelActionSystemTest {
     scroll.setHoldInterval(0.1f);
     set.add(scroll);
 
-    Flixel.keys.keyDown(FlixelKey.DOWN);
+    Flixel.keys.setButton(FlixelKey.DOWN, true);
     set.update(0f);
     assertTrue(scroll.held());
 
@@ -226,7 +229,7 @@ class FlixelActionSystemTest {
     set.update(0.06f);
     assertTrue(scroll.held());
 
-    Flixel.keys.keyUp(FlixelKey.DOWN);
+    Flixel.keys.setButton(FlixelKey.DOWN, false);
     set.endFrame();
     set.update(0f);
     assertFalse(scroll.held());
@@ -242,7 +245,7 @@ class FlixelActionSystemTest {
     navigate.setHoldInterval(0.1f);
     set.add(navigate);
 
-    Flixel.keys.keyDown(FlixelKey.DOWN);
+    Flixel.keys.setButton(FlixelKey.DOWN, true);
     set.update(0f);
     assertTrue(navigate.flickedRepeating());
 
@@ -254,7 +257,7 @@ class FlixelActionSystemTest {
     set.update(0.25f);
     assertTrue(navigate.flickedRepeating());
 
-    Flixel.keys.keyUp(FlixelKey.DOWN);
+    Flixel.keys.setButton(FlixelKey.DOWN, false);
     set.endFrame();
     set.update(0f);
     assertFalse(navigate.flickedRepeating());
@@ -269,11 +272,11 @@ class FlixelActionSystemTest {
     jump.addBinding("keyboard", FlixelDigitalBinding.key(FlixelKey.G));
     set.add(jump);
 
-    Flixel.keys.keyDown(FlixelKey.F);
+    Flixel.keys.setButton(FlixelKey.F, true);
     set.update(0f);
     assertFalse(jump.pressed());
 
-    Flixel.keys.keyDown(FlixelKey.G);
+    Flixel.keys.setButton(FlixelKey.G, true);
     set.update(0f);
     assertTrue(jump.pressed());
   }
@@ -287,7 +290,7 @@ class FlixelActionSystemTest {
     set.add(jump);
 
     assertTrue(jump.removeBinding("keyboard"));
-    Flixel.keys.keyDown(FlixelKey.SPACE);
+    Flixel.keys.setButton(FlixelKey.SPACE, true);
     set.update(0f);
     assertFalse(jump.pressed());
   }
@@ -311,7 +314,7 @@ class FlixelActionSystemTest {
     set.add(jump);
 
     assertTrue(jump.removeBinding(binding));
-    Flixel.keys.keyDown(FlixelKey.SPACE);
+    Flixel.keys.setButton(FlixelKey.SPACE, true);
     set.update(0f);
     assertFalse(jump.pressed());
   }
@@ -326,8 +329,8 @@ class FlixelActionSystemTest {
     set.add(jump);
 
     jump.clearBindings();
-    Flixel.keys.keyDown(FlixelKey.SPACE);
-    Flixel.keys.keyDown(FlixelKey.ENTER);
+    Flixel.keys.setButton(FlixelKey.SPACE, true);
+    Flixel.keys.setButton(FlixelKey.ENTER, true);
     set.update(0f);
     assertFalse(jump.pressed());
   }
@@ -341,11 +344,11 @@ class FlixelActionSystemTest {
     move.addBinding("left", FlixelAnalogBinding.negXKey(FlixelKey.A));
     set.add(move);
 
-    Flixel.keys.keyDown(FlixelKey.LEFT);
+    Flixel.keys.setButton(FlixelKey.LEFT, true);
     set.update(0f);
     assertEquals(0f, move.getX(), 1e-5f);
 
-    Flixel.keys.keyDown(FlixelKey.A);
+    Flixel.keys.setButton(FlixelKey.A, true);
     set.update(0f);
     assertEquals(-1f, move.getX(), 1e-5f);
   }
@@ -359,7 +362,7 @@ class FlixelActionSystemTest {
     set.add(move);
 
     assertTrue(move.removeBinding("right"));
-    Flixel.keys.keyDown(FlixelKey.RIGHT);
+    Flixel.keys.setButton(FlixelKey.RIGHT, true);
     set.update(0f);
     assertEquals(0f, move.getX(), 1e-5f);
   }
@@ -374,7 +377,7 @@ class FlixelActionSystemTest {
     set.add(move);
 
     assertTrue(move.removeBinding(binding));
-    Flixel.keys.keyDown(FlixelKey.RIGHT);
+    Flixel.keys.setButton(FlixelKey.RIGHT, true);
     set.update(0f);
     assertEquals(0f, move.getX(), 1e-5f);
   }
@@ -389,7 +392,7 @@ class FlixelActionSystemTest {
     set.add(move);
 
     move.clearBindings();
-    Flixel.keys.keyDown(FlixelKey.RIGHT);
+    Flixel.keys.setButton(FlixelKey.RIGHT, true);
     set.update(0f);
     assertEquals(0f, move.getX(), 1e-5f);
   }

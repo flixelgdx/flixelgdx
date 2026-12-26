@@ -23,11 +23,9 @@
  */
 package org.flixelgdx.input.mouse;
 
-import org.flixelgdx.input.FlixelMouseListener;
-
 /**
- * Mouse button codes for {@link FlixelMouseInputManager} and the pointer events on
- * {@link FlixelMouseListener}.
+ * Mouse button codes for {@link FlixelMouseInputManager}, which are its button codes as an input
+ * device.
  *
  * <p>These are plain integer constants so they cost nothing and read clearly at the call site, for
  * example {@code Flixel.mouse.pressed(FlixelMouseButton.LEFT)}.
@@ -49,5 +47,20 @@ public final class FlixelMouseButton {
   /** The "forward" side button found on many mice. */
   public static final int FORWARD = 4;
 
+  /** How many mouse buttons there are; button codes run from {@code 0} to {@code COUNT - 1}. */
+  public static final int COUNT = 5;
+
+  private static final String[] NAMES = { "Left", "Right", "Middle", "Back", "Forward" };
+
   private FlixelMouseButton() {}
+
+  /**
+   * Returns the readable name of a mouse button, for menus and tools.
+   *
+   * @param button The button code, such as {@link #LEFT}.
+   * @return The name, such as {@code "Left"}, or {@code null} for a code that is not a mouse button.
+   */
+  public static String toString(int button) {
+    return button >= 0 && button < COUNT ? NAMES[button] : null;
+  }
 }

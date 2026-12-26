@@ -381,17 +381,17 @@ Flixel.gamepads.setEnabled(false);
 
 ## Typed text and the raw input layer
 
-Under the polled managers sits `Flixel.inputs`, the raw `FlixelInputs` each platform installs. You rarely need it,
-except for two jobs.
+Every device, from the keyboard to one you write yourself, is a `FlixelInputDevice`, and `Flixel.inputs` keeps the
+list of them. You rarely need `Flixel.inputs` itself, except for two jobs.
 
 **Typing text.** Key codes are about physical keys; they do not know that Shift+2 is "@" on one keyboard and a
 quotation mark on another, or that an accented letter took two keystrokes. For a name entry box, ask the platform for
 typed characters instead:
 
 ```java
-private final FlixelKeyboardListener typing = new FlixelKeyboardListener() {
+private final FlixelInputListener typing = new FlixelInputListener() {
   @Override
-  public void keyTyped(char character) {
+  public void textTyped(FlixelInputDevice device, char character) {
     nameBuffer.concat(character);
     nameLabel.setText(nameBuffer);
   }
@@ -399,16 +399,18 @@ private final FlixelKeyboardListener typing = new FlixelKeyboardListener() {
 
 // When the text box gains focus:
 Flixel.inputs.startTextInput();         // Also opens the on-screen keyboard where there is one.
-Flixel.inputs.addKeyboardListener(typing);
+Flixel.keys.addListener(typing);
 
 // When it loses focus:
 Flixel.inputs.stopTextInput();
-Flixel.inputs.removeKeyboardListener(typing);
+Flixel.keys.removeListener(typing);
 ```
 
-**Reacting the moment input arrives.** Listeners (`FlixelKeyboardListener`, `FlixelMouseListener`,
-`FlixelTouchListener`) receive every raw event in order, as it happens. Every registered listener sees each event,
-and listeners do not block one another. Remove them when you are done, usually in your state's `destroy()`.
+**Reacting the moment input arrives.** A `FlixelInputListener` hears every change in order, as it happens:
+`buttonDown`, `buttonUp`, `buttonRepeated` (a held key repeating while typing), `axisMoved` (such as the mouse moving,
+or the wheel turning), and `textTyped`. Add it to one device, such as `Flixel.keys`, or to `Flixel.inputs` to hear
+every device at once. Every listener sees each event, and listeners do not block one another. Remove them when you are
+done, usually in your state's `destroy()`. Touch still uses a `FlixelTouchListener` added to `Flixel.inputs`.
 
 ## Your own devices
 
@@ -464,8 +466,8 @@ if (board.justPressed(ArcadeBoard.RED)) {
   `buttonRepeated`, `axisMoved`, and `textTyped`. Each call says which device sent it, so one listener can watch
   several devices. Add it to one device with `addListener(...)`, or to `Flixel.inputs` to hear every device at once.
 - **A place in the device list.** `Flixel.inputs.get("arcade")` finds your device by name, and
-  `Flixel.inputs.getDevice(i)` walks every device. The remote debugger uses this list to show and press your device's
-  buttons.
+  `Flixel.inputs.getDevice(i)` walks every device, starting with the keyboard and the mouse. The remote debugger uses
+  this list to show and press your device's buttons.
 - **Input actions.** `FlixelDigitalBinding.button(board, ArcadeBoard.RED)` and `FlixelAnalogBinding.axisX(mixer, 0)`
   bind your device to the same actions as keys and sticks.
 - **Blocking and injection.** `block(code)` hides a button from the game, and tools such as the debugger can press it

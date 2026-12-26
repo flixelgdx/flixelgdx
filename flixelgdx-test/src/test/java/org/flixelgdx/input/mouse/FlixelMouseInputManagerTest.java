@@ -39,8 +39,8 @@ class FlixelMouseInputManagerTest {
 
   @Test
   void scrollAccumulatesUntilEndFrame() {
-    FlixelMouseInputManager m = new FlixelDefaultMouseInputManager();
-    m.scrolled(0f, -2f);
+    FlixelMouseInputManager m = new FlixelMouseInputManager();
+    m.scroll(0f, -2f);
     assertEquals(-2f, m.getScrollDeltaY(), 1e-6f);
     m.endFrame();
     assertEquals(0f, m.getScrollDeltaY(), 1e-6f);
@@ -48,7 +48,7 @@ class FlixelMouseInputManagerTest {
 
   @Test
   void aNewManagerIsEnabledAndUsesTheNoopCursorUntilOneIsSet() {
-    FlixelMouseInputManager m = new FlixelDefaultMouseInputManager();
+    FlixelMouseInputManager m = new FlixelMouseInputManager();
     assertTrue(m.isEnabled());
     m.setEnabled(false);
     assertFalse(m.isEnabled());
@@ -73,8 +73,8 @@ class FlixelMouseInputManagerTest {
 
   @Test
   void buttonIndicesAreBounded() {
-    FlixelMouseInputManager m = new FlixelDefaultMouseInputManager();
-    m.update();
+    FlixelMouseInputManager m = new FlixelMouseInputManager();
+    m.update(0f);
     assertFalse(m.justPressed(-1));
     assertFalse(m.justPressed(99));
   }
@@ -82,8 +82,8 @@ class FlixelMouseInputManagerTest {
   @Test
   void setPositionIsNoOpWhenPlatformCannotWarp() {
     Flixel.inputs = new FlixelInputs();
-    FlixelMouseInputManager m = new FlixelDefaultMouseInputManager();
-    m.update();
+    FlixelMouseInputManager m = new FlixelMouseInputManager();
+    m.update(0f);
     assertFalse(m.supportsSetPosition());
     m.setScreenPosition(120f, 80f);
     m.setScreenX(5);
@@ -97,7 +97,7 @@ class FlixelMouseInputManagerTest {
   void setScreenPositionMovesPointerAndKeepsOtherAxis() {
     WarpableDevice device = new WarpableDevice();
     Flixel.inputs = device;
-    FlixelMouseInputManager m = new FlixelDefaultMouseInputManager();
+    FlixelMouseInputManager m = new FlixelMouseInputManager();
     m.setWorldCamera(null);
     assertTrue(m.supportsSetPosition());
     m.setScreenPosition(100.4f, 50.6f);
@@ -121,7 +121,7 @@ class FlixelMouseInputManagerTest {
     cam.scrollX = 500f;
     cam.scrollY = 200f;
     cam.applyCameraTransform();
-    FlixelMouseInputManager m = new FlixelDefaultMouseInputManager();
+    FlixelMouseInputManager m = new FlixelMouseInputManager();
     m.setWorldCamera(cam);
 
     m.setScreenPosition(120f, 60f);
@@ -141,7 +141,7 @@ class FlixelMouseInputManagerTest {
     cam.scrollX = 1000f;
     cam.scrollY = 50f;
     cam.applyCameraTransform();
-    FlixelMouseInputManager m = new FlixelDefaultMouseInputManager();
+    FlixelMouseInputManager m = new FlixelMouseInputManager();
     m.setWorldCamera(cam);
 
     m.setWorldPosition(1123f, 0f, cam);
@@ -151,6 +151,88 @@ class FlixelMouseInputManagerTest {
     m.setWorldX(1300f);
     assertEquals(300, m.getScreenX());
     assertEquals(1300f, m.getWorldX(), 1e-3f);
+  }
+
+  @Test
+  void positionAndScrollAreAxes() {
+    FlixelMouseInputManager m = new FlixelMouseInputManager();
+    assertEquals(FlixelMouseInputManager.NAME, m.getName());
+    assertEquals(4, m.getAxisCount());
+    assertEquals(FlixelMouseButton.COUNT, m.getButtonCount());
+    m.moveTo(30, 40);
+    assertEquals(30, m.getScreenX());
+    assertEquals(40, m.getScreenY());
+    assertEquals(30f, m.getAxis(FlixelMouseInputManager.AXIS_X));
+    m.scroll(1f, -2f);
+    m.scroll(0f, -1f);
+    assertEquals(1f, m.getScrollDeltaX());
+    assertEquals(-3f, m.getScrollDeltaY());
+    assertEquals(-3f, m.getAxis(FlixelMouseInputManager.AXIS_SCROLL_Y));
+    m.endFrame();
+    assertEquals(0f, m.getScrollDeltaX());
+    assertEquals(0f, m.getAxisDelta(FlixelMouseInputManager.AXIS_SCROLL_Y));
+    assertEquals("ScrollY", m.getAxisName(FlixelMouseInputManager.AXIS_SCROLL_Y));
+    assertEquals(null, m.getAxisName(4));
+    assertEquals("Left", m.getButtonName(FlixelMouseButton.LEFT));
+    assertEquals(null, m.getButtonName(FlixelMouseButton.COUNT));
+    assertEquals(FlixelMouseButton.RIGHT, m.findButton("right"));
+    assertEquals(FlixelMouseInputManager.ORDER_MOUSE, m.getOrder());
+  }
+
+  @Test
+  void anInjectedPointerStaysUntilTheRealMouseMoves() {
+    FlixelMouseInputManager m = new FlixelMouseInputManager();
+    m.moveTo(10, 10);
+    m.injectPosition(200, 100);
+    assertEquals(200, m.getScreenX());
+    m.moveTo(10, 10);
+    assertEquals(200, m.getScreenX(), "a click at the old spot does not take the pointer back");
+    m.moveTo(12, 10);
+    assertEquals(12, m.getScreenX());
+    m.injectPosition(50, 60);
+    m.releaseInjected();
+    assertEquals(12, m.getScreenX());
+    assertEquals(10, m.getScreenY());
+  }
+
+  @Test
+  void injectedScrollShowsThroughBlockingButNotRawReads() {
+    FlixelMouseInputManager m = new FlixelMouseInputManager();
+    m.setScrollBlocked(true);
+    assertTrue(m.isScrollBlocked());
+    m.scroll(0f, 2f);
+    m.injectScroll(1f, -1f);
+    assertEquals(1f, m.getScrollDeltaX());
+    assertEquals(-1f, m.getScrollDeltaY());
+    assertEquals(2f, m.getRawScrollDeltaY());
+    m.setScrollBlocked(false);
+    assertEquals(1f, m.getScrollDeltaY());
+    m.reset();
+    assertEquals(0f, m.getRawScrollDeltaY());
+  }
+
+  @Test
+  void aMouseThatRefusesInjectionIgnoresIt() {
+    FlixelMouseInputManager m = new FlixelMouseInputManager() {
+      @Override
+      public boolean canInject() {
+        return false;
+      }
+    };
+    m.injectPosition(5, 5);
+    m.injectScroll(0f, 1f);
+    assertEquals(0, m.getScreenX());
+    assertEquals(0f, m.getScrollDeltaY());
+  }
+
+  @Test
+  void worldCoordinatesFollowTheScreenWithoutACamera() {
+    Flixel.cameras.clear();
+    FlixelMouseInputManager m = new FlixelMouseInputManager();
+    m.moveTo(15, 25);
+    m.update(0f);
+    assertEquals(15f, m.getWorldX());
+    assertEquals(25f, m.getWorldY());
   }
 
   @Test
@@ -168,8 +250,6 @@ class FlixelMouseInputManagerTest {
   private static final class WarpableDevice extends FlixelInputs {
 
     int warps;
-    private int x;
-    private int y;
 
     @Override
     public boolean supportsPointerWarp() {
@@ -178,19 +258,8 @@ class FlixelMouseInputManagerTest {
 
     @Override
     public void warpPointer(int x, int y) {
-      this.x = x;
-      this.y = y;
       warps++;
     }
 
-    @Override
-    public int getX() {
-      return x;
-    }
-
-    @Override
-    public int getY() {
-      return y;
-    }
   }
 }

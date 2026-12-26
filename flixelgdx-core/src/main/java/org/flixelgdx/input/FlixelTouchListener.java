@@ -38,8 +38,6 @@ package org.flixelgdx.input;
  * origin: X grows right, Y grows down.
  *
  * @see FlixelInputs#addTouchListener(FlixelTouchListener)
- * @see FlixelKeyboardListener
- * @see FlixelMouseListener
  */
 public interface FlixelTouchListener {
 

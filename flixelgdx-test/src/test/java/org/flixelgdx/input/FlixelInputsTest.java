@@ -40,6 +40,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class FlixelInputsTest {
 
   @Test
+  void builtInDevicesComeFirst() {
+    assertEquals(FlixelInputs.BUILT_IN_DEVICES, Flixel.inputs.getDeviceCount());
+    assertSame(Flixel.keys, Flixel.inputs.getDevice(0));
+    assertSame(Flixel.mouse, Flixel.inputs.getDevice(1));
+    assertSame(Flixel.keys, Flixel.inputs.get("flixel.keys"));
+    assertSame(Flixel.mouse, Flixel.inputs.get("flixel.mouse"));
+    assertFalse(Flixel.inputs.remove(Flixel.keys));
+    assertThrows(IllegalArgumentException.class, () -> Flixel.inputs.add(new Pad("flixel.keys", 1, 0, 0)));
+  }
+
+  @Test
   void addedDevicesAreListedFoundAndUpdated() {
     int before = Flixel.inputs.getDeviceCount();
     Pad pad = Flixel.inputs.add(new Pad("pad", 4, 1, 0));
@@ -76,9 +87,6 @@ class FlixelInputsTest {
   @Test
   void aPlainInputsReportsNothingPressed() {
     FlixelInputs inputs = new FlixelInputs();
-    assertFalse(inputs.isKeyPressed(0));
-    assertFalse(inputs.isButtonPressed(0));
-    assertEquals(0, inputs.getX());
     assertEquals(0, inputs.getY(1));
     assertFalse(inputs.hasScreenKeyboard());
     assertFalse(inputs.supportsPointerWarp());

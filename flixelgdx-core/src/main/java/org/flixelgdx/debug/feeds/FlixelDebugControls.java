@@ -645,7 +645,7 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
       keys.block(FREE_CAM_KEYS[i]);
     }
     FlixelMouseInputManager mouse = Flixel.mouse;
-    mouse.setBlocked(FlixelMouseButton.RIGHT, true);
+    mouse.block(FlixelMouseButton.RIGHT);
     mouse.setScrollBlocked(true);
     dragging = false;
     freeCamActive = true;
@@ -662,7 +662,7 @@ public class FlixelDebugControls extends FlixelDebugFeedBase {
       keys.unblock(FREE_CAM_KEYS[i]);
     }
     FlixelMouseInputManager mouse = Flixel.mouse;
-    mouse.setBlocked(FlixelMouseButton.RIGHT, false);
+    mouse.unblock(FlixelMouseButton.RIGHT);
     mouse.setScrollBlocked(false);
     if (cam == null) {
       return;

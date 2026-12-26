@@ -165,7 +165,7 @@ Define a `FlixelActionSet` with bindings for both. ([Input Actions](input-action
 `Flixel.gamepads.vibrate(0, 0.3f);`
 
 **...let the player type a name?**
-`Flixel.inputs.startTextInput();` and a `FlixelKeyboardListener` with `keyTyped(char)`.
+`Flixel.inputs.startTextInput();` and a `FlixelInputListener` with `textTyped(device, char)` on `Flixel.keys`.
 ([Input](input.md#typed-text-and-the-raw-input-layer))
 
 **...let players rebind keys?**

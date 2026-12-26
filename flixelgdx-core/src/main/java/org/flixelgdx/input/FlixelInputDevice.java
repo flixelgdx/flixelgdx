@@ -423,17 +423,17 @@ public abstract class FlixelInputDevice implements FlixelManager {
   }
 
   /**
-   * Returns {@code true} while the button is down, even when it is blocked or the device is
-   * disabled.
+   * Returns {@code true} while the button is down, even when it is blocked. A disabled or
+   * disconnected device still reports nothing.
    *
    * @param code The button code, or {@link #ANY} for any button.
    * @return {@code true} if the button is held.
    */
   public boolean rawPressed(int code) {
     if (code == ANY) {
-      return pressOrder.getSize() > 0;
+      return isReadable() && pressOrder.getSize() > 0;
     }
-    return isValid(code) && buttons[code];
+    return isReadable() && isValid(code) && buttons[code];
   }
 
   /**
@@ -451,7 +451,7 @@ public abstract class FlixelInputDevice implements FlixelManager {
       }
       return false;
     }
-    return isValid(code) && ((buttons[code] && !previousButtons[code]) || tapped[code]);
+    return isReadable() && isValid(code) && ((buttons[code] && !previousButtons[code]) || tapped[code]);
   }
 
   /**
@@ -469,7 +469,7 @@ public abstract class FlixelInputDevice implements FlixelManager {
       }
       return false;
     }
-    return isValid(code) && ((!buttons[code] && previousButtons[code]) || tapped[code]);
+    return isReadable() && isValid(code) && ((!buttons[code] && previousButtons[code]) || tapped[code]);
   }
 
   /**
@@ -488,10 +488,13 @@ public abstract class FlixelInputDevice implements FlixelManager {
    * <p>Calling this with a list of codes creates a small array each time, so in code that runs every
    * frame prefer the overloads that take up to six codes.
    *
-   * @param codes The button codes to test.
+   * @param codes The button codes to test, or {@code null} for none.
    * @return {@code true} if at least one of the buttons is held.
    */
   public boolean anyPressed(int... codes) {
+    if (codes == null) {
+      return false;
+    }
     for (int code : codes) {
       if (pressed(code)) {
         return true;
@@ -581,10 +584,13 @@ public abstract class FlixelInputDevice implements FlixelManager {
    * <p>Calling this with a list of codes creates a small array each time, so in code that runs every
    * frame prefer the overloads that take up to six codes.
    *
-   * @param codes The button codes to test.
+   * @param codes The button codes to test, or {@code null} for none.
    * @return {@code true} if at least one of the buttons was just pressed.
    */
   public boolean anyJustPressed(int... codes) {
+    if (codes == null) {
+      return false;
+    }
     for (int code : codes) {
       if (justPressed(code)) {
         return true;
@@ -675,10 +681,13 @@ public abstract class FlixelInputDevice implements FlixelManager {
    * <p>Calling this with a list of codes creates a small array each time, so in code that runs every
    * frame prefer the overloads that take up to six codes.
    *
-   * @param codes The button codes to test.
+   * @param codes The button codes to test, or {@code null} for none.
    * @return {@code true} if at least one of the buttons was just released.
    */
   public boolean anyJustReleased(int... codes) {
+    if (codes == null) {
+      return false;
+    }
     for (int code : codes) {
       if (justReleased(code)) {
         return true;
@@ -1085,6 +1094,17 @@ public abstract class FlixelInputDevice implements FlixelManager {
   }
 
   /**
+   * Returns whether game code should not see a button right now. By default a button is hidden
+   * while it is blocked, unless it is injected. Override this to hide buttons for other reasons.
+   *
+   * @param code A valid button code.
+   * @return {@code true} if {@link #pressed(int)} and the other non-raw methods should ignore it.
+   */
+  protected boolean isHidden(int code) {
+    return isBlocked(code) && !injected[code];
+  }
+
+  /**
    * Tells every listener in {@code list} about one event. Indexed so it never allocates.
    *
    * @param list The listeners to tell.
@@ -1133,10 +1153,6 @@ public abstract class FlixelInputDevice implements FlixelManager {
 
   private boolean isVisible(int code) {
     return isReadable() && isValid(code) && !isHidden(code);
-  }
-
-  private boolean isHidden(int code) {
-    return isBlocked(code) && !injected[code];
   }
 
   private float getRawAxisValue(int code) {

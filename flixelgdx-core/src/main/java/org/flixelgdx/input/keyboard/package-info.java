@@ -5,12 +5,8 @@
  *
  * <ul>
  *   <li>{@link org.flixelgdx.input.keyboard.FlixelKeyInputManager FlixelKeyInputManager}: the
- *       manager interface, accessible via {@link org.flixelgdx.Flixel#keys Flixel.keys}.</li>
- *   <li>{@link org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager FlixelDefaultKeyInputManager}:
- *       the implementation installed when the game starts.</li>
- *   <li>{@link org.flixelgdx.input.keyboard.FlixelNoopKeyInputManager FlixelNoopKeyInputManager}:
- *       the safe stand-in that {@code Flixel.keys} holds before the game starts, which reports every
- *       key as released.</li>
+ *       keyboard, one {@link org.flixelgdx.input.FlixelInputDevice FlixelInputDevice} whose
+ *       buttons are the key codes, reached through {@link org.flixelgdx.Flixel#keys Flixel.keys}.</li>
  *   <li>{@link org.flixelgdx.input.keyboard.FlixelKey FlixelKey}: integer constants for every
  *       key, plus utility methods.</li>
  * </ul>
@@ -76,15 +72,13 @@
  *
  * <h2>How state is maintained</h2>
  *
- * <p>{@link org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager FlixelDefaultKeyInputManager}
- * implements {@link org.flixelgdx.input.FlixelKeyboardListener FlixelKeyboardListener} directly and is
- * registered with the active
- * {@link org.flixelgdx.input.FlixelInputs FlixelInputs} at startup.
- * Key state is updated entirely through {@code keyDown} and {@code keyUp} event callbacks.
- * The manager deliberately does <em>not</em> rebuild its set by polling {@code Flixel.inputs}
- * each frame, because some backends (notably the web backend) do not expose reliable per-frame
- * polling for every key, which would silently break {@code justPressed} and {@code justReleased}
- * there. The listener is the only writer of internal key state.
+ * <p>The platform reports each key the moment it changes, by calling
+ * {@link org.flixelgdx.input.FlixelInputDevice#setButton(int, boolean) setButton(key, down)} on
+ * {@code Flixel.keys}. The keyboard never polls the platform, because some platforms (notably the
+ * web) cannot be polled reliably for every key. A key pressed and released within one frame still
+ * counts as just pressed and just released, so quick taps are never lost. To hear keys as they
+ * change, or to read typed text, add a
+ * {@link org.flixelgdx.input.FlixelInputListener FlixelInputListener}.
  *
  * <h2>FlixelKey reference</h2>
  *

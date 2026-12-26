@@ -24,11 +24,6 @@
 package org.flixelgdx.input;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
-import org.flixelgdx.input.keyboard.FlixelKey;
-import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
-import org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager;
-import org.flixelgdx.input.mouse.FlixelMouseInputManager;
 import org.flixelgdx.input.touch.FlixelDefaultTouchManager;
 import org.flixelgdx.input.touch.FlixelTouchManager;
 import org.junit.jupiter.api.Test;
@@ -36,7 +31,6 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FlixelInputManagerHooksTest {
 
@@ -58,46 +52,17 @@ class FlixelInputManagerHooksTest {
   }
 
   @Test
-  void creatingTheInputManagersStartsListeningToTheDevice() {
+  void creatingTheTouchManagerStartsListeningToTheDevice() {
     RecordingDevice device = new RecordingDevice();
     Flixel.inputs = device;
-    FlixelKeyInputManager keys = new FlixelDefaultKeyInputManager();
-    FlixelMouseInputManager mouse = new FlixelDefaultMouseInputManager();
     FlixelTouchManager touches = new FlixelDefaultTouchManager();
-    keys.create();
-    mouse.create();
     touches.create();
-    assertSame(keys, device.keyboard);
-    assertSame(mouse, device.mouse);
     assertSame(touches, device.touch);
-  }
-
-  @Test
-  void aCreatedKeyboardSeesKeyPresses() {
-    FlixelInputs device = new FlixelInputs() {
-    };
-    Flixel.inputs = device;
-    FlixelKeyInputManager keys = new FlixelDefaultKeyInputManager();
-    keys.create();
-    device.injectKeyDown(FlixelKey.A);
-    assertTrue(keys.pressed(FlixelKey.A));
   }
 
   private static final class RecordingDevice extends FlixelInputs {
 
-    FlixelKeyboardListener keyboard;
-    FlixelMouseListener mouse;
     FlixelTouchListener touch;
-
-    @Override
-    public void addKeyboardListener(FlixelKeyboardListener listener) {
-      keyboard = listener;
-    }
-
-    @Override
-    public void addMouseListener(FlixelMouseListener listener) {
-      mouse = listener;
-    }
 
     @Override
     public void addTouchListener(FlixelTouchListener listener) {

@@ -32,12 +32,11 @@ import org.flixelgdx.audio.FlixelDefaultSoundManager;
 import org.flixelgdx.debug.DebugTestSupport;
 import org.flixelgdx.debug.FlixelDebugManager;
 import org.flixelgdx.debug.remote.FlixelDebugProtocol;
+import org.flixelgdx.input.FlixelInputDevice;
+import org.flixelgdx.input.FlixelInputListener;
 import org.flixelgdx.input.FlixelInputs;
-import org.flixelgdx.input.FlixelKeyboardListener;
-import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
-import org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
 import org.flixelgdx.input.mouse.FlixelMouseInputManager;
 import org.flixelgdx.input.touch.FlixelDefaultTouchManager;
@@ -71,18 +70,16 @@ class FlixelDebugInputTest {
     Flixel.log = log;
     device = new TestDevice();
     Flixel.inputs = device;
-    keys = new FlixelDefaultKeyInputManager();
-    mouse = new FlixelDefaultMouseInputManager();
+    keys = new FlixelKeyInputManager();
+    mouse = new FlixelMouseInputManager();
     touches = new FlixelDefaultTouchManager();
     Flixel.keys = keys;
     Flixel.mouse = mouse;
     Flixel.touches = touches;
-    device.addKeyboardListener(keys);
-    device.addMouseListener(mouse);
     device.addTouchListener(touches);
-    device.addKeyboardListener(new FlixelKeyboardListener() {
+    device.addListener(new FlixelInputListener() {
       @Override
-      public void keyTyped(char character) {
+      public void textTyped(FlixelInputDevice from, char character) {
         typed.append(character);
       }
     });
@@ -110,8 +107,8 @@ class FlixelDebugInputTest {
 
   private void frame() {
     input.applyQueued();
-    keys.update();
-    mouse.update();
+    keys.update(0f);
+    mouse.update(0f);
     touches.update();
   }
 
@@ -170,9 +167,9 @@ class FlixelDebugInputTest {
     debug.controls.updateInput(1f);
     assertEquals(scrollY, cam.scrollY, 1e-4f, "an injected W does not fly the free camera");
 
-    device.keyDownReal(FlixelKey.S);
+    keys.setButton(FlixelKey.S, true);
     assertFalse(keys.pressed(FlixelKey.S), "a real key the free camera uses is still hidden");
-    device.keyUpReal(FlixelKey.S);
+    keys.setButton(FlixelKey.S, false);
   }
 
   @Test
@@ -380,14 +377,6 @@ class FlixelDebugInputTest {
   }
 
   private static final class TestDevice extends FlixelInputs {
-
-    void keyDownReal(int key) {
-      dispatchKeyDown(key);
-    }
-
-    void keyUpReal(int key) {
-      dispatchKeyUp(key);
-    }
   }
 
   private static final class TestState extends FlixelState {
