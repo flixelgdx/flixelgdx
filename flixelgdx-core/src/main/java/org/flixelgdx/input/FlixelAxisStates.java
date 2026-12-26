@@ -167,14 +167,6 @@ public class FlixelAxisStates {
     return Math.abs(value) < deadZone ? 0f : value;
   }
 
-  public int getCount() {
-    return current.length;
-  }
-
-  public float getDeadZone() {
-    return deadZone;
-  }
-
   /**
    * Sets the size below which a value reads as {@code 0}.
    *
@@ -183,5 +175,18 @@ public class FlixelAxisStates {
    */
   public void setDeadZone(float deadZone) {
     this.deadZone = Float.isFinite(deadZone) && deadZone > 0f ? deadZone : 0f;
+  }
+
+  /**
+   * Returns how many axes the device has.
+   *
+   * @return The axis count given to the constructor.
+   */
+  public int getCount() {
+    return current.length;
+  }
+
+  public float getDeadZone() {
+    return deadZone;
   }
 }

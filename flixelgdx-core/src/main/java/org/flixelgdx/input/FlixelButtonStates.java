@@ -392,6 +392,11 @@ public class FlixelButtonStates {
     order.clear();
   }
 
+  /**
+   * Returns how many buttons the device has.
+   *
+   * @return The button count given to the constructor.
+   */
   public int getCount() {
     return current.length;
   }
