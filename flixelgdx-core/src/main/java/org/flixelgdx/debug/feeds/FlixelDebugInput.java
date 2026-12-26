@@ -34,6 +34,8 @@ import org.flixelgdx.debug.remote.FlixelDebugAgent;
 import org.flixelgdx.debug.remote.FlixelDebugMessageReader;
 import org.flixelgdx.debug.remote.FlixelDebugMessageWriter;
 import org.flixelgdx.debug.remote.FlixelDebugProtocol;
+import org.flixelgdx.input.FlixelInputDevice;
+import org.flixelgdx.input.FlixelInputs;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
@@ -42,6 +44,9 @@ import org.flixelgdx.input.touch.FlixelTouchManager;
 import org.flixelgdx.math.FlixelVector;
 import org.flixelgdx.util.FlixelString;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Arrays;
 
 /**
  * The input panel of the remote debugger: it lets the debugger app (and the AI agents that drive it) press keys,
@@ -83,6 +88,15 @@ import org.jetbrains.annotations.NotNull;
  * <p>If touch input is enabled ({@code Flixel.touches.isEnabled()}), a pointer that presses the left button also
  * starts touch pointer 0, so touch-driven games react to it.
  *
+ * <h2>Any input device</h2>
+ *
+ * <p>The panel also lists every device in {@link Flixel#inputs} (the keyboard, the mouse, each gamepad slot, and the
+ * game's own devices) with its buttons, axes, and their names, and it can press a device's buttons
+ * ({@link #button(FlixelInputDevice, int, boolean)}) and move its axes
+ * ({@link #axis(FlixelInputDevice, int, float)}). A device button press counts as a transition, like a key, and
+ * an axis move does not. The list is sent again whenever a device is added, removed, connected, disconnected,
+ * enabled, or disabled.
+ *
  * <p>Example:
  *
  * <pre>{@code
@@ -114,10 +128,14 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
   private static final int EVENT_SCROLL = 2;
   private static final int EVENT_TEXT = 3;
   private static final int EVENT_CLICK = 4;
+  private static final int EVENT_DEVICE_BUTTON = 5;
+  private static final int EVENT_DEVICE_AXIS = 6;
+  private static final int MAX_U16 = 0xFFFF;
 
   private final FlixelVector scratch = new FlixelVector();
   private final FlixelString readText = new FlixelString();
   private final FlixelString texts = new FlixelString();
+  private final FlixelString readName = new FlixelString();
   private final FlixelDebugPicker picker = new FlixelDebugPicker();
   private final FlixelDebugViewport viewport;
   private final FlixelDebugObjectIds ids;
@@ -128,6 +146,7 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
   private final int[] stages = new int[CAPACITY];
   private final float[] xs = new float[CAPACITY];
   private final float[] ys = new float[CAPACITY];
+  private final FlixelInputDevice[] devices = new FlixelInputDevice[CAPACITY];
 
   private int head;
   private int size;
@@ -135,6 +154,7 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
   private int pointerX;
   private int pointerY;
   private int syncedFlags = -1;
+  private int syncedDevices;
 
   private boolean wasLive;
 
@@ -154,8 +174,10 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
   @Override
   public void update(float elapsed) {
     int flags = computeFlags();
-    if (flags != syncedFlags) {
+    int signature = devicesSignature();
+    if (flags != syncedFlags || signature != syncedDevices) {
       syncedFlags = flags;
+      syncedDevices = signature;
       markChanged();
     }
   }
@@ -274,9 +296,67 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
     return push(EVENT_CLICK, id, button, 0f, 0f);
   }
 
+  /**
+   * Queues a press or release of a button of any input device.
+   *
+   * @param device The device. Devices that {@linkplain FlixelInputDevice#canInject() cannot be injected}
+   *     are refused.
+   * @param code The button.
+   * @param down {@code true} to press, {@code false} to release.
+   * @return {@code true} when the action was queued. It is {@code false} for a device that cannot be injected, a
+   *     code out of range, or a full queue.
+   */
+  public boolean button(@NotNull FlixelInputDevice device, int code, boolean down) {
+    if (!device.canInject() || code < 0 || code >= device.getButtonCount()) {
+      return false;
+    }
+    return pushDevice(EVENT_DEVICE_BUTTON, device, code, down ? 1f : 0f);
+  }
+
+  /**
+   * Queues a move of an axis of any input device.
+   *
+   * @param device The device. Devices that {@linkplain FlixelInputDevice#canInject() cannot be injected}
+   *     are refused.
+   * @param code The axis.
+   * @param value The new value.
+   * @return {@code true} when the action was queued. It is {@code false} for a device that cannot be injected, a
+   *     code out of range, a value that is not finite, or a full queue.
+   */
+  public boolean axis(@NotNull FlixelInputDevice device, int code, float value) {
+    if (!device.canInject() || code < 0 || code >= device.getAxisCount() || !Float.isFinite(value)) {
+      return false;
+    }
+    return pushDevice(EVENT_DEVICE_AXIS, device, code, value);
+  }
+
   @Override
   public void write(@NotNull FlixelDebugMessageWriter writer) {
     writer.writeU8(computeFlags());
+    FlixelInputs inputs = Flixel.inputs;
+    int count = Math.min(inputs.getDeviceCount(), MAX_U16);
+    writer.writeU16(count);
+    for (int i = 0; i < count; i++) {
+      writeDevice(writer, inputs.getDevice(i));
+    }
+  }
+
+  /**
+   * Finds the device whose name matches the given text, without allocating.
+   *
+   * @param name The name to look for.
+   * @return The device, or {@code null} when none matches.
+   */
+  @Nullable
+  public static FlixelInputDevice findDevice(@NotNull CharSequence name) {
+    FlixelInputs inputs = Flixel.inputs;
+    for (int i = 0, n = inputs.getDeviceCount(); i < n; i++) {
+      FlixelInputDevice device = inputs.getDevice(i);
+      if (contentEquals(device.getName(), name)) {
+        return device;
+      }
+    }
+    return null;
   }
 
   @Override
@@ -293,6 +373,22 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
       }
       case FlixelDebugProtocol.INPUT_SCROLL -> scroll(reader.readF32());
       case FlixelDebugProtocol.INPUT_TEXT -> type(reader.readString(readText));
+      case FlixelDebugProtocol.INPUT_DEVICE_BUTTON -> {
+        FlixelInputDevice device = findDevice(reader.readString(readName));
+        int code = reader.readU16();
+        boolean down = reader.readBool();
+        if (device != null) {
+          button(device, code, down);
+        }
+      }
+      case FlixelDebugProtocol.INPUT_DEVICE_AXIS -> {
+        FlixelInputDevice device = findDevice(reader.readString(readName));
+        int code = reader.readU16();
+        float value = reader.readF32();
+        if (device != null) {
+          axis(device, code, value);
+        }
+      }
       case FlixelDebugProtocol.INPUT_CLICK_OBJECT -> {
         int id = reader.readI32();
         if (click(id, reader.readU8())) {
@@ -305,8 +401,8 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
   }
 
   /**
-   * Releases every key and button the panel holds, hands the pointer back to the real mouse, and empties the
-   * queue.
+   * Releases every key and button the panel holds on every device, hands the pointer back to the real mouse, and
+   * empties the queue.
    */
   @Override
   public void reset() {
@@ -318,6 +414,11 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
     head = 0;
     size = 0;
     texts.clear();
+    Arrays.fill(devices, null);
+    FlixelInputs inputs = Flixel.inputs;
+    for (int i = 0, n = inputs.getDeviceCount(); i < n; i++) {
+      inputs.getDevice(i).releaseInjected();
+    }
     FlixelKeyInputManager keys = Flixel.keys;
     keys.releaseInjected();
     FlixelMouseInputManager mouse = Flixel.mouse;
@@ -348,6 +449,16 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
       case EVENT_SCROLL -> {
         FlixelMouseInputManager mouse = Flixel.mouse;
         mouse.injectScroll(0f, xs[i]);
+        pop();
+        return false;
+      }
+      case EVENT_DEVICE_BUTTON -> {
+        devices[i].injectButton(first, xs[i] != 0f);
+        pop();
+        return true;
+      }
+      case EVENT_DEVICE_AXIS -> {
+        devices[i].injectAxis(first, xs[i]);
         pop();
         return false;
       }
@@ -467,7 +578,90 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
     return true;
   }
 
+  private boolean pushDevice(int kind, FlixelInputDevice device, int code, float value) {
+    int i = (head + size) % CAPACITY;
+    if (!push(kind, code, 0, value, 0f)) {
+      return false;
+    }
+    devices[i] = device;
+    return true;
+  }
+
+  private void writeDevice(FlixelDebugMessageWriter writer, FlixelInputDevice device) {
+    int flags = 0;
+    if (device.isConnected()) {
+      flags |= FlixelDebugProtocol.INPUT_DEVICE_CONNECTED;
+    }
+    if (device.isEnabled()) {
+      flags |= FlixelDebugProtocol.INPUT_DEVICE_ENABLED;
+    }
+    if (device.canInject()) {
+      flags |= FlixelDebugProtocol.INPUT_DEVICE_INJECTABLE;
+    }
+    int buttons = Math.min(device.getButtonCount(), MAX_U16);
+    int axes = Math.min(device.getAxisCount(), MAX_U16);
+    writer.writeString(device.getName());
+    writer.writeU8(flags);
+    writer.writeU16(buttons);
+    writer.writeU16(axes);
+    int named = 0;
+    for (int code = 0; code < buttons; code++) {
+      if (device.getButtonName(code) != null) {
+        named++;
+      }
+    }
+    writer.writeU16(named);
+    for (int code = 0; code < buttons; code++) {
+      String name = device.getButtonName(code);
+      if (name != null) {
+        writer.writeU16(code);
+        writer.writeString(name);
+      }
+    }
+    named = 0;
+    for (int code = 0; code < axes; code++) {
+      if (device.getAxisName(code) != null) {
+        named++;
+      }
+    }
+    writer.writeU16(named);
+    for (int code = 0; code < axes; code++) {
+      String name = device.getAxisName(code);
+      if (name != null) {
+        writer.writeU16(code);
+        writer.writeString(name);
+      }
+    }
+  }
+
+  /** Returns a number that changes when a device is added, removed, connected, or enabled, without allocating. */
+  private static int devicesSignature() {
+    FlixelInputs inputs = Flixel.inputs;
+    int n = inputs.getDeviceCount();
+    int signature = n;
+    for (int i = 0; i < n; i++) {
+      FlixelInputDevice device = inputs.getDevice(i);
+      signature = signature * 31 + device.getName().hashCode();
+      signature = signature * 31 + (device.isConnected() ? 1 : 0) + (device.isEnabled() ? 2 : 0);
+    }
+    return signature;
+  }
+
+  private static boolean contentEquals(String a, CharSequence b) {
+    int length = a.length();
+    if (length != b.length()) {
+      return false;
+    }
+    for (int i = 0; i < length; i++) {
+      if (a.charAt(i) != b.charAt(i)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   private void pop() {
+    devices[head] = null;
     head = (head + 1) % CAPACITY;
     size--;
     if (size == 0) {
@@ -477,7 +671,8 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
 
   private static int computeFlags() {
     int flags = FlixelDebugProtocol.INPUT_FLAG_KEYS | FlixelDebugProtocol.INPUT_FLAG_POINTER
-        | FlixelDebugProtocol.INPUT_FLAG_SCROLL | FlixelDebugProtocol.INPUT_FLAG_TEXT;
+        | FlixelDebugProtocol.INPUT_FLAG_SCROLL | FlixelDebugProtocol.INPUT_FLAG_TEXT
+        | FlixelDebugProtocol.INPUT_FLAG_DEVICES;
     FlixelTouchManager touches = Flixel.touches;
     if (touches.isEnabled()) {
       flags |= FlixelDebugProtocol.INPUT_FLAG_TOUCH;

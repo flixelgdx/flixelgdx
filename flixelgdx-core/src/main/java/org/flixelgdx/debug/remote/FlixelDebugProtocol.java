@@ -43,7 +43,7 @@ package org.flixelgdx.debug.remote;
 public final class FlixelDebugProtocol {
 
   public static final int VERSION_MAJOR = 1;
-  public static final int VERSION_MINOR = 1;
+  public static final int VERSION_MINOR = 2;
 
   public static final int DEFAULT_PORT = 6510;
   public static final int RECONNECT_MILLIS = 2000;
@@ -278,6 +278,8 @@ public final class FlixelDebugProtocol {
   public static final int INPUT_SCROLL = 3;
   public static final int INPUT_TEXT = 4;
   public static final int INPUT_CLICK_OBJECT = 5;
+  public static final int INPUT_DEVICE_BUTTON = 6;
+  public static final int INPUT_DEVICE_AXIS = 7;
   public static final int INPUT_POINTER_MOVE = 0;
   public static final int INPUT_POINTER_DOWN = 1;
   public static final int INPUT_POINTER_UP = 2;
@@ -286,6 +288,10 @@ public final class FlixelDebugProtocol {
   public static final int INPUT_FLAG_SCROLL = 4;
   public static final int INPUT_FLAG_TEXT = 8;
   public static final int INPUT_FLAG_TOUCH = 16;
+  public static final int INPUT_FLAG_DEVICES = 32;
+  public static final int INPUT_DEVICE_CONNECTED = 1;
+  public static final int INPUT_DEVICE_ENABLED = 2;
+  public static final int INPUT_DEVICE_INJECTABLE = 4;
   public static final int INPUT_MAX_TEXT_CHARS = 1000;
 
   private FlixelDebugProtocol() {}

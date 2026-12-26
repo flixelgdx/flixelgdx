@@ -386,6 +386,20 @@ final class DebugProtocolFixtures {
     add("action_input_scroll", action(P_INPUT, FlixelDebugProtocol.INPUT_SCROLL, f32(-2.5f)));
     add("action_input_text", action(P_INPUT, FlixelDebugProtocol.INPUT_TEXT, str(UNICODE)));
     add("action_input_click_object", action(P_INPUT, FlixelDebugProtocol.INPUT_CLICK_OBJECT, i32(12), u8(0)));
+    add("feed_input_devices", data(P_INPUT, u8(FlixelDebugProtocol.INPUT_FLAG_KEYS
+        | FlixelDebugProtocol.INPUT_FLAG_DEVICES),
+        u16(2),
+        str("flixel.mouse"), u8(FlixelDebugProtocol.INPUT_DEVICE_CONNECTED | FlixelDebugProtocol.INPUT_DEVICE_ENABLED
+            | FlixelDebugProtocol.INPUT_DEVICE_INJECTABLE),
+        u16(5), u16(0),
+        u16(2), u16(0), str("LEFT"), u16(1), str("RIGHT"), u16(0),
+        str("midi"), u8(FlixelDebugProtocol.INPUT_DEVICE_CONNECTED | FlixelDebugProtocol.INPUT_DEVICE_INJECTABLE),
+        u16(128), u16(2),
+        u16(1), u16(36), str("Kick"), u16(1), u16(1), str(UNICODE)));
+    add("action_input_device_button", action(P_INPUT, FlixelDebugProtocol.INPUT_DEVICE_BUTTON,
+        str("midi"), u16(36), bool(true)));
+    add("action_input_device_axis", action(P_INPUT, FlixelDebugProtocol.INPUT_DEVICE_AXIS,
+        str("midi"), u16(1), f32(0.75f)));
   }
 
   private DebugProtocolFixtures() {}

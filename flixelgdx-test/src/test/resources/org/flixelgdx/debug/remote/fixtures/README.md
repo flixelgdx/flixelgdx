@@ -352,3 +352,15 @@ capture 11, input 12. Panel messages use panel index 3.
 
 `u8:5 u16:12 u8:5 i32:12 u8:0`
 
+## feed_input_devices.bin
+
+`u8:4 u16:12 u8:33 u16:2 string:"flixel.mouse" u8:7 u16:5 u16:0 u16:2 u16:0 string:"LEFT" u16:1 string:"RIGHT" u16:0 string:"midi" u8:5 u16:128 u16:2 u16:1 u16:36 string:"Kick" u16:1 u16:1 string:"h\u{E9}llo \u{4E16}\u{754C} \u{1F600}"`
+
+## action_input_device_button.bin
+
+`u8:5 u16:12 u8:6 string:"midi" u16:36 bool:true`
+
+## action_input_device_axis.bin
+
+`u8:5 u16:12 u8:7 string:"midi" u16:1 f32:0.75`
+
