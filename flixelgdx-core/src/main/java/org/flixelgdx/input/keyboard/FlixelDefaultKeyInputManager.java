@@ -26,8 +26,7 @@ package org.flixelgdx.input.keyboard;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.collections.FlixelIntArray;
 import org.flixelgdx.collections.FlixelIntSet;
-import org.flixelgdx.input.FlixelBaseInputDevice;
-import org.flixelgdx.input.FlixelInputDevice;
+import org.flixelgdx.input.FlixelInputs;
 import org.flixelgdx.input.FlixelKeyboardListener;
 
 /**
@@ -36,12 +35,12 @@ import org.flixelgdx.input.FlixelKeyboardListener;
  * <p>Tracks pressed keys by implementing {@link FlixelKeyboardListener} directly. This is the
  * authoritative source of "is key X currently pressed", which keeps state correct across every
  * platform backend. Some backends (notably the web one) do not reliably report every key through
- * polling, so the framework cannot rebuild its set from {@link Flixel#input}
+ * polling, so the framework cannot rebuild its set from {@link Flixel#inputs}
  * each frame; doing so would erase any state the listener callbacks just wrote and break
  * {@link #justPressed(int)} / {@link #justReleased(int)} there. Instead, {@link #update()} simply
  * records this frame's snapshot for "just" detection without ever touching {@link #currentPressedKeys}.
  *
- * <p>This manager is registered with the active {@link FlixelInputDevice}
+ * <p>This manager is registered with the active {@link FlixelInputs}
  * automatically in {@code FlixelGame.create()}.
  */
 public class FlixelDefaultKeyInputManager implements FlixelKeyInputManager {
@@ -88,10 +87,10 @@ public class FlixelDefaultKeyInputManager implements FlixelKeyInputManager {
     pressedOrder.removeValue(keycode);
   }
 
-  /** Starts listening to the keyboard of {@link Flixel#input}. */
+  /** Starts listening to the keyboard of {@link Flixel#inputs}. */
   @Override
   public void create() {
-    Flixel.input.addKeyboardListener(this);
+    Flixel.inputs.addKeyboardListener(this);
   }
 
   /**
@@ -100,7 +99,7 @@ public class FlixelDefaultKeyInputManager implements FlixelKeyInputManager {
    * real time, so this method intentionally does nothing.
    *
    * <p>Earlier versions rebuilt {@link #currentPressedKeys} from
-   * {@link Flixel#input Flixel.input.isKeyPressed} every frame, which clobbered any
+   * {@link Flixel#inputs Flixel.inputs.isKeyPressed} every frame, which clobbered any
    * state the listener callbacks had just written and silently broke {@link #justPressed(int)},
    * {@link #justReleased(int)}, and the "first" helpers on the web backend (where not every key is
    * exposed through polling). The listener is now the only writer.
@@ -140,7 +139,7 @@ public class FlixelDefaultKeyInputManager implements FlixelKeyInputManager {
     if (!isValidKeycode(key)) {
       return false;
     }
-    return currentPressedKeys.contains(key) || Flixel.input.isKeyPressed(key);
+    return currentPressedKeys.contains(key) || Flixel.inputs.isKeyPressed(key);
   }
 
   @Override
@@ -269,7 +268,7 @@ public class FlixelDefaultKeyInputManager implements FlixelKeyInputManager {
       injectedKeys.remove(key);
       keyUp(key);
     }
-    if (Flixel.input instanceof FlixelBaseInputDevice device) {
+    if (Flixel.inputs instanceof FlixelInputs device) {
       if (down) {
         device.injectKeyDown(key);
       } else {
@@ -280,7 +279,7 @@ public class FlixelDefaultKeyInputManager implements FlixelKeyInputManager {
 
   @Override
   public void injectTyped(char character) {
-    if (Flixel.input instanceof FlixelBaseInputDevice device) {
+    if (Flixel.inputs instanceof FlixelInputs device) {
       device.injectKeyTyped(character);
     }
   }

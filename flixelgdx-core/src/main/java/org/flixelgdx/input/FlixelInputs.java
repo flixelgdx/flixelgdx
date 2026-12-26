@@ -23,73 +23,202 @@
  */
 package org.flixelgdx.input;
 
+import org.flixelgdx.Flixel;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
 
 /**
- * Base {@link FlixelInputDevice} that owns listener registration and event dispatch so backends
- * only translate their platform events.
+ * The platform input layer, reached through {@link Flixel#inputs}, that each platform extends so
+ * the framework can read input without naming a specific windowing library.
  *
- * <p>Every platform backend keeps its own keyboard, mouse, and touch listener lists and loops
- * over them the same way. This class centralizes that: it implements the
- * {@code add}/{@code remove} listener methods and exposes {@code dispatch*} helpers a backend calls
- * once it has decoded a raw platform event. A backend then only has to maintain its polled state
- * (which key or button is down, the pointer position) and forward each event through one call.
+ * <p>Think of it as the building's front desk: every key press, click, and touch from the platform
+ * arrives here first, and the desk hands it to whoever asked to hear about it. This is one plain
+ * class, not an interface, so every field is {@code protected} and every method can be overridden.
+ * A game or extension can subclass it (or a platform's subclass) to change any single behavior.
+ *
+ * <p>Input arrives two complementary ways. Framework managers (keyboard, mouse, touch) <b>listen</b>:
+ * they register a {@link FlixelKeyboardListener}, {@link FlixelMouseListener}, or
+ * {@link FlixelTouchListener} so the platform delivers each event to them as it happens. Game code
+ * typically <b>polls</b> instead: it asks "is this key down right now?" each frame through
+ * {@link #isKeyPressed(int)} and the pointer position getters. The two views describe the same
+ * hardware.
+ *
+ * <p>Before startup {@code Flixel.inputs} holds a plain {@code new FlixelInputs()}, so it is never
+ * {@code null}. On headless or not-yet-initialized sessions its polls report "nothing pressed" and
+ * nothing ever dispatches to its listeners. The real desktop, mobile, and web platforms replace it
+ * at launch with their own subclass.
+ *
+ * <p>Screen coordinates are in pixels with the origin at the top-left corner: X grows to the right
+ * and Y grows downward. This matches raw window coordinates; FlixelGDX world coordinates share the
+ * same top-left origin and downward Y but are offset and scaled by the camera, so convert through a
+ * {@code FlixelCamera} when you need world space.
  *
  * <p>The {@code dispatch*} helpers iterate with indexed {@code for} loops and never allocate, so
  * they are safe to call from a per-frame event pump.
+ *
+ * <p>Example:
+ *
+ * <pre>{@code
+ * if (Flixel.inputs.isKeyPressed(FlixelKey.SPACE)) {
+ *   charge();
+ * }
+ * int mouseX = Flixel.inputs.getX();
+ * }</pre>
+ *
+ * @see Flixel#inputs
+ * @see FlixelKeyboardListener
+ * @see FlixelMouseListener
+ * @see FlixelTouchListener
  */
-public abstract class FlixelBaseInputDevice implements FlixelInputDevice {
+public class FlixelInputs {
 
   protected FlixelArray<FlixelKeyboardListener> keyboardListeners = new FlixelArray<>();
   protected FlixelArray<FlixelMouseListener> mouseListeners = new FlixelArray<>();
   protected FlixelArray<FlixelTouchListener> touchListeners = new FlixelArray<>();
 
-  private int textInputRequests;
+  protected int textInputRequests;
 
-  @Override
+  /**
+   * Returns {@code true} when the given key is held down this instant, or {@code false} by default.
+   *
+   * @param key The {@link FlixelKey} code to test.
+   * @return {@code true} if the key is currently held down.
+   */
+  public boolean isKeyPressed(int key) {
+    return false;
+  }
+
+  /**
+   * Returns {@code true} when the given mouse button is held down this instant, or {@code false} by default.
+   *
+   * @param button The {@link FlixelMouseButton} code to test.
+   * @return {@code true} if the button is currently held down.
+   */
+  public boolean isButtonPressed(int button) {
+    return false;
+  }
+
+  /**
+   * Returns the pointer's horizontal position in screen pixels from the left edge, or {@code 0} when unknown.
+   *
+   * <p>Equivalent to {@link #getX(int)} with pointer {@code 0}.
+   *
+   * @return The horizontal position in screen pixels from the left edge, or {@code 0} when unknown.
+   */
+  public int getX() {
+    return 0;
+  }
+
+  /**
+   * Returns the horizontal position of a specific pointer, for multitouch.
+   *
+   * @param pointer The pointer (finger) index, where {@code 0} is the first finger or the mouse.
+   * @return The horizontal position in screen pixels from the left edge, or {@code 0} when unknown.
+   */
+  public int getX(int pointer) {
+    return 0;
+  }
+
+  /**
+   * Returns the pointer's vertical position in screen pixels from the top edge, or {@code 0} when unknown.
+   *
+   * <p>Equivalent to {@link #getY(int)} with pointer {@code 0}.
+   *
+   * @return The vertical position in screen pixels from the top edge, or {@code 0} when unknown.
+   */
+  public int getY() {
+    return 0;
+  }
+
+  /**
+   * Returns the vertical position of a specific pointer, for multitouch.
+   *
+   * @param pointer The pointer (finger) index, where {@code 0} is the first finger or the mouse.
+   * @return The vertical position in screen pixels from the top edge, or {@code 0} when unknown.
+   */
+  public int getY(int pointer) {
+    return 0;
+  }
+
+  /**
+   * Registers a listener to receive keyboard events.
+   *
+   * @param listener The listener to add. Ignored when {@code null}.
+   */
   public void addKeyboardListener(FlixelKeyboardListener listener) {
     if (listener != null && !keyboardListeners.contains(listener, true)) {
       keyboardListeners.add(listener);
     }
   }
 
-  @Override
+  /**
+   * Removes a previously registered keyboard listener. Does nothing if the listener is not registered.
+   *
+   * @param listener The listener to remove.
+   */
   public void removeKeyboardListener(FlixelKeyboardListener listener) {
     keyboardListeners.removeValue(listener, true);
   }
 
-  @Override
+  /**
+   * Registers a listener to receive mouse events.
+   *
+   * @param listener The listener to add. Ignored when {@code null}.
+   */
   public void addMouseListener(FlixelMouseListener listener) {
     if (listener != null && !mouseListeners.contains(listener, true)) {
       mouseListeners.add(listener);
     }
   }
 
-  @Override
+  /**
+   * Removes a previously registered mouse listener. Does nothing if the listener is not registered.
+   *
+   * @param listener The listener to remove.
+   */
   public void removeMouseListener(FlixelMouseListener listener) {
     mouseListeners.removeValue(listener, true);
   }
 
-  @Override
+  /**
+   * Registers a listener to receive touch events.
+   *
+   * @param listener The listener to add. Ignored when {@code null}.
+   */
   public void addTouchListener(FlixelTouchListener listener) {
     if (listener != null && !touchListeners.contains(listener, true)) {
       touchListeners.add(listener);
     }
   }
 
-  @Override
+  /**
+   * Removes a previously registered touch listener. Does nothing if the listener is not registered.
+   *
+   * @param listener The listener to remove.
+   */
   public void removeTouchListener(FlixelTouchListener listener) {
     touchListeners.removeValue(listener, true);
   }
 
   /**
-   * Increments the outstanding text-input request count and, on the 0 to 1 transition, calls
-   * {@link #onTextInputStarted()} so several owners (for example a debug console and a UI text box)
-   * can share one text-input session without turning it off from under each other.
+   * Requests that the platform start delivering typed text through
+   * {@link FlixelKeyboardListener#keyTyped(char)} and, on platforms that have one, show the
+   * on-screen keyboard. Does nothing by default.
+   *
+   * <p>A UI text box typically calls this when it gains focus, and {@link #stopTextInput()} when it
+   * loses it:
+   *
+   * <pre>{@code
+   * void focus() {
+   *   Flixel.inputs.startTextInput();
+   * }
+   *
+   * void blur() {
+   *   Flixel.inputs.stopTextInput();
+   * }
+   * }</pre>
    */
-  @Override
   public void startTextInput() {
     textInputRequests++;
     if (textInputRequests == 1) {
@@ -98,10 +227,11 @@ public abstract class FlixelBaseInputDevice implements FlixelInputDevice {
   }
 
   /**
-   * Decrements the outstanding text-input request count, never below zero, and on the 1 to 0
-   * transition calls {@link #onTextInputStopped()}.
+   * Releases one previous {@link #startTextInput()} request. Does nothing by default.
+   *
+   * <p>A UI text box typically calls this when it loses focus, pairing it with
+   * {@link #startTextInput()} on focus. See {@link #startTextInput()} for a usage example.
    */
-  @Override
   public void stopTextInput() {
     if (textInputRequests == 0) {
       return;
@@ -112,23 +242,66 @@ public abstract class FlixelBaseInputDevice implements FlixelInputDevice {
     }
   }
 
-  @Override
+  /**
+   * Returns {@code true} when text input is currently active, or {@code false} by default.
+   *
+   * @return {@code true} if at least one {@link #startTextInput()} request is still outstanding.
+   */
   public boolean isTextInputActive() {
     return textInputRequests > 0;
   }
 
   /**
-   * Stores the given area and forwards it through {@link #onTextInputAreaChanged(int, int, int, int)}.
+   * Tells the platform where text is currently being edited, so it can place the IME candidate
+   * window or an on-screen keyboard next to the caret. Does nothing by default.
+   *
+   * <p>A text box typically calls this whenever the caret moves while focused:
+   *
+   * <pre>{@code
+   * void onCaretMoved(int caretX, int caretY, int caretHeight) {
+   *   Flixel.inputs.setTextInputArea(caretX, caretY, 1, caretHeight);
+   * }
+   * }</pre>
    *
    * @param x The left edge of the edited text, in window pixels from the left edge.
    * @param y The top edge of the edited text, in window pixels from the top edge.
    * @param width The width of the edited text area, in pixels.
    * @param height The height of the edited text area, in pixels.
    */
-  @Override
   public void setTextInputArea(int x, int y, int width, int height) {
     onTextInputAreaChanged(x, y, width, height);
   }
+
+  /**
+   * Returns {@code true} when the platform shows an on-screen keyboard while text input is active,
+   * or {@code false} by default.
+   *
+   * @return {@code true} if the platform has an on-screen keyboard.
+   */
+  public boolean hasScreenKeyboard() {
+    return false;
+  }
+
+  /**
+   * Returns {@code true} when this platform can move the pointer from code, or {@code false} by
+   * default. Desktop backends return {@code true}; browsers and touch platforms cannot move the
+   * pointer.
+   *
+   * @return {@code true} if {@link #warpPointer(int, int)} actually moves the pointer.
+   */
+  public boolean supportsPointerWarp() {
+    return false;
+  }
+
+  /**
+   * Moves the pointer to the given window position, then makes {@link #getX()} and {@link #getY()}
+   * report it immediately. Does nothing by default, which is correct for platforms that cannot move
+   * the pointer; see {@link #supportsPointerWarp()}.
+   *
+   * @param x The target X in window pixels from the left edge.
+   * @param y The target Y in window pixels from the top edge.
+   */
+  public void warpPointer(int x, int y) {}
 
   /**
    * Delivers a key press to every keyboard listener as if the user had pressed it.

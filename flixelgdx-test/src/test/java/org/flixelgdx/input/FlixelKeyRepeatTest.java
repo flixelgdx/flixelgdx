@@ -86,7 +86,7 @@ class FlixelKeyRepeatTest {
     assertFalse(keys.pressed(FlixelKey.BACKSPACE));
   }
 
-  private static final class RecordingInputDevice extends FlixelBaseInputDevice {
+  private static final class RecordingInputDevice extends FlixelInputs {
 
     void triggerKeyDown(int keycode) {
       dispatchKeyDown(keycode);

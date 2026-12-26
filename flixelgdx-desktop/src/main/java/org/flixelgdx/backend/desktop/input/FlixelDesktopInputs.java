@@ -24,7 +24,7 @@
 package org.flixelgdx.backend.desktop.input;
 
 import org.flixelgdx.backend.desktop.FlixelDesktopRunner;
-import org.flixelgdx.input.FlixelBaseInputDevice;
+import org.flixelgdx.input.FlixelInputs;
 import org.flixelgdx.input.FlixelKeyboardListener;
 import org.flixelgdx.input.FlixelMouseListener;
 import org.flixelgdx.input.keyboard.FlixelKey;
@@ -42,7 +42,7 @@ import org.lwjgl.system.MemoryStack;
  * {@link FlixelKeyboardListener} and {@link FlixelMouseListener} instances that the framework's
  * input managers install.
  */
-public class FlixelDesktopInputDevice extends FlixelBaseInputDevice {
+public class FlixelDesktopInputs extends FlixelInputs {
 
   /** Native SDL_Window pointer, bound by the runner once the window exists. */
   private long windowHandle;

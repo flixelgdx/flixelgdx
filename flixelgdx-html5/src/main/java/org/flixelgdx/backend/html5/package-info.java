@@ -66,7 +66,7 @@
  *       controls, and sound groups through the Web Audio API. Audio effects (reverb, echo,
  *       low-pass) are not supported on the web and degrade to the framework's shared no-ops.</li>
  *   <li><b>Input</b>:
- *       {@link org.flixelgdx.backend.html5.input.FlixelHtml5InputDevice FlixelHtml5InputDevice}
+ *       {@link org.flixelgdx.backend.html5.input.FlixelHtml5Inputs FlixelHtml5Inputs}
  *       translates DOM keyboard, mouse, and wheel events into the core input API, using physical
  *       {@code KeyboardEvent.code} mapping so layout-independent keys work correctly. Text input
  *       (started through the core input API) is bridged through a hidden, off-screen text field so

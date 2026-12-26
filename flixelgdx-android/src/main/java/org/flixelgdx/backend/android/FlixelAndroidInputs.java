@@ -25,7 +25,7 @@ package org.flixelgdx.backend.android;
 
 import org.flixelgdx.backend.android.input.FlixelAndroidGamepadProvider;
 import org.flixelgdx.backend.android.input.FlixelAndroidKeyMap;
-import org.flixelgdx.input.FlixelBaseInputDevice;
+import org.flixelgdx.input.FlixelInputs;
 import org.flixelgdx.input.FlixelKeyboardListener;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
@@ -63,7 +63,7 @@ import android.view.inputmethod.InputMethodManager;
  * @see FlixelAndroidSurfaceView
  * @see FlixelAndroidKeyMap
  */
-public class FlixelAndroidInputDevice extends FlixelBaseInputDevice {
+public class FlixelAndroidInputs extends FlixelInputs {
 
   // Event type constants stored in the type slot of each ring-buffer entry.
   static final int TYPE_TOUCH_DOWN = 0;

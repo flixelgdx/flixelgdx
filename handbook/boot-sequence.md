@@ -118,7 +118,7 @@ lowest order to the highest, then switches to your first state. Creating the man
 2. Applies the configured render smoothing, render scale, and render resolution, and prepares the one-pixel white
    texture used for backgrounds and effects, in `Flixel.render`.
 3. Creates the default camera at the design size, plus the overlay camera, in `Flixel.cameras`.
-4. Registers the keyboard, mouse, and touch managers as listeners on `Flixel.input`, so raw events now reach them.
+4. Registers the keyboard, mouse, and touch managers as listeners on `Flixel.inputs`, so raw events now reach them.
 5. Starts the debugger, in debug mode.
 6. Creates your own managers, if you registered any.
 

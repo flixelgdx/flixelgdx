@@ -324,7 +324,7 @@ rules.
 A backend is a launcher plus implementations of the seams. The shape is always the same as the built-in launchers:
 
 1. Install logging first (`Flixel.log.setConsoleSink(...)`, a site resolver, and optionally a file sink).
-2. Create and assign the platform services: `Flixel.window`, `Flixel.graphics`, `Flixel.input`, `Flixel.files`,
+2. Create and assign the platform services: `Flixel.window`, `Flixel.graphics`, `Flixel.inputs`, `Flixel.files`,
    `Flixel.assets`, `Flixel.host`, `Flixel.alert`, `Flixel.runtime`, `FlixelSave.defaultHandler`,
    `FlixelDefaultSoundManager.defaultFactory`, and the font rasterizer. Anything you skip stays a safe no-op. Your runtime
    device should keep a `FlixelMainThreadQueue` for `queueMainThread(...)` and `runMainThreadTasks()`.

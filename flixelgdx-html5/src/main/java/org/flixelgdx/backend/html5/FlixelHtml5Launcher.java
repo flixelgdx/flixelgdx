@@ -33,7 +33,7 @@ import org.flixelgdx.backend.html5.audio.FlixelWebAudioFactory;
 import org.flixelgdx.backend.html5.file.FlixelHtml5Files;
 import org.flixelgdx.backend.html5.graphics.FlixelHtml5ImageDecoder;
 import org.flixelgdx.backend.html5.input.FlixelHtml5GamepadProvider;
-import org.flixelgdx.backend.html5.input.FlixelHtml5InputDevice;
+import org.flixelgdx.backend.html5.input.FlixelHtml5Inputs;
 import org.flixelgdx.backend.html5.input.FlixelHtml5MouseIconManager;
 import org.flixelgdx.backend.html5.logging.FlixelHtml5ConsoleSink;
 import org.flixelgdx.backend.html5.save.FlixelHtml5SaveHandler;
@@ -114,7 +114,7 @@ public final class FlixelHtml5Launcher {
     graphics.setWindowedRenderResolution(true);
     FlixelHtml5Window window = new FlixelHtml5Window();
     FlixelHtml5HostIntegration host = new FlixelHtml5HostIntegration();
-    FlixelHtml5InputDevice input = new FlixelHtml5InputDevice();
+    FlixelHtml5Inputs input = new FlixelHtml5Inputs();
     FlixelHtml5GamepadProvider gamepads = new FlixelHtml5GamepadProvider();
     FlixelHtml5MouseIconManager iconManager = new FlixelHtml5MouseIconManager();
 
@@ -130,7 +130,7 @@ public final class FlixelHtml5Launcher {
     runtime.setLaunchArgs(readLaunchArgs());
     Flixel.runtime = runtime;
     Flixel.files = new FlixelHtml5Files();
-    Flixel.input = input;
+    Flixel.inputs = input;
     Flixel.graphics = graphics;
     Flixel.assets = new FlixelHtml5AssetManager();
     FlixelSave.defaultHandler = new FlixelHtml5SaveHandler();

@@ -6,13 +6,12 @@
  *
  * <p>Input is structured in two layers that work together.
  *
- * <p>The <b>first layer</b> is {@link org.flixelgdx.input.FlixelInputDevice FlixelInputDevice},
- * the raw platform backend. Each backend (desktop, mobile, web) provides its own implementation
- * and registers it at startup. Game code rarely talks to this layer directly, but it is reachable
- * through {@link org.flixelgdx.Flixel#input Flixel.input} when you need low-level polling or
- * want to register a listener for raw events. A safe no-op default
- * ({@link org.flixelgdx.input.FlixelNoopInputDevice FlixelNoopInputDevice}) is installed before
- * any backend starts, so {@code Flixel.input} is never {@code null}.
+ * <p>The <b>first layer</b> is {@link org.flixelgdx.input.FlixelInputs FlixelInputs},
+ * the raw platform layer. Each platform (desktop, mobile, web) extends it and installs its
+ * subclass at startup. Game code rarely talks to this layer directly, but it is reachable through
+ * {@link org.flixelgdx.Flixel#inputs Flixel.inputs} when you need low-level polling or want to
+ * register a listener for raw events. A plain {@code FlixelInputs}, which reports nothing pressed,
+ * is installed before any platform starts, so {@code Flixel.inputs} is never {@code null}.
  *
  * <p>The <b>second layer</b> is the set of polled managers that build richer state on top of that
  * backend. Each manager implements {@link org.flixelgdx.input.FlixelInputManager FlixelInputManager}
@@ -52,13 +51,13 @@
  *
  * <p><b>Event callbacks</b> let you react to input the moment it arrives. Register a
  * {@link org.flixelgdx.input.FlixelKeyboardListener}, {@link org.flixelgdx.input.FlixelMouseListener}, or
- * {@link org.flixelgdx.input.FlixelTouchListener} with the active {@link org.flixelgdx.input.FlixelInputDevice}
+ * {@link org.flixelgdx.input.FlixelTouchListener} with the active {@link org.flixelgdx.input.FlixelInputs}
  * and the backend fires the relevant method for each raw event. This is useful for systems (such as text-entry fields)
  * that need every keystroke in order, or for low-latency touch processing that cannot wait until the next {@code update()}
  * call. Every registered listener observes each event; listeners do not block one another.
  *
  * <pre>{@code
- * Flixel.input.addKeyboardListener(new FlixelKeyboardListener() {
+ * Flixel.inputs.addKeyboardListener(new FlixelKeyboardListener() {
  *   @Override
  *   public void keyTyped(char character) {
  *     textField.append(character);
@@ -85,7 +84,7 @@
  *
  * <h2>Screen coordinates</h2>
  *
- * <p>All raw pointer positions (mouse, touch, the getters on {@link org.flixelgdx.input.FlixelInputDevice}) use
+ * <p>All raw pointer positions (mouse, touch, the getters on {@link org.flixelgdx.input.FlixelInputs}) use
  * screen-space pixels with the origin in the top-left corner: X grows right, Y grows down.
  * This matches raw window coordinates. FlixelGDX world coordinates share the same top-left origin
  * and downward Y but are offset and scaled by the camera. Convert between the two through a
