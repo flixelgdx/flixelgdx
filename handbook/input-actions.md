@@ -173,6 +173,7 @@ Gamepad sticks already report down as positive on every platform, so their value
 | `touch(pointer)`                               | That finger is down.                                                   |
 | `touchRegion(x, y, w, h)`                      | A finger is inside an area given as fractions of the screen (0 to 1). Ideal for on-screen buttons that adapt to any resolution. |
 | `touchRegionWorld(x, y, w, h)`                 | A finger is inside an area in world coordinates.                       |
+| `button(device, code)`                         | That button is held on any device, including [your own](input.md#your-own-devices). |
 
 **Analog bindings** (`FlixelAnalogBinding`):
 
@@ -182,6 +183,7 @@ Gamepad sticks already report down as positive on every platform, so their value
 | `negYKey(key)` / `posYKey(key)`          | -1 or +1 on Y while the key is held (-1 is up).           |
 | `gamepadAxisX(slot, axis)`               | The stick's X value.                                      |
 | `gamepadAxisY(slot, axis)`               | The stick's Y value, as reported (down is positive).      |
+| `axisX(device, code)` / `axisY(device, code)` | That axis of any device, including your own.         |
 
 Both binding types are tiny interfaces (`evaluate()` for digital, `accumulate(FlixelVector)` for analog), so you can
 write your own, for example a binding driven by an on-screen joystick widget:

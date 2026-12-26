@@ -112,6 +112,12 @@ public interface FlixelManager extends FlixelCreatable, FlixelUpdatable, FlixelD
   /** The order of {@link Flixel#gamepads}. */
   int ORDER_GAMEPADS = -700;
 
+  /**
+   * The order of custom input devices (see {@code FlixelBaseDeviceInputManager}). They read their
+   * hardware after the built-in devices and before the input action sets.
+   */
+  int ORDER_DEVICES = -650;
+
   /** The order of the input action sets, which read this frame's state from every input device. */
   int ORDER_ACTIONS = -600;
 

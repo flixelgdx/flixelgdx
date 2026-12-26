@@ -24,11 +24,15 @@
 package org.flixelgdx.input.action;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.input.FlixelDeviceInputManager;
 import org.flixelgdx.input.gamepad.FlixelGamepadButton;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
 import org.flixelgdx.input.touch.FlixelTouch;
 import org.flixelgdx.input.touch.FlixelTouchManager;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 
 /**
  * Boolean input contributor for a {@link FlixelActionDigital}.
@@ -80,6 +84,22 @@ public interface FlixelDigitalBinding {
    */
   static FlixelDigitalBinding mouseButton(int button) {
     return () -> Flixel.mouse.isEnabled() && Flixel.mouse.pressed(button);
+  }
+
+  /**
+   * Binding to a button of any input device, including ones you write yourself.
+   *
+   * <pre>{@code
+   * jump.addBinding("arcade", FlixelDigitalBinding.button(arcadeBoard, ArcadeBoard.RED));
+   * }</pre>
+   *
+   * @param device The device to read.
+   * @param code The button, numbered the way that device numbers its buttons.
+   * @return Binding that fires while the button is held.
+   */
+  static FlixelDigitalBinding button(@NotNull FlixelDeviceInputManager device, int code) {
+    Objects.requireNonNull(device, "device cannot be null.");
+    return () -> device.pressed(code);
   }
 
   /**

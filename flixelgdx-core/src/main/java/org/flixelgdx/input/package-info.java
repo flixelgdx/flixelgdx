@@ -66,6 +66,18 @@
  * });
  * }</pre>
  *
+ * <h2>Custom devices</h2>
+ *
+ * <p>Any device you can describe as numbered buttons and numbered axes (a MIDI pad, a dance mat, an
+ * arcade board, a motion sensor) can become a first-class input device. Extend
+ * {@link org.flixelgdx.input.FlixelBaseDeviceInputManager FlixelBaseDeviceInputManager}, report what
+ * the hardware says from {@code poll()} (or from another thread through {@code postButton(...)}),
+ * and the base class handles {@code pressed}/{@code justPressed}/{@code justReleased}, blocking,
+ * injection, and listeners. A device can be bound to input actions with
+ * {@link org.flixelgdx.input.action.FlixelDigitalBinding#button FlixelDigitalBinding.button(...)} and
+ * heard by a {@link org.flixelgdx.input.FlixelButtonListener FlixelButtonListener}, exactly like the
+ * built-in devices.
+ *
  * <h2>Frame contract</h2>
  *
  * <p>{@link org.flixelgdx.input.FlixelInputManager} has two lifecycle methods that every manager implements:
