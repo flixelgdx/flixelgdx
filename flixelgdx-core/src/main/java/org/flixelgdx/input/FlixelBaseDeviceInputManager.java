@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.input;
 
+import org.flixelgdx.Flixel;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.manager.FlixelManager;
 import org.jetbrains.annotations.NotNull;
@@ -79,8 +80,7 @@ import java.util.Objects;
  * }
  *
  * // Register it once, then read it like any other device:
- * ArcadeBoard board = new ArcadeBoard(port);
- * Flixel.managers.add(board);
+ * ArcadeBoard board = Flixel.inputs.add(new ArcadeBoard(port));
  * if (board.justPressed(ArcadeBoard.RED)) {
  *   fire();
  * }
@@ -182,7 +182,8 @@ public abstract class FlixelBaseDeviceInputManager implements FlixelDeviceInputM
   protected void poll() {}
 
   /**
-   * Reports that a button went down or came up, and tells the listeners when it changed.
+   * Reports that a button went down or came up, and tells the listeners when it changed: this
+   * device's own, then the ones added to {@link Flixel#inputs}.
    *
    * <p>Call it from the main thread only, for example from {@link #poll()}. From another thread, use
    * {@link #postButton(int, boolean)}. Reporting the state a button already has does nothing, so a
@@ -207,10 +208,12 @@ public abstract class FlixelBaseDeviceInputManager implements FlixelDeviceInputM
         listener.buttonUp(this, code);
       }
     }
+    Flixel.inputs.notifyButton(this, code, down);
   }
 
   /**
-   * Reports an axis's new value, and tells the listeners when the value the game reads changed.
+   * Reports an axis's new value, and tells the listeners when the value the game reads changed:
+   * this device's own, then the ones added to {@link Flixel#inputs}.
    *
    * <p>Call it from the main thread only. From another thread, use {@link #postAxis(int, float)}.
    *
@@ -225,6 +228,7 @@ public abstract class FlixelBaseDeviceInputManager implements FlixelDeviceInputM
     for (int i = 0; i < axisListeners.getSize(); i++) {
       axisListeners.get(i).axisMoved(this, code, read);
     }
+    Flixel.inputs.notifyAxis(this, code, read);
   }
 
   /**

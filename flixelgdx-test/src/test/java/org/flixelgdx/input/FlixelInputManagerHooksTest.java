@@ -60,7 +60,7 @@ class FlixelInputManagerHooksTest {
   @Test
   void creatingTheInputManagersStartsListeningToTheDevice() {
     RecordingDevice device = new RecordingDevice();
-    Flixel.input = device;
+    Flixel.inputs = device;
     FlixelKeyInputManager keys = new FlixelDefaultKeyInputManager();
     FlixelMouseInputManager mouse = new FlixelDefaultMouseInputManager();
     FlixelTouchManager touches = new FlixelDefaultTouchManager();
@@ -74,16 +74,16 @@ class FlixelInputManagerHooksTest {
 
   @Test
   void aCreatedKeyboardSeesKeyPresses() {
-    FlixelBaseInputDevice device = new FlixelBaseInputDevice() {
+    FlixelDefaultInputs device = new FlixelDefaultInputs() {
     };
-    Flixel.input = device;
+    Flixel.inputs = device;
     FlixelKeyInputManager keys = new FlixelDefaultKeyInputManager();
     keys.create();
     device.injectKeyDown(FlixelKey.A);
     assertTrue(keys.pressed(FlixelKey.A));
   }
 
-  private static final class RecordingDevice implements FlixelInputDevice {
+  private static final class RecordingDevice extends FlixelDefaultInputs {
 
     FlixelKeyboardListener keyboard;
     FlixelMouseListener mouse;

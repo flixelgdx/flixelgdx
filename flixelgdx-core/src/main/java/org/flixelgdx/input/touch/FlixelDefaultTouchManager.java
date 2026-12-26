@@ -26,7 +26,7 @@ package org.flixelgdx.input.touch;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.FlixelGame;
-import org.flixelgdx.input.FlixelBaseInputDevice;
+import org.flixelgdx.input.FlixelDefaultInputs;
 import org.flixelgdx.input.FlixelTouchListener;
 import org.flixelgdx.math.FlixelVector;
 import org.jetbrains.annotations.NotNull;
@@ -126,7 +126,7 @@ public class FlixelDefaultTouchManager implements FlixelTouchManager {
     }
     list[pointer].injected = true;
     touched(pointer, x, y);
-    if (Flixel.input instanceof FlixelBaseInputDevice device) {
+    if (Flixel.inputs instanceof FlixelDefaultInputs device) {
       device.injectTouched(pointer, x, y);
     }
   }
@@ -137,7 +137,7 @@ public class FlixelDefaultTouchManager implements FlixelTouchManager {
       return;
     }
     touchDragged(pointer, x, y);
-    if (Flixel.input instanceof FlixelBaseInputDevice device) {
+    if (Flixel.inputs instanceof FlixelDefaultInputs device) {
       device.injectTouchDragged(pointer, x, y);
     }
   }
@@ -149,7 +149,7 @@ public class FlixelDefaultTouchManager implements FlixelTouchManager {
     }
     list[pointer].injected = false;
     touchReleased(pointer, x, y);
-    if (Flixel.input instanceof FlixelBaseInputDevice device) {
+    if (Flixel.inputs instanceof FlixelDefaultInputs device) {
       device.injectTouchReleased(pointer, x, y);
     }
   }
@@ -188,10 +188,10 @@ public class FlixelDefaultTouchManager implements FlixelTouchManager {
    * Refreshes screen and world coordinates for all active pointers. Called once per frame by
    * {@code FlixelGame.update()} before game logic runs.
    */
-  /** Starts listening to the touch screen of {@link Flixel#input}. */
+  /** Starts listening to the touch screen of {@link Flixel#inputs}. */
   @Override
   public void create() {
-    Flixel.input.addTouchListener(this);
+    Flixel.inputs.addTouchListener(this);
   }
 
   @Override
@@ -206,8 +206,8 @@ public class FlixelDefaultTouchManager implements FlixelTouchManager {
         continue;
       }
       if (!t.injected) {
-        t.screenX = Flixel.input.getX(p);
-        t.screenY = Flixel.input.getY(p);
+        t.screenX = Flixel.inputs.getX(p);
+        t.screenY = Flixel.inputs.getY(p);
       }
       if (cam != null) {
         tmpUnproject.set(t.screenX, t.screenY);

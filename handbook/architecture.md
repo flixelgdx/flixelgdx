@@ -83,7 +83,7 @@ like the standard socket in a wall. These are the main seams:
 | `FlixelGameRunner`                      | passed to `Flixel.start(...)`               | The main loop: window creation, frame timing, events. |
 | `FlixelWindow`                          | `Flixel.window`                             | The window or canvas.                                |
 | `FlixelGraphicsManager`                 | `Flixel.graphics`                           | The GPU: batch, textures, render targets, shaders.   |
-| `FlixelInputDevice`                     | `Flixel.input`                              | Raw keyboard, mouse, and touch events.               |
+| `FlixelInputs`                     | `Flixel.inputs`                              | Every input device, shared listeners, raw events.    |
 | `FlixelGamepadProvider`                 | `Flixel.gamepads.setGamepadProvider(...)`   | Controller hardware.                                 |
 | `FlixelMouseIconManager`                | `Flixel.mouse.setMouseIconManager(...)`     | The system cursor.                                   |
 | `FlixelSoundFactory`                    | `FlixelDefaultSoundManager.defaultFactory`  | The audio engine.                                    |

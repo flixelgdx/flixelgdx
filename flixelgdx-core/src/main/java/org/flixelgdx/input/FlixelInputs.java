@@ -26,45 +26,162 @@ package org.flixelgdx.input;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * The low-level input backend: the one interface each platform implements so the framework can read
- * the keyboard and pointer without naming a specific windowing library. Reached through
- * {@link Flixel#input}.
+ * The game's whole input system in one place: every input device, the listeners that hear them, and
+ * the platform services underneath. Reached through {@link Flixel#inputs}.
  *
- * <p>Input arrives two complementary ways. Framework managers (keyboard, mouse, touch) <b>listen</b>:
- * they register a {@link FlixelKeyboardListener}, {@link FlixelMouseListener}, or
- * {@link FlixelTouchListener} with the device so the backend delivers each event to them as it
- * happens. Game code typically <b>polls</b> instead: it asks "is this key down right now?" each
- * frame through {@link #isKeyPressed(int)} and the pointer position getters. The two views describe
- * the same hardware.
+ * <p>Think of it as the control room of a theater. Each input device (the keyboard, the mouse, each
+ * gamepad slot, and any device you add) is a panel of switches wired into the room.
+ * {@code Flixel.inputs} keeps the list of panels, lets you listen to all of them at once, and also
+ * runs the platform services that are not about one panel, such as text entry and the on-screen
+ * keyboard.
  *
- * <p>A safe default ({@link FlixelNoopInputDevice}) is installed before startup, so
- * {@code Flixel.input} is never {@code null}; on headless or not-yet-initialized sessions its polls
- * report "nothing pressed" and it drops any listeners handed to it. The real desktop, mobile, and
- * web backends replace it at launch. Every method has a neutral default here, so a backend only
- * implements what its platform actually supports.
+ * <h2>Devices</h2>
+ *
+ * <p>Every device is a {@link FlixelDeviceInputManager}. The built-in ones are always listed first:
+ * {@link Flixel#keys}, {@link Flixel#mouse}, and one device per gamepad slot. Add your own with
+ * {@link #add(FlixelDeviceInputManager)}:
+ *
+ * <pre>{@code
+ * MidiPad pad = Flixel.inputs.add(new MidiPad());
+ *
+ * // Hear every button of every device, built-in or not:
+ * Flixel.inputs.addButtonListener(new FlixelButtonListener() {
+ *   @Override
+ *   public void buttonDown(FlixelDeviceInputManager device, int code) {
+ *     lastDevice = device;
+ *   }
+ * });
+ * }</pre>
+ *
+ * <h2>Platform services</h2>
+ *
+ * <p>Each platform extends {@link FlixelDefaultInputs} and translates its own events into the
+ * framework's. Framework managers (keyboard, mouse, touch) <b>listen</b>: they register a
+ * {@link FlixelKeyboardListener}, {@link FlixelMouseListener}, or {@link FlixelTouchListener} here so
+ * the platform delivers each event to them as it happens. Code can also <b>poll</b> the platform
+ * directly through {@link #isKeyPressed(int)} and the pointer position getters, although the
+ * managers are the better choice for game code.
+ *
+ * <p>A {@link FlixelDefaultInputs} with no platform behind it is installed before startup, so
+ * {@code Flixel.inputs} is never {@code null}: its polls report "nothing pressed", and its device
+ * list and listeners work as usual. The real desktop, mobile, and web versions replace it before the
+ * game starts, so devices added from boot callbacks or game code are never lost. Every platform
+ * method has a neutral default here, so a platform only implements what it actually supports.
  *
  * <p>Screen coordinates are in pixels with the origin at the top-left corner: X grows to the right
  * and Y grows downward. This matches raw window coordinates; FlixelGDX world coordinates share the
  * same top-left origin and downward Y but are offset and scaled by the camera, so convert through a
  * {@code FlixelCamera} when you need world space.
  *
- * <p>Example:
- *
- * <pre>{@code
- * if (Flixel.input.isKeyPressed(FlixelKey.SPACE)) {
- *   charge();
- * }
- * int mouseX = Flixel.input.getX();
- * }</pre>
- *
- * @see Flixel#input
- * @see FlixelKeyboardListener
- * @see FlixelMouseListener
- * @see FlixelTouchListener
+ * @see Flixel#inputs
+ * @see FlixelDefaultInputs
+ * @see FlixelDeviceInputManager
  */
-public interface FlixelInputDevice {
+public interface FlixelInputs {
+
+  /**
+   * Adds a device so the game updates it every frame and tools can find it.
+   *
+   * <p>The device is also added to {@link Flixel#managers}, so it gets every manager hook. It runs
+   * at its {@link FlixelDeviceInputManager#getOrder() order}, which for
+   * {@link FlixelBaseDeviceInputManager} is after the built-in devices and before input actions.
+   *
+   * @param device The device to add.
+   * @param <T> The device's type, so the call can be chained into a variable.
+   * @return {@code device}, for chaining.
+   * @throws IllegalArgumentException If another device already uses the same name.
+   */
+  <T extends FlixelDeviceInputManager> T add(T device);
+
+  /**
+   * Removes a device added through {@link #add(FlixelDeviceInputManager)}. The built-in devices
+   * cannot be removed.
+   *
+   * @param device The device to remove.
+   * @return {@code true} when the device was removed.
+   */
+  boolean remove(FlixelDeviceInputManager device);
+
+  /**
+   * Finds a device by its {@linkplain FlixelDeviceInputManager#getName() name}.
+   *
+   * @param name The name, for example {@code "flixel.keys"} or {@code "midi"}.
+   * @return The device, or {@code null} when none has that name.
+   */
+  @Nullable
+  FlixelDeviceInputManager get(String name);
+
+  /**
+   * Returns the device at a position in the list. The built-in devices come first, then the added
+   * ones in the order they were added.
+   *
+   * @param index A position from {@code 0} to {@link #getDeviceCount()} minus one.
+   * @return The device.
+   * @throws IndexOutOfBoundsException If {@code index} is out of range.
+   */
+  @NotNull
+  FlixelDeviceInputManager getDevice(int index);
+
+  /**
+   * Returns how many devices there are, built-in and added.
+   *
+   * @return The number of devices.
+   */
+  int getDeviceCount();
+
+  /**
+   * Starts sending the button events of every device, built-in and added, to a listener. Adding the
+   * same listener twice does nothing.
+   *
+   * @param listener The listener.
+   */
+  void addButtonListener(@NotNull FlixelButtonListener listener);
+
+  /**
+   * Stops sending every device's button events to a listener.
+   *
+   * @param listener The listener.
+   */
+  void removeButtonListener(@NotNull FlixelButtonListener listener);
+
+  /**
+   * Starts sending the axis events of every device to a listener. Adding the same listener twice
+   * does nothing.
+   *
+   * @param listener The listener.
+   */
+  void addAxisListener(@NotNull FlixelAxisListener listener);
+
+  /**
+   * Stops sending every device's axis events to a listener.
+   *
+   * @param listener The listener.
+   */
+  void removeAxisListener(@NotNull FlixelAxisListener listener);
+
+  /**
+   * Tells the listeners added through {@link #addButtonListener(FlixelButtonListener)} that a
+   * device's button changed. Devices call this; game code does not need to.
+   *
+   * @param device The device.
+   * @param code The button.
+   * @param down {@code true} when the button went down.
+   */
+  void notifyButton(@NotNull FlixelDeviceInputManager device, int code, boolean down);
+
+  /**
+   * Tells the listeners added through {@link #addAxisListener(FlixelAxisListener)} that a device's
+   * axis moved. Devices call this; game code does not need to.
+   *
+   * @param device The device.
+   * @param code The axis.
+   * @param value The new value.
+   */
+  void notifyAxis(@NotNull FlixelDeviceInputManager device, int code, float value);
 
   /**
    * Returns {@code true} when the given key is held down this instant, or {@code false} by default.
@@ -133,42 +250,42 @@ public interface FlixelInputDevice {
    *
    * @param listener The listener to add. Ignored when {@code null}.
    */
-  default void addKeyboardListener(FlixelKeyboardListener listener) {}
+  void addKeyboardListener(FlixelKeyboardListener listener);
 
   /**
    * Removes a previously registered keyboard listener. Does nothing if the listener is not registered.
    *
    * @param listener The listener to remove.
    */
-  default void removeKeyboardListener(FlixelKeyboardListener listener) {}
+  void removeKeyboardListener(FlixelKeyboardListener listener);
 
   /**
    * Registers a listener to receive mouse events.
    *
    * @param listener The listener to add. Ignored when {@code null}.
    */
-  default void addMouseListener(FlixelMouseListener listener) {}
+  void addMouseListener(FlixelMouseListener listener);
 
   /**
    * Removes a previously registered mouse listener. Does nothing if the listener is not registered.
    *
    * @param listener The listener to remove.
    */
-  default void removeMouseListener(FlixelMouseListener listener) {}
+  void removeMouseListener(FlixelMouseListener listener);
 
   /**
    * Registers a listener to receive touch events.
    *
    * @param listener The listener to add. Ignored when {@code null}.
    */
-  default void addTouchListener(FlixelTouchListener listener) {}
+  void addTouchListener(FlixelTouchListener listener);
 
   /**
    * Removes a previously registered touch listener. Does nothing if the listener is not registered.
    *
    * @param listener The listener to remove.
    */
-  default void removeTouchListener(FlixelTouchListener listener) {}
+  void removeTouchListener(FlixelTouchListener listener);
 
   /**
    * Requests that the platform start delivering typed text through
@@ -180,11 +297,11 @@ public interface FlixelInputDevice {
    *
    * <pre>{@code
    * void focus() {
-   *   Flixel.input.startTextInput();
+   *   Flixel.inputs.startTextInput();
    * }
    *
    * void blur() {
-   *   Flixel.input.stopTextInput();
+   *   Flixel.inputs.stopTextInput();
    * }
    * }</pre>
    */
@@ -215,7 +332,7 @@ public interface FlixelInputDevice {
    *
    * <pre>{@code
    * void onCaretMoved(int caretX, int caretY, int caretHeight) {
-   *   Flixel.input.setTextInputArea(caretX, caretY, 1, caretHeight);
+   *   Flixel.inputs.setTextInputArea(caretX, caretY, 1, caretHeight);
    * }
    * }</pre>
    *

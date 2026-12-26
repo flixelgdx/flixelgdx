@@ -25,7 +25,7 @@ package org.flixelgdx.input.touch;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
-import org.flixelgdx.input.FlixelBaseInputDevice;
+import org.flixelgdx.input.FlixelDefaultInputs;
 import org.flixelgdx.input.FlixelTouchListener;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -174,7 +174,7 @@ class FlixelTouchManagerTest {
   @Test
   void injectedTouchesReachTheInputDevice() {
     AtomicInteger events = new AtomicInteger();
-    FlixelBaseInputDevice device = new FlixelBaseInputDevice() {
+    FlixelDefaultInputs device = new FlixelDefaultInputs() {
     };
     device.addTouchListener(new FlixelTouchListener() {
       @Override
@@ -192,7 +192,7 @@ class FlixelTouchManagerTest {
         events.incrementAndGet();
       }
     });
-    Flixel.input = device;
+    Flixel.inputs = device;
     touches.injectTouched(2, 1, 1);
     assertTrue(touches.isInjected(2));
     touches.injectTouchDragged(2, 2, 2);

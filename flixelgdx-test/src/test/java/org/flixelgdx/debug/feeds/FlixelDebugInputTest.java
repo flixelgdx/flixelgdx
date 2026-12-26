@@ -32,7 +32,7 @@ import org.flixelgdx.audio.FlixelDefaultSoundManager;
 import org.flixelgdx.debug.DebugTestSupport;
 import org.flixelgdx.debug.FlixelDebugManager;
 import org.flixelgdx.debug.remote.FlixelDebugProtocol;
-import org.flixelgdx.input.FlixelBaseInputDevice;
+import org.flixelgdx.input.FlixelDefaultInputs;
 import org.flixelgdx.input.FlixelKeyboardListener;
 import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
@@ -70,7 +70,7 @@ class FlixelDebugInputTest {
     log.setConsoleSink(null);
     Flixel.log = log;
     device = new TestDevice();
-    Flixel.input = device;
+    Flixel.inputs = device;
     keys = new FlixelDefaultKeyInputManager();
     mouse = new FlixelDefaultMouseInputManager();
     touches = new FlixelDefaultTouchManager();
@@ -379,7 +379,7 @@ class FlixelDebugInputTest {
     assertEquals("ok", typed.toString());
   }
 
-  private static final class TestDevice extends FlixelBaseInputDevice {
+  private static final class TestDevice extends FlixelDefaultInputs {
 
     void keyDownReal(int key) {
       dispatchKeyDown(key);

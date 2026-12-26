@@ -457,7 +457,7 @@ public interface FlixelKeyInputManager extends FlixelDeviceInputManager, FlixelK
    *
    * <p>The key shows up in every read: {@link #pressed(int)}, {@link #rawPressed(int)}, {@link #justPressed(int)},
    * {@link #justReleased(int)}, the {@code any...} and {@code first...} helpers, and every
-   * {@link FlixelKeyboardListener} registered with {@link Flixel#input}. An injected key is never hidden by
+   * {@link FlixelKeyboardListener} registered with {@link Flixel#inputs}. An injected key is never hidden by
    * {@link #block(int)}, so a tool that hides keys from the game (the debugger's free camera) does not swallow the
    * keys another tool presses. Calling it again for a key in the same state does nothing.
    *
@@ -473,7 +473,7 @@ public interface FlixelKeyInputManager extends FlixelDeviceInputManager, FlixelK
    * Delivers a typed character to every keyboard listener, the way text typed on a keyboard arrives.
    *
    * <p>Text boxes receive characters through {@link FlixelKeyboardListener#keyTyped(char)}, not through key
-   * presses, so this is how a tool "types" into them. It reaches the listeners of {@link Flixel#input} when that
+   * presses, so this is how a tool "types" into them. It reaches the listeners of {@link Flixel#inputs} when that
    * device supports injection.
    *
    * @param character The character to type.

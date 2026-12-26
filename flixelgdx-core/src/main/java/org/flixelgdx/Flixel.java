@@ -51,10 +51,10 @@ import org.flixelgdx.host.FlixelNoopHostIntegration;
 import org.flixelgdx.host.FlixelNoopWindow;
 import org.flixelgdx.host.FlixelPlatform;
 import org.flixelgdx.host.FlixelWindow;
-import org.flixelgdx.input.FlixelInputDevice;
+import org.flixelgdx.input.FlixelDefaultInputs;
+import org.flixelgdx.input.FlixelInputs;
 import org.flixelgdx.input.FlixelKeyboardListener;
 import org.flixelgdx.input.FlixelMouseListener;
-import org.flixelgdx.input.FlixelNoopInputDevice;
 import org.flixelgdx.input.FlixelTouchListener;
 import org.flixelgdx.input.action.FlixelActionSets;
 import org.flixelgdx.input.gamepad.FlixelDefaultGamepadInputManager;
@@ -913,22 +913,32 @@ public final class Flixel {
   public static FlixelProfiler profiler = FlixelNoopProfiler.INSTANCE;
 
   /**
-   * The low-level input backend that reads the keyboard and pointer for the current platform.
+   * The game's input system: every input device, the listeners that hear all of them, and the
+   * platform's input services.
    *
-   * <p>This is the plumbing beneath {@link #keys}, {@link #mouse}, and {@link #touches}: those
-   * managers poll it each frame and register their event listeners with it. Game code rarely
-   * touches it directly, but it is available for a quick poll or to register a custom
-   * {@link FlixelKeyboardListener}, {@link FlixelMouseListener}, or {@link FlixelTouchListener}.
+   * <p>This is the plumbing beneath {@link #keys}, {@link #mouse}, {@link #touches}, and
+   * {@link #gamepads}. It keeps the list of every input device (the built-in ones first, then any you
+   * {@linkplain FlixelInputs#add add}), lets you listen to all of them at once, and runs platform
+   * services such as text entry. The built-in managers register their event listeners with it, and
+   * you can register your own {@link FlixelKeyboardListener}, {@link FlixelMouseListener}, or
+   * {@link FlixelTouchListener}.
    *
-   * <p>The active backend is installed here before {@link Flixel#start(FlixelGame, FlixelGameRunner)}.
-   * Until then (and on headless sessions) it is a safe no-op that reports nothing pressed, so reads are always
-   * safe.
+   * <p>The platform's version is installed here before
+   * {@link Flixel#start(FlixelGame, FlixelGameRunner)}. Until then (and on headless sessions) it is a
+   * {@link FlixelDefaultInputs} with no platform behind it, which reports nothing pressed, so reads
+   * are always safe.
    *
    * <p>Example:
    *
    * <pre>{@code
+   * // Add a custom device and read it like any other.
+   * MidiPad pad = Flixel.inputs.add(new MidiPad());
+   * if (pad.justPressed(36)) {
+   *   kickDrum.play();
+   * }
+   *
    * // Register a custom keyboard listener.
-   * Flixel.input.addKeyboardListener(new FlixelKeyboardListener() {
+   * Flixel.inputs.addKeyboardListener(new FlixelKeyboardListener() {
    *   @Override
    *   public void keyDown(int keycode) {
    *     if (keycode == FlixelKey.F7) {
@@ -936,17 +946,12 @@ public final class Flixel {
    *     }
    *   }
    * });
-   *
-   * // Check keyboard press directly instead of using the polled keys manager.
-   * if (Flixel.input.isKeyPressed(FlixelKey.ESCAPE)) {
-   *   openPauseMenu();
-   * }
    * }</pre>
    *
-   * @see FlixelInputDevice
+   * @see FlixelInputs
    */
   @NotNull
-  public static FlixelInputDevice input = FlixelNoopInputDevice.INSTANCE;
+  public static FlixelInputs inputs = new FlixelDefaultInputs();
 
   /**
    * The file system used to read assets, save data, and any other files the game needs.

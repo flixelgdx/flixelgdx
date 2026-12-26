@@ -38,7 +38,8 @@ import org.flixelgdx.host.FlixelAlerter;
 import org.flixelgdx.host.FlixelHaptics;
 import org.flixelgdx.host.FlixelHostIntegration;
 import org.flixelgdx.host.FlixelWindow;
-import org.flixelgdx.input.FlixelInputDevice;
+import org.flixelgdx.input.FlixelDefaultInputs;
+import org.flixelgdx.input.FlixelInputs;
 import org.flixelgdx.input.gamepad.FlixelGamepadInputManager;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseInputManager;
@@ -121,7 +122,7 @@ public final class FlixelHeadlessExtension
     private FlixelHostIntegration host;
     private FlixelHaptics haptics;
     private FlixelProfiler profiler;
-    private FlixelInputDevice input;
+    private FlixelInputs inputs;
     private FlixelFiles files;
     private FlixelRuntimeDevice runtime;
     private FlixelArray<FlixelCamera> cameras;
@@ -160,7 +161,7 @@ public final class FlixelHeadlessExtension
       g.host = Flixel.host;
       g.haptics = Flixel.haptics;
       g.profiler = Flixel.profiler;
-      g.input = Flixel.input;
+      g.inputs = Flixel.inputs;
       g.files = Flixel.files;
       g.runtime = Flixel.runtime;
       g.cameras = new FlixelArray<>(FlixelCamera[]::new);
@@ -202,7 +203,9 @@ public final class FlixelHeadlessExtension
       Flixel.host = host;
       Flixel.haptics = haptics;
       Flixel.profiler = profiler;
-      Flixel.input = input;
+      removeAddedDevices(Flixel.inputs);
+      removeAddedDevices(inputs);
+      Flixel.inputs = inputs;
       Flixel.files = files;
       Flixel.runtime = runtime;
       Flixel.cameras.clear();
@@ -213,6 +216,12 @@ public final class FlixelHeadlessExtension
       FlixelDebugManager.defaultEndpoint = debugEndpoint;
       Flixel.applyAntialiasingOnStateAdd = applyAntialiasingOnStateAdd;
       Flixel.autoPause = autoPause;
+    }
+
+    private static void removeAddedDevices(FlixelInputs from) {
+      while (from.getDeviceCount() > FlixelDefaultInputs.BUILT_IN_DEVICES) {
+        from.remove(from.getDevice(FlixelDefaultInputs.BUILT_IN_DEVICES));
+      }
     }
   }
 }

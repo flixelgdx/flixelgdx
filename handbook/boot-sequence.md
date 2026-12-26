@@ -71,7 +71,7 @@ desktop, `FlixelDesktopLauncher.launch(game)`:
    resolver, the colored console sink, and the log file sink.
 3. **Checks the environment:** warns if native access is not enabled, and checks that window icon files exist.
 4. **Installs the WebGPU backend** (jwebgpu's FFM backend, which loads Dawn).
-5. **Creates the platform pieces:** the runtime device, the SDL window, host integration, the input device, the
+5. **Creates the platform pieces:** the runtime device, the SDL window, host integration, the input system (`FlixelDesktopInputs`), the
    WebGPU graphics manager (with an image decoder, needed early for window icons), the gamepad provider, and the
    cursor manager.
 6. **Assigns them to the seams:** `Flixel.alert`, `window`, `host`, `files`, `input`, `graphics`, `assets`,
@@ -118,7 +118,7 @@ lowest order to the highest, then switches to your first state. Creating the man
 2. Applies the configured render smoothing, render scale, and render resolution, and prepares the one-pixel white
    texture used for backgrounds and effects, in `Flixel.render`.
 3. Creates the default camera at the design size, plus the overlay camera, in `Flixel.cameras`.
-4. Registers the keyboard, mouse, and touch managers as listeners on `Flixel.input`, so raw events now reach them.
+4. Registers the keyboard, mouse, and touch managers as listeners on `Flixel.inputs`, so raw events now reach them.
 5. Starts the debugger, in debug mode.
 6. Creates your own managers, if you registered any.
 

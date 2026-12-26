@@ -27,7 +27,7 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.functional.FlixelPositional;
 import org.flixelgdx.input.FlixelBaseDeviceInputManager;
-import org.flixelgdx.input.FlixelBaseInputDevice;
+import org.flixelgdx.input.FlixelDefaultInputs;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.flixelgdx.math.FlixelVector;
 import org.jetbrains.annotations.NotNull;
@@ -38,7 +38,7 @@ import java.util.Arrays;
 /**
  * The standard {@link FlixelMouseInputManager}, installed as {@code Flixel.mouse} when the game starts.
  *
- * <p>It listens to the mouse of {@link Flixel#input}, accumulates scroll wheel deltas until
+ * <p>It listens to the mouse of {@link Flixel#inputs}, accumulates scroll wheel deltas until
  * {@link #endFrame()}, and converts the pointer into world coordinates through the world camera.
  *
  * <p>The mouse is an input device like any other: one button per {@link FlixelMouseButton} code.
@@ -107,24 +107,24 @@ public class FlixelDefaultMouseInputManager extends FlixelBaseDeviceInputManager
     scrollDeltaY += amountY;
   }
 
-  /** Starts listening to the mouse of {@link Flixel#input}. */
+  /** Starts listening to the mouse of {@link Flixel#inputs}. */
   @Override
   public void create() {
-    Flixel.input.addMouseListener(this);
+    Flixel.inputs.addMouseListener(this);
   }
 
   /** Reads the pointer and the buttons once per frame, at the start of the game update. */
   @Override
   protected void poll() {
-    if (injectedPointer && (Flixel.input.getX() != realX || Flixel.input.getY() != realY)) {
+    if (injectedPointer && (Flixel.inputs.getX() != realX || Flixel.inputs.getY() != realY)) {
       // The real mouse moved, so the person at the keyboard takes the pointer back.
       injectedPointer = false;
     }
-    screenX = injectedPointer ? injectedX : Flixel.input.getX();
-    screenY = injectedPointer ? injectedY : Flixel.input.getY();
+    screenX = injectedPointer ? injectedX : Flixel.inputs.getX();
+    screenY = injectedPointer ? injectedY : Flixel.inputs.getY();
     for (int i = 0; i <= MAX_BUTTON; i++) {
       // An injected button ignores the hardware's release, so this never drops a tool's press.
-      setButton(i, Flixel.input.isButtonPressed(i));
+      setButton(i, Flixel.inputs.isButtonPressed(i));
       if (consumed[i] && !buttons.rawPressed(i)) {
         // The tool that took this press is done with it; the release belongs to that press, so the game
         // does not see it either.
@@ -224,7 +224,7 @@ public class FlixelDefaultMouseInputManager extends FlixelBaseDeviceInputManager
 
   @Override
   public boolean supportsSetPosition() {
-    return Flixel.input.supportsPointerWarp();
+    return Flixel.inputs.supportsPointerWarp();
   }
 
   @Override
@@ -239,12 +239,12 @@ public class FlixelDefaultMouseInputManager extends FlixelBaseDeviceInputManager
 
   @Override
   public void setScreenPosition(float x, float y) {
-    if (!isEnabled() || !Flixel.input.supportsPointerWarp()) {
+    if (!isEnabled() || !Flixel.inputs.supportsPointerWarp()) {
       return;
     }
-    Flixel.input.warpPointer(Math.round(x), Math.round(y));
-    screenX = Flixel.input.getX();
-    screenY = Flixel.input.getY();
+    Flixel.inputs.warpPointer(Math.round(x), Math.round(y));
+    screenX = Flixel.inputs.getX();
+    screenY = Flixel.inputs.getY();
     recomputeWorld();
   }
 
@@ -383,13 +383,13 @@ public class FlixelDefaultMouseInputManager extends FlixelBaseDeviceInputManager
   @Override
   public void injectPosition(int x, int y) {
     if (!injectedPointer) {
-      realX = Flixel.input.getX();
-      realY = Flixel.input.getY();
+      realX = Flixel.inputs.getX();
+      realY = Flixel.inputs.getY();
     }
     injectedPointer = true;
     injectedX = x;
     injectedY = y;
-    if (Flixel.input instanceof FlixelBaseInputDevice device) {
+    if (Flixel.inputs instanceof FlixelDefaultInputs device) {
       if (buttons.anyInjected()) {
         device.injectMouseDragged(x, y);
       } else {
@@ -404,9 +404,9 @@ public class FlixelDefaultMouseInputManager extends FlixelBaseDeviceInputManager
       return;
     }
     super.injectButton(button, down);
-    if (Flixel.input instanceof FlixelBaseInputDevice device) {
-      int x = injectedPointer ? injectedX : Flixel.input.getX();
-      int y = injectedPointer ? injectedY : Flixel.input.getY();
+    if (Flixel.inputs instanceof FlixelDefaultInputs device) {
+      int x = injectedPointer ? injectedX : Flixel.inputs.getX();
+      int y = injectedPointer ? injectedY : Flixel.inputs.getY();
       if (down) {
         device.injectMouseDown(button, x, y);
       } else {
@@ -419,7 +419,7 @@ public class FlixelDefaultMouseInputManager extends FlixelBaseDeviceInputManager
   public void injectScroll(float amountX, float amountY) {
     injectedScrollX += amountX;
     injectedScrollY += amountY;
-    if (Flixel.input instanceof FlixelBaseInputDevice device) {
+    if (Flixel.inputs instanceof FlixelDefaultInputs device) {
       forwarding = true;
       try {
         device.injectScrolled(amountX, amountY);

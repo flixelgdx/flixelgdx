@@ -2,7 +2,7 @@
 
 This guide covers every way a player can talk to your game: the keyboard, the mouse, touch screens, and gamepads. It
 explains polling, the three questions every device answers, screen versus world coordinates, typed text, and the
-raw input layer underneath. For rebindable controls that work across devices, see [Input Actions](input-actions.md).
+input system underneath. For rebindable controls that work across devices, see [Input Actions](input-actions.md).
 
 ## Table of contents
 
@@ -13,7 +13,7 @@ raw input layer underneath. For rebindable controls that work across devices, se
 5. [Screen space versus world space](#screen-space-versus-world-space)
 6. [Touch](#touch)
 7. [Gamepads](#gamepads)
-8. [Typed text and the raw input layer](#typed-text-and-the-raw-input-layer)
+8. [Typed text and the input system](#typed-text-and-the-input-system)
 9. [Your own devices](#your-own-devices)
 10. [Supporting several devices at once](#supporting-several-devices-at-once)
 11. [Platform differences](#platform-differences)
@@ -387,10 +387,10 @@ If your game never uses controllers, skip polling them entirely:
 Flixel.gamepads.setEnabled(false);
 ```
 
-## Typed text and the raw input layer
+## Typed text and the input system
 
-Under the polled managers sits `Flixel.input`, the raw `FlixelInputDevice` each platform installs. You rarely need it,
-except for two jobs.
+Under the polled managers sits `Flixel.inputs`, the `FlixelInputs` each platform installs. It keeps the list of
+every device (see [Your own devices](#your-own-devices)), and it is also where two other jobs happen.
 
 **Typing text.** Key codes are about physical keys; they do not know that Shift+2 is "@" on one keyboard and a
 quotation mark on another, or that an accented letter took two keystrokes. For a name entry box, ask the platform for
@@ -406,12 +406,12 @@ private final FlixelKeyboardListener typing = new FlixelKeyboardListener() {
 };
 
 // When the text box gains focus:
-Flixel.input.startTextInput();          // Also opens the on-screen keyboard where there is one.
-Flixel.input.addKeyboardListener(typing);
+Flixel.inputs.startTextInput();          // Also opens the on-screen keyboard where there is one.
+Flixel.inputs.addKeyboardListener(typing);
 
 // When it loses focus:
-Flixel.input.stopTextInput();
-Flixel.input.removeKeyboardListener(typing);
+Flixel.inputs.stopTextInput();
+Flixel.inputs.removeKeyboardListener(typing);
 ```
 
 **Reacting the moment input arrives.** Listeners (`FlixelKeyboardListener`, `FlixelMouseListener`,
@@ -455,8 +455,7 @@ public class ArcadeBoard extends FlixelBaseDeviceInputManager {
 Register it once and read it like any other device:
 
 ```java
-ArcadeBoard board = new ArcadeBoard(port);
-Flixel.managers.add(board);
+ArcadeBoard board = Flixel.inputs.add(new ArcadeBoard(port));
 
 if (board.justPressed(ArcadeBoard.RED)) {
   fire();
@@ -470,7 +469,11 @@ The base class gives your device everything the built-in ones have:
 - **Axes with a dead zone.** Pass an axis count to the constructor, report values with `setAxis(code, value)`, and
   read them with `getAxis(code)`. Values smaller than `getAxes().setDeadZone(...)` read as zero.
 - **Listeners.** `addButtonListener(...)` and `addAxisListener(...)` hear every change. A `FlixelButtonListener` is
-  told which device sent each event, so one listener can watch several devices.
+  told which device sent each event, so one listener can watch several devices. Add it to `Flixel.inputs` instead
+  to hear every device at once, built-in or yours.
+- **A place in the device list.** `Flixel.inputs.get("arcade")` finds your device by name, and
+  `Flixel.inputs.getDevice(i)` walks every device, starting with the keyboard, the mouse, and the gamepad slots. The
+  remote debugger uses this list to show and press your device's buttons.
 - **Input actions.** `FlixelDigitalBinding.button(board, ArcadeBoard.RED)` and `FlixelAnalogBinding.axisX(mixer, 0)`
   bind your device to the same actions as keys and sticks.
 - **Blocking and injection.** Tools such as the debugger can hide a button from the game or press it for the player,

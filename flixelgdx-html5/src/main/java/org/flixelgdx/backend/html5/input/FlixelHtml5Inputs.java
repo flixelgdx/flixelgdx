@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.backend.html5.input;
 
-import org.flixelgdx.input.FlixelBaseInputDevice;
+import org.flixelgdx.input.FlixelDefaultInputs;
 import org.flixelgdx.input.FlixelKeyboardListener;
 import org.flixelgdx.input.FlixelMouseListener;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
@@ -39,12 +39,12 @@ import org.teavm.jso.dom.html.HTMLDocument;
 import org.teavm.jso.dom.html.HTMLTextAreaElement;
 
 /**
- * The web input device, driven by browser DOM events on the game canvas.
+ * The web input system, driven by browser DOM events on the game canvas.
  *
- * <p>This is the web counterpart of the desktop input device. Where desktop pumps SDL events from
+ * <p>This is the web counterpart of the desktop input system. Where desktop pumps SDL events from
  * its loop, the browser pushes events to registered listeners on its own schedule, so this class
  * attaches DOM handlers once in {@link #attach(HTMLCanvasElement)} and lets them run whenever the
- * browser fires them. Each handler updates the same cached state the desktop device keeps (for
+ * browser fires them. Each handler updates the same cached state the desktop version keeps (for
  * {@link #isKeyPressed(int)} and the pointer getters) and forwards to the framework's input
  * managers through the {@link FlixelKeyboardListener} and {@link FlixelMouseListener} lists.
  *
@@ -75,7 +75,7 @@ import org.teavm.jso.dom.html.HTMLTextAreaElement;
  * typed characters are instead dispatched straight from {@code keydown} while the bridge is
  * inactive, exactly as before.
  */
-public class FlixelHtml5InputDevice extends FlixelBaseInputDevice {
+public class FlixelHtml5Inputs extends FlixelDefaultInputs {
 
   private final boolean[] keyDown = new boolean[512];
   private final boolean[] buttonDown = new boolean[8];

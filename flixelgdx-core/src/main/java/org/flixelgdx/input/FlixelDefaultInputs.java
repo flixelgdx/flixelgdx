@@ -23,30 +23,150 @@
  */
 package org.flixelgdx.input;
 
+import org.flixelgdx.Flixel;
 import org.flixelgdx.collections.FlixelArray;
+import org.flixelgdx.input.gamepad.FlixelGamepadInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Objects;
 
 /**
- * Base {@link FlixelInputDevice} that owns listener registration and event dispatch so backends
- * only translate their platform events.
+ * The standard {@link FlixelInputs}: it owns the device list, every listener, and event dispatch,
+ * so a platform only has to translate its own events.
  *
- * <p>Every platform backend keeps its own keyboard, mouse, and touch listener lists and loops
- * over them the same way. This class centralizes that: it implements the
- * {@code add}/{@code remove} listener methods and exposes {@code dispatch*} helpers a backend calls
- * once it has decoded a raw platform event. A backend then only has to maintain its polled state
- * (which key or button is down, the pointer position) and forward each event through one call.
+ * <p>Used on its own, with no platform behind it, it is the input system of headless sessions and
+ * of the time before a platform is installed: every poll reports "nothing pressed", while devices
+ * and listeners work as usual. Each platform (desktop, mobile, web) extends it, keeps its polled
+ * state (which key or button is down, the pointer position), and forwards each decoded event
+ * through one of the {@code dispatch*} helpers.
  *
- * <p>The {@code dispatch*} helpers iterate with indexed {@code for} loops and never allocate, so
- * they are safe to call from a per-frame event pump.
+ * <p>The {@code dispatch*} and {@code notify*} helpers iterate with indexed {@code for} loops and
+ * never allocate, so they are safe to call from a per-frame event pump.
  */
-public abstract class FlixelBaseInputDevice implements FlixelInputDevice {
+public class FlixelDefaultInputs implements FlixelInputs {
+
+  /** How many built-in devices come first in the list: the keyboard, the mouse, and every gamepad slot. */
+  public static final int BUILT_IN_DEVICES = 2 + FlixelGamepadInputManager.MAX_GAMEPADS;
 
   protected FlixelArray<FlixelKeyboardListener> keyboardListeners = new FlixelArray<>();
   protected FlixelArray<FlixelMouseListener> mouseListeners = new FlixelArray<>();
   protected FlixelArray<FlixelTouchListener> touchListeners = new FlixelArray<>();
+  protected FlixelArray<FlixelButtonListener> buttonListeners = new FlixelArray<>();
+  protected FlixelArray<FlixelAxisListener> axisListeners = new FlixelArray<>();
+  private final FlixelArray<FlixelDeviceInputManager> devices = new FlixelArray<>();
 
   private int textInputRequests;
+
+  @Override
+  public <T extends FlixelDeviceInputManager> T add(T device) {
+    Objects.requireNonNull(device, "device cannot be null.");
+    if (devices.contains(device, true)) {
+      return device;
+    }
+    String name = device.getName();
+    if (get(name) != null) {
+      throw new IllegalArgumentException("Another input device is already named \"" + name + "\".");
+    }
+    devices.add(device);
+    Flixel.managers.add(device);
+    return device;
+  }
+
+  @Override
+  public boolean remove(FlixelDeviceInputManager device) {
+    if (device == null || !devices.removeValue(device, true)) {
+      return false;
+    }
+    Flixel.managers.remove(device);
+    return true;
+  }
+
+  @Nullable
+  @Override
+  public FlixelDeviceInputManager get(String name) {
+    if (name == null) {
+      return null;
+    }
+    for (int i = 0, n = getDeviceCount(); i < n; i++) {
+      FlixelDeviceInputManager device = getDevice(i);
+      if (name.equals(device.getName())) {
+        return device;
+      }
+    }
+    return null;
+  }
+
+  @NotNull
+  @Override
+  public FlixelDeviceInputManager getDevice(int index) {
+    if (index < 0 || index >= getDeviceCount()) {
+      throw new IndexOutOfBoundsException("Device index " + index + " is out of range (0 to "
+          + (getDeviceCount() - 1) + ").");
+    }
+    if (index == 0) {
+      return Flixel.keys;
+    }
+    if (index == 1) {
+      return Flixel.mouse;
+    }
+    if (index < BUILT_IN_DEVICES) {
+      return Flixel.gamepads.ensureDevice(index - 2);
+    }
+    return devices.get(index - BUILT_IN_DEVICES);
+  }
+
+  @Override
+  public int getDeviceCount() {
+    return BUILT_IN_DEVICES + devices.getSize();
+  }
+
+  @Override
+  public void addButtonListener(@NotNull FlixelButtonListener listener) {
+    Objects.requireNonNull(listener, "listener cannot be null.");
+    if (!buttonListeners.contains(listener, true)) {
+      buttonListeners.add(listener);
+    }
+  }
+
+  @Override
+  public void removeButtonListener(@NotNull FlixelButtonListener listener) {
+    buttonListeners.removeValue(listener, true);
+  }
+
+  @Override
+  public void addAxisListener(@NotNull FlixelAxisListener listener) {
+    Objects.requireNonNull(listener, "listener cannot be null.");
+    if (!axisListeners.contains(listener, true)) {
+      axisListeners.add(listener);
+    }
+  }
+
+  @Override
+  public void removeAxisListener(@NotNull FlixelAxisListener listener) {
+    axisListeners.removeValue(listener, true);
+  }
+
+  @Override
+  public void notifyButton(@NotNull FlixelDeviceInputManager device, int code, boolean down) {
+    for (int i = 0; i < buttonListeners.getSize(); i++) {
+      FlixelButtonListener listener = buttonListeners.get(i);
+      if (down) {
+        listener.buttonDown(device, code);
+      } else {
+        listener.buttonUp(device, code);
+      }
+    }
+  }
+
+  @Override
+  public void notifyAxis(@NotNull FlixelDeviceInputManager device, int code, float value) {
+    for (int i = 0; i < axisListeners.getSize(); i++) {
+      axisListeners.get(i).axisMoved(device, code, value);
+    }
+  }
 
   @Override
   public void addKeyboardListener(FlixelKeyboardListener listener) {

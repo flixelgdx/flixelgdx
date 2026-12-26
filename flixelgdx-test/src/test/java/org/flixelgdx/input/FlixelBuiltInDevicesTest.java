@@ -47,7 +47,7 @@ class FlixelBuiltInDevicesTest {
   @BeforeEach
   void setUp() {
     device = new PolledDevice();
-    Flixel.input = device;
+    Flixel.inputs = device;
   }
 
   @Test
@@ -187,7 +187,7 @@ class FlixelBuiltInDevicesTest {
     }
   }
 
-  private static final class PolledDevice extends FlixelBaseInputDevice {
+  private static final class PolledDevice extends FlixelDefaultInputs {
 
     private final boolean[] buttons = new boolean[FlixelMouseButton.COUNT];
 

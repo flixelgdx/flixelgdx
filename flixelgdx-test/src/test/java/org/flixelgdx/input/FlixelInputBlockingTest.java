@@ -44,7 +44,7 @@ class FlixelInputBlockingTest {
   @BeforeEach
   void setUp() {
     device = new ButtonDevice();
-    Flixel.input = device;
+    Flixel.inputs = device;
   }
 
   @Test
@@ -157,7 +157,7 @@ class FlixelInputBlockingTest {
     assertEquals(-2f, mouse.getScrollDeltaY(), 0f);
   }
 
-  private static final class ButtonDevice implements FlixelInputDevice {
+  private static final class ButtonDevice extends FlixelDefaultInputs {
 
     final boolean[] buttons = new boolean[8];
 

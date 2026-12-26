@@ -79,9 +79,9 @@
  * <p>{@link org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager FlixelDefaultKeyInputManager}
  * implements {@link org.flixelgdx.input.FlixelKeyboardListener FlixelKeyboardListener} directly and is
  * registered with the active
- * {@link org.flixelgdx.input.FlixelInputDevice FlixelInputDevice} at startup.
+ * {@link org.flixelgdx.input.FlixelInputs FlixelInputs} at startup.
  * Key state is updated entirely through {@code keyDown} and {@code keyUp} event callbacks.
- * The manager deliberately does <em>not</em> rebuild its set by polling {@code Flixel.input}
+ * The manager deliberately does <em>not</em> rebuild its set by polling {@code Flixel.inputs}
  * each frame, because some backends (notably the web backend) do not expose reliable per-frame
  * polling for every key, which would silently break {@code justPressed} and {@code justReleased}
  * there. The listener is the only writer of internal key state.

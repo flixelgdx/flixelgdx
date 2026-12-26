@@ -31,7 +31,7 @@ import org.flixelgdx.backend.desktop.asset.FlixelDesktopAssetManager;
 import org.flixelgdx.backend.desktop.audio.FlixelMiniAudioFfm;
 import org.flixelgdx.backend.desktop.file.FlixelDesktopFiles;
 import org.flixelgdx.backend.desktop.graphics.FlixelStbImage;
-import org.flixelgdx.backend.desktop.input.FlixelDesktopInputDevice;
+import org.flixelgdx.backend.desktop.input.FlixelDesktopInputs;
 import org.flixelgdx.backend.desktop.input.FlixelSdlGamepadProvider;
 import org.flixelgdx.backend.desktop.input.FlixelSdlMouseIconManager;
 import org.flixelgdx.backend.desktop.logging.FlixelAnsiConsoleSink;
@@ -299,7 +299,7 @@ public final class FlixelDesktopLauncher {
 
     FlixelSdlWindow window = new FlixelSdlWindow();
     FlixelDesktopHostIntegration host = new FlixelDesktopHostIntegration();
-    FlixelDesktopInputDevice input = new FlixelDesktopInputDevice();
+    FlixelDesktopInputs input = new FlixelDesktopInputs();
     FlixelGpuGraphics graphics = new FlixelGpuGraphics();
     // Decoding is needed before the GPU exists (the window icons are decoded first).
     graphics.setImageDecoder(FlixelStbImage::decode);
@@ -313,7 +313,7 @@ public final class FlixelDesktopLauncher {
     Flixel.window = window;
     Flixel.host = host;
     Flixel.files = new FlixelDesktopFiles();
-    Flixel.input = input;
+    Flixel.inputs = input;
     Flixel.graphics = graphics;
     FlixelSave.defaultHandler = new FlixelDesktopSaveHandler();
     FlixelDefaultSoundManager.defaultFactory = FlixelMiniAudioFactory.create(new FlixelMiniAudioFfm());

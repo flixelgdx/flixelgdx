@@ -25,7 +25,7 @@ package org.flixelgdx.backend.android;
 
 import org.flixelgdx.backend.android.input.FlixelAndroidGamepadProvider;
 import org.flixelgdx.backend.android.input.FlixelAndroidKeyMap;
-import org.flixelgdx.input.FlixelBaseInputDevice;
+import org.flixelgdx.input.FlixelDefaultInputs;
 import org.flixelgdx.input.FlixelKeyboardListener;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
@@ -41,7 +41,7 @@ import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 
 /**
- * Android input device: a lock-free SPSC ring buffer that decouples the UI thread (producer)
+ * The Android input system: a lock-free SPSC ring buffer that decouples the UI thread (producer)
  * from the GL thread (consumer).
  *
  * <p>Touch events (all pointers), key events, and IME-committed characters are posted from the
@@ -63,7 +63,7 @@ import android.view.inputmethod.InputMethodManager;
  * @see FlixelAndroidSurfaceView
  * @see FlixelAndroidKeyMap
  */
-public class FlixelAndroidInputDevice extends FlixelBaseInputDevice {
+public class FlixelAndroidInputs extends FlixelDefaultInputs {
 
   // Event type constants stored in the type slot of each ring-buffer entry.
   static final int TYPE_TOUCH_DOWN = 0;

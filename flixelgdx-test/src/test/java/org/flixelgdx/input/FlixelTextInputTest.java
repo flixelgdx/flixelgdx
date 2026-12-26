@@ -101,7 +101,7 @@ class FlixelTextInputTest {
     assertEquals(40, device.lastAreaHeight);
   }
 
-  private static final class RecordingInputDevice extends FlixelBaseInputDevice {
+  private static final class RecordingInputDevice extends FlixelDefaultInputs {
 
     private int startedCount;
     private int stoppedCount;

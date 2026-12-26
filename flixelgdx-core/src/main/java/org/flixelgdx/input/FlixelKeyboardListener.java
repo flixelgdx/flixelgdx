@@ -28,8 +28,8 @@ import org.flixelgdx.input.keyboard.FlixelKey;
 /**
  * Receives keyboard events as they happen each frame.
  *
- * <p>Register an implementation with {@link FlixelInputDevice#addKeyboardListener} and the active
- * backend will deliver key presses, releases, and typed characters to it as events arrive. Every
+ * <p>Register an implementation with {@link FlixelInputs#addKeyboardListener} on {@code Flixel.inputs}
+ * and the platform will deliver key presses, releases, and typed characters to it as events arrive. Every
  * method has a do-nothing default, so an implementation only overrides the events it actually
  * cares about. Listeners observe input; they do not block one another, so every registered
  * listener sees every event.
@@ -37,7 +37,7 @@ import org.flixelgdx.input.keyboard.FlixelKey;
  * <p>Example - a listener that reacts to the Escape key:
  *
  * <pre>{@code
- * Flixel.input.addKeyboardListener(new FlixelKeyboardListener() {
+ * Flixel.inputs.addKeyboardListener(new FlixelKeyboardListener() {
  *   @Override
  *   public void keyDown(int keycode) {
  *     if (keycode == FlixelKey.ESCAPE) {
@@ -47,7 +47,7 @@ import org.flixelgdx.input.keyboard.FlixelKey;
  * });
  * }</pre>
  *
- * @see FlixelInputDevice#addKeyboardListener(FlixelKeyboardListener)
+ * @see FlixelInputs#addKeyboardListener(FlixelKeyboardListener)
  * @see FlixelMouseListener
  * @see FlixelTouchListener
  */

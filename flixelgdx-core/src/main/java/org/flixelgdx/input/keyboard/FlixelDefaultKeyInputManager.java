@@ -25,9 +25,9 @@ package org.flixelgdx.input.keyboard;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.input.FlixelBaseDeviceInputManager;
-import org.flixelgdx.input.FlixelBaseInputDevice;
 import org.flixelgdx.input.FlixelButtonStates;
-import org.flixelgdx.input.FlixelInputDevice;
+import org.flixelgdx.input.FlixelDefaultInputs;
+import org.flixelgdx.input.FlixelInputs;
 import org.flixelgdx.input.FlixelKeyboardListener;
 
 /**
@@ -41,10 +41,10 @@ import org.flixelgdx.input.FlixelKeyboardListener;
  *
  * <p>It tracks keys by implementing {@link FlixelKeyboardListener}, which is the authoritative
  * source of "is key X pressed" on every backend. Some backends (notably the web one) do not report
- * every key through polling, so the manager never rebuilds its state from {@link Flixel#input}; it
+ * every key through polling, so the manager never rebuilds its state from {@link Flixel#inputs}; it
  * only uses polling as an extra hint in {@link #rawPressed(int)}.
  *
- * <p>This manager is registered with the active {@link FlixelInputDevice} in {@link #create()}.
+ * <p>This manager is registered with the active {@link FlixelInputs} in {@link #create()}.
  */
 public class FlixelDefaultKeyInputManager extends FlixelBaseDeviceInputManager implements FlixelKeyInputManager {
 
@@ -63,10 +63,10 @@ public class FlixelDefaultKeyInputManager extends FlixelBaseDeviceInputManager i
     setButton(keycode, false);
   }
 
-  /** Starts listening to the keyboard of {@link Flixel#input}. */
+  /** Starts listening to the keyboard of {@link Flixel#inputs}. */
   @Override
   public void create() {
-    Flixel.input.addKeyboardListener(this);
+    Flixel.inputs.addKeyboardListener(this);
   }
 
   @Override
@@ -85,7 +85,7 @@ public class FlixelDefaultKeyInputManager extends FlixelBaseDeviceInputManager i
     if (!isValidKeycode(key)) {
       return false;
     }
-    return buttons.rawPressed(key) || Flixel.input.isKeyPressed(key);
+    return buttons.rawPressed(key) || Flixel.inputs.isKeyPressed(key);
   }
 
   @Override
@@ -162,7 +162,7 @@ public class FlixelDefaultKeyInputManager extends FlixelBaseDeviceInputManager i
 
   /**
    * Presses or releases a key on the player's behalf, then tells every keyboard listener of
-   * {@link Flixel#input}, so text boxes and other listeners see the injected key too.
+   * {@link Flixel#inputs}, so text boxes and other listeners see the injected key too.
    *
    * @param key The key code. Invalid codes are ignored.
    * @param down {@code true} to press, {@code false} to release.
@@ -173,7 +173,7 @@ public class FlixelDefaultKeyInputManager extends FlixelBaseDeviceInputManager i
       return;
     }
     super.injectButton(key, down);
-    if (Flixel.input instanceof FlixelBaseInputDevice device) {
+    if (Flixel.inputs instanceof FlixelDefaultInputs device) {
       if (down) {
         device.injectKeyDown(key);
       } else {
@@ -184,7 +184,7 @@ public class FlixelDefaultKeyInputManager extends FlixelBaseDeviceInputManager i
 
   @Override
   public void injectTyped(char character) {
-    if (Flixel.input instanceof FlixelBaseInputDevice device) {
+    if (Flixel.inputs instanceof FlixelDefaultInputs device) {
       device.injectKeyTyped(character);
     }
   }

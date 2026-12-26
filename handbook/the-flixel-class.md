@@ -39,7 +39,7 @@ and ask for what you need. The front desk always knows where everything is.
 | `Flixel.mouse`      | `FlixelMouseInputManager`    | The mouse: buttons, position, scroll wheel, cursor icons.              | [Input](input.md) |
 | `Flixel.touches`    | `FlixelTouchManager`         | Touch screens, up to ten fingers.                                      | [Input](input.md) |
 | `Flixel.gamepads`   | `FlixelGamepadInputManager`  | Controllers, sticks, triggers, and rumble.                             | [Input](input.md) |
-| `Flixel.input`      | `FlixelInputDevice`          | The raw platform input layer, for listeners and low-level polling.     | [Input](input.md) |
+| `Flixel.inputs`      | `FlixelInputs`          | Every input device, listeners for all of them, and platform services. | [Input](input.md) |
 | `Flixel.sound`      | `FlixelSoundManager`         | Sound effects, music, master volume.                                   | [Audio](audio.md) |
 | `Flixel.files`      | `FlixelFiles`                | Open files from the assets folder and other locations.                 | [Files and Assets](files-and-assets.md) |
 | `Flixel.assets`     | `FlixelAssetManager`         | Preload and cache images, sounds, and data.                            | [Files and Assets](files-and-assets.md) |

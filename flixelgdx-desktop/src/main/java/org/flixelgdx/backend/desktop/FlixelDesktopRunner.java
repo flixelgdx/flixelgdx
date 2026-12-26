@@ -27,7 +27,7 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelConfig;
 import org.flixelgdx.FlixelGame;
 import org.flixelgdx.backend.desktop.graphics.FlixelStbImage;
-import org.flixelgdx.backend.desktop.input.FlixelDesktopInputDevice;
+import org.flixelgdx.backend.desktop.input.FlixelDesktopInputs;
 import org.flixelgdx.backend.desktop.input.FlixelSdlGamepadProvider;
 import org.flixelgdx.backend.desktop.input.FlixelSdlKeyMap;
 import org.flixelgdx.backend.desktop.input.FlixelSdlMouseIconManager;
@@ -93,7 +93,7 @@ public class FlixelDesktopRunner implements FlixelGameRunner {
   private final FlixelSdlWindow window;
 
   @NotNull
-  private final FlixelDesktopInputDevice input;
+  private final FlixelDesktopInputs input;
 
   @NotNull
   private final FlixelGpuGraphics graphics;
@@ -142,7 +142,7 @@ public class FlixelDesktopRunner implements FlixelGameRunner {
    *     {@code "icons/icon16.png"} loads {@code /icons/icon16.png} from the
    *     classpath). May be {@code null} to set no icon.
    */
-  public FlixelDesktopRunner(@NotNull FlixelSdlWindow window, @NotNull FlixelDesktopInputDevice input,
+  public FlixelDesktopRunner(@NotNull FlixelSdlWindow window, @NotNull FlixelDesktopInputs input,
       @NotNull FlixelGpuGraphics graphics, @NotNull FlixelSdlGamepadProvider gamepads,
       @NotNull FlixelSdlMouseIconManager iconManager, @NotNull FlixelDesktopHostIntegration host,
       int width, int height, @Nullable String[] iconPaths) {
@@ -652,7 +652,7 @@ public class FlixelDesktopRunner implements FlixelGameRunner {
   }
 
   @NotNull
-  public FlixelDesktopInputDevice getInput() {
+  public FlixelDesktopInputs getInput() {
     return input;
   }
 

@@ -26,8 +26,7 @@ package org.flixelgdx.input.mouse;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.graphics.FlixelViewport;
-import org.flixelgdx.input.FlixelInputDevice;
-import org.flixelgdx.input.FlixelNoopInputDevice;
+import org.flixelgdx.input.FlixelDefaultInputs;
 import org.flixelgdx.math.FlixelVector;
 import org.junit.jupiter.api.Test;
 
@@ -82,7 +81,7 @@ class FlixelMouseInputManagerTest {
 
   @Test
   void setPositionIsNoOpWhenPlatformCannotWarp() {
-    Flixel.input = FlixelNoopInputDevice.INSTANCE;
+    Flixel.inputs = new FlixelDefaultInputs();
     FlixelMouseInputManager m = new FlixelDefaultMouseInputManager();
     m.update();
     assertFalse(m.supportsSetPosition());
@@ -97,7 +96,7 @@ class FlixelMouseInputManagerTest {
   @Test
   void setScreenPositionMovesPointerAndKeepsOtherAxis() {
     WarpableDevice device = new WarpableDevice();
-    Flixel.input = device;
+    Flixel.inputs = device;
     FlixelMouseInputManager m = new FlixelDefaultMouseInputManager();
     m.setWorldCamera(null);
     assertTrue(m.supportsSetPosition());
@@ -115,7 +114,7 @@ class FlixelMouseInputManagerTest {
 
   @Test
   void worldPositionIncludesTheCameraScroll() {
-    Flixel.input = new WarpableDevice();
+    Flixel.inputs = new WarpableDevice();
     FlixelCamera cam = new FlixelCamera(400, 300);
     cam.getViewport().setScreenBounds(0, 0, 400, 300);
     cam.setZoom(2f);
@@ -136,7 +135,7 @@ class FlixelMouseInputManagerTest {
 
   @Test
   void setWorldPositionPutsThePointerOverThatWorldPoint() {
-    Flixel.input = new WarpableDevice();
+    Flixel.inputs = new WarpableDevice();
     FlixelCamera cam = new FlixelCamera(400, 300);
     cam.getViewport().setScreenBounds(0, 0, 400, 300);
     cam.scrollX = 1000f;
@@ -166,7 +165,7 @@ class FlixelMouseInputManagerTest {
     assertEquals(77f, v.y, 1e-3f);
   }
 
-  private static final class WarpableDevice implements FlixelInputDevice {
+  private static final class WarpableDevice extends FlixelDefaultInputs {
 
     int warps;
     private int x;

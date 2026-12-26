@@ -29,8 +29,8 @@ import org.flixelgdx.input.mouse.FlixelMouseButton;
 /**
  * Receives mouse events as they happen each frame.
  *
- * <p>Register an implementation with {@link FlixelInputDevice#addMouseListener} and the active
- * backend will deliver button presses, releases, movement, dragging, and scroll wheel events to it
+ * <p>Register an implementation with {@link FlixelInputs#addMouseListener} on {@code Flixel.inputs}
+ * and the platform will deliver button presses, releases, movement, dragging, and scroll wheel events to it
  * as events arrive. Every method has a do-nothing default, so an implementation only overrides the
  * events it cares about. Listeners observe input; they do not block one another, so every
  * registered listener sees every event.
@@ -38,7 +38,7 @@ import org.flixelgdx.input.mouse.FlixelMouseButton;
  * <p>Screen coordinates use the top-left origin: X grows right, Y grows down. Convert to world
  * space through a {@link FlixelCamera} when needed.
  *
- * @see FlixelInputDevice#addMouseListener(FlixelMouseListener)
+ * @see FlixelInputs#addMouseListener(FlixelMouseListener)
  * @see FlixelKeyboardListener
  * @see FlixelTouchListener
  */

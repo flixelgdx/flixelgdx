@@ -24,7 +24,7 @@
 package org.flixelgdx.backend.desktop.input;
 
 import org.flixelgdx.backend.desktop.FlixelDesktopRunner;
-import org.flixelgdx.input.FlixelBaseInputDevice;
+import org.flixelgdx.input.FlixelDefaultInputs;
 import org.flixelgdx.input.FlixelKeyboardListener;
 import org.flixelgdx.input.FlixelMouseListener;
 import org.flixelgdx.input.keyboard.FlixelKey;
@@ -34,7 +34,7 @@ import org.lwjgl.sdl.SDL_Rect;
 import org.lwjgl.system.MemoryStack;
 
 /**
- * The desktop input device, driven by SDL3 events pumped from the game loop.
+ * The desktop input system, driven by SDL3 events pumped from the game loop.
  *
  * <p>The {@link FlixelDesktopRunner runner} translates SDL keyboard
  * and mouse events into the {@code on*} calls here, which update the cached state (for
@@ -42,7 +42,7 @@ import org.lwjgl.system.MemoryStack;
  * {@link FlixelKeyboardListener} and {@link FlixelMouseListener} instances that the framework's
  * input managers install.
  */
-public class FlixelDesktopInputDevice extends FlixelBaseInputDevice {
+public class FlixelDesktopInputs extends FlixelDefaultInputs {
 
   /** Native SDL_Window pointer, bound by the runner once the window exists. */
   private long windowHandle;

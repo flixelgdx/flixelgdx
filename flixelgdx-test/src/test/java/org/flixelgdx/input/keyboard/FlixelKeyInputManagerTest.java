@@ -24,7 +24,7 @@
 package org.flixelgdx.input.keyboard;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.input.FlixelBaseInputDevice;
+import org.flixelgdx.input.FlixelDefaultInputs;
 import org.flixelgdx.input.FlixelKeyboardListener;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -196,7 +196,7 @@ class FlixelKeyInputManagerTest {
   @Test
   void injectedKeysPassThroughBlocksAndReachTheDevice() {
     Device device = new Device();
-    Flixel.input = device;
+    Flixel.inputs = device;
     keys.block(A);
     keys.injectKey(A, true);
     assertTrue(keys.isInjected(A));
@@ -252,7 +252,7 @@ class FlixelKeyInputManagerTest {
     assertTrue(keys.rawJustReleased(A));
   }
 
-  private static final class Device extends FlixelBaseInputDevice {
+  private static final class Device extends FlixelDefaultInputs {
 
     int downs;
     int ups;

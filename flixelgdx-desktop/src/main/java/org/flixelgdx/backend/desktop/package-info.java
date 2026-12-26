@@ -52,7 +52,7 @@
  *       miniaudio backend's native library through the foreign function API, giving multi-channel
  *       playback and volume control. It is accessed via
  *       {@link org.flixelgdx.Flixel#sound Flixel.sound}.</li>
- *   <li><b>Input</b>: {@code FlixelDesktopInputDevice} translates SDL3 keyboard and mouse
+ *   <li><b>Input</b>: {@code FlixelDesktopInputs} translates SDL3 keyboard and mouse
  *       events into the core input API. {@code FlixelSdlGamepadProvider} adds gamepad support
  *       (SDL3's controller database covers hundreds of devices out of the box).
  *       {@code FlixelSdlMouseIconManager} lets game code change or hide the system cursor.</li>
@@ -86,7 +86,7 @@
  *   <li>{@code graphics} - the stb_image decoder ({@code FlixelStbImage}). Rendering itself lives
  *       in the shared {@code flixelgdx-gpu} module.</li>
  *   <li>{@code input} - SDL3 keyboard, mouse, and gamepad handling
- *       ({@code FlixelDesktopInputDevice}, {@code FlixelSdlGamepad},
+ *       ({@code FlixelDesktopInputs}, {@code FlixelSdlGamepad},
  *       {@code FlixelSdlGamepadProvider}, {@code FlixelSdlKeyMap},
  *       {@code FlixelSdlMouseIconManager}).</li>
  *   <li>{@code text} - stb_truetype font rasterizer ({@code FlixelStbFontRasterizer},

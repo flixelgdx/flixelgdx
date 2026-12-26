@@ -23,10 +23,12 @@
  */
 package org.flixelgdx.input.gamepad;
 
+import org.flixelgdx.Flixel;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.input.FlixelAxisListener;
 import org.flixelgdx.input.FlixelButtonListener;
 import org.flixelgdx.input.FlixelDeviceInputManager;
+import org.flixelgdx.input.FlixelInputs;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -641,36 +643,36 @@ public final class FlixelGamepadDevice implements FlixelDeviceInputManager {
   public void endFrame() {}
 
   /**
-   * Tells the listeners about this frame's button and axis changes. The manager calls this once per
-   * frame, after it reads the controllers. It does nothing when no listener is registered.
+   * Tells the listeners about this frame's button and axis changes: this slot's own, then the ones
+   * added to {@link Flixel#inputs}. The manager calls this once per frame, after it reads the
+   * controllers.
    */
   void dispatchChanges() {
-    if (buttonListeners.getSize() > 0) {
-      for (int code = 0; code < BUTTONS.length; code++) {
-        boolean down = justPressed(code);
-        if (!down && !justReleased(code)) {
-          continue;
-        }
-        for (int i = 0; i < buttonListeners.getSize(); i++) {
-          if (down) {
-            buttonListeners.get(i).buttonDown(this, code);
-          } else {
-            buttonListeners.get(i).buttonUp(this, code);
-          }
+    FlixelInputs inputs = Flixel.inputs;
+    for (int code = 0; code < BUTTONS.length; code++) {
+      boolean down = justPressed(code);
+      if (!down && !justReleased(code)) {
+        continue;
+      }
+      for (int i = 0; i < buttonListeners.getSize(); i++) {
+        if (down) {
+          buttonListeners.get(i).buttonDown(this, code);
+        } else {
+          buttonListeners.get(i).buttonUp(this, code);
         }
       }
+      inputs.notifyButton(this, code, down);
     }
-    if (axisListeners.getSize() > 0) {
-      for (int code = 0; code < AXES.length; code++) {
-        float value = getAxis(code);
-        if (value == reportedAxes[code]) {
-          continue;
-        }
-        reportedAxes[code] = value;
-        for (int i = 0; i < axisListeners.getSize(); i++) {
-          axisListeners.get(i).axisMoved(this, code, value);
-        }
+    for (int code = 0; code < AXES.length; code++) {
+      float value = getAxis(code);
+      if (value == reportedAxes[code]) {
+        continue;
       }
+      reportedAxes[code] = value;
+      for (int i = 0; i < axisListeners.getSize(); i++) {
+        axisListeners.get(i).axisMoved(this, code, value);
+      }
+      inputs.notifyAxis(this, code, value);
     }
   }
 
