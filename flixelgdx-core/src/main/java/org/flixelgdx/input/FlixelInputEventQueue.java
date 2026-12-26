@@ -174,6 +174,11 @@ public class FlixelInputEventQueue {
     return true;
   }
 
+  /**
+   * Returns the most changes that can wait at once.
+   *
+   * @return The capacity given to the constructor.
+   */
   public int getCapacity() {
     return kinds.length - 1;
   }

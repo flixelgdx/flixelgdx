@@ -36,7 +36,7 @@ package org.flixelgdx.input;
  * {@link FlixelKeyboardListener} for typed text and {@link FlixelMouseListener} for pointer
  * positions.
  *
- * <p>Example - flash the screen when any button of a custom drum pad is hit:
+ * <p>Example: flash the screen when any button of a custom drum pad is hit:
  *
  * <pre>{@code
  * drumPad.addButtonListener(new FlixelButtonListener() {

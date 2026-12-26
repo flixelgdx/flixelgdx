@@ -375,6 +375,16 @@ public abstract class FlixelBaseDeviceInputManager implements FlixelDeviceInputM
     return axes.getCount();
   }
 
+  @Override
+  public boolean isEnabled() {
+    return enabled;
+  }
+
+  @Override
+  public void setEnabled(boolean enabled) {
+    this.enabled = enabled;
+  }
+
   @NotNull
   public FlixelButtonStates getButtons() {
     return buttons;
@@ -388,15 +398,5 @@ public abstract class FlixelBaseDeviceInputManager implements FlixelDeviceInputM
   @Nullable
   public FlixelInputEventQueue getQueue() {
     return queue;
-  }
-
-  @Override
-  public boolean isEnabled() {
-    return enabled;
-  }
-
-  @Override
-  public void setEnabled(boolean enabled) {
-    this.enabled = enabled;
   }
 }
