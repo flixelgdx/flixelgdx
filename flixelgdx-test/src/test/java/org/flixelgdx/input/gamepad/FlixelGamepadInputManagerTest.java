@@ -23,6 +23,8 @@
  */
 package org.flixelgdx.input.gamepad;
 
+import org.flixelgdx.input.FlixelInputDevice;
+import org.flixelgdx.input.FlixelInputListener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,11 +49,11 @@ class FlixelGamepadInputManagerTest {
   @BeforeEach
   void setUp() {
     provider = new Pads();
-    manager = new FlixelDefaultGamepadInputManager();
+    manager = new FlixelGamepadInputManager();
     manager.setGamepadProvider(provider);
     manager.addMappingResolver(g -> mapping());
     pad = provider.plug(new Pad("Test Pad"));
-    manager.update();
+    manager.update(0f);
   }
 
   private static FlixelGamepadMapping mapping() {
@@ -91,7 +93,7 @@ class FlixelGamepadInputManagerTest {
 
   private void frame() {
     manager.endFrame();
-    manager.update();
+    manager.update(0f);
   }
 
   @Test
@@ -229,7 +231,7 @@ class FlixelGamepadInputManagerTest {
     });
     manager.getDeviceDisconnected().add(e -> disconnected.set(e.gamepadId()));
     provider.plug(new Pad("Second"));
-    manager.update();
+    manager.update(0f);
     assertEquals(1, connected.get());
     assertEquals(FlixelGamepadModel.UNKNOWN, manager.getModel(-1));
     assertNotNull(manager.getModel(1));
@@ -237,7 +239,7 @@ class FlixelGamepadInputManagerTest {
     pad.buttons[0] = true;
     frame();
     provider.unplug(0);
-    manager.update();
+    manager.update(0f);
     assertEquals(0, disconnected.get());
     assertSame(provider.pads[0], manager.gamepadAt(0));
     assertFalse(manager.pressed(0, FlixelGamepadButton.A), "a new pad in the slot starts released");
@@ -245,7 +247,6 @@ class FlixelGamepadInputManagerTest {
 
   @Test
   void devicesWrapASlot() {
-    assertNull(manager.getById(0));
     assertNull(manager.getById(99));
     FlixelGamepadDevice d = manager.ensureDevice(0);
     assertSame(d, manager.ensureDevice(0));
@@ -308,7 +309,7 @@ class FlixelGamepadInputManagerTest {
     pad.buttons[0] = true;
     frame();
     manager.setEnabled(false);
-    manager.update();
+    manager.update(0f);
     assertFalse(manager.pressed(0, FlixelGamepadButton.A));
     assertFalse(manager.anyPressed(FlixelGamepadButton.A));
     assertFalse(manager.anyJustPressed(FlixelGamepadButton.A));
@@ -330,7 +331,7 @@ class FlixelGamepadInputManagerTest {
     FlixelGamepadMappingResolver none = g -> null;
     manager.addMappingResolver(none);
     provider.plug(new Pad("Second"));
-    manager.update();
+    manager.update(0f);
     assertEquals(0, manager.mappingAt(1).getButtonIndex(FlixelGamepadButton.A), "a null answer falls through");
     manager.removeMappingResolver(none);
     assertNull(manager.mappingAt(-1));
@@ -341,9 +342,9 @@ class FlixelGamepadInputManagerTest {
 
   @Test
   void withoutResolversEveryPadGetsAnEmptyMapping() {
-    FlixelGamepadInputManager plain = new FlixelDefaultGamepadInputManager();
+    FlixelGamepadInputManager plain = new FlixelGamepadInputManager();
     plain.setGamepadProvider(provider);
-    plain.update();
+    plain.update(0f);
     assertNotNull(plain.mappingAt(0));
     assertEquals(FlixelGamepadMapping.UNDEFINED, plain.mappingAt(0).getButtonIndex(FlixelGamepadButton.A));
   }
@@ -355,7 +356,8 @@ class FlixelGamepadInputManagerTest {
     manager.ensureDevice(0);
     manager.reset();
     assertNull(manager.gamepadAt(0));
-    assertNull(manager.getById(0));
+    assertFalse(manager.getById(0).isConnected());
+    assertFalse(manager.getById(0).rawPressed(0));
     assertFalse(manager.anyInput());
   }
 
@@ -413,6 +415,143 @@ class FlixelGamepadInputManagerTest {
     frame();
     assertTrue(manager.pressed(1, turbo));
     assertEquals(turbo, manager.firstJustPressed(1), "a native button resolves back to its custom name");
+  }
+
+  @Test
+  void aManagerWithoutAProviderSeesNothing() {
+    FlixelGamepadInputManager empty = new FlixelGamepadInputManager();
+    empty.update(0f);
+    empty.endFrame();
+    assertEquals(0, empty.getNumActiveGamepads());
+    assertEquals(-1, empty.getFirstActiveGamepadId());
+    assertEquals(0, empty.getActiveGamepadIds(new int[4]));
+    assertEquals(0, empty.getActiveGamepads(new FlixelGamepadDevice[4]));
+    assertFalse(empty.isConnected(0));
+    assertNull(empty.gamepadAt(0));
+    assertNull(empty.mappingAt(0));
+    assertFalse(empty.pressed(0, FlixelGamepadButton.A));
+    assertFalse(empty.anyInput());
+    assertSame(FlixelGamepadButton.NONE, empty.firstPressed(0));
+    assertEquals(0f, empty.getAxis(0, FlixelGamepadAxis.LEFT_X));
+    assertSame(FlixelGamepadModel.UNKNOWN, empty.getModel(0));
+    assertFalse(empty.ensureDevice(0).isConnected());
+    assertFalse(empty.isPausable());
+    assertEquals("flixel.gamepads", empty.getName());
+  }
+
+  @Test
+  void everySlotHasOneDeviceNamedAfterIt() {
+    FlixelGamepadDevice device = manager.ensureDevice(2);
+    assertSame(device, manager.ensureDevice(2));
+    assertSame(device, manager.getById(2));
+    assertNull(manager.getById(-1));
+    assertNull(manager.getById(FlixelGamepadInputManager.MAX_GAMEPADS));
+    assertThrows(IllegalArgumentException.class, () -> manager.ensureDevice(-1));
+    assertEquals("flixel.gamepad2", device.getName());
+    assertEquals(2, device.getId());
+    assertEquals(FlixelGamepadInputManager.MAX_BUTTONS, device.getButtonCount());
+    assertEquals(FlixelGamepadInputManager.MAX_AXES, device.getAxisCount());
+    assertTrue(device.canInject());
+  }
+
+  @Test
+  void slotDevicesUseNativeCodesNamedByTheMapping() {
+    FlixelGamepadDevice device = manager.ensureDevice(0);
+    assertEquals(1, device.codeOf(FlixelGamepadButton.B));
+    assertEquals(FlixelGamepadInputManager.SYNTHETIC_TRIGGER_L, device.codeOf(FlixelGamepadButton.L2));
+    assertEquals(FlixelGamepadInputManager.SYNTHETIC_TRIGGER_R, device.codeOf(FlixelGamepadButton.R2));
+    assertEquals(FlixelInputDevice.NONE, device.codeOf(FlixelGamepadButton.START));
+    assertSame(FlixelGamepadButton.B, device.buttonAt(1));
+    assertSame(FlixelGamepadButton.L2, device.buttonAt(FlixelGamepadInputManager.SYNTHETIC_TRIGGER_L));
+    assertSame(FlixelGamepadButton.R2, device.buttonAt(FlixelGamepadInputManager.SYNTHETIC_TRIGGER_R));
+    assertNull(device.buttonAt(7));
+    assertEquals("B", device.getButtonName(1));
+    assertNull(device.getButtonName(7));
+    assertNull(device.getButtonName(-1));
+    assertSame(FlixelGamepadAxis.LEFT_Y, device.axisAt(1));
+    assertEquals(FlixelGamepadAxis.LEFT_Y.toString(), device.getAxisName(1));
+    assertNull(device.getAxisName(40));
+    assertNull(device.getAxisName(-1));
+    assertEquals(1, device.findButton("b"));
+    FlixelGamepadDevice empty = manager.ensureDevice(5);
+    assertEquals(FlixelInputDevice.NONE, empty.codeOf(FlixelGamepadButton.A));
+    assertNull(empty.buttonAt(0));
+    assertNull(empty.axisAt(0));
+  }
+
+  @Test
+  void slotDevicesFollowTheControllerFrameByFrame() {
+    FlixelGamepadDevice device = manager.ensureDevice(0);
+    pad.buttons[1] = true;
+    pad.axes[0] = 0.75f;
+    frame();
+    assertTrue(device.pressed(1));
+    assertTrue(device.justPressed(1));
+    assertTrue(device.pressed(FlixelGamepadButton.B));
+    assertEquals(0.75f, device.getAxis(0));
+    assertEquals(0.75f, device.getAxis(FlixelGamepadAxis.LEFT_X));
+    frame();
+    assertFalse(device.justPressed(1));
+    pad.buttons[1] = false;
+    frame();
+    assertTrue(device.justReleased(1));
+  }
+
+  @Test
+  void injectedSlotButtonsHoldThroughTheController() {
+    FlixelGamepadDevice device = manager.ensureDevice(0);
+    device.injectButton(device.codeOf(FlixelGamepadButton.A), true);
+    frame();
+    assertTrue(manager.pressed(0, FlixelGamepadButton.A), "the poll does not release an injected button");
+    device.releaseInjected();
+    assertFalse(manager.pressed(0, FlixelGamepadButton.A));
+  }
+
+  @Test
+  void blockingASlotButtonHidesItFromTheManager() {
+    FlixelGamepadDevice device = manager.ensureDevice(0);
+    pad.buttons[0] = true;
+    frame();
+    device.block(0);
+    assertFalse(manager.pressed(0, FlixelGamepadButton.A));
+    device.unblock(0);
+    assertTrue(manager.pressed(0, FlixelGamepadButton.A));
+    device.setEnabled(false);
+    assertFalse(manager.pressed(0, FlixelGamepadButton.A));
+    assertEquals(0f, manager.getAxis(0, FlixelGamepadAxis.LEFT_X));
+  }
+
+  @Test
+  void slotListenersHearTheController() {
+    FlixelGamepadDevice device = manager.ensureDevice(0);
+    int[] heard = new int[2];
+    device.addListener(new FlixelInputListener() {
+      @Override
+      public void buttonDown(FlixelInputDevice from, int code) {
+        heard[0] = code + 1;
+      }
+
+      @Override
+      public void axisMoved(FlixelInputDevice from, int code, float value) {
+        heard[1] = code + 1;
+      }
+    });
+    pad.buttons[2] = true;
+    pad.axes[3] = 1f;
+    frame();
+    assertEquals(3, heard[0]);
+    assertEquals(4, heard[1]);
+  }
+
+  @Test
+  void theGlobalDeadZoneReachesTheSlotDevices() {
+    manager.setGlobalDeadZone(0.5f);
+    pad.axes[0] = 0.25f;
+    frame();
+    assertEquals(0f, manager.ensureDevice(0).getAxis(0));
+    assertEquals(0f, manager.getAxis(0, FlixelGamepadAxis.LEFT_X));
+    manager.setGlobalDeadZone(null);
+    assertEquals(0.25f, manager.ensureDevice(0).getAxis(0));
   }
 
   private static final class Pads implements FlixelGamepadProvider {

@@ -107,10 +107,10 @@ two benefits:
 
 - `Flixel.graphics`, `Flixel.window`, and friends are never `null`, so early code and missing platform features never
   crash. A backend that does not support haptics simply leaves the no-op in place.
-- The core managers work the same way until `Flixel.start(...)` creates the real ones: `Flixel.keys`, `Flixel.mouse`,
-  `Flixel.touches`, `Flixel.gamepads`, and `Flixel.sound` start as `FlixelNoopKeyInputManager`,
-  `FlixelNoopMouseInputManager`, `FlixelNoopTouchManager`, `FlixelNoopGamepadInputManager`, and
-  `FlixelNoopSoundManager`, and `Flixel.save` starts as a save that uses `FlixelNoopSaveHandler`. `Flixel.debug` is
+- The core managers work the same way until `Flixel.start(...)` creates fresh ones: `Flixel.keys`, `Flixel.mouse`,
+  and `Flixel.gamepads` start as real managers that nothing feeds yet, `Flixel.touches` and `Flixel.sound` start as
+  `FlixelNoopTouchManager` and `FlixelNoopSoundManager`, and `Flixel.save` starts as a save that uses
+  `FlixelNoopSaveHandler`. `Flixel.debug` is
   created right away and simply stays idle until the game runs in debug mode.
 - Unit tests can run the framework headless (`FlixelGameRunner.NOOP`), with no window or GPU.
 
@@ -119,7 +119,8 @@ The core managers work the same way until `Flixel.start(...)` creates the real o
 - `Flixel.keys` starts as a real `FlixelKeyInputManager` that nothing presses yet, so every key reads as released.
 - `Flixel.mouse` starts as a real `FlixelMouseInputManager` with every button released and the pointer at `(0, 0)`.
 - `Flixel.touches` starts as `FlixelNoopTouchManager`, which never reports a touch.
-- `Flixel.gamepads` starts as `FlixelNoopGamepadInputManager`, which never sees a controller.
+- `Flixel.gamepads` starts as a real `FlixelGamepadInputManager` with no gamepad provider, so it never sees a
+  controller.
 - `Flixel.sound` starts as `FlixelNoopSoundManager`, which plays nothing but still returns silent sounds.
 - `Flixel.debug` is the exception: it is the real debugger from the start. It stays idle until the game runs in debug
   mode, and anything registered on it early is kept.
