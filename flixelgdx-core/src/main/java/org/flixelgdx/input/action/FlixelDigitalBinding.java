@@ -24,11 +24,15 @@
 package org.flixelgdx.input.action;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.input.FlixelInputDevice;
 import org.flixelgdx.input.gamepad.FlixelGamepadButton;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
 import org.flixelgdx.input.touch.FlixelTouch;
 import org.flixelgdx.input.touch.FlixelTouchManager;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 
 /**
  * Boolean input contributor for a {@link FlixelActionDigital}.
@@ -65,21 +69,46 @@ public interface FlixelDigitalBinding {
   /**
    * Keyboard key binding using {@link Flixel#keys}.
    *
+   * <p>A key that is pressed and released within one frame still fires for that frame, so quick
+   * taps are never missed.
+   *
    * @param keycode Key constant (for example {@link FlixelKey#SPACE}).
    * @return Binding that fires while the key is held.
    */
   static FlixelDigitalBinding key(int keycode) {
-    return () -> Flixel.keys.isEnabled() && Flixel.keys.pressed(keycode);
+    return () -> Flixel.keys.isEnabled() && (Flixel.keys.pressed(keycode) || Flixel.keys.justPressed(keycode));
   }
 
   /**
    * Mouse button binding using {@link Flixel#mouse}.
    *
+   * <p>A click that goes down and up within one frame still fires for that frame.
+   *
    * @param button Mouse button index (for example {@link FlixelMouseButton#LEFT}).
    * @return Binding that fires while the button is held.
    */
   static FlixelDigitalBinding mouseButton(int button) {
-    return () -> Flixel.mouse.isEnabled() && Flixel.mouse.pressed(button);
+    return () -> Flixel.mouse.isEnabled() && (Flixel.mouse.pressed(button) || Flixel.mouse.justPressed(button));
+  }
+
+  /**
+   * Binding to a button of any input device, including ones you write yourself.
+   *
+   * <p>A button that is pressed and released within one frame still fires for that frame, so quick
+   * taps are never missed.
+   *
+   * <pre>{@code
+   * jump.addBinding("arcade", FlixelDigitalBinding.button(arcadeBoard, ArcadeBoard.RED));
+   * }</pre>
+   *
+   * @param device The device to read.
+   * @param code The button, numbered the way that device numbers its buttons.
+   * @return Binding that fires while the button is held.
+   * @throws NullPointerException If {@code device} is {@code null}.
+   */
+  static FlixelDigitalBinding button(@NotNull FlixelInputDevice device, int code) {
+    Objects.requireNonNull(device, "The device cannot be null.");
+    return () -> device.pressed(code) || device.justPressed(code);
   }
 
   /**

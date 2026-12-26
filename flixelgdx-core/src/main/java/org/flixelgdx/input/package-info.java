@@ -29,6 +29,12 @@
  *       on {@link org.flixelgdx.Flixel#gamepads Flixel.gamepads}.</li>
  * </ul>
  *
+ * <p>For hardware of your own (a MIDI pad, a dance mat, a serial board), extend
+ * {@link org.flixelgdx.input.FlixelInputDevice FlixelInputDevice} and add it with
+ * {@link org.flixelgdx.input.FlixelInputs#add(org.flixelgdx.input.FlixelInputDevice) Flixel.inputs.add(...)}.
+ * A {@link org.flixelgdx.input.FlixelInputListener FlixelInputListener} hears its buttons and axes as
+ * they change.
+ *
  * <p>For rebindable controls (keyboard + gamepad sharing one action), see the
  * {@link org.flixelgdx.input.action action} sub-package.
  *

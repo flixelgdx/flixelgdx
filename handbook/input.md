@@ -14,10 +14,11 @@ raw input layer underneath. For rebindable controls that work across devices, se
 6. [Touch](#touch)
 7. [Gamepads](#gamepads)
 8. [Typed text and the raw input layer](#typed-text-and-the-raw-input-layer)
-9. [Supporting several devices at once](#supporting-several-devices-at-once)
-10. [Platform differences](#platform-differences)
-11. [Common mistakes](#common-mistakes)
-12. [Check your understanding](#check-your-understanding)
+9. [Your own devices](#your-own-devices)
+10. [Supporting several devices at once](#supporting-several-devices-at-once)
+11. [Platform differences](#platform-differences)
+12. [Common mistakes](#common-mistakes)
+13. [Check your understanding](#check-your-understanding)
 
 ## Polling: asking instead of waiting
 
@@ -408,6 +409,85 @@ Flixel.inputs.removeKeyboardListener(typing);
 **Reacting the moment input arrives.** Listeners (`FlixelKeyboardListener`, `FlixelMouseListener`,
 `FlixelTouchListener`) receive every raw event in order, as it happens. Every registered listener sees each event,
 and listeners do not block one another. Remove them when you are done, usually in your state's `destroy()`.
+
+## Your own devices
+
+Keyboards, mice, touch screens, and gamepads are not the only things a player can hold. A rhythm game might want a MIDI
+drum pad, an arcade cabinet has buttons wired to a serial board, and an exhibit might read a pressure mat. FlixelGDX
+treats any of these as a device made of **numbered buttons** and **numbered axes** (analog values such as knobs and
+sliders), and gives it the same `pressed`, `justPressed`, and `justReleased` questions as the built-in devices.
+
+Think of a device as a panel of numbered switches and dials. You only have to tell the framework which switch flipped;
+it does the rest. Extend `FlixelInputDevice` and report the hardware's state from `poll()`, which runs once per frame
+on the main thread:
+
+```java
+public class ArcadeBoard extends FlixelInputDevice {
+
+  public static final int RED = 0;
+  public static final int BLUE = 1;
+
+  private final SerialPort port;
+
+  public ArcadeBoard(SerialPort port) {
+    super("arcade", 4); // A unique name and the number of buttons.
+    this.port = port;
+  }
+
+  @Override
+  protected void poll() {
+    int bits = port.readByte();
+    for (int i = 0; i < 4; i++) {
+      setButton(i, (bits & (1 << i)) != 0);
+    }
+  }
+}
+```
+
+Register it once and read it like any other device:
+
+```java
+ArcadeBoard board = Flixel.inputs.add(new ArcadeBoard(port));
+
+if (board.justPressed(ArcadeBoard.RED)) {
+  fire();
+}
+```
+
+`FlixelInputDevice` gives your device everything it needs:
+
+- **Frame edges, including taps.** A button pressed and released inside one frame still counts as just pressed and
+  just released, so a quick hit on a drum pad is never lost.
+- **Axes with a dead zone.** Pass an axis count to the constructor, report values with `setAxis(code, value)`, and
+  read them with `getAxis(code)`. Values smaller than `setDeadZone(...)` read as zero.
+- **Listeners.** A `FlixelInputListener` hears every change the moment it happens: `buttonDown`, `buttonUp`,
+  `buttonRepeated`, `axisMoved`, and `textTyped`. Each call says which device sent it, so one listener can watch
+  several devices. Add it to one device with `addListener(...)`, or to `Flixel.inputs` to hear every device at once.
+- **A place in the device list.** `Flixel.inputs.get("arcade")` finds your device by name, and
+  `Flixel.inputs.getDevice(i)` walks every device. The remote debugger uses this list to show and press your device's
+  buttons.
+- **Input actions.** `FlixelDigitalBinding.button(board, ArcadeBoard.RED)` and `FlixelAnalogBinding.axisX(mixer, 0)`
+  bind your device to the same actions as keys and sticks.
+- **Blocking and injection.** `block(code)` hides a button from the game, and tools such as the debugger can press it
+  for the player with `injectButton(code, down)`.
+
+Every field of `FlixelInputDevice` is `protected` and every method can be overridden, so a device can change any of
+this behavior, for example by naming its buttons through `getButtonName(code)`.
+
+**Hardware that calls you from another thread.** Many MIDI, serial, and Bluetooth libraries report data from a
+thread of their own. Never call `setButton(...)` from there, because it would race with game code reading the device.
+Instead, pass a queue capacity to the constructor and call `postButton(...)` or `postAxis(...)`. The changes wait in a
+small, allocation-free mailbox and are applied on the main thread at the start of the next frame:
+
+```java
+public class MidiPad extends FlixelInputDevice {
+
+  public MidiPad(MidiInput input) {
+    super("midi", 128, 0, 256); // 128 notes, no axes, room for 256 changes per frame.
+    input.setCallback((note, on) -> postButton(note, on)); // Called on the MIDI thread.
+  }
+}
+```
 
 ## Supporting several devices at once
 

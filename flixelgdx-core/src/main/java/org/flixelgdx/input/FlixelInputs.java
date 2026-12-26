@@ -27,6 +27,10 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Objects;
 
 /**
  * The platform input layer, reached through {@link Flixel#inputs}, that each platform extends so
@@ -43,6 +47,9 @@ import org.flixelgdx.input.mouse.FlixelMouseButton;
  * typically <b>polls</b> instead: it asks "is this key down right now?" each frame through
  * {@link #isKeyPressed(int)} and the pointer position getters. The two views describe the same
  * hardware.
+ *
+ * <p>It also keeps the list of {@link FlixelInputDevice}s a game adds itself (see
+ * {@link #add(FlixelInputDevice)}) and the {@link FlixelInputListener}s that hear every device.
  *
  * <p>Before startup {@code Flixel.inputs} holds a plain {@code new FlixelInputs()}, so it is never
  * {@code null}. On headless or not-yet-initialized sessions its polls report "nothing pressed" and
@@ -76,6 +83,12 @@ public class FlixelInputs {
   protected FlixelArray<FlixelKeyboardListener> keyboardListeners = new FlixelArray<>();
   protected FlixelArray<FlixelMouseListener> mouseListeners = new FlixelArray<>();
   protected FlixelArray<FlixelTouchListener> touchListeners = new FlixelArray<>();
+
+  /** The listeners that hear every {@link FlixelInputDevice}, told after each device's own listeners. */
+  protected final FlixelArray<FlixelInputListener> listeners = new FlixelArray<>();
+
+  /** The devices added with {@link #add(FlixelInputDevice)}, in the order they were added. */
+  protected final FlixelArray<FlixelInputDevice> devices = new FlixelArray<>();
 
   protected int textInputRequests;
 
@@ -302,6 +315,109 @@ public class FlixelInputs {
    * @param y The target Y in window pixels from the top edge.
    */
   public void warpPointer(int x, int y) {}
+
+  /**
+   * Adds an input device so it updates every frame and can be found by name.
+   *
+   * <p>The device is registered with {@link Flixel#managers}, so its {@code poll()} runs at the
+   * start of each frame and its frame edges advance at the end. Adding a device that is already
+   * added does nothing.
+   *
+   * <pre>{@code
+   * DanceMat mat = Flixel.inputs.add(new DanceMat());
+   * }</pre>
+   *
+   * @param device The device to add.
+   * @param <T> The type of the device, so the call returns it typed.
+   * @return The same device, for chaining.
+   * @throws NullPointerException If {@code device} is {@code null}.
+   * @throws IllegalArgumentException If another added device has the same name.
+   */
+  public <T extends FlixelInputDevice> T add(@NotNull T device) {
+    Objects.requireNonNull(device, "The device cannot be null.");
+    if (devices.contains(device, true)) {
+      return device;
+    }
+    String name = device.getName();
+    if (get(name) != null) {
+      throw new IllegalArgumentException("Another input device is already named \"" + name + "\".");
+    }
+    devices.add(device);
+    Flixel.managers.add(device);
+    return device;
+  }
+
+  /**
+   * Removes a device added with {@link #add(FlixelInputDevice)} and stops updating it.
+   *
+   * @param device The device to remove.
+   * @return {@code true} if the device was added and is now removed.
+   */
+  public boolean remove(@Nullable FlixelInputDevice device) {
+    if (device == null || !devices.removeValue(device, true)) {
+      return false;
+    }
+    Flixel.managers.remove(device);
+    return true;
+  }
+
+  /**
+   * Finds a device by its name.
+   *
+   * @param name The name to look for, for example {@code "game.danceMat"}.
+   * @return The device, or {@code null} when no device has that name.
+   */
+  @Nullable
+  public FlixelInputDevice get(@Nullable String name) {
+    if (name == null) {
+      return null;
+    }
+    for (int i = 0, n = getDeviceCount(); i < n; i++) {
+      FlixelInputDevice device = getDevice(i);
+      if (name.equals(device.getName())) {
+        return device;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Returns a device by its position, for listing every device in a menu or a tool.
+   *
+   * @param index The position, from {@code 0} to {@link #getDeviceCount()} minus one.
+   * @return The device at that position.
+   * @throws IndexOutOfBoundsException If {@code index} is out of range.
+   */
+  @NotNull
+  public FlixelInputDevice getDevice(int index) {
+    if (index < 0 || index >= getDeviceCount()) {
+      throw new IndexOutOfBoundsException("Device index " + index + " is out of range (0 to "
+          + (getDeviceCount() - 1) + ").");
+    }
+    return devices.get(index);
+  }
+
+  /**
+   * Adds a listener that hears every device. Adding the same listener twice does nothing.
+   *
+   * @param listener The listener to add.
+   * @throws NullPointerException If {@code listener} is {@code null}.
+   */
+  public void addListener(@NotNull FlixelInputListener listener) {
+    Objects.requireNonNull(listener, "The listener cannot be null.");
+    if (!listeners.contains(listener, true)) {
+      listeners.add(listener);
+    }
+  }
+
+  /**
+   * Removes a listener added with {@link #addListener(FlixelInputListener)}.
+   *
+   * @param listener The listener to remove.
+   */
+  public void removeListener(@Nullable FlixelInputListener listener) {
+    listeners.removeValue(listener, true);
+  }
 
   /**
    * Delivers a key press to every keyboard listener as if the user had pressed it.
@@ -605,4 +721,13 @@ public class FlixelInputs {
    * @param h The height of the edited text area, in pixels.
    */
   protected void onTextInputAreaChanged(int x, int y, int w, int h) {}
+
+  /**
+   * Returns how many devices {@link #getDevice(int)} can return.
+   *
+   * @return The number of devices.
+   */
+  public int getDeviceCount() {
+    return devices.getSize();
+  }
 }
