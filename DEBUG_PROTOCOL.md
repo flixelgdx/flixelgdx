@@ -1099,7 +1099,7 @@ exactly like a person's input. Single payload (state), sent on connect and whene
 | Field     | Type          | Notes |
 |-----------|---------------|-------|
 | `flags`   | `u8`          | What the game supports, below. |
-| `devices` | `u16` + items | Since 1.2. Every input device of the game, below. Absent from older games. |
+| `devices` | `u16` + items | Since 1.2. Every input device of the game, below. Present only when bit 5 of `flags` is set. |
 
 | Bit | Value | Meaning |
 |-----|-------|---------|
