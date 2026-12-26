@@ -223,19 +223,6 @@ public final class FlixelGamepadDevice implements FlixelDeviceInputManager {
   }
 
   /**
-   * Returns the slot index for this device.
-   *
-   * <p>The ID is stable for as long as the controller stays at the same position in the backend's
-   * list. If the player unplugs the controller and plugs in a different one, the new hardware takes
-   * over the same slot and this device object automatically reflects it.
-   *
-   * @return Slot index in the range {@code [0, }{@link FlixelGamepadInputManager#MAX_GAMEPADS}{@code )}.
-   */
-  public int getId() {
-    return id;
-  }
-
-  /**
    * Returns whether this slot currently has a connected controller.
    *
    * <p>A {@link FlixelGamepadDevice} object always exists once you call
@@ -302,6 +289,12 @@ public final class FlixelGamepadDevice implements FlixelDeviceInputManager {
     return manager.pressed(id, button);
   }
 
+  @Override
+  public boolean pressed(int code) {
+    FlixelGamepadButton button = buttonAt(code);
+    return enabled && button != null && manager.pressed(id, button);
+  }
+
   /**
    * Returns {@code true} on the first frame the given button transitions from released to pressed.
    *
@@ -325,6 +318,12 @@ public final class FlixelGamepadDevice implements FlixelDeviceInputManager {
     return manager.justPressed(id, button);
   }
 
+  @Override
+  public boolean justPressed(int code) {
+    FlixelGamepadButton button = buttonAt(code);
+    return enabled && button != null && manager.justPressed(id, button);
+  }
+
   /**
    * Returns {@code true} on the first frame the given button transitions from pressed to released.
    *
@@ -343,6 +342,12 @@ public final class FlixelGamepadDevice implements FlixelDeviceInputManager {
    */
   public boolean justReleased(@NotNull FlixelGamepadButton button) {
     return manager.justReleased(id, button);
+  }
+
+  @Override
+  public boolean justReleased(int code) {
+    FlixelGamepadButton button = buttonAt(code);
+    return enabled && button != null && manager.justReleased(id, button);
   }
 
   /**
@@ -459,6 +464,12 @@ public final class FlixelGamepadDevice implements FlixelDeviceInputManager {
     return manager.getAxis(id, axis);
   }
 
+  @Override
+  public float getAxis(int code) {
+    FlixelGamepadAxis axis = axisAt(code);
+    return enabled && axis != null ? manager.getAxis(id, axis) : 0f;
+  }
+
   /**
    * Shorthand for the left stick horizontal axis ({@link FlixelGamepadAxis#LEFT_X}).
    *
@@ -549,30 +560,6 @@ public final class FlixelGamepadDevice implements FlixelDeviceInputManager {
    */
   public float getTriggerR() {
     return manager.getTriggerR(id);
-  }
-
-  @Override
-  public boolean pressed(int code) {
-    FlixelGamepadButton button = buttonAt(code);
-    return enabled && button != null && manager.pressed(id, button);
-  }
-
-  @Override
-  public boolean justPressed(int code) {
-    FlixelGamepadButton button = buttonAt(code);
-    return enabled && button != null && manager.justPressed(id, button);
-  }
-
-  @Override
-  public boolean justReleased(int code) {
-    FlixelGamepadButton button = buttonAt(code);
-    return enabled && button != null && manager.justReleased(id, button);
-  }
-
-  @Override
-  public float getAxis(int code) {
-    FlixelGamepadAxis axis = axisAt(code);
-    return enabled && axis != null ? manager.getAxis(id, axis) : 0f;
   }
 
   @Nullable
@@ -721,5 +708,18 @@ public final class FlixelGamepadDevice implements FlixelDeviceInputManager {
   @Override
   public void setEnabled(boolean enabled) {
     this.enabled = enabled;
+  }
+
+  /**
+   * Returns the slot index for this device.
+   *
+   * <p>The ID is stable for as long as the controller stays at the same position in the backend's
+   * list. If the player unplugs the controller and plugs in a different one, the new hardware takes
+   * over the same slot and this device object automatically reflects it.
+   *
+   * @return Slot index in the range {@code [0, }{@link FlixelGamepadInputManager#MAX_GAMEPADS}{@code )}.
+   */
+  public int getId() {
+    return id;
   }
 }
