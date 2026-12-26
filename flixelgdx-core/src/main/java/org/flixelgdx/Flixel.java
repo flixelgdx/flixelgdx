@@ -54,7 +54,6 @@ import org.flixelgdx.host.FlixelWindow;
 import org.flixelgdx.input.FlixelInputDevice;
 import org.flixelgdx.input.FlixelInputListener;
 import org.flixelgdx.input.FlixelInputs;
-import org.flixelgdx.input.FlixelTouchListener;
 import org.flixelgdx.input.action.FlixelActionSets;
 import org.flixelgdx.input.gamepad.FlixelGamepadAxis;
 import org.flixelgdx.input.gamepad.FlixelGamepadButton;
@@ -63,8 +62,6 @@ import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
 import org.flixelgdx.input.mouse.FlixelMouseInputManager;
-import org.flixelgdx.input.touch.FlixelDefaultTouchManager;
-import org.flixelgdx.input.touch.FlixelNoopTouchManager;
 import org.flixelgdx.input.touch.FlixelTouch;
 import org.flixelgdx.input.touch.FlixelTouchManager;
 import org.flixelgdx.locale.FlixelLocalization;
@@ -702,15 +699,15 @@ public final class Flixel {
    * }
    * }</pre>
    *
-   * <p>Before {@link #start(FlixelGame, FlixelGameRunner)} runs, this holds
-   * {@link FlixelNoopTouchManager}, which never reports a touch, so reading it early is always safe.
-   * Starting the game replaces it with a {@link FlixelDefaultTouchManager}.
+   * <p>It always holds a touch screen, so reading it early is safe: touch input is off until a
+   * platform with a touch screen turns it on. Starting the game replaces it with a fresh
+   * {@link FlixelTouchManager}.
    *
    * @see FlixelTouchManager
    * @see FlixelTouch
    */
   @NotNull
-  public static FlixelTouchManager touches = FlixelNoopTouchManager.INSTANCE;
+  public static FlixelTouchManager touches = new FlixelTouchManager();
 
   /**
    * The gamepad and controller input manager.
@@ -908,10 +905,9 @@ public final class Flixel {
    * The platform input layer: the list of input devices, the listeners that hear every device, and
    * platform services such as text input.
    *
-   * <p>The platform reports keys and clicks straight into {@link #keys} and {@link #mouse}. Use this
-   * to add a {@link FlixelInputDevice} of your own, to find a device by name, or to add a
-   * {@link FlixelInputListener} that hears every device at once. Touch still arrives through a
-   * {@link FlixelTouchListener} registered here.
+   * <p>The platform reports keys, clicks, and touches straight into {@link #keys}, {@link #mouse},
+   * and {@link #touches}. Use this to add a {@link FlixelInputDevice} of your own, to find a device by
+   * name, or to add a {@link FlixelInputListener} that hears every device at once.
    *
    * <p>The active backend is installed here before {@link Flixel#start(FlixelGame, FlixelGameRunner)}.
    * Until then (and on headless sessions) it is a plain {@link FlixelInputs} that reports nothing pressed, so
@@ -1105,7 +1101,7 @@ public final class Flixel {
     keys = new FlixelKeyInputManager();
     save = new FlixelSave();
     mouse = new FlixelMouseInputManager();
-    touches = new FlixelDefaultTouchManager();
+    touches = new FlixelTouchManager();
     gamepads = new FlixelGamepadInputManager();
     sound = new FlixelDefaultSoundManager(FlixelDefaultSoundManager.defaultFactory);
 

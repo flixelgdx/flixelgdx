@@ -5,12 +5,9 @@
  * <h2>Key types</h2>
  *
  * <ul>
- *   <li>{@link org.flixelgdx.input.touch.FlixelTouchManager FlixelTouchManager}: the manager
- *       interface, accessible via {@link org.flixelgdx.Flixel#touches Flixel.touches}.</li>
- *   <li>{@link org.flixelgdx.input.touch.FlixelDefaultTouchManager FlixelDefaultTouchManager}: the
- *       implementation installed when the game starts.</li>
- *   <li>{@link org.flixelgdx.input.touch.FlixelNoopTouchManager FlixelNoopTouchManager}: the safe
- *       stand-in that {@code Flixel.touches} holds before the game starts, which never reports a touch.</li>
+ *   <li>{@link org.flixelgdx.input.touch.FlixelTouchManager FlixelTouchManager}: the touch screen,
+ *       one {@link org.flixelgdx.input.FlixelInputDevice FlixelInputDevice} with a button per finger
+ *       and two axes per finger, accessible via {@link org.flixelgdx.Flixel#touches Flixel.touches}.</li>
  *   <li>{@link org.flixelgdx.input.touch.FlixelTouch FlixelTouch} - a snapshot of one finger's
  *       position and edge state for the current frame. Instances are pre-allocated by the manager;
  *       do not create them yourself.</li>
@@ -115,15 +112,15 @@
  * <p>Some platforms cancel an active touch without delivering a release event, for example when an
  * incoming phone call interrupts a game session. The
  * {@link org.flixelgdx.input.touch.FlixelTouch#justCancelled() justCancelled()} flag is set for
- * one frame in those cases. Treat it like a release: clear any state associated with that pointer.
+ * one frame in those cases, and the finger also counts as released, so code that only checks
+ * {@code justReleased} still lets go of it.
  *
  * <h2>Maximum pointer count</h2>
  *
  * <p>The default limit is
  * {@link org.flixelgdx.input.touch.FlixelTouchManager#DEFAULT_MAX_POINTERS DEFAULT_MAX_POINTERS}
  * ({@code 10}), which covers the maximum simultaneous touches supported by virtually all Android
- * hardware. Raise or lower it with
- * {@link org.flixelgdx.input.touch.FlixelTouchManager#setMaxPointers(int) setMaxPointers(int)};
- * existing live touch state is preserved for pointers within the new limit.
+ * hardware. To track a different number of fingers, install your own touch screen at startup with
+ * {@code Flixel.touches = new FlixelTouchManager(n)}.
  */
 package org.flixelgdx.input.touch;

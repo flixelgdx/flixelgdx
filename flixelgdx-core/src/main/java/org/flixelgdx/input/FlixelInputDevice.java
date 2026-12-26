@@ -473,6 +473,16 @@ public abstract class FlixelInputDevice implements FlixelManager {
   }
 
   /**
+   * Returns {@code true} when any button of this device is held. The same as
+   * {@code pressed(ANY)}.
+   *
+   * @return {@code true} if at least one visible button is held.
+   */
+  public boolean anyPressed() {
+    return pressed(ANY);
+  }
+
+  /**
    * Returns {@code true} when the given button is held. The same as {@link #pressed(int)}.
    *
    * @param c1 The button code to test.
@@ -566,6 +576,16 @@ public abstract class FlixelInputDevice implements FlixelManager {
    */
   public boolean anyPressed(int c1, int c2, int c3, int c4, int c5, int c6) {
     return pressed(c1) || pressed(c2) || pressed(c3) || pressed(c4) || pressed(c5) || pressed(c6);
+  }
+
+  /**
+   * Returns {@code true} when any button of this device was just pressed. The same as
+   * {@code justPressed(ANY)}.
+   *
+   * @return {@code true} if at least one visible button was just pressed.
+   */
+  public boolean anyJustPressed() {
+    return justPressed(ANY);
   }
 
   /**
@@ -663,6 +683,16 @@ public abstract class FlixelInputDevice implements FlixelManager {
   public boolean anyJustPressed(int c1, int c2, int c3, int c4, int c5, int c6) {
     return justPressed(c1) || justPressed(c2) || justPressed(c3)
         || justPressed(c4) || justPressed(c5) || justPressed(c6);
+  }
+
+  /**
+   * Returns {@code true} when any button of this device was just released. The same as
+   * {@code justReleased(ANY)}.
+   *
+   * @return {@code true} if at least one visible button was just released.
+   */
+  public boolean anyJustReleased() {
+    return justReleased(ANY);
   }
 
   /**

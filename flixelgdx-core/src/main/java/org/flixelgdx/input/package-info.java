@@ -2,21 +2,12 @@
  * The complete input layer for FlixelGDX, covering keyboards, mice, touch screens, gamepads,
  * and rebindable logical actions.
  *
- * <h2>Two-layer architecture</h2>
+ * <h2>Devices</h2>
  *
- * <p>Input is structured in two layers that work together.
- *
- * <p>The <b>first layer</b> is {@link org.flixelgdx.input.FlixelInputs FlixelInputs},
- * the raw platform layer. Each platform (desktop, mobile, web) extends it and installs its
- * subclass at startup. Game code rarely talks to this layer directly, but it is reachable through
- * {@link org.flixelgdx.Flixel#inputs Flixel.inputs} when you need low-level polling or want to
- * register a listener for raw events. A plain {@code FlixelInputs}, which reports nothing pressed,
- * is installed before any platform starts, so {@code Flixel.inputs} is never {@code null}.
- *
- * <p>The <b>second layer</b> is the set of polled managers that build richer state on top of that
- * backend. Each manager implements {@link org.flixelgdx.input.FlixelInputManager FlixelInputManager}
- * and provides familiar
- * {@code pressed}/{@code justPressed}/{@code justReleased} semantics:
+ * <p>Every source of input is a {@link org.flixelgdx.input.FlixelInputDevice FlixelInputDevice}: a
+ * row of numbered buttons and a row of numbered axes, with the familiar
+ * {@code pressed}/{@code justPressed}/{@code justReleased} questions. The platform reports each
+ * change straight into the device it belongs to. The built-in devices are:
  *
  * <ul>
  *   <li><b>Keyboard</b>: {@link org.flixelgdx.input.keyboard.FlixelKeyInputManager FlixelKeyInputManager}
@@ -26,8 +17,14 @@
  *   <li><b>Touch</b>: {@link org.flixelgdx.input.touch.FlixelTouchManager FlixelTouchManager}
  *       on {@link org.flixelgdx.Flixel#touches Flixel.touches}.</li>
  *   <li><b>Gamepads</b>: {@link org.flixelgdx.input.gamepad.FlixelGamepadInputManager FlixelGamepadInputManager}
- *       on {@link org.flixelgdx.Flixel#gamepads Flixel.gamepads}.</li>
+ *       on {@link org.flixelgdx.Flixel#gamepads Flixel.gamepads}, with one
+ *       {@link org.flixelgdx.input.gamepad.FlixelGamepadDevice FlixelGamepadDevice} per slot.</li>
  * </ul>
+ *
+ * <p>{@link org.flixelgdx.input.FlixelInputs FlixelInputs}, on
+ * {@link org.flixelgdx.Flixel#inputs Flixel.inputs}, is the platform layer under them. Each platform
+ * (desktop, mobile, web) extends it and installs its subclass at startup. It keeps the list of every
+ * device, the listeners that hear every device at once, and platform services such as text input.
  *
  * <p>For hardware of your own (a MIDI pad, a dance mat, a serial board), extend
  * {@link org.flixelgdx.input.FlixelInputDevice FlixelInputDevice} and add it with
@@ -59,8 +56,7 @@
  * {@link org.flixelgdx.input.FlixelInputListener FlixelInputListener} to one device, or to
  * {@link org.flixelgdx.Flixel#inputs Flixel.inputs} to hear every device at once. This is useful
  * for systems (such as text-entry fields) that need every keystroke in order. Every listener sees
- * each event; listeners do not block one another. Touch still uses a
- * {@link org.flixelgdx.input.FlixelTouchListener FlixelTouchListener} on {@code Flixel.inputs}.
+ * each event; listeners do not block one another.
  *
  * <pre>{@code
  * Flixel.inputs.addListener(new FlixelInputListener() {
@@ -73,13 +69,15 @@
  *
  * <h2>Frame contract</h2>
  *
- * <p>{@link org.flixelgdx.input.FlixelInputManager} has two lifecycle methods that every manager implements:
+ * <p>Every device is a {@link org.flixelgdx.manager.FlixelManager FlixelManager} with two frame
+ * steps:
  *
  * <ul>
- *   <li>{@link org.flixelgdx.input.FlixelInputManager#update() update()} - called once near the <em>start</em> of
- *       each frame to read hardware state and refresh internal snapshots.</li>
- *   <li>{@link org.flixelgdx.input.FlixelInputManager#endFrame() endFrame()} - called once near the <em>end</em> of
- *       each frame (after game logic and rendering) to finalize edge-detection state so
+ *   <li>{@link org.flixelgdx.input.FlixelInputDevice#update(float) update(float)}, called once near
+ *       the <em>start</em> of each frame, applies input posted from other threads and polls the
+ *       hardware.</li>
+ *   <li>{@link org.flixelgdx.input.FlixelInputDevice#endFrame() endFrame()}, called once near the
+ *       <em>end</em> of each frame (after game logic and rendering), finalizes edge detection so
  *       {@code justPressed()} and {@code justReleased()} stay valid for the whole frame.</li>
  * </ul>
  *
@@ -90,7 +88,7 @@
  *
  * <h2>Screen coordinates</h2>
  *
- * <p>All raw pointer positions (mouse, touch, the getters on {@link org.flixelgdx.input.FlixelInputs}) use
+ * <p>All raw pointer positions (the mouse and every finger) use
  * screen-space pixels with the origin in the top-left corner: X grows right, Y grows down.
  * This matches raw window coordinates. FlixelGDX world coordinates share the same top-left origin
  * and downward Y but are offset and scaled by the camera. Convert between the two through a

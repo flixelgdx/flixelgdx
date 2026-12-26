@@ -48,12 +48,12 @@ import android.view.inputmethod.InputMethodManager;
  *
  * <p>Touch events (all pointers), key events, and IME-committed characters are posted from the
  * UI thread and delivered on the GL thread by {@link #drain()}: keys and text go straight into
- * {@link Flixel#keys}, and touches go to the registered touch listeners. The ring
+ * {@link Flixel#keys}, and touches go straight into {@link Flixel#touches}. The ring
  * buffer uses parallel primitive arrays so no objects are allocated per event.
  *
  * <p>Touch pointer 0 is also mirrored into {@link Flixel#mouse}: pointer 0 going down presses
- * {@link FlixelMouseButton#LEFT}, moving it moves the pointer, and lifting it releases the button. This lets mouse-only UI code work on a touch screen without any changes
- * in game code.
+ * {@link FlixelMouseButton#LEFT}, moving it moves the pointer, and lifting it releases the button.
+ * This lets mouse-only UI code work on a touch screen without any changes in game code.
  *
  * <p>Coordinates are always in back-buffer pixels (view coordinates scaled by
  * {@link #setScale(int, int, int, int)}).
@@ -121,13 +121,7 @@ public class FlixelAndroidInputs extends FlixelInputs {
    */
   private volatile float scaleY = 1f;
 
-  // GL-thread-only state (no thread safety needed; drain() and the getters all run on GL thread).
-
-  /** Per-pointer X positions in back-buffer pixels, indexed by pointer ID. */
-  private final int[] pointerXs = new int[MAX_POINTERS];
-
-  /** Per-pointer Y positions in back-buffer pixels, indexed by pointer ID. */
-  private final int[] pointerYs = new int[MAX_POINTERS];
+  // GL-thread-only state (no thread safety needed; drain() runs on the GL thread).
 
   /** Keys pressed during the current drain, so their release can wait a frame; see drain(). */
   private final int[] keysPressedThisDrain = new int[16];
@@ -336,43 +330,27 @@ public class FlixelAndroidInputs extends FlixelInputs {
       }
       switch (type) {
         case TYPE_TOUCH_DOWN -> {
-          if (pointer >= 0 && pointer < MAX_POINTERS) {
-            pointerXs[pointer] = x;
-            pointerYs[pointer] = y;
-          }
-          dispatchTouched(pointer, x, y);
+          Flixel.touches.touchDown(pointer, x, y);
           if (pointer == 0) {
             Flixel.mouse.moveTo(x, y);
             Flixel.mouse.setButton(FlixelMouseButton.LEFT, true);
           }
         }
         case TYPE_TOUCH_UP -> {
-          if (pointer >= 0 && pointer < MAX_POINTERS) {
-            pointerXs[pointer] = x;
-            pointerYs[pointer] = y;
-          }
-          dispatchTouchReleased(pointer, x, y);
+          Flixel.touches.touchUp(pointer, x, y);
           if (pointer == 0) {
             Flixel.mouse.moveTo(x, y);
             Flixel.mouse.setButton(FlixelMouseButton.LEFT, false);
           }
         }
         case TYPE_TOUCH_MOVE -> {
-          if (pointer >= 0 && pointer < MAX_POINTERS) {
-            pointerXs[pointer] = x;
-            pointerYs[pointer] = y;
-          }
-          dispatchTouchDragged(pointer, x, y);
+          Flixel.touches.touchMoved(pointer, x, y);
           if (pointer == 0) {
             Flixel.mouse.moveTo(x, y);
           }
         }
         case TYPE_TOUCH_CANCEL -> {
-          if (pointer >= 0 && pointer < MAX_POINTERS) {
-            pointerXs[pointer] = x;
-            pointerYs[pointer] = y;
-          }
-          dispatchTouchCancelled(pointer, x, y);
+          Flixel.touches.touchCancelled(pointer, x, y);
           if (pointer == 0) {
             Flixel.mouse.moveTo(x, y);
             Flixel.mouse.setButton(FlixelMouseButton.LEFT, false);
@@ -385,16 +363,6 @@ public class FlixelAndroidInputs extends FlixelInputs {
         }
       }
     }
-  }
-
-  @Override
-  public int getX(int pointer) {
-    return (pointer >= 0 && pointer < MAX_POINTERS) ? pointerXs[pointer] : 0;
-  }
-
-  @Override
-  public int getY(int pointer) {
-    return (pointer >= 0 && pointer < MAX_POINTERS) ? pointerYs[pointer] : 0;
   }
 
   @Override

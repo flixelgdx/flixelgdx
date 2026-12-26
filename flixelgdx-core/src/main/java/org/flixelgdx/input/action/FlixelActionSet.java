@@ -30,13 +30,13 @@ import org.flixelgdx.boot.FlixelGameRunner;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.functional.FlixelDestroyable;
 import org.flixelgdx.functional.FlixelUpdatable;
-import org.flixelgdx.input.FlixelInputManager;
+import org.flixelgdx.input.FlixelInputDevice;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * Groups logical {@link FlixelAction} instances (digital and analog) and advances them on the same frame
- * contract as {@link FlixelInputManager}. Actions read {@link Flixel#keys},
- * {@link Flixel#mouse}, {@link Flixel#gamepads}, and {@code Gdx.input}
+ * contract as every {@link FlixelInputDevice}. Actions read {@link Flixel#keys},
+ * {@link Flixel#mouse}, {@link Flixel#touches}, {@link Flixel#gamepads}, and your own devices
  * during {@link #update(float)}. This class does not hook platform input events directly. Framework keyboard and mouse managers stay the single entry
  * points for those devices.
  *

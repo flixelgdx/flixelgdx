@@ -78,7 +78,9 @@ public final class FlixelTouch {
   boolean dragging;
   boolean justCancelled;
 
-  FlixelTouch() {}
+  FlixelTouch(int pointer) {
+    this.pointer = pointer;
+  }
 
   /**
    * Returns {@code true} while this pointer is currently in contact with the screen.
