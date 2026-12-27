@@ -174,7 +174,7 @@ background, and only the final step (uploading a texture to the GPU) happens on 
 
 | Method                              | Purpose                                                            |
 |-------------------------------------|--------------------------------------------------------------------|
-| `load(path)`                        | Queue an asset for loading. Does not wait.                         |
+| `queue(path)`                       | Queue an asset for loading. Does not wait.                         |
 | `update()`                          | Make progress on the queue. Returns `true` when everything is ready. |
 | `update(millis)`                    | Make progress for at most `millis` milliseconds.                   |
 | `getProgress()`                     | From 0 to 1, for a loading bar.                                    |
