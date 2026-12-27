@@ -31,6 +31,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -44,14 +45,13 @@ class FlixelAssetManagerSyncLoadTest {
     assets.load("data/level.cfg");
     assets.runQueued();
 
-    Object raw = assets.loadRawSync("data/level.cfg");
+    Raw content = assets.<Raw>get("data/level.cfg").get();
 
     assertEquals(1, loader.loads);
     assertEquals(1, loader.finishes);
-    assertSame(raw, assets.getRaw("data/level.cfg"));
     assertTrue(assets.update());
     assertEquals(1, loader.finishes);
-    assertSame(raw, assets.getRaw("data/level.cfg"));
+    assertSame(content, assets.<Raw>get("data/level.cfg").get());
   }
 
   @Test
@@ -60,28 +60,52 @@ class FlixelAssetManagerSyncLoadTest {
     CountingLoader loader = assets.install(0);
     assets.load("data/level.cfg");
 
-    Object raw = assets.loadRawSync("data/level.cfg");
+    assets.<Raw>get("data/level.cfg").get();
 
     assertEquals(1, assets.waits);
     assertEquals(1, loader.loads);
-    assertSame(raw, assets.getRaw("data/level.cfg"));
     assertTrue(assets.update());
     assertEquals(1, loader.finishes);
   }
 
   @Test
-  void theQueuedResultNoLongerReplacesASynchronousOne() {
+  void anAssetThatWasNeverQueuedLoadsSynchronouslyOnce() {
     DeferredAssets assets = new DeferredAssets();
     CountingLoader loader = assets.install(0);
-    assets.load("data/level.cfg");
-    Object raw = assets.loadRawSync("data/level.cfg");
+    FlixelAsset<Raw> handle = assets.get("data/level.cfg");
 
+    Raw content = handle.get();
+
+    assertSame(content, handle.get());
+    assertEquals(1, loader.loads);
+    assertTrue(handle.isLoaded());
+  }
+
+  @Test
+  void queuingAnAssetThatIsAlreadyLoadedDoesNothing() {
+    DeferredAssets assets = new DeferredAssets();
+    CountingLoader loader = assets.install(0);
+    assets.get("data/level.cfg").get();
+
+    assets.load("data/level.cfg");
+    assets.runQueued();
+
+    assertEquals(1, loader.loads);
+    assertTrue(assets.update());
+  }
+
+  @Test
+  void queuingTheSamePathTwiceLoadsItOnce() {
+    DeferredAssets assets = new DeferredAssets();
+    CountingLoader loader = assets.install(0);
+
+    assets.load("data/level.cfg");
+    assets.load("data//level.cfg");
+    assets.runQueued();
     assets.update();
 
-    assertSame(raw, assets.getRaw("data/level.cfg"));
-    assertEquals(1, loader.created.getSize());
-    assets.unload("data/level.cfg");
-    assertTrue(((Raw) raw).destroyed);
+    assertEquals(1, loader.loads);
+    assertTrue(assets.isLoaded("data/level.cfg"));
   }
 
   @Test
@@ -90,12 +114,13 @@ class FlixelAssetManagerSyncLoadTest {
     CountingLoader loader = assets.install(1);
     assets.load("data/level.cfg");
     assets.runQueued();
+    assertTrue(assets.update());
+    assertFalse(assets.isLoaded("data/level.cfg"));
 
-    Object raw = assets.loadRawSync("data/level.cfg");
+    assets.<Raw>get("data/level.cfg").get();
 
     assertEquals(2, loader.loads);
-    assertSame(raw, assets.getRaw("data/level.cfg"));
-    assertTrue(assets.update());
+    assertTrue(assets.isLoaded("data/level.cfg"));
   }
 
   @Test
@@ -104,21 +129,10 @@ class FlixelAssetManagerSyncLoadTest {
     CountingLoader loader = assets.install(2);
     assets.load("data/level.cfg");
     assets.runQueued();
+    assets.update();
 
-    assertThrows(IllegalStateException.class, () -> assets.loadRawSync("data/level.cfg"));
+    assertThrows(IllegalStateException.class, () -> assets.<Raw>get("data/level.cfg").get());
     assertEquals(2, loader.loads);
-  }
-
-  @Test
-  void anAssetThatWasNeverQueuedLoadsSynchronouslyOnce() {
-    DeferredAssets assets = new DeferredAssets();
-    CountingLoader loader = assets.install(0);
-
-    Object raw = assets.loadRawSync("data/level.cfg");
-
-    assertSame(raw, assets.loadRawSync("data/level.cfg"));
-    assertEquals(1, loader.loads);
-    assertEquals(0, assets.waits);
   }
 
   @Test
@@ -137,11 +151,107 @@ class FlixelAssetManagerSyncLoadTest {
     assertEquals(2, loader.loads);
   }
 
+  @Test
+  void unloadingDestroysTheContentAndTheOldHandleStopsLoading() {
+    DeferredAssets assets = new DeferredAssets();
+    CountingLoader loader = assets.install(0);
+    FlixelAsset<Raw> handle = assets.get("data/level.cfg");
+    Raw content = handle.get();
+
+    assets.unload("data/level.cfg");
+
+    assertTrue(content.destroyed);
+    assertFalse(handle.isLoaded());
+    assertThrows(IllegalStateException.class, handle::get);
+    assertEquals(1, loader.loads);
+    assertNull(assets.peek("data/level.cfg"));
+  }
+
+  @Test
+  void unloadingAnAssetStillLoadingDropsTheLoad() {
+    DeferredAssets assets = new DeferredAssets();
+    CountingLoader loader = assets.install(0);
+    assets.load("data/level.cfg");
+
+    assets.unload("data/level.cfg");
+    assets.runQueued();
+
+    assertTrue(assets.update());
+    assertEquals(1, assets.cancels);
+    assertEquals(0, loader.finishes);
+    assertEquals(1f, assets.getProgress());
+  }
+
+  @Test
+  void clearingDropsEveryLoadStillRunning() {
+    DeferredAssets assets = new DeferredAssets();
+    assets.install(0);
+    assets.load("data/a.cfg");
+    assets.load("data/b.cfg");
+
+    assets.clear();
+
+    assertEquals(2, assets.cancels);
+    assertTrue(assets.update());
+    assertEquals(0, assets.getLoadedAssetCount());
+  }
+
+  @Test
+  void progressCountsFinishedLoadsInTheBatch() {
+    DeferredAssets assets = new DeferredAssets();
+    assets.install(0);
+    assets.load("data/a.cfg");
+    assets.load("data/b.cfg");
+    assertEquals(0f, assets.getProgress());
+
+    assets.finishLoadingAsset("data/a.cfg");
+
+    assertEquals(0.5f, assets.getProgress());
+    assertTrue(assets.update());
+    assertEquals(1f, assets.getProgress());
+  }
+
+  @Test
+  void aRegisteredHandleIsDestroyedWhenUnloaded() {
+    DeferredAssets assets = new DeferredAssets();
+    Raw raw = new Raw();
+    FlixelDefaultAsset<Raw> handle = new FlixelDefaultAsset<>(assets, "made/by/hand.cfg");
+    handle.set(raw);
+    assets.register(handle);
+
+    assets.finishLoadingAsset("made/by/hand.cfg");
+    assets.unload("made/by/hand.cfg");
+
+    assertTrue(raw.destroyed);
+    assertEquals(0, assets.getLoadedAssetCount());
+  }
+
+  @Test
+  void aPathWithoutALoaderIsRejected() {
+    DeferredAssets assets = new DeferredAssets();
+
+    assertThrows(IllegalArgumentException.class, () -> assets.load("data/level.unknown"));
+    assertThrows(IllegalArgumentException.class, () -> assets.load("data/no-extension"));
+  }
+
+  @Test
+  void theContextDescribesTheAssetBeingLoaded() {
+    DeferredAssets assets = new DeferredAssets();
+    CountingLoader loader = assets.install(0);
+
+    assets.get("data/level.cfg").get();
+
+    assertEquals("data/level.cfg", loader.lastPath);
+    assertEquals("data/level.cfg", loader.lastSource);
+    assertSame(assets, loader.lastAssets);
+  }
+
   private static final class DeferredAssets extends FlixelAssetManager {
 
     private final FlixelArray<PendingLoad> queued = new FlixelArray<>();
 
     private int waits;
+    private int cancels;
 
     CountingLoader install(int failures) {
       CountingLoader loader = new CountingLoader(failures);
@@ -166,11 +276,18 @@ class FlixelAssetManagerSyncLoadTest {
       waits++;
       runQueued();
     }
+
+    @Override
+    protected void cancelLoad(@NotNull PendingLoad task) {
+      cancels++;
+    }
   }
 
-  private static final class CountingLoader implements FlixelAssetLoader<Object> {
+  private static final class CountingLoader implements FlixelAssetLoader<FlixelDefaultAsset<Raw>, String> {
 
-    private final FlixelArray<Raw> created = new FlixelArray<>();
+    private FlixelAssetManager lastAssets;
+    private String lastPath;
+    private String lastSource;
 
     private int failures;
     private int loads;
@@ -182,28 +299,28 @@ class FlixelAssetManagerSyncLoadTest {
 
     @NotNull
     @Override
-    public Object loadRaw(@NotNull FlixelAssetManager assets, @NotNull String path, @NotNull FlixelFile file) {
+    public FlixelDefaultAsset<Raw> createHandle(@NotNull FlixelAssetManager assets, @NotNull String path) {
+      return new FlixelDefaultAsset<>(assets, path);
+    }
+
+    @NotNull
+    @Override
+    public String load(@NotNull FlixelLoadContext ctx, @NotNull FlixelFile file) {
       loads++;
+      lastAssets = ctx.getAssets();
+      lastPath = ctx.getPath();
+      lastSource = ctx.getSourcePath();
       if (failures > 0) {
         failures--;
-        throw new IllegalStateException("Simulated failure for '" + path + "'.");
+        throw new IllegalStateException("Simulated failure for '" + ctx.getPath() + "'.");
       }
-      return path;
+      return ctx.getPath();
     }
 
-    @NotNull
     @Override
-    public Object finishRaw(@NotNull FlixelAssetManager assets, @NotNull String path, @NotNull Object raw) {
+    public void finish(@NotNull FlixelLoadContext ctx, @NotNull FlixelDefaultAsset<Raw> handle, @NotNull String data) {
       finishes++;
-      Raw finished = new Raw();
-      created.add(finished);
-      return finished;
-    }
-
-    @NotNull
-    @Override
-    public FlixelAsset<Object> createHandle(@NotNull FlixelAssetManager assets, @NotNull String path) {
-      return new FlixelDefaultAsset<>(assets, path);
+      handle.set(new Raw());
     }
   }
 
