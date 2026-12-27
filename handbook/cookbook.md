@@ -313,7 +313,7 @@ Annotate it with `@JsonSerializable` and use the generated `...JsonSerializer.to
 `new FlixelRandom(seed)`. ([Math and Utilities](math-and-utilities.md#seeds-making-randomness-repeatable))
 
 **...preload assets with a loading bar?**
-`Flixel.assets.load(...)` in `create()`, `Flixel.assets.update(10)` each frame, and a `FlixelBar` tracking
+`Flixel.assets.queue(...)` in `create()`, `Flixel.assets.update(10)` each frame, and a `FlixelBar` tracking
 `Flixel.assets::getProgress`. ([Files and Assets](files-and-assets.md#building-a-loading-screen))
 
 ## Window and platform

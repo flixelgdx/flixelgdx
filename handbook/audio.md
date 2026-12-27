@@ -829,8 +829,8 @@ Decoding a long music file can take a moment. On a loading screen, ask the asset
 later `play(...)` calls find it already decoded:
 
 ```java
-Flixel.assets.load("music/theme.ogg");
-Flixel.assets.load("sounds/explosion.ogg");
+Flixel.assets.queue("music/theme.ogg");
+Flixel.assets.queue("sounds/explosion.ogg");
 // ... call Flixel.assets.update() each frame until it returns true ...
 ```
 
