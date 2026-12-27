@@ -491,7 +491,8 @@ public final class Flixel {
   /// ```java
   /// // Load a texture and retrieve it.
   /// Flixel.assets.queue("player.png");
-  /// FlixelGraphic tex = Flixel.assets.get < FlixelGraphic > ("player.png").get();
+  /// FlixelAsset<FlixelGraphic> handle = Flixel.assets.get("player.png");
+  /// FlixelGraphic tex = handle.get();
   /// // Free the asset when it is no longer needed.
   /// Flixel.assets.unload("player.png");
   /// ```
