@@ -187,6 +187,24 @@ Flixel.assets.queue("levels/forest.level");
 LevelData forest = Flixel.assets.<LevelData>get("levels/forest.level").get();
 ```
 
+### Loader options
+
+To let callers configure your loader, define a `record` that implements `FlixelAssetParams` and read it from the
+context. Fall back to a default when no options were given:
+
+```java
+public record LevelParams(boolean includeSecrets) implements FlixelAssetParams {}
+
+@Override
+public LevelData load(FlixelLoadContext ctx, FlixelFile file) {
+  boolean secrets = ctx.getParams() instanceof LevelParams params && params.includeSecrets();
+  return LevelData.parse(file.readString(), secrets);
+}
+
+// Elsewhere:
+Flixel.assets.queue("levels/forest.level", new LevelParams(true));
+```
+
 ### Loaders that need other assets
 
 A file often names another file it needs, such as an atlas that names its image. Report it from `load(...)` with
