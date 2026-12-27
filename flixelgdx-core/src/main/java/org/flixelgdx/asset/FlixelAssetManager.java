@@ -58,16 +58,16 @@ import java.nio.ByteOrder;
 /// // Loading state: queue assets.
 /// Flixel.assets.load("player.png");
 /// Flixel.assets.load("music/bg.mp3");
-/// /// // Each frame until done.
+/// // Each frame until done.
 /// Flixel.assets.update();
-/// /// // Game state: get and retain a handle.
+/// // Game state: get and retain a handle.
 /// FlixelAsset<FlixelGraphic> graphic = Flixel.assets.get("player.png");
 /// graphic.retain();
-/// /// // Use the content.
+/// // Use the content.
 /// sprite.loadGraphic(graphic.get());
-/// /// // Release when done (for example, in destroy()).
+/// // Release when done (for example, in destroy()).
 /// graphic.release();
-/// /// // Explicitly free the asset when no one needs it anymore.
+/// // Explicitly free the asset when no one needs it anymore.
 /// Flixel.assets.unload("player.png");
 /// ```
 ///
