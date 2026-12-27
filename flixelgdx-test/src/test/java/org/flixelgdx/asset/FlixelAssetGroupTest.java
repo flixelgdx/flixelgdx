@@ -1,0 +1,256 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 stringdotjar
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.flixelgdx.asset;
+
+import org.flixelgdx.collections.FlixelArray;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class FlixelAssetGroupTest {
+
+  @Test
+  void aGroupTracksItsMembersWhileTheyLoad() {
+    DeferredAssets assets = new DeferredAssets();
+    assets.install(0);
+    FlixelAssetGroup group = new FlixelAssetGroup("forest").add("a.cfg").add("b.cfg");
+    assertFalse(group.isQueued());
+    assertEquals(0f, group.getProgress());
+    assertFalse(group.isDone());
+
+    assets.queue(group);
+    assertTrue(group.isQueued());
+    assertEquals(0f, group.getProgress());
+
+    assets.finishLoadingAsset("a.cfg");
+    assertEquals(0.5f, group.getProgress());
+    assertFalse(group.isDone());
+
+    assets.finishLoading();
+    assertEquals(1f, group.getProgress());
+    assertTrue(group.isDone());
+    assertTrue(group.isLoaded());
+  }
+
+  @Test
+  void aGroupHoldsAReferenceToEachMember() {
+    DeferredAssets assets = new DeferredAssets();
+    assets.install(0);
+    FlixelAssetGroup group = new FlixelAssetGroup().add("a.cfg");
+
+    assets.queue(group);
+    assets.queue(group);
+
+    assertEquals(1, assets.peek("a.cfg").getRefCount());
+  }
+
+  @Test
+  void addingToAQueuedGroupQueuesTheAsset() {
+    DeferredAssets assets = new DeferredAssets();
+    assets.install(0);
+    FlixelAssetGroup group = new FlixelAssetGroup();
+    assets.queue(group);
+
+    group.add("late.cfg");
+
+    assertEquals(FlixelAssetState.QUEUED, assets.getState("late.cfg"));
+    assertEquals(1, assets.peek("late.cfg").getRefCount());
+  }
+
+  @Test
+  void addingTheSamePathTwiceKeepsOneMember() {
+    FlixelAssetGroup group = new FlixelAssetGroup().add("data/a.cfg").add("data//a.cfg").add("data\\a.cfg");
+
+    assertEquals(1, group.getSize());
+    assertTrue(group.contains("data/a.cfg"));
+    assertFalse(group.contains("data/b.cfg"));
+    assertEquals("data/a.cfg", group.getPath(0));
+  }
+
+  @Test
+  void aMemberCanBeAddedWithDependencies() {
+    DeferredAssets assets = new DeferredAssets();
+    assets.install(0);
+    FlixelAssetGroup group = new FlixelAssetGroup().add("level.cfg", "music.cfg");
+
+    assets.queue(group);
+    assets.finishLoading();
+
+    FlixelArray<String> deps = new FlixelArray<>();
+    assets.getDependencies("level.cfg", deps);
+    assertEquals("music.cfg", deps.get(0));
+    assertEquals(1, group.getSize());
+  }
+
+  @Test
+  void failedMembersAreReported() {
+    DeferredAssets assets = new DeferredAssets();
+    assets.install(1);
+    FlixelAssetGroup group = new FlixelAssetGroup().add("a.cfg").add("b.cfg");
+
+    assets.queue(group);
+    assets.finishLoading();
+
+    assertTrue(group.isDone());
+    assertFalse(group.isLoaded());
+    assertEquals(1, group.getFailedCount());
+    FlixelArray<FlixelAssetError> errors = new FlixelArray<>();
+    group.getErrors(errors);
+    assertEquals("a.cfg", errors.get(0).path());
+  }
+
+  @Test
+  void unloadingAGroupFreesItsMembers() {
+    DeferredAssets assets = new DeferredAssets();
+    assets.install(0);
+    FlixelAssetGroup group = new FlixelAssetGroup().add("a.cfg");
+    assets.queue(group);
+    assets.finishLoading();
+    TestContent content = assets.<TestContent>get("a.cfg").get();
+
+    assets.unload(group);
+
+    assertTrue(content.destroyed);
+    assertEquals(FlixelAssetState.NONE, assets.getState("a.cfg"));
+    assertFalse(group.isQueued());
+  }
+
+  @Test
+  void anAssetTwoGroupsShareStaysUntilBothAreUnloaded() {
+    DeferredAssets assets = new DeferredAssets();
+    assets.install(0);
+    FlixelAssetGroup forest = new FlixelAssetGroup("forest").add("shared.cfg").add("trees.cfg");
+    FlixelAssetGroup cave = new FlixelAssetGroup("cave").add("shared.cfg");
+    assets.queue(forest);
+    assets.queue(cave);
+    assets.finishLoading();
+
+    assets.unload(forest);
+    assertEquals(FlixelAssetState.LOADED, assets.getState("shared.cfg"));
+    assertEquals(FlixelAssetState.NONE, assets.getState("trees.cfg"));
+
+    assets.unload(cave);
+    assertEquals(FlixelAssetState.NONE, assets.getState("shared.cfg"));
+  }
+
+  @Test
+  void anAssetSomethingElseRetainsStays() {
+    DeferredAssets assets = new DeferredAssets();
+    assets.install(0);
+    FlixelAssetGroup group = new FlixelAssetGroup().add("a.cfg");
+    assets.queue(group);
+    assets.finishLoading();
+    assets.peek("a.cfg").retain();
+
+    assets.unload(group);
+
+    assertEquals(FlixelAssetState.LOADED, assets.getState("a.cfg"));
+  }
+
+  @Test
+  void anAssetUnloadedByHandIsSkipped() {
+    DeferredAssets assets = new DeferredAssets();
+    assets.install(0);
+    FlixelAssetGroup group = new FlixelAssetGroup().add("a.cfg");
+    assets.queue(group);
+    assets.finishLoading();
+    assets.unload("a.cfg");
+    assets.queue("a.cfg");
+    assets.finishLoading();
+
+    assets.unload(group);
+
+    assertEquals(FlixelAssetState.LOADED, assets.getState("a.cfg"));
+  }
+
+  @Test
+  void aGroupCanBeQueuedAgainAfterItWasUnloaded() {
+    DeferredAssets assets = new DeferredAssets();
+    CountingLoader loader = assets.install(0);
+    FlixelAssetGroup group = new FlixelAssetGroup().add("a.cfg");
+    assets.queue(group);
+    assets.finishLoading();
+    assets.unload(group);
+
+    assets.queue(group);
+    assets.finishLoading();
+
+    assertTrue(group.isLoaded());
+    assertEquals(2, loader.loads);
+  }
+
+  @Test
+  void aGroupBelongsToOneManager() {
+    DeferredAssets first = new DeferredAssets();
+    DeferredAssets second = new DeferredAssets();
+    first.install(0);
+    second.install(0);
+    FlixelAssetGroup group = new FlixelAssetGroup().add("a.cfg");
+    first.queue(group);
+
+    assertThrows(IllegalStateException.class, () -> second.queue(group));
+    second.unload(group);
+    assertTrue(group.isQueued());
+  }
+
+  @Test
+  void anEmptyGroupIsAlwaysDone() {
+    FlixelAssetGroup group = new FlixelAssetGroup();
+
+    assertEquals(1f, group.getProgress());
+    assertTrue(group.isDone());
+    assertTrue(group.isLoaded());
+    assertEquals(0, group.getFailedCount());
+    assertEquals("group", group.getName());
+  }
+
+  @Test
+  void anUnqueuedGroupReportsNothing() {
+    FlixelAssetGroup group = new FlixelAssetGroup("idle").add("a.cfg");
+    FlixelArray<FlixelAssetError> errors = new FlixelArray<>();
+    errors.add(new FlixelAssetError("stale", null, new RuntimeException()));
+
+    group.getErrors(errors);
+
+    assertTrue(errors.isEmpty());
+    assertFalse(group.isLoaded());
+    assertEquals(0, group.getFailedCount());
+  }
+
+  @Test
+  void theNoopManagerIgnoresGroups() {
+    FlixelAssetGroup group = new FlixelAssetGroup().add("a.png");
+
+    FlixelNoopAssetManager.INSTANCE.queue(group);
+    FlixelNoopAssetManager.INSTANCE.unload(group);
+    FlixelNoopAssetManager.INSTANCE.queue("a.json", "b.png");
+
+    assertFalse(group.isQueued());
+    assertSame(null, FlixelNoopAssetManager.INSTANCE.peek("a.json"));
+  }
+}
