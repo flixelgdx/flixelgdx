@@ -187,6 +187,32 @@ Flixel.assets.queue("levels/forest.level");
 LevelData forest = Flixel.assets.<LevelData>get("levels/forest.level").get();
 ```
 
+### Loaders that need other assets
+
+A file often names another file it needs, such as an atlas that names its image. Report it from `load(...)` with
+`ctx.depend(...)`, and pick it up in `finish(...)` with `ctx.dependency(...)`. The manager queues the image, keeps your
+worker parsing in the meantime, and only calls `finish(...)` once the image has loaded:
+
+```java
+@Override
+public AtlasData load(FlixelLoadContext ctx, FlixelFile file) {
+  AtlasData data = AtlasData.parse(file.readString());
+  // "forest.png" next to "tiles/forest.atlas" becomes "tiles/forest.png".
+  data.imagePath = ctx.resolveSibling(data.imageName);
+  ctx.depend(data.imagePath);
+  return data;
+}
+
+@Override
+public void finish(FlixelLoadContext ctx, FlixelDefaultAsset<Atlas> handle, AtlasData data) {
+  FlixelGraphic image = ctx.dependency(data.imagePath); // Always loaded by now.
+  handle.set(new Atlas(data, image));
+}
+```
+
+If the image fails to load, the atlas fails too, and unloading the atlas also unloads the image when nothing else uses
+it.
+
 ## Mod support: redirecting asset paths
 
 Every asset read in the framework asks a **file resolver** which file a path refers to. Replace it to let players
