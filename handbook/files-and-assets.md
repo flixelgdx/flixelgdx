@@ -264,7 +264,8 @@ public void destroy() {
 
 When you want the memory back (for example, after the last level that uses a huge background), call
 `Flixel.assets.unload(path)`. It frees GPU memory immediately. If the count is still above zero, it logs a warning and
-unloads anyway, so anything still using it will draw a destroyed texture; that warning is a sign of a missing
+unloads anyway, so anything still holding the old handle gets an `IllegalStateException` ("was unloaded") the next
+time it asks for the content, instead of the asset quietly loading again; that warning is a sign of a missing
 `release()`.
 
 Custom file formats (a level format, a dialog script) can be taught to the asset manager with
