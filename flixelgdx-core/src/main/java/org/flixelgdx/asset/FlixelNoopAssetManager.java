@@ -46,6 +46,9 @@ public final class FlixelNoopAssetManager extends FlixelAssetManager {
   public void queue(@NotNull String path) {}
 
   @Override
+  public void queue(@NotNull FlixelAssetGroup group) {}
+
+  @Override
   public void queue(@NotNull String path, @NotNull String... dependencies) {}
 
   @NotNull
@@ -105,6 +108,9 @@ public final class FlixelNoopAssetManager extends FlixelAssetManager {
 
   @Override
   public void unload(@NotNull String path) {}
+
+  @Override
+  public void unload(@NotNull FlixelAssetGroup group) {}
 
   @NotNull
   @Override
