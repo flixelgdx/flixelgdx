@@ -44,7 +44,8 @@ class FlixelInputsTest {
     assertEquals(FlixelInputs.BUILT_IN_DEVICES, Flixel.inputs.getDeviceCount());
     assertSame(Flixel.keys, Flixel.inputs.getDevice(0));
     assertSame(Flixel.mouse, Flixel.inputs.getDevice(1));
-    assertSame(Flixel.gamepads.ensureDevice(0), Flixel.inputs.getDevice(2));
+    assertSame(Flixel.touches, Flixel.inputs.getDevice(2));
+    assertSame(Flixel.gamepads.ensureDevice(0), Flixel.inputs.getDevice(3));
     assertSame(Flixel.gamepads.ensureDevice(3), Flixel.inputs.get("flixel.gamepad3"));
     assertSame(Flixel.keys, Flixel.inputs.get("flixel.keys"));
     assertSame(Flixel.mouse, Flixel.inputs.get("flixel.mouse"));
@@ -89,7 +90,6 @@ class FlixelInputsTest {
   @Test
   void aPlainInputsReportsNothingPressed() {
     FlixelInputs inputs = new FlixelInputs();
-    assertEquals(0, inputs.getY(1));
     assertFalse(inputs.hasScreenKeyboard());
     assertFalse(inputs.supportsPointerWarp());
     assertFalse(inputs.isTextInputActive());

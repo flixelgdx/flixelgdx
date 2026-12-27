@@ -25,14 +25,14 @@ package org.flixelgdx.input.action;
 
 import org.flixelgdx.FlixelState;
 import org.flixelgdx.collections.FlixelArray;
-import org.flixelgdx.input.FlixelInputManager;
+import org.flixelgdx.input.FlixelInputDevice;
 import org.flixelgdx.manager.FlixelManager;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * Global registry of {@link FlixelActionSet} instances. Its {@link #MANAGER} invokes
  * {@link #update(float)} and {@link #endFrameAll()} so every registered set stays on the same contract as
- * {@link FlixelInputManager} (keys, mouse, touches, gamepads).
+ * every {@link FlixelInputDevice} (keys, mouse, touches, gamepads, and your own).
  *
  * <h2>When {@code update} runs</h2>
  *

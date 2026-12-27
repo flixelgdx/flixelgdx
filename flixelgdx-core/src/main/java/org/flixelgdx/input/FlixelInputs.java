@@ -39,8 +39,8 @@ import java.util.Objects;
  * {@link FlixelInputDevice} (see {@link #add(FlixelInputDevice)}), the
  * {@link FlixelInputListener}s that hear every device at once, and the services only a platform can
  * provide: text input and the on-screen keyboard, and moving the pointer. The platform reports
- * keys and clicks straight into the devices, for example through {@link Flixel#keys} and
- * {@link Flixel#mouse}.
+ * keys, clicks, and touches straight into the devices, for example through {@link Flixel#keys} and
+ * {@link Flixel#mouse}, and {@link Flixel#touches}.
  *
  * <p>This is one plain class, not an interface, so every field is {@code protected} and every
  * method can be overridden. A game or extension can subclass it (or a platform's subclass) to
@@ -73,12 +73,10 @@ import java.util.Objects;
 public class FlixelInputs {
 
   /**
-   * How many built-in devices come first in {@link #getDevice(int)}: the keyboard, the mouse, and
-   * one device per gamepad slot.
+   * How many built-in devices come first in {@link #getDevice(int)}: the keyboard, the mouse, the
+   * touch screen, and one device per gamepad slot.
    */
-  public static final int BUILT_IN_DEVICES = 2 + FlixelGamepadInputManager.MAX_GAMEPADS;
-
-  protected FlixelArray<FlixelTouchListener> touchListeners = new FlixelArray<>();
+  public static final int BUILT_IN_DEVICES = 3 + FlixelGamepadInputManager.MAX_GAMEPADS;
 
   /** The listeners that hear every {@link FlixelInputDevice}, told after each device's own listeners. */
   protected final FlixelArray<FlixelInputListener> listeners = new FlixelArray<>();
@@ -87,46 +85,6 @@ public class FlixelInputs {
   protected final FlixelArray<FlixelInputDevice> devices = new FlixelArray<>();
 
   protected int textInputRequests;
-
-  /**
-   * Returns the horizontal position of a specific pointer, for multitouch.
-   *
-   * @param pointer The pointer (finger) index, where {@code 0} is the first finger or the mouse.
-   * @return The horizontal position in screen pixels from the left edge, or {@code 0} when unknown.
-   */
-  public int getX(int pointer) {
-    return 0;
-  }
-
-  /**
-   * Returns the vertical position of a specific pointer, for multitouch.
-   *
-   * @param pointer The pointer (finger) index, where {@code 0} is the first finger or the mouse.
-   * @return The vertical position in screen pixels from the top edge, or {@code 0} when unknown.
-   */
-  public int getY(int pointer) {
-    return 0;
-  }
-
-  /**
-   * Registers a listener to receive touch events.
-   *
-   * @param listener The listener to add. Ignored when {@code null}.
-   */
-  public void addTouchListener(FlixelTouchListener listener) {
-    if (listener != null && !touchListeners.contains(listener, true)) {
-      touchListeners.add(listener);
-    }
-  }
-
-  /**
-   * Removes a previously registered touch listener. Does nothing if the listener is not registered.
-   *
-   * @param listener The listener to remove.
-   */
-  public void removeTouchListener(FlixelTouchListener listener) {
-    touchListeners.removeValue(listener, true);
-  }
 
   /**
    * Requests that the platform start delivering typed text through
@@ -297,8 +255,9 @@ public class FlixelInputs {
 
   /**
    * Returns a device by its position, for listing every device in a menu or a tool. The built-in
-   * devices come first ({@link Flixel#keys} at {@code 0}, then {@link Flixel#mouse}, then the
-   * gamepad slots of {@link Flixel#gamepads}), followed by the devices added with
+   * devices come first ({@link Flixel#keys} at {@code 0}, then {@link Flixel#mouse},
+   * {@link Flixel#touches}, and the gamepad slots of {@link Flixel#gamepads}), followed by the
+   * devices added with
    * {@link #add(FlixelInputDevice)}.
    *
    * @param index The position, from {@code 0} to {@link #getDeviceCount()} minus one.
@@ -317,8 +276,11 @@ public class FlixelInputs {
     if (index == 1) {
       return Flixel.mouse;
     }
+    if (index == 2) {
+      return Flixel.touches;
+    }
     if (index < BUILT_IN_DEVICES) {
-      return Flixel.gamepads.ensureDevice(index - 2);
+      return Flixel.gamepads.ensureDevice(index - 3);
     }
     return devices.get(index - BUILT_IN_DEVICES);
   }
@@ -343,91 +305,6 @@ public class FlixelInputs {
    */
   public void removeListener(@Nullable FlixelInputListener listener) {
     listeners.removeValue(listener, true);
-  }
-
-  /**
-   * Delivers a touch start to every touch listener.
-   *
-   * @param pointer The finger index.
-   * @param x The horizontal position in window pixels.
-   * @param y The vertical position in window pixels.
-   */
-  public void injectTouched(int pointer, int x, int y) {
-    dispatchTouched(pointer, x, y);
-  }
-
-  /**
-   * Delivers a touch end to every touch listener.
-   *
-   * @param pointer The finger index.
-   * @param x The horizontal position in window pixels.
-   * @param y The vertical position in window pixels.
-   */
-  public void injectTouchReleased(int pointer, int x, int y) {
-    dispatchTouchReleased(pointer, x, y);
-  }
-
-  /**
-   * Delivers a touch move to every touch listener.
-   *
-   * @param pointer The finger index.
-   * @param x The horizontal position in window pixels.
-   * @param y The vertical position in window pixels.
-   */
-  public void injectTouchDragged(int pointer, int x, int y) {
-    dispatchTouchDragged(pointer, x, y);
-  }
-
-  /**
-   * Delivers a touch-start event to every registered touch listener.
-   *
-   * @param pointer The finger index for this contact.
-   * @param x The contact x in screen pixels from the left edge.
-   * @param y The contact y in screen pixels from the top edge.
-   */
-  protected void dispatchTouched(int pointer, int x, int y) {
-    for (int i = 0; i < touchListeners.getSize(); i++) {
-      touchListeners.get(i).touched(pointer, x, y);
-    }
-  }
-
-  /**
-   * Delivers a touch-release event to every registered touch listener.
-   *
-   * @param pointer The finger index that was released.
-   * @param x The x in screen pixels where the finger lifted.
-   * @param y The y in screen pixels where the finger lifted.
-   */
-  protected void dispatchTouchReleased(int pointer, int x, int y) {
-    for (int i = 0; i < touchListeners.getSize(); i++) {
-      touchListeners.get(i).touchReleased(pointer, x, y);
-    }
-  }
-
-  /**
-   * Delivers a touch-drag event to every registered touch listener.
-   *
-   * @param pointer The finger index that moved.
-   * @param x The new x in screen pixels from the left edge.
-   * @param y The new y in screen pixels from the top edge.
-   */
-  protected void dispatchTouchDragged(int pointer, int x, int y) {
-    for (int i = 0; i < touchListeners.getSize(); i++) {
-      touchListeners.get(i).touchDragged(pointer, x, y);
-    }
-  }
-
-  /**
-   * Delivers a touch-cancel event to every registered touch listener.
-   *
-   * @param pointer The finger index whose contact was canceled.
-   * @param x The last known x in screen pixels, or a system-provided estimate.
-   * @param y The last known y in screen pixels, or a system-provided estimate.
-   */
-  protected void dispatchTouchCancelled(int pointer, int x, int y) {
-    for (int i = 0; i < touchListeners.getSize(); i++) {
-      touchListeners.get(i).touchCancelled(pointer, x, y);
-    }
   }
 
   /**

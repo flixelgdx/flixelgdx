@@ -33,8 +33,7 @@ import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
 import org.flixelgdx.input.mouse.FlixelMouseInputManager;
-import org.flixelgdx.input.touch.FlixelDefaultTouchManager;
-import org.flixelgdx.input.touch.FlixelNoopTouchManager;
+import org.flixelgdx.input.touch.FlixelTouchManager;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -47,7 +46,7 @@ class FlixelDigitalBindingTest {
     Flixel.keys = new FlixelKeyInputManager();
     Flixel.mouse = new FlixelMouseInputManager();
     Flixel.gamepads = new FlixelGamepadInputManager();
-    Flixel.touches = FlixelNoopTouchManager.INSTANCE;
+    Flixel.touches = new FlixelTouchManager();
     assertFalse(FlixelDigitalBinding.key(FlixelKey.A).evaluate());
     assertFalse(FlixelDigitalBinding.mouseButton(FlixelMouseButton.LEFT).evaluate());
     assertFalse(FlixelDigitalBinding.gamepadButton(0, FlixelGamepadButton.A).evaluate());
@@ -65,7 +64,7 @@ class FlixelDigitalBindingTest {
     Flixel.mouse.setEnabled(false);
     Flixel.gamepads = new FlixelGamepadInputManager();
     Flixel.gamepads.setEnabled(false);
-    Flixel.touches = new FlixelDefaultTouchManager();
+    Flixel.touches = new FlixelTouchManager();
     assertFalse(FlixelDigitalBinding.key(FlixelKey.A).evaluate());
     assertFalse(FlixelDigitalBinding.mouseButton(FlixelMouseButton.LEFT).evaluate());
     assertFalse(FlixelDigitalBinding.gamepadButton(FlixelDigitalBinding.GAMEPAD_SLOT_ANY, FlixelGamepadButton.A)
@@ -95,11 +94,11 @@ class FlixelDigitalBindingTest {
 
   @Test
   void touchBindingsCheckPointersAndRegions() {
-    Flixel.touches = new FlixelDefaultTouchManager(3);
+    Flixel.touches = new FlixelTouchManager(3);
     Flixel.touches.setEnabled(true);
     Flixel.graphics = new Screen(0, 0);
     Flixel.touches.injectTouched(1, 30, 40);
-    Flixel.touches.update();
+    Flixel.touches.update(0f);
     assertTrue(FlixelDigitalBinding.touch(1).evaluate());
     assertFalse(FlixelDigitalBinding.touch(0).evaluate());
     assertFalse(FlixelDigitalBinding.touchRegion(0f, 0f, 1f, 1f).evaluate(), "no back buffer means no region");

@@ -233,13 +233,17 @@ if (first.justPressed()) {
 if (first.dragging()) {
   aimAt(first.worldX, first.worldY);
 }
-if (first.justReleased() || first.justCancelled()) {
+if (first.justReleased() && !first.justCancelled()) {
   fire();
 }
 ```
 
-`justCancelled()` is set for one frame when the system takes a touch away without a release, for example when a phone
-call interrupts. Treat it like a release.
+`justCancelled()` is set for one frame when the system takes a touch away, for example when a phone call interrupts.
+A cancelled touch also counts as released, so `justReleased()` is true too; check `justCancelled()` when the game
+should not act on that release, as above.
+
+The touch screen is an input device like the keyboard: finger `p` is button `p`, and its position is axes
+`FlixelTouchManager.axisX(p)` and `axisY(p)`, so a `FlixelInputListener` hears fingers going down, moving, and lifting.
 
 ### Rectangle hit tests
 
@@ -262,7 +266,8 @@ if (Flixel.touches.touchingScreen(0f, 0f, Flixel.window.getWidth() / 2f, Flixel.
 }
 ```
 
-The default limit is 10 fingers (`FlixelTouchManager.DEFAULT_MAX_POINTERS`); change it with `setMaxPointers(n)`.
+The default limit is 10 fingers (`FlixelTouchManager.DEFAULT_MAX_POINTERS`); to track a different number, replace
+the touch screen at startup with `Flixel.touches = new FlixelTouchManager(n)`.
 
 ## Gamepads
 
@@ -415,7 +420,7 @@ Flixel.keys.removeListener(typing);
 `buttonDown`, `buttonUp`, `buttonRepeated` (a held key repeating while typing), `axisMoved` (such as the mouse moving,
 or the wheel turning), and `textTyped`. Add it to one device, such as `Flixel.keys`, or to `Flixel.inputs` to hear
 every device at once. Every listener sees each event, and listeners do not block one another. Remove them when you are
-done, usually in your state's `destroy()`. Touch still uses a `FlixelTouchListener` added to `Flixel.inputs`.
+done, usually in your state's `destroy()`.
 
 ## Your own devices
 

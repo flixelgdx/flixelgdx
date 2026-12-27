@@ -139,10 +139,11 @@ public interface FlixelDigitalBinding {
    * }</pre>
    *
    * @param pointer Zero-based pointer index (0 = first finger).
-   * @return Binding that fires while the given pointer is in contact with the screen.
+   * @return Binding that fires while the given pointer is in contact with the screen, including a
+   *     tap that touched and lifted within one frame.
    */
   static FlixelDigitalBinding touch(int pointer) {
-    return () -> Flixel.touches.isEnabled() && Flixel.touches.pressed(pointer);
+    return () -> Flixel.touches.isEnabled() && (Flixel.touches.pressed(pointer) || Flixel.touches.justPressed(pointer));
   }
 
   /**
