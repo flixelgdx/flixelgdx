@@ -250,15 +250,15 @@ public final class FlixelAssetGroup {
     return paths.getSize();
   }
 
-  private static boolean isSettled(@NotNull FlixelAssetState state) {
-    return state == FlixelAssetState.LOADED || state == FlixelAssetState.FAILED;
-  }
-
   /// Returns whether the group has been queued on a manager.
   ///
   /// @return `true` once [FlixelAssetManager#queue(FlixelAssetGroup)] has been called with it.
   public boolean isQueued() {
     return assets != null;
+  }
+
+  private static boolean isSettled(@NotNull FlixelAssetState state) {
+    return state == FlixelAssetState.LOADED || state == FlixelAssetState.FAILED;
   }
 
   @NotNull
