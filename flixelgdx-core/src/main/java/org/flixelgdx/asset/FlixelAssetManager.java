@@ -41,11 +41,11 @@ import java.nio.ByteOrder;
 
 /// The asset manager every platform builds on, reached through [Flixel#assets].
 ///
-/// This class holds the whole loading pipeline: the loader registry, the content cache, the wrapper handles, reference
-/// counting, and compressed-texture path resolution. Each platform extends it and only changes how work is scheduled.
-/// The desktop and Android managers run stage one of each load on worker threads, the web manager waits for the browser
-/// to decode images, and [FlixelNoopAssetManager] stands in before any backend starts. Everything else is shared, so a
-/// load behaves the same way everywhere.
+/// This class holds the whole loading pipeline: the loader registry, one handle per asset path, reference counting, and
+/// compressed-texture path resolution. Each platform extends it and only changes how work is scheduled. The desktop and
+/// Android managers run stage one of each load on worker threads, the web manager waits for the browser to decode
+/// images, and [FlixelNoopAssetManager] stands in before any backend starts. Everything else is shared, so a load
+/// behaves the same way everywhere.
 ///
 /// Assets are **lazy by design**: once loaded, an asset stays in memory until [#unload(String)] is called explicitly.
 /// There is no automatic eviction on state switches. This keeps the lifecycle simple and predictable; you decide when
@@ -72,7 +72,8 @@ import java.nio.ByteOrder;
 ///
 /// [#load(String)] infers the asset type from the file extension using the loader registry ([#registerLoader]). On
 /// platforms that support multithreading, queued assets load asynchronously on worker threads and finish (for example,
-/// upload to the GPU) during [#update()] on the main thread.
+/// upload to the GPU) during [#update()] on the main thread. The finished content lives on the handle itself, so there
+/// is exactly one place to look for an asset: the handle [#get(String)] returns.
 ///
 /// Path keys are normalized (collapsed slashes, unified separators) through
 /// [FlixelAssetPaths#normalizeAssetPath(String)], so duplicate slashes or backslashes do not cause mismatches on web
@@ -100,7 +101,8 @@ import java.nio.ByteOrder;
 /// Audio extensions are registered by the sound system once a sound factory is installed.
 ///
 /// **Extending it.** A platform subclass overrides [#submitLoad(PendingLoad)] to run stage one of each load somewhere
-/// else (such as a worker thread) and [#waitForLoads()] to pause while blocking calls wait for that work.
+/// else (such as a worker thread), [#waitForLoads()] to pause while blocking calls wait for that work, and
+/// [#cancelLoad(PendingLoad)] to drop work for an asset that was unloaded before it finished.
 public abstract class FlixelAssetManager implements FlixelManager {
 
   private static final String[] TEXTURE_EXTENSIONS = { ".png", ".jpg", ".jpeg", ".bmp", ".tga" };

@@ -49,12 +49,10 @@ import org.jetbrains.annotations.NotNull;
 ///   public FlixelDefaultAsset<String> createHandle(FlixelAssetManager assets, String path) {
 ///     return new FlixelDefaultAsset<>(assets, path);
 ///   }
-///
 ///   @Override
 ///   public String load(FlixelLoadContext ctx, FlixelFile file) {
 ///     return file.readString(); // Worker thread: read and parse only.
 ///   }
-///
 ///   @Override
 ///   public void finish(FlixelLoadContext ctx, FlixelDefaultAsset<String> handle, String data) {
 ///     handle.set(data); // Main thread: hand the content to the handle.

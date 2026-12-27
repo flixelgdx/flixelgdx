@@ -41,13 +41,13 @@ import org.jetbrains.annotations.NotNull;
 /// ```java
 /// // In a loading state.
 /// Flixel.assets.load("player.png");
-/// /// // In a game state.
+/// // In a game state.
 /// FlixelAsset<FlixelGraphic> asset = Flixel.assets.get("player.png");
 /// asset.retain();
 /// FlixelGraphic graphic = asset.get();
-/// /// // In destroy().
+/// // In destroy().
 /// asset.release();
-/// /// // When the asset is no longer needed by anyone.
+/// // When the asset is no longer needed by anyone.
 /// Flixel.assets.unload("player.png");
 /// ```
 ///
