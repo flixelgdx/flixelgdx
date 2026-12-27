@@ -45,22 +45,22 @@ import android.view.inputmethod.InputConnection;
  *
  * <p>By overriding {@link #onCheckIsTextEditor()} and {@link #onCreateInputConnection}, this view tells Android
  * that it can accept text from an Input Method Editor (IME). When
- * {@link FlixelAndroidInputDevice#startTextInput()} is called, the launcher shows the IME and
+ * {@link FlixelAndroidInputs#startTextInput()} is called, the launcher shows the IME and
  * focuses this view. The IME then calls back through the {@link FlixelInputConnection} inner
  * class, which forwards committed characters directly into the input device's ring buffer as
- * {@link FlixelAndroidInputDevice#TYPE_CHAR_INPUT} slots. Nothing is rendered to or stored in
+ * {@link FlixelAndroidInputs#TYPE_CHAR_INPUT} slots. Nothing is rendered to or stored in
  * the view itself.
  *
  * <p>Think of this view like a phone's dial pad: the screen shows a game, not the keys, but
  * the operating system still needs a "text entry" surface to attach its input machinery to.
  *
- * @see FlixelAndroidInputDevice
+ * @see FlixelAndroidInputs
  * @see FlixelAndroidLauncher
  */
 public class FlixelAndroidSurfaceView extends SurfaceView {
 
   @NotNull
-  private final FlixelAndroidInputDevice input;
+  private final FlixelAndroidInputs input;
 
   /**
    * Creates the surface view wired to the given input device.
@@ -69,7 +69,7 @@ public class FlixelAndroidSurfaceView extends SurfaceView {
    * @param input The input device that receives committed text and key events.
    */
   public FlixelAndroidSurfaceView(@NotNull Context context,
-      @NotNull FlixelAndroidInputDevice input) {
+      @NotNull FlixelAndroidInputs input) {
     super(context);
     this.input = input;
   }
@@ -101,7 +101,7 @@ public class FlixelAndroidSurfaceView extends SurfaceView {
     return new FlixelInputConnection(this);
   }
 
-  public FlixelAndroidInputDevice getInput() {
+  public FlixelAndroidInputs getInput() {
     return input;
   }
 
@@ -177,8 +177,8 @@ public class FlixelAndroidSurfaceView extends SurfaceView {
     public boolean deleteSurroundingText(int beforeLength, int afterLength) {
       postBackspaces(beforeLength);
       for (int i = 0; i < afterLength; i++) {
-        input.postKey(FlixelAndroidInputDevice.TYPE_KEY_DOWN, FlixelKey.FORWARD_DEL);
-        input.postKey(FlixelAndroidInputDevice.TYPE_KEY_UP, FlixelKey.FORWARD_DEL);
+        input.postKey(FlixelAndroidInputs.TYPE_KEY_DOWN, FlixelKey.FORWARD_DEL);
+        input.postKey(FlixelAndroidInputs.TYPE_KEY_UP, FlixelKey.FORWARD_DEL);
       }
       // Anything deleted from the in-progress word is no longer part of it.
       composing.setLength(Math.max(0, composing.length() - beforeLength));
@@ -198,8 +198,8 @@ public class FlixelAndroidSurfaceView extends SurfaceView {
       int flixelKey = FlixelAndroidKeyMap.toFlixelKey(event.getKeyCode());
       if (flixelKey != FlixelKey.UNKNOWN) {
         int type = event.getAction() == KeyEvent.ACTION_DOWN
-            ? FlixelAndroidInputDevice.TYPE_KEY_DOWN
-            : FlixelAndroidInputDevice.TYPE_KEY_UP;
+            ? FlixelAndroidInputs.TYPE_KEY_DOWN
+            : FlixelAndroidInputs.TYPE_KEY_UP;
         input.postKey(type, flixelKey);
         return true;
       }
@@ -233,8 +233,8 @@ public class FlixelAndroidSurfaceView extends SurfaceView {
      */
     private void postBackspaces(int count) {
       for (int i = 0; i < count; i++) {
-        input.postKey(FlixelAndroidInputDevice.TYPE_KEY_DOWN, FlixelKey.DEL);
-        input.postKey(FlixelAndroidInputDevice.TYPE_KEY_UP, FlixelKey.DEL);
+        input.postKey(FlixelAndroidInputs.TYPE_KEY_DOWN, FlixelKey.DEL);
+        input.postKey(FlixelAndroidInputs.TYPE_KEY_UP, FlixelKey.DEL);
       }
     }
   }

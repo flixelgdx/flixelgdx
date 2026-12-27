@@ -26,7 +26,7 @@ package org.flixelgdx.input;
 /**
  * Receives touch events as they happen each frame.
  *
- * <p>Register an implementation with {@link FlixelInputDevice#addTouchListener} and the active
+ * <p>Register an implementation with {@link FlixelInputs#addTouchListener} and the active
  * backend will deliver finger contacts, releases, drags, and cancellations to it as events arrive.
  * Every method has a do-nothing default, so an implementation only overrides the events it cares
  * about. Listeners observe input; they do not block one another, so every registered listener
@@ -37,7 +37,7 @@ package org.flixelgdx.input;
  * pointer rather than assuming a fixed mapping to fingers. Screen coordinates use the top-left
  * origin: X grows right, Y grows down.
  *
- * @see FlixelInputDevice#addTouchListener(FlixelTouchListener)
+ * @see FlixelInputs#addTouchListener(FlixelTouchListener)
  * @see FlixelKeyboardListener
  * @see FlixelMouseListener
  */

@@ -38,7 +38,7 @@ import org.flixelgdx.host.FlixelAlerter;
 import org.flixelgdx.host.FlixelHaptics;
 import org.flixelgdx.host.FlixelHostIntegration;
 import org.flixelgdx.host.FlixelWindow;
-import org.flixelgdx.input.FlixelInputDevice;
+import org.flixelgdx.input.FlixelInputs;
 import org.flixelgdx.input.gamepad.FlixelGamepadInputManager;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseInputManager;
@@ -121,7 +121,7 @@ public final class FlixelHeadlessExtension
     private FlixelHostIntegration host;
     private FlixelHaptics haptics;
     private FlixelProfiler profiler;
-    private FlixelInputDevice input;
+    private FlixelInputs input;
     private FlixelFiles files;
     private FlixelRuntimeDevice runtime;
     private FlixelArray<FlixelCamera> cameras;
@@ -160,7 +160,7 @@ public final class FlixelHeadlessExtension
       g.host = Flixel.host;
       g.haptics = Flixel.haptics;
       g.profiler = Flixel.profiler;
-      g.input = Flixel.input;
+      g.input = Flixel.inputs;
       g.files = Flixel.files;
       g.runtime = Flixel.runtime;
       g.cameras = new FlixelArray<>(FlixelCamera[]::new);
@@ -202,7 +202,7 @@ public final class FlixelHeadlessExtension
       Flixel.host = host;
       Flixel.haptics = haptics;
       Flixel.profiler = profiler;
-      Flixel.input = input;
+      Flixel.inputs = input;
       Flixel.files = files;
       Flixel.runtime = runtime;
       Flixel.cameras.clear();

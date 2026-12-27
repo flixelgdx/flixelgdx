@@ -122,7 +122,7 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
   private final FlixelAndroidWindow window;
 
   @NotNull
-  private final FlixelAndroidInputDevice input;
+  private final FlixelAndroidInputs input;
 
   @NotNull
   private final FlixelAndroidGraphics graphics;
@@ -189,7 +189,7 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
    * @param input The Android input device.
    * @param graphics The Android graphics manager that renders through WebGPU.
    */
-  public FlixelAndroidRunner(@NotNull FlixelAndroidWindow window, @NotNull FlixelAndroidInputDevice input,
+  public FlixelAndroidRunner(@NotNull FlixelAndroidWindow window, @NotNull FlixelAndroidInputs input,
       @NotNull FlixelAndroidGraphics graphics) {
     this.window = window;
     this.input = input;
@@ -749,7 +749,7 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
   }
 
   @NotNull
-  public FlixelAndroidInputDevice getInput() {
+  public FlixelAndroidInputs getInput() {
     return input;
   }
 

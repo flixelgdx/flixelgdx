@@ -380,7 +380,7 @@ Flixel.gamepads.setEnabled(false);
 
 ## Typed text and the raw input layer
 
-Under the polled managers sits `Flixel.input`, the raw `FlixelInputDevice` each platform installs. You rarely need it,
+Under the polled managers sits `Flixel.inputs`, the raw `FlixelInputs` each platform installs. You rarely need it,
 except for two jobs.
 
 **Typing text.** Key codes are about physical keys; they do not know that Shift+2 is "@" on one keyboard and a
@@ -397,12 +397,12 @@ private final FlixelKeyboardListener typing = new FlixelKeyboardListener() {
 };
 
 // When the text box gains focus:
-Flixel.input.startTextInput();          // Also opens the on-screen keyboard where there is one.
-Flixel.input.addKeyboardListener(typing);
+Flixel.inputs.startTextInput();         // Also opens the on-screen keyboard where there is one.
+Flixel.inputs.addKeyboardListener(typing);
 
 // When it loses focus:
-Flixel.input.stopTextInput();
-Flixel.input.removeKeyboardListener(typing);
+Flixel.inputs.stopTextInput();
+Flixel.inputs.removeKeyboardListener(typing);
 ```
 
 **Reacting the moment input arrives.** Listeners (`FlixelKeyboardListener`, `FlixelMouseListener`,

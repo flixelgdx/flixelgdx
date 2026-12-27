@@ -51,10 +51,9 @@ import org.flixelgdx.host.FlixelNoopHostIntegration;
 import org.flixelgdx.host.FlixelNoopWindow;
 import org.flixelgdx.host.FlixelPlatform;
 import org.flixelgdx.host.FlixelWindow;
-import org.flixelgdx.input.FlixelInputDevice;
+import org.flixelgdx.input.FlixelInputs;
 import org.flixelgdx.input.FlixelKeyboardListener;
 import org.flixelgdx.input.FlixelMouseListener;
-import org.flixelgdx.input.FlixelNoopInputDevice;
 import org.flixelgdx.input.FlixelTouchListener;
 import org.flixelgdx.input.action.FlixelActionSets;
 import org.flixelgdx.input.gamepad.FlixelDefaultGamepadInputManager;
@@ -921,14 +920,14 @@ public final class Flixel {
    * {@link FlixelKeyboardListener}, {@link FlixelMouseListener}, or {@link FlixelTouchListener}.
    *
    * <p>The active backend is installed here before {@link Flixel#start(FlixelGame, FlixelGameRunner)}.
-   * Until then (and on headless sessions) it is a safe no-op that reports nothing pressed, so reads are always
-   * safe.
+   * Until then (and on headless sessions) it is a plain {@link FlixelInputs} that reports nothing pressed, so
+   * reads are always safe.
    *
    * <p>Example:
    *
    * <pre>{@code
    * // Register a custom keyboard listener.
-   * Flixel.input.addKeyboardListener(new FlixelKeyboardListener() {
+   * Flixel.inputs.addKeyboardListener(new FlixelKeyboardListener() {
    *   @Override
    *   public void keyDown(int keycode) {
    *     if (keycode == FlixelKey.F7) {
@@ -938,15 +937,15 @@ public final class Flixel {
    * });
    *
    * // Check keyboard press directly instead of using the polled keys manager.
-   * if (Flixel.input.isKeyPressed(FlixelKey.ESCAPE)) {
+   * if (Flixel.inputs.isKeyPressed(FlixelKey.ESCAPE)) {
    *   openPauseMenu();
    * }
    * }</pre>
    *
-   * @see FlixelInputDevice
+   * @see FlixelInputs
    */
   @NotNull
-  public static FlixelInputDevice input = FlixelNoopInputDevice.INSTANCE;
+  public static FlixelInputs inputs = new FlixelInputs();
 
   /**
    * The file system used to read assets, save data, and any other files the game needs.

@@ -29,7 +29,7 @@ import org.flixelgdx.backend.gpu.FlixelGpuGraphics;
 import org.flixelgdx.backend.html5.asset.FlixelHtml5AssetPreloader;
 import org.flixelgdx.backend.html5.file.FlixelHtml5Files;
 import org.flixelgdx.backend.html5.graphics.FlixelHtml5Gpu;
-import org.flixelgdx.backend.html5.input.FlixelHtml5InputDevice;
+import org.flixelgdx.backend.html5.input.FlixelHtml5Inputs;
 import org.flixelgdx.backend.html5.input.FlixelHtml5MouseIconManager;
 import org.flixelgdx.boot.FlixelGameRunner;
 import org.flixelgdx.logging.FlixelLogger;
@@ -96,7 +96,7 @@ public class FlixelHtml5Runner implements FlixelGameRunner {
   private final FlixelHtml5Window window;
 
   @NotNull
-  private final FlixelHtml5InputDevice input;
+  private final FlixelHtml5Inputs input;
 
   @NotNull
   private final FlixelHtml5HostIntegration host;
@@ -133,7 +133,7 @@ public class FlixelHtml5Runner implements FlixelGameRunner {
    */
   public FlixelHtml5Runner(@NotNull String canvasId, int width, int height, @NotNull FlixelGpuGraphics graphics,
       @NotNull FlixelHtml5Window window, @NotNull FlixelHtml5HostIntegration host,
-      @NotNull FlixelHtml5InputDevice input, @NotNull FlixelHtml5MouseIconManager iconManager) {
+      @NotNull FlixelHtml5Inputs input, @NotNull FlixelHtml5MouseIconManager iconManager) {
     this.canvasId = canvasId;
     this.width = width;
     this.height = height;
@@ -452,7 +452,7 @@ public class FlixelHtml5Runner implements FlixelGameRunner {
     return window;
   }
 
-  public FlixelHtml5InputDevice getInput() {
+  public FlixelHtml5Inputs getInput() {
     return input;
   }
 

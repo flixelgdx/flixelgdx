@@ -167,8 +167,8 @@ public final class FlixelAndroidLauncher {
 
     FlixelDefaultSoundManager.defaultFactory = FlixelMiniAudioFactory.create(new FlixelMiniAudioJni());
 
-    FlixelAndroidInputDevice input = new FlixelAndroidInputDevice();
-    Flixel.input = input;
+    FlixelAndroidInputs input = new FlixelAndroidInputs();
+    Flixel.inputs = input;
 
     FlixelAndroidRunner runner = new FlixelAndroidRunner(window, input, graphics);
 

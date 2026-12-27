@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.backend.html5.input;
 
-import org.flixelgdx.input.FlixelBaseInputDevice;
+import org.flixelgdx.input.FlixelInputs;
 import org.flixelgdx.input.FlixelKeyboardListener;
 import org.flixelgdx.input.FlixelMouseListener;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
@@ -75,7 +75,7 @@ import org.teavm.jso.dom.html.HTMLTextAreaElement;
  * typed characters are instead dispatched straight from {@code keydown} while the bridge is
  * inactive, exactly as before.
  */
-public class FlixelHtml5InputDevice extends FlixelBaseInputDevice {
+public class FlixelHtml5Inputs extends FlixelInputs {
 
   private final boolean[] keyDown = new boolean[512];
   private final boolean[] buttonDown = new boolean[8];
