@@ -527,12 +527,12 @@ class FlixelGamepadInputManagerTest {
     int[] heard = new int[2];
     device.addListener(new FlixelInputListener() {
       @Override
-      public void buttonDown(FlixelInputDevice from, int code) {
+      public void buttonDown(@NotNull FlixelInputDevice from, int code) {
         heard[0] = code + 1;
       }
 
       @Override
-      public void axisMoved(FlixelInputDevice from, int code, float value) {
+      public void axisMoved(@NotNull FlixelInputDevice from, int code, float value) {
         heard[1] = code + 1;
       }
     });

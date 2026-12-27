@@ -27,6 +27,7 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.input.FlixelInputDevice;
 import org.flixelgdx.input.FlixelInputListener;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -179,17 +180,17 @@ class FlixelTouchManagerTest {
     AtomicInteger events = new AtomicInteger();
     touches.addListener(new FlixelInputListener() {
       @Override
-      public void buttonDown(FlixelInputDevice device, int code) {
+      public void buttonDown(@NotNull FlixelInputDevice device, int code) {
         events.incrementAndGet();
       }
 
       @Override
-      public void axisMoved(FlixelInputDevice device, int code, float value) {
+      public void axisMoved(@NotNull FlixelInputDevice device, int code, float value) {
         events.addAndGet(10);
       }
 
       @Override
-      public void buttonUp(FlixelInputDevice device, int code) {
+      public void buttonUp(@NotNull FlixelInputDevice device, int code) {
         events.addAndGet(100);
       }
     });

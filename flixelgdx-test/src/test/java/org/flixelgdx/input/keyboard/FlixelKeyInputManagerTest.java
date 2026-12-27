@@ -25,6 +25,7 @@ package org.flixelgdx.input.keyboard;
 
 import org.flixelgdx.input.FlixelInputDevice;
 import org.flixelgdx.input.FlixelInputListener;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -269,17 +270,17 @@ class FlixelKeyInputManagerTest {
     int typed;
 
     @Override
-    public void buttonDown(FlixelInputDevice device, int code) {
+    public void buttonDown(@NotNull FlixelInputDevice device, int code) {
       downs++;
     }
 
     @Override
-    public void buttonUp(FlixelInputDevice device, int code) {
+    public void buttonUp(@NotNull FlixelInputDevice device, int code) {
       ups++;
     }
 
     @Override
-    public void textTyped(FlixelInputDevice device, char character) {
+    public void textTyped(@NotNull FlixelInputDevice device, char character) {
       typed++;
     }
   }

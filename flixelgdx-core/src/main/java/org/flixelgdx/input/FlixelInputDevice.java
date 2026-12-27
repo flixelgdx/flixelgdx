@@ -163,14 +163,9 @@ public abstract class FlixelInputDevice implements FlixelManager {
   @NotNull
   private final String name;
 
-  @Nullable
-  private final int[] queueKinds;
-
-  @Nullable
-  private final int[] queueCodes;
-
-  @Nullable
-  private final float[] queueValues;
+  private final int @Nullable [] queueKinds;
+  private final int @Nullable [] queueCodes;
+  private final float @Nullable [] queueValues;
 
   private volatile int queueHead;
   private volatile int queueTail;

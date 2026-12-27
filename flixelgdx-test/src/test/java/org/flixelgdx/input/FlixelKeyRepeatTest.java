@@ -26,6 +26,7 @@ package org.flixelgdx.input;
 import org.flixelgdx.collections.FlixelIntArray;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -84,19 +85,19 @@ class FlixelKeyRepeatTest {
     private int lastCode;
 
     @Override
-    public void buttonDown(FlixelInputDevice device, int code) {
+    public void buttonDown(@NotNull FlixelInputDevice device, int code) {
       events.add(1);
       lastCode = code;
     }
 
     @Override
-    public void buttonRepeated(FlixelInputDevice device, int code) {
+    public void buttonRepeated(@NotNull FlixelInputDevice device, int code) {
       events.add(2);
       lastCode = code;
     }
 
     @Override
-    public void buttonUp(FlixelInputDevice device, int code) {
+    public void buttonUp(@NotNull FlixelInputDevice device, int code) {
       events.add(3);
       lastCode = code;
     }

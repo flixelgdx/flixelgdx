@@ -43,6 +43,7 @@ import org.flixelgdx.input.touch.FlixelTouchManager;
 import org.flixelgdx.logging.FlixelDefaultLogger;
 import org.flixelgdx.logging.FlixelLogMode;
 import org.flixelgdx.util.FlixelString;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -78,7 +79,7 @@ class FlixelDebugInputTest {
     Flixel.touches = touches;
     device.addListener(new FlixelInputListener() {
       @Override
-      public void textTyped(FlixelInputDevice from, char character) {
+      public void textTyped(@NotNull FlixelInputDevice from, char character) {
         typed.append(character);
       }
     });

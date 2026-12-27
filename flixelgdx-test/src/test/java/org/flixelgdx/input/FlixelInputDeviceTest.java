@@ -26,6 +26,7 @@ package org.flixelgdx.input;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.collections.FlixelIntArray;
 import org.flixelgdx.manager.FlixelManager;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -384,27 +385,27 @@ class FlixelInputDeviceTest {
     }
 
     @Override
-    public void buttonDown(FlixelInputDevice device, int code) {
+    public void buttonDown(@NotNull FlixelInputDevice device, int code) {
       events.add(offset + code);
     }
 
     @Override
-    public void buttonUp(FlixelInputDevice device, int code) {
+    public void buttonUp(@NotNull FlixelInputDevice device, int code) {
       events.add(offset == 0 ? -code - 1 : 98);
     }
 
     @Override
-    public void buttonRepeated(FlixelInputDevice device, int code) {
+    public void buttonRepeated(@NotNull FlixelInputDevice device, int code) {
       events.add(offset + 20 + code);
     }
 
     @Override
-    public void axisMoved(FlixelInputDevice device, int code, float value) {
+    public void axisMoved(@NotNull FlixelInputDevice device, int code, float value) {
       events.add(offset + 30 + code);
     }
 
     @Override
-    public void textTyped(FlixelInputDevice device, char character) {
+    public void textTyped(@NotNull FlixelInputDevice device, char character) {
       events.add(offset + 1000 + character);
     }
   }

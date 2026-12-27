@@ -61,7 +61,7 @@ import java.util.Objects;
  * Flixel.inputs.addListener(new FlixelInputListener() {
  *   @Override
  *   public void buttonDown(FlixelInputDevice device, int code) {
- *     Flixel.log.info(device.getName() + " pressed " + device.getButtonName(code));
+ *     Flixel.info(device.getName() + " pressed " + device.getButtonName(code));
  *   }
  * });
  * }</pre>
