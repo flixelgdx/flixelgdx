@@ -166,6 +166,13 @@ public abstract class FlixelAssetManager implements FlixelManager {
   @NotNull
   private final FlixelArray<PendingLoad> waiting = new FlixelArray<>();
 
+  @NotNull
+  private final FlixelArray<FlixelAssetListener> listeners = new FlixelArray<>();
+
+  /// Reused to call listeners, so a listener may add or remove listeners while it is being called.
+  @NotNull
+  private final FlixelArray<FlixelAssetListener> calling = new FlixelArray<>();
+
   /// Reused by [#finishLoadingAsset(String)] to hold the asset being waited for and everything it depends on.
   @NotNull
   private final FlixelArray<Entry> scope = new FlixelArray<>();
@@ -609,6 +616,7 @@ public abstract class FlixelAssetManager implements FlixelManager {
       log().warn("Unloading '{}' while it still has {} active reference(s).", key, refs);
     }
     evict(entry);
+    notify(Event.UNLOADED, key, null);
     releaseChildren(entry);
   }
 
@@ -645,6 +653,26 @@ public abstract class FlixelAssetManager implements FlixelManager {
       }
     }
     group.assets = null;
+  }
+
+  /// Adds a listener that hears about assets as they load, fail, and unload.
+  ///
+  /// Adding the same listener twice has no extra effect. A listener that throws is logged and does not stop loading.
+  ///
+  /// @param listener The listener to add.
+  public void addListener(@NotNull FlixelAssetListener listener) {
+    if (!listeners.contains(listener, true)) {
+      listeners.add(listener);
+    }
+  }
+
+  /// Removes a listener added with [#addListener(FlixelAssetListener)].
+  ///
+  /// It is safe to call this from inside the listener itself.
+  ///
+  /// @param listener The listener to remove.
+  public void removeListener(@NotNull FlixelAssetListener listener) {
+    listeners.removeValue(listener, true);
   }
 
   /// Returns multi-line diagnostics: every cached handle with its path, state, reference count, number of dependencies,
@@ -1011,6 +1039,9 @@ public abstract class FlixelAssetManager implements FlixelManager {
       finishTask(task);
     }
     entry.load = null;
+    if (entry.error == null) {
+      notify(Event.LOADED, entry.path, null);
+    }
     finishedWeight += task.weight;
     return true;
   }
@@ -1035,12 +1066,36 @@ public abstract class FlixelAssetManager implements FlixelManager {
 
   /// Marks `entry` as failed and logs why.
   private void fail(@NotNull Entry entry, @Nullable String causePath, @NotNull Throwable cause) {
-    entry.error = new FlixelAssetError(entry.path, causePath, cause);
+    FlixelAssetError error = new FlixelAssetError(entry.path, causePath, cause);
+    entry.error = error;
+    notify(Event.FAILED, entry.path, error);
     if (causePath == null) {
       log().error("Failed to load asset '{}'.", entry.path, cause);
     } else {
       log().error("Failed to load asset '{}' because of '{}'.", entry.path, causePath, cause);
     }
+  }
+
+  /// Calls every listener for one event, logging (instead of passing on) anything a listener throws.
+  private void notify(@NotNull Event event, @NotNull String path, @Nullable FlixelAssetError error) {
+    if (listeners.isEmpty()) {
+      return;
+    }
+    calling.clear();
+    calling.addAll(listeners);
+    for (int i = 0; i < calling.getSize(); i++) {
+      FlixelAssetListener listener = calling.get(i);
+      try {
+        switch (event) {
+          case LOADED -> listener.onLoaded(path);
+          case FAILED -> listener.onFailed(Objects.requireNonNull(error));
+          case UNLOADED -> listener.onUnloaded(path);
+        }
+      } catch (RuntimeException e) {
+        log().error("An asset listener failed while handling '{}'.", path, e);
+      }
+    }
+    calling.clear();
   }
 
   /// Fails `entry` because one of its dependencies can never be ready.
@@ -1084,6 +1139,7 @@ public abstract class FlixelAssetManager implements FlixelManager {
           && entries.get(child.path) == child) {
         entries.remove(child.path);
         evict(child);
+        notify(Event.UNLOADED, child.path, null);
         releaseChildren(child);
       }
     }
@@ -1518,5 +1574,12 @@ public abstract class FlixelAssetManager implements FlixelManager {
         @NotNull String data) {
       handle.set(data);
     }
+  }
+
+  /// The kinds of events [FlixelAssetListener] hears about.
+  private enum Event {
+    LOADED,
+    FAILED,
+    UNLOADED
   }
 }
