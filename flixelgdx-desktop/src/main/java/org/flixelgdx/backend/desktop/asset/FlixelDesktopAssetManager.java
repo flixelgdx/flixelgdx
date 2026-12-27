@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.backend.desktop.asset;
 
-import org.flixelgdx.asset.FlixelBaseAssetManager;
+import org.flixelgdx.asset.FlixelAssetManager;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.ExecutorService;
@@ -31,29 +31,21 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * The shared JVM asset manager: the {@link FlixelBaseAssetManager} pipeline with stage-one
- * loads running on background worker threads.
- *
- * <p>Desktop and Android both use this implementation. Queued loads (file reads, image and
- * audio decoding) run on a small daemon thread pool; the main thread finishes each asset
- * (GPU uploads, cache registration) inside {@link #update()}, so main-thread-only systems are
- * never touched from a worker.
- *
- * <p>Platforms without threads (web) provide their own manager instead; nothing here is
- * required by the interface contract.
- */
-public class FlixelDesktopAssetManager extends FlixelBaseAssetManager {
+/// The desktop asset manager: the shared [FlixelAssetManager] pipeline with stage-one loads running on background
+/// worker threads.
+///
+/// Queued loads (file reads, image and audio decoding) run on a small daemon thread pool; the main thread finishes each
+/// asset (GPU uploads, cache registration) inside [#update()], so main-thread-only systems are never touched from
+/// a worker.
+public class FlixelDesktopAssetManager extends FlixelAssetManager {
 
-  /** Worker count is capped: asset loading is I/O-bound and two workers keep the queue moving. */
+  /// Worker count is capped: asset loading is I/O-bound and two workers keep the queue moving.
   private static final int MAX_WORKERS = 2;
 
   @NotNull
   private final ExecutorService workers;
 
-  /**
-   * Creates a manager with its own daemon worker pool.
-   */
+  /// Creates a manager with its own daemon worker pool.
   public FlixelDesktopAssetManager() {
     ThreadFactory factory = new ThreadFactory() {
       private final AtomicInteger counter = new AtomicInteger();

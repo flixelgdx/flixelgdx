@@ -28,11 +28,9 @@ import org.flixelgdx.asset.FlixelAsset;
 import org.flixelgdx.asset.FlixelAssetLoader;
 import org.flixelgdx.asset.FlixelAssetManager;
 import org.flixelgdx.asset.FlixelAssetPaths;
-import org.flixelgdx.asset.FlixelBaseAssetManager;
 import org.flixelgdx.collections.FlixelMap;
 import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.graphics.FlixelGraphic;
-import org.flixelgdx.graphics.FlixelGraphicsManager;
 import org.flixelgdx.graphics.FlixelImage;
 import org.flixelgdx.graphics.FlixelTexture;
 import org.flixelgdx.logging.FlixelLogger;
@@ -43,56 +41,46 @@ import org.teavm.jso.typedarrays.Int8Array;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
-/**
- * The web asset manager, extending the shared pipeline with lazy asynchronous image decoding.
- *
- * <p>Browsers cannot decode images synchronously: {@code createImageBitmap} is always asynchronous,
- * and there is no way to block the JS main thread while a Promise resolves. The shared
- * {@link FlixelBaseAssetManager} pipeline assumes that {@link FlixelAssetLoader#loadRaw} can
- * return image bytes synchronously, which is true everywhere else. On web the strategy is
- * different:
- *
- * <ol>
- *   <li>When an image path is queued with {@link #load(String)}, it either starts a
- *     {@code fetch + createImageBitmap} Promise immediately (if a decode slot is free) or parks in
- *     a waiting queue. At most {@value #MAX_CONCURRENT_DECODES} fetch-and-decode operations run at
- *     the same time, keeping peak memory proportional to the slot count rather than to the total
- *     number of images queued at once.</li>
- *   <li>Each call to {@link #update(int)} polls active decodes. When the browser signals that an
- *     image's Promise has resolved (by populating {@code window.__flixelDecodedImages}), the path
- *     is promoted into the parent's pipeline, the freed slot is given to the next waiting path, and
- *     the newly promoted image is processed synchronously in that same {@link #update} call.</li>
- * </ol>
- *
- * <p>Non-image assets (audio, text) are forwarded directly to the parent and use its existing
- * pipeline unchanged.
- *
- * <p><b>Restriction: images require the asset manager on web.</b> Calling
- * {@link #finishLoading()} or {@link #finishLoadingAsset(String)} while images are still being
- * decoded asynchronously will throw {@link UnsupportedOperationException}, because blocking the
- * JS thread prevents the decoding Promises from ever resolving. Use {@link #update()} in a
- * loading-state game loop instead. Games targeting web should always preload images through
- * {@link #load(String)} and {@link #update()}, not through direct file reads or blocking calls.
- *
- * <p>The decoded pixels are stored behind a {@code FLXI} header in
- * {@code window.__flixelDecodedImages}, the same compact format the web graphics backend unpacks
- * via {@link FlixelGraphicsManager#decodeImage decodeImage}. This keeps the
- * pixel extraction path in one place and means the only web-specific code is the Promise-polling
- * loop in {@link #update}.
- */
-public class FlixelHtml5AssetManager extends FlixelBaseAssetManager {
+/// The web asset manager, extending the shared pipeline with lazy asynchronous image decoding.
+///
+/// Browsers cannot decode images synchronously: `createImageBitmap` is always asynchronous, and there is no way to block
+/// the JS main thread while a Promise resolves. The shared [FlixelAssetManager] pipeline assumes that
+/// [FlixelAssetLoader#loadRaw] can return image bytes synchronously, which is true everywhere else. On web the strategy
+/// is different:
+///
+/// 1. When an image path is queued with [#load(String)], it either starts a `fetch + createImageBitmap` Promise
+///    immediately (if a decode slot is free) or parks in a waiting queue. At most {@value #MAX_CONCURRENT_DECODES}
+///    fetch-and-decode operations run at the same time, keeping peak memory proportional to the slot count rather than
+///    to the total number of images queued at once.
+/// 1. Each call to [#update(int)] polls active decodes. When the browser signals that an image's Promise has resolved
+///    (by populating `window.__flixelDecodedImages`), the path is promoted into the parent's pipeline, the freed slot is
+///    given to the next waiting path, and the newly promoted image is processed synchronously in that same
+///    [#update] call.
+///
+/// Non-image assets (audio, text) are forwarded directly to the parent and use its existing pipeline unchanged.
+///
+/// **Restriction: images require the asset manager on web.** Calling [#finishLoading()] or
+/// [#finishLoadingAsset(String)] while images are still being decoded asynchronously will throw
+/// [UnsupportedOperationException], because blocking the JS thread prevents the decoding Promises from ever resolving.
+/// Use [#update()] in a loading-state game loop instead. Games targeting web should always preload images through
+/// [#load(String)] and [#update()], not through direct file reads or blocking calls.
+///
+/// The decoded pixels are stored behind a `FLXI` header in `window.__flixelDecodedImages`, the same compact format the
+/// web graphics backend unpacks via `Flixel.graphics.decodeImage(...)`. This keeps the pixel extraction path in one
+/// place and means the only web-specific code is the Promise-polling loop in [#update].
+public class FlixelHtml5AssetManager extends FlixelAssetManager {
 
-  /** Maximum number of fetch-and-decode operations that may run concurrently in the browser. */
+  /// Maximum number of fetch-and-decode operations that may run concurrently in the browser.
   private static final int MAX_CONCURRENT_DECODES = 6;
 
   private static final String[] IMAGE_EXTENSIONS = { ".png", ".jpg", ".jpeg", ".bmp", ".tga" };
   private static final FlixelLogger LOG = Flixel.log.tagged("Assets/Html5");
 
-  /** Images currently being fetched and decoded (a Promise is in flight for each key). */
+  /// Images currently being fetched and decoded (a Promise is in flight for each key).
   @NotNull
   private final FlixelMap<String, String> activeDecodes = new FlixelMap<>();
 
-  /** Images waiting for a decode slot to open, in the order they were queued. */
+  /// Images waiting for a decode slot to open, in the order they were queued.
   @NotNull
   private final FlixelMap<String, String> queuedDecodes = new FlixelMap<>();
 
@@ -100,11 +88,8 @@ public class FlixelHtml5AssetManager extends FlixelBaseAssetManager {
   private int promotedImages;
   private int activeDecodeCount;
 
-  /**
-   * Creates the manager and replaces the default image loaders with web-aware ones that read
-   * pre-decoded pixels from the browser's decode cache rather than calling
-   * {@link FlixelGraphicsManager#decodeImage decodeImage} inline.
-   */
+  /// Creates the manager and replaces the default image loaders with web-aware ones that read pre-decoded pixels from
+  /// the browser's decode cache rather than calling `Flixel.graphics.decodeImage(...)` inline.
   public FlixelHtml5AssetManager() {
     WebImageLoader loader = new WebImageLoader();
     for (String ext : IMAGE_EXTENSIONS) {
@@ -112,18 +97,16 @@ public class FlixelHtml5AssetManager extends FlixelBaseAssetManager {
     }
   }
 
-  /**
-   * Queues an asset for loading.
-   *
-   * <p>For image paths, a fetch-and-decode operation is started immediately if a slot is available
-   * (fewer than {@value #MAX_CONCURRENT_DECODES} images are currently decoding). Otherwise the path
-   * is held in a waiting queue and started by {@link #update(int)} once a slot frees up. The path
-   * is promoted into the parent pipeline only after its decode Promise resolves.
-   *
-   * <p>For all other paths (audio, text) the call is forwarded to the parent unchanged.
-   *
-   * @param path Asset path (e.g. {@code "images/player.png"}).
-   */
+  /// Queues an asset for loading.
+  ///
+  /// For image paths, a fetch-and-decode operation is started immediately if a slot is available (fewer than
+  /// {@value #MAX_CONCURRENT_DECODES} images are currently decoding). Otherwise the path is held in a waiting queue and
+  /// started by [#update(int)] once a slot frees up. The path is promoted into the parent pipeline only after its decode
+  /// Promise resolves.
+  ///
+  /// For all other paths (audio, text) the call is forwarded to the parent unchanged.
+  ///
+  /// @param path Asset path (e.g. `"images/player.png"`).
   @Override
   public void load(@NotNull String path) {
     String key = FlixelAssetPaths.normalizeAssetPath(path);
@@ -146,18 +129,15 @@ public class FlixelHtml5AssetManager extends FlixelBaseAssetManager {
     }
   }
 
-  /**
-   * Advances the loading pipeline.
-   *
-   * <p>First polls active decodes. When a decode Promise has resolved (detected by the presence of
-   * its pixels in {@code window.__flixelDecodedImages}), the path is promoted to the parent
-   * pipeline and its slot is given to the next waiting path in the queue. Then the parent's own
-   * pipeline is advanced for non-image assets and any newly promoted images.
-   *
-   * @param millis Maximum time to spend updating.
-   * @return {@code true} when all queued loading, including active and waiting image decodes, is
-   *     finished.
-   */
+  /// Advances the loading pipeline.
+  ///
+  /// First polls active decodes. When a decode Promise has resolved (detected by the presence of its pixels in
+  /// `window.__flixelDecodedImages`), the path is promoted to the parent pipeline and its slot is given to the next
+  /// waiting path in the queue. Then the parent's own pipeline is advanced for non-image assets and any newly promoted
+  /// images.
+  ///
+  /// @param millis Maximum time to spend updating.
+  /// @return `true` when all queued loading, including active and waiting image decodes, is finished.
   @Override
   public boolean update(int millis) {
     if (!activeDecodes.isEmpty()) {
@@ -191,12 +171,9 @@ public class FlixelHtml5AssetManager extends FlixelBaseAssetManager {
     return parentDone && activeDecodes.isEmpty() && queuedDecodes.isEmpty();
   }
 
-  /**
-   * Returns overall loading progress in {@code [0, 1]}, blending pending image decodes with
-   * the parent pipeline's progress.
-   *
-   * @return Progress fraction.
-   */
+  /// Returns overall loading progress in `[0, 1]`, blending pending image decodes with the parent pipeline's progress.
+  ///
+  /// @return Progress fraction.
   @Override
   public float getProgress() {
     if (totalImages == 0) {
@@ -206,15 +183,13 @@ public class FlixelHtml5AssetManager extends FlixelBaseAssetManager {
     return Math.min(decodeProgress, super.getProgress());
   }
 
-  /**
-   * Blocks until all queued assets finish loading.
-   *
-   * <p>This method cannot be used while images are pending async decode, because blocking the JS
-   * thread prevents the decode Promises from ever resolving. Use {@link #update()} in a loading
-   * loop instead. If no images are pending, this delegates to the parent implementation.
-   *
-   * @throws UnsupportedOperationException if images are still being decoded asynchronously.
-   */
+  /// Blocks until all queued assets finish loading.
+  ///
+  /// This method cannot be used while images are pending async decode, because blocking the JS thread prevents the
+  /// decode Promises from ever resolving. Use [#update()] in a loading loop instead. If no images are pending, this
+  /// delegates to the parent implementation.
+  ///
+  /// @throws UnsupportedOperationException if images are still being decoded asynchronously.
   @Override
   public void finishLoading() {
     if (!activeDecodes.isEmpty() || !queuedDecodes.isEmpty()) {
@@ -238,13 +213,10 @@ public class FlixelHtml5AssetManager extends FlixelBaseAssetManager {
     super.finishLoadingAsset(path);
   }
 
-  /**
-   * Unloads the asset at {@code path}, removing it from the manager cache and destroying its GPU
-   * resources. For images, this also cleans up any in-progress decode and any leftover pixels in
-   * the browser's JS decode cache.
-   *
-   * @param path Asset key to unload.
-   */
+  /// Unloads the asset at `path`, removing it from the manager cache and destroying its GPU resources. For images, this
+  /// also cleans up any in-progress decode and any leftover pixels in the browser's JS decode cache.
+  ///
+  /// @param path Asset key to unload.
   @Override
   public void unload(@NotNull String path) {
     String key = FlixelAssetPaths.normalizeAssetPath(path);
@@ -258,9 +230,7 @@ public class FlixelHtml5AssetManager extends FlixelBaseAssetManager {
     super.unload(key);
   }
 
-  /**
-   * Unloads all cached assets and cancels any in-progress or queued image decodes.
-   */
+  /// Unloads all cached assets and cancels any in-progress or queued image decodes.
   @Override
   public void clear() {
     for (FlixelMap.Entry<String, String> entry : activeDecodes.entries()) {
@@ -277,7 +247,7 @@ public class FlixelHtml5AssetManager extends FlixelBaseAssetManager {
     super.clear();
   }
 
-  /** Promotes the next waiting image into an active decode slot. */
+  /// Promotes the next waiting image into an active decode slot.
   private void promoteNextQueued() {
     if (!queuedDecodes.isEmpty() && activeDecodeCount < MAX_CONCURRENT_DECODES) {
       FlixelMap.Entries<String, String> it = queuedDecodes.entries();
@@ -305,21 +275,17 @@ public class FlixelHtml5AssetManager extends FlixelBaseAssetManager {
     return false;
   }
 
-  /**
-   * Fetches and asynchronously decodes the image at {@code path} directly from the server.
-   *
-   * <p>Because image files are not preloaded into {@code window.__flixelAssets} (to avoid enormous
-   * up-front memory consumption), this method fetches the image bytes on demand via
-   * {@code fetch("assets/" + path)}, decodes it with the exact decoder of {@link FlixelHtml5ImageBytes}
-   * (with the correct MIME type, so the server's {@code Content-Type} header does not matter),
-   * and stores the decoded RGBA pixels as a compact FLXI-encoded {@code Uint8Array} in
-   * {@code window.__flixelDecodedImages[path]}.
-   *
-   * <p>{@link #isImageDecodeReady(String)} polls that map, and {@link WebImageLoader} reads the
-   * encoded result from it once the Promise has resolved.
-   *
-   * @param path Normalized asset path of the image to fetch and decode.
-   */
+  /// Fetches and asynchronously decodes the image at `path` directly from the server.
+  ///
+  /// Because image files are not preloaded into `window.__flixelAssets` (to avoid enormous up-front memory consumption),
+  /// this method fetches the image bytes on demand via `fetch("assets/" + path)`, decodes it with the exact decoder of
+  /// [FlixelHtml5ImageBytes] (with the correct MIME type, so the server's `Content-Type` header does not matter), and
+  /// stores the decoded RGBA pixels as a compact FLXI-encoded `Uint8Array` in `window.__flixelDecodedImages[path]`.
+  ///
+  /// [#isImageDecodeReady(String)] polls that map, and [WebImageLoader] reads the encoded result from it once the
+  /// Promise has resolved.
+  ///
+  /// @param path Normalized asset path of the image to fetch and decode.
   private static void startImageDecode(String path) {
     FlixelHtml5ImageBytes.install();
     startImageDecodeJs(path);
@@ -349,51 +315,42 @@ public class FlixelHtml5AssetManager extends FlixelBaseAssetManager {
       """)
   private static native void startImageDecodeJs(String path);
 
-  /**
-   * Returns whether the browser has finished decoding the image at {@code path}.
-   *
-   * @param path Normalized asset path to check.
-   * @return {@code true} if the FLXI-encoded pixels are ready in {@code window.__flixelDecodedImages}.
-   */
+  /// Returns whether the browser has finished decoding the image at `path`.
+  ///
+  /// @param path Normalized asset path to check.
+  /// @return `true` if the FLXI-encoded pixels are ready in `window.__flixelDecodedImages`.
   @JSBody(params = "path", script = """
       return !!(window.__flixelDecodedImages && window.__flixelDecodedImages[path]);
       """)
   private static native boolean isImageDecodeReady(String path);
 
-  /**
-   * Returns whether the decode attempt for {@code path} has failed.
-   *
-   * <p>A {@code null} sentinel is written to {@code window.__flixelDecodedImages[path]} by the
-   * {@code startImageDecodeJs} catch block when a fetch or bitmap decode error occurs. This
-   * distinguishes a failed decode (key present, value {@code null}) from a decode still in flight
-   * (key absent).
-   *
-   * @param path Normalized asset path to check.
-   * @return {@code true} if the decode failed and the path should be skipped.
-   */
+  /// Returns whether the decode attempt for `path` has failed.
+  ///
+  /// A `null` sentinel is written to `window.__flixelDecodedImages[path]` by the `startImageDecodeJs` catch block when a
+  /// fetch or bitmap decode error occurs. This distinguishes a failed decode (key present, value `null`) from a decode
+  /// still in flight (key absent).
+  ///
+  /// @param path Normalized asset path to check.
+  /// @return `true` if the decode failed and the path should be skipped.
   @JSBody(params = "path", script = """
       return !!(window.__flixelDecodedImages && window.__flixelDecodedImages[path] === null);
       """)
   private static native boolean isImageDecodeFailed(String path);
 
-  /**
-   * Returns the FLXI-encoded pixel bytes for a decoded image.
-   *
-   * @param path Normalized asset path of the image.
-   * @return The FLXI bytes, or {@code null} if the decode has not completed.
-   */
+  /// Returns the FLXI-encoded pixel bytes for a decoded image.
+  ///
+  /// @param path Normalized asset path of the image.
+  /// @return The FLXI bytes, or `null` if the decode has not completed.
   @JSBody(params = "path", script = """
       var d = window.__flixelDecodedImages && window.__flixelDecodedImages[path];
       return d ? new Int8Array(d.buffer, d.byteOffset, d.byteLength) : null;
       """)
   private static native Int8Array getDecodedImageBytes(String path);
 
-  /**
-   * Removes the FLXI-encoded pixel bytes for the image at {@code path} from the browser's decode
-   * cache, releasing the CPU-side memory. Call this after the pixels have been uploaded to the GPU.
-   *
-   * @param path Normalized asset path of the image to free.
-   */
+  /// Removes the FLXI-encoded pixel bytes for the image at `path` from the browser's decode cache, releasing the
+  /// CPU-side memory. Call this after the pixels have been uploaded to the GPU.
+  ///
+  /// @param path Normalized asset path of the image to free.
   @JSBody(params = "path", script = "if (window.__flixelDecodedImages) { delete window.__flixelDecodedImages[path]; }")
   private static native void freeDecodedImageJs(String path);
 
@@ -409,16 +366,12 @@ public class FlixelHtml5AssetManager extends FlixelBaseAssetManager {
     return activeDecodeCount;
   }
 
-  /**
-   * Loads images on web by reading pre-decoded FLXI pixels from the browser decode cache.
-   *
-   * <p>This loader is only invoked after {@link FlixelHtml5AssetManager} has confirmed that
-   * the image's {@code createImageBitmap} Promise has resolved and the FLXI-encoded result is
-   * stored in {@code window.__flixelDecodedImages}. Calling {@link #loadRaw} directly before the
-   * Promise resolves (for example via
-   * {@link FlixelAssetManager#loadRawSync(String) loadRawSync}) throws
-   * {@link UnsupportedOperationException} with a clear message.
-   */
+  /// Loads images on web by reading pre-decoded FLXI pixels from the browser decode cache.
+  ///
+  /// This loader is only invoked after [FlixelHtml5AssetManager] has confirmed that the image's `createImageBitmap`
+  /// Promise has resolved and the FLXI-encoded result is stored in `window.__flixelDecodedImages`. Calling
+  /// [#loadRaw] directly before the Promise resolves (for example via
+  /// [loadRawSync][FlixelAssetManager#loadRawSync(String)]) throws [UnsupportedOperationException] with a clear message.
   private static final class WebImageLoader implements FlixelAssetLoader<FlixelGraphic> {
 
     @NotNull

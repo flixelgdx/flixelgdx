@@ -27,33 +27,25 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-/**
- * Canonical path helpers for internal asset keys used with {@link FlixelAssetManager} and the
- * file system.
- *
- * <p>Accidentally duplicated slashes (for example {@code "ui//mainmenu/bg.png"}) or backslashes
- * can confuse loaders, especially on HTML backends where manifest paths often match internal keys
- * literally.
- *
- * <p>This helper collapses duplicate separators into one forward slash and maps {@code '\'} to
- * {@code '/'}, matching the common layout used inside {@code assets/}. Call sites include
- * {@link FlixelBaseAssetManager}.
- *
- * <p><b>Note:</b> This is aimed at internal resource paths such as {@code "fonts/foo.ttf"}, not
- * arbitrary URLs or UNC paths.
- */
+/// Canonical path helpers for internal asset keys used with [FlixelAssetManager] and the file system.
+///
+/// Accidentally duplicated slashes (for example `"ui//mainmenu/bg.png"`) or backslashes can confuse loaders, especially
+/// on HTML backends where manifest paths often match internal keys literally.
+///
+/// This helper collapses duplicate separators into one forward slash and maps `'\'` to `'/'`, matching the common layout
+/// used inside `assets/`. Call sites include [FlixelAssetManager].
+///
+/// **Note:** This is aimed at internal resource paths such as `"fonts/foo.ttf"`, not arbitrary URLs or UNC paths.
 public final class FlixelAssetPaths {
 
   private FlixelAssetPaths() {}
 
-  /**
-   * Returns the same path with redundant slashes collapsed and backslashes converted to forward slashes.
-   *
-   * <p>If the input already looks canonical, the original reference may be returned to avoid allocating.
-   *
-   * @param path Internal asset path. Must not be {@code null}.
-   * @return Canonical internal-style path (never {@code null}; empty stays empty).
-   */
+  /// Returns the same path with redundant slashes collapsed and backslashes converted to forward slashes.
+  ///
+  /// If the input already looks canonical, the original reference may be returned to avoid allocating.
+  ///
+  /// @param path Internal asset path. Must not be `null`.
+  /// @return Canonical internal-style path (never `null`; empty stays empty).
   @NotNull
   public static String normalizeAssetPath(@NotNull String path) {
     Objects.requireNonNull(path, "path cannot be null.");
