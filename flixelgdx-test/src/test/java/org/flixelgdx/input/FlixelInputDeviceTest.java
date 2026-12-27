@@ -275,7 +275,9 @@ class FlixelInputDeviceTest {
     assertEquals(FlixelInputDevice.NONE, pad.firstPressed());
     assertEquals(0f, pad.getAxis(0));
     assertEquals(0f, pad.getAxisDelta(0));
-    assertTrue(pad.rawPressed(0));
+    assertFalse(pad.rawPressed(0));
+    assertFalse(pad.rawJustPressed(0));
+    assertFalse(pad.rawPressed(FlixelInputDevice.ANY));
     pad.setEnabled(true);
     pad.connected = false;
     assertFalse(pad.pressed(0));

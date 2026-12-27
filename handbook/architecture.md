@@ -116,9 +116,8 @@ two benefits:
 
 The core managers work the same way until `Flixel.start(...)` creates the real ones:
 
-- `Flixel.keys` starts as `FlixelNoopKeyInputManager`, which reports every key as released.
-- `Flixel.mouse` starts as `FlixelNoopMouseInputManager`, which reports every button as released and the pointer at
-  `(0, 0)`.
+- `Flixel.keys` starts as a real `FlixelKeyInputManager` that nothing presses yet, so every key reads as released.
+- `Flixel.mouse` starts as a real `FlixelMouseInputManager` with every button released and the pointer at `(0, 0)`.
 - `Flixel.touches` starts as `FlixelNoopTouchManager`, which never reports a touch.
 - `Flixel.gamepads` starts as `FlixelNoopGamepadInputManager`, which never sees a controller.
 - `Flixel.sound` starts as `FlixelNoopSoundManager`, which plays nothing but still returns silent sounds.

@@ -6,11 +6,9 @@
  *
  * <ul>
  *   <li>{@link org.flixelgdx.input.mouse.FlixelMouseInputManager FlixelMouseInputManager}: the
- *       main manager interface, on {@link org.flixelgdx.Flixel#mouse Flixel.mouse}.</li>
- *   <li>{@link org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager FlixelDefaultMouseInputManager}:
- *       the implementation installed when the game starts.</li>
- *   <li>{@link org.flixelgdx.input.mouse.FlixelNoopMouseInputManager FlixelNoopMouseInputManager}:
- *       the safe stand-in that {@code Flixel.mouse} holds before the game starts.</li>
+ *       mouse, one {@link org.flixelgdx.input.FlixelInputDevice FlixelInputDevice} with five
+ *       buttons and four axes (the pointer position and the scroll wheel), on
+ *       {@link org.flixelgdx.Flixel#mouse Flixel.mouse}.</li>
  *   <li>{@link org.flixelgdx.input.mouse.FlixelMouseButton FlixelMouseButton}: integer constants
  *       for the five standard mouse buttons.</li>
  *   <li>{@link org.flixelgdx.input.mouse.FlixelMouseIconManager FlixelMouseIconManager}: interface

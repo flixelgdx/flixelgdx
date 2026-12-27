@@ -24,7 +24,6 @@
 package org.flixelgdx.input;
 
 import org.flixelgdx.collections.FlixelIntArray;
-import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.junit.jupiter.api.Test;
@@ -36,101 +35,70 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class FlixelKeyRepeatTest {
 
   @Test
-  void repeatedKeyReachesOnlyKeyRepeated() {
-    RecordingInputDevice device = new RecordingInputDevice();
+  void repeatedKeysReachOnlyButtonRepeatedInOrder() {
+    FlixelKeyInputManager keys = new FlixelKeyInputManager();
     RecordingListener listener = new RecordingListener();
-    device.addKeyboardListener(listener);
+    keys.addListener(listener);
 
-    device.triggerKeyDown(FlixelKey.BACKSPACE);
-    device.triggerKeyRepeated(FlixelKey.BACKSPACE);
-    device.triggerKeyRepeated(FlixelKey.BACKSPACE);
-    device.triggerKeyUp(FlixelKey.BACKSPACE);
+    keys.setButton(FlixelKey.BACKSPACE, true);
+    keys.repeatButton(FlixelKey.BACKSPACE);
+    keys.repeatButton(FlixelKey.BACKSPACE);
+    keys.setButton(FlixelKey.BACKSPACE, false);
 
-    assertEquals(1, listener.downEvents.getSize());
-    assertEquals(2, listener.repeatEvents.getSize());
-    assertEquals(1, listener.upEvents.getSize());
-    assertEquals(FlixelKey.BACKSPACE, listener.downEvents.first());
-    assertEquals(FlixelKey.BACKSPACE, listener.repeatEvents.first());
-    assertEquals(FlixelKey.BACKSPACE, listener.upEvents.first());
+    assertEquals(4, listener.events.getSize());
+    assertEquals(1, listener.events.get(0));
+    assertEquals(2, listener.events.get(1));
+    assertEquals(2, listener.events.get(2));
+    assertEquals(3, listener.events.get(3));
+    assertEquals(FlixelKey.BACKSPACE, listener.lastCode);
   }
 
   @Test
-  void eventsArriveInOrderAndNeverAsKeyDown() {
-    RecordingInputDevice device = new RecordingInputDevice();
+  void aReleasedKeyDoesNotRepeat() {
+    FlixelKeyInputManager keys = new FlixelKeyInputManager();
     RecordingListener listener = new RecordingListener();
-    device.addKeyboardListener(listener);
-
-    device.triggerKeyDown(FlixelKey.BACKSPACE);
-    device.triggerKeyRepeated(FlixelKey.BACKSPACE);
-    device.triggerKeyRepeated(FlixelKey.BACKSPACE);
-
-    assertEquals("down,repeat,repeat", listener.callOrder.toString());
+    keys.addListener(listener);
+    keys.repeatButton(FlixelKey.BACKSPACE);
+    assertEquals(0, listener.events.getSize());
   }
 
   @Test
-  void keyRepeatedDoesNotAffectJustPressedState() {
-    RecordingInputDevice device = new RecordingInputDevice();
-    FlixelKeyInputManager keys = new FlixelDefaultKeyInputManager();
-    device.addKeyboardListener(keys);
-
-    device.triggerKeyDown(FlixelKey.BACKSPACE);
+  void repeatingDoesNotAffectJustPressed() {
+    FlixelKeyInputManager keys = new FlixelKeyInputManager();
+    keys.setButton(FlixelKey.BACKSPACE, true);
     assertTrue(keys.justPressed(FlixelKey.BACKSPACE));
     keys.endFrame();
     assertFalse(keys.justPressed(FlixelKey.BACKSPACE));
 
-    device.triggerKeyRepeated(FlixelKey.BACKSPACE);
+    keys.repeatButton(FlixelKey.BACKSPACE);
     assertFalse(keys.justPressed(FlixelKey.BACKSPACE));
     assertTrue(keys.pressed(FlixelKey.BACKSPACE));
 
-    device.triggerKeyUp(FlixelKey.BACKSPACE);
+    keys.setButton(FlixelKey.BACKSPACE, false);
     assertFalse(keys.pressed(FlixelKey.BACKSPACE));
   }
 
-  private static final class RecordingInputDevice extends FlixelInputs {
+  private static final class RecordingListener implements FlixelInputListener {
 
-    void triggerKeyDown(int keycode) {
-      dispatchKeyDown(keycode);
-    }
-
-    void triggerKeyUp(int keycode) {
-      dispatchKeyUp(keycode);
-    }
-
-    void triggerKeyRepeated(int keycode) {
-      dispatchKeyRepeated(keycode);
-    }
-  }
-
-  private static final class RecordingListener implements FlixelKeyboardListener {
-
-    private final FlixelIntArray downEvents = new FlixelIntArray();
-    private final FlixelIntArray upEvents = new FlixelIntArray();
-    private final FlixelIntArray repeatEvents = new FlixelIntArray();
-    private final StringBuilder callOrder = new StringBuilder();
+    private final FlixelIntArray events = new FlixelIntArray();
+    private int lastCode;
 
     @Override
-    public void keyDown(int keycode) {
-      downEvents.add(keycode);
-      appendOrder("down");
+    public void buttonDown(FlixelInputDevice device, int code) {
+      events.add(1);
+      lastCode = code;
     }
 
     @Override
-    public void keyUp(int keycode) {
-      upEvents.add(keycode);
-      appendOrder("up");
+    public void buttonRepeated(FlixelInputDevice device, int code) {
+      events.add(2);
+      lastCode = code;
     }
 
     @Override
-    public void keyRepeated(int keycode) {
-      repeatEvents.add(keycode);
-      appendOrder("repeat");
-    }
-
-    private void appendOrder(String event) {
-      if (callOrder.length() > 0) {
-        callOrder.append(',');
-      }
-      callOrder.append(event);
+    public void buttonUp(FlixelInputDevice device, int code) {
+      events.add(3);
+      lastCode = code;
     }
   }
 }

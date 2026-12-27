@@ -23,15 +23,23 @@
  */
 package org.flixelgdx.input.action;
 
+import org.flixelgdx.Flixel;
+import org.flixelgdx.FlixelHeadlessExtension;
 import org.flixelgdx.input.FlixelInputDevice;
+import org.flixelgdx.input.keyboard.FlixelKey;
+import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
+import org.flixelgdx.input.mouse.FlixelMouseButton;
+import org.flixelgdx.input.mouse.FlixelMouseInputManager;
 import org.flixelgdx.math.FlixelVector;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@ExtendWith(FlixelHeadlessExtension.class)
 class FlixelDeviceBindingTest {
 
   @Test
@@ -76,6 +84,22 @@ class FlixelDeviceBindingTest {
     board.setButton(0, false);
     fire.updateAction(0f);
     assertTrue(fire.justPressed());
+  }
+
+  @Test
+  void keyAndMouseBindingsSeeATap() {
+    Flixel.keys = new FlixelKeyInputManager();
+    Flixel.mouse = new FlixelMouseInputManager();
+    Flixel.keys.setButton(FlixelKey.Z, true);
+    Flixel.keys.setButton(FlixelKey.Z, false);
+    Flixel.mouse.setButton(FlixelMouseButton.LEFT, true);
+    Flixel.mouse.setButton(FlixelMouseButton.LEFT, false);
+    assertTrue(FlixelDigitalBinding.key(FlixelKey.Z).evaluate());
+    assertTrue(FlixelDigitalBinding.mouseButton(FlixelMouseButton.LEFT).evaluate());
+    Flixel.keys.endFrame();
+    Flixel.mouse.endFrame();
+    assertFalse(FlixelDigitalBinding.key(FlixelKey.Z).evaluate());
+    assertFalse(FlixelDigitalBinding.mouseButton(FlixelMouseButton.LEFT).evaluate());
   }
 
   private static final class Board extends FlixelInputDevice {

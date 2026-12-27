@@ -51,9 +51,9 @@ import org.flixelgdx.host.FlixelNoopHostIntegration;
 import org.flixelgdx.host.FlixelNoopWindow;
 import org.flixelgdx.host.FlixelPlatform;
 import org.flixelgdx.host.FlixelWindow;
+import org.flixelgdx.input.FlixelInputDevice;
+import org.flixelgdx.input.FlixelInputListener;
 import org.flixelgdx.input.FlixelInputs;
-import org.flixelgdx.input.FlixelKeyboardListener;
-import org.flixelgdx.input.FlixelMouseListener;
 import org.flixelgdx.input.FlixelTouchListener;
 import org.flixelgdx.input.action.FlixelActionSets;
 import org.flixelgdx.input.gamepad.FlixelDefaultGamepadInputManager;
@@ -61,14 +61,10 @@ import org.flixelgdx.input.gamepad.FlixelGamepadAxis;
 import org.flixelgdx.input.gamepad.FlixelGamepadButton;
 import org.flixelgdx.input.gamepad.FlixelGamepadInputManager;
 import org.flixelgdx.input.gamepad.FlixelNoopGamepadInputManager;
-import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
-import org.flixelgdx.input.keyboard.FlixelNoopKeyInputManager;
-import org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
 import org.flixelgdx.input.mouse.FlixelMouseInputManager;
-import org.flixelgdx.input.mouse.FlixelNoopMouseInputManager;
 import org.flixelgdx.input.touch.FlixelDefaultTouchManager;
 import org.flixelgdx.input.touch.FlixelNoopTouchManager;
 import org.flixelgdx.input.touch.FlixelTouch;
@@ -472,9 +468,8 @@ public final class Flixel {
   /**
    * The keyboard input manager for the game.
    *
-   * <p>Before {@link #start(FlixelGame, FlixelGameRunner)} runs, this holds
-   * {@link FlixelNoopKeyInputManager}, which reports every key as released, so reading it early is
-   * always safe. Starting the game replaces it with a {@link FlixelDefaultKeyInputManager}.
+   * <p>It always holds a keyboard, so reading it early is safe: before the platform starts, nothing
+   * presses its keys. Starting the game replaces it with a fresh {@link FlixelKeyInputManager}.
    *
    * <p>Poll key states every frame using the methods on this manager. FlixelGDX distinguishes
    * between keys that are held down, freshly pressed on the current frame, and freshly released
@@ -504,7 +499,7 @@ public final class Flixel {
    * @see FlixelKey
    */
   @NotNull
-  public static FlixelKeyInputManager keys = FlixelNoopKeyInputManager.INSTANCE;
+  public static FlixelKeyInputManager keys = new FlixelKeyInputManager();
 
   /**
    * The central audio manager.
@@ -661,10 +656,9 @@ public final class Flixel {
   /**
    * The mouse and pointer input manager for the game.
    *
-   * <p>Before {@link #start(FlixelGame, FlixelGameRunner)} runs, this holds
-   * {@link FlixelNoopMouseInputManager}, which reports every button as released and the pointer at
-   * {@code (0, 0)}, so reading it early is always safe. Starting the game replaces it with a
-   * {@link FlixelDefaultMouseInputManager}.
+   * <p>It always holds a mouse, so reading it early is safe: before the platform starts, the pointer
+   * stays at {@code (0, 0)} with nothing pressed. Starting the game replaces it with a fresh
+   * {@link FlixelMouseInputManager}.
    *
    * <p>Poll button states and screen-space coordinates every frame. Like {@link #keys}, this
    * manager distinguishes between buttons that are currently held, just pressed this frame, and
@@ -680,14 +674,15 @@ public final class Flixel {
    *
    * // Pan the camera while the right button is held.
    * if (Flixel.mouse.pressed(FlixelMouseButton.RIGHT)) {
-   *   camera.pan(Flixel.mouse.getDeltaX(), Flixel.mouse.getDeltaY());
+   *   camera.scrollX -= Flixel.mouse.getAxisDelta(FlixelMouseInputManager.AXIS_X);
+   *   camera.scrollY -= Flixel.mouse.getAxisDelta(FlixelMouseInputManager.AXIS_Y);
    * }
    * }</pre>
    *
    * @see FlixelMouseButton
    */
   @NotNull
-  public static FlixelMouseInputManager mouse = FlixelNoopMouseInputManager.INSTANCE;
+  public static FlixelMouseInputManager mouse = new FlixelMouseInputManager();
 
   /**
    * The multitouch input manager for the game.
@@ -912,12 +907,13 @@ public final class Flixel {
   public static FlixelProfiler profiler = FlixelNoopProfiler.INSTANCE;
 
   /**
-   * The low-level input backend that reads the keyboard and pointer for the current platform.
+   * The platform input layer: the list of input devices, the listeners that hear every device, and
+   * platform services such as text input.
    *
-   * <p>This is the plumbing beneath {@link #keys}, {@link #mouse}, and {@link #touches}: those
-   * managers poll it each frame and register their event listeners with it. Game code rarely
-   * touches it directly, but it is available for a quick poll or to register a custom
-   * {@link FlixelKeyboardListener}, {@link FlixelMouseListener}, or {@link FlixelTouchListener}.
+   * <p>The platform reports keys and clicks straight into {@link #keys} and {@link #mouse}. Use this
+   * to add a {@link FlixelInputDevice} of your own, to find a device by name, or to add a
+   * {@link FlixelInputListener} that hears every device at once. Touch still arrives through a
+   * {@link FlixelTouchListener} registered here.
    *
    * <p>The active backend is installed here before {@link Flixel#start(FlixelGame, FlixelGameRunner)}.
    * Until then (and on headless sessions) it is a plain {@link FlixelInputs} that reports nothing pressed, so
@@ -926,20 +922,15 @@ public final class Flixel {
    * <p>Example:
    *
    * <pre>{@code
-   * // Register a custom keyboard listener.
-   * Flixel.inputs.addKeyboardListener(new FlixelKeyboardListener() {
+   * // Hear every button of every device as it happens.
+   * Flixel.inputs.addListener(new FlixelInputListener() {
    *   @Override
-   *   public void keyDown(int keycode) {
-   *     if (keycode == FlixelKey.F7) {
+   *   public void buttonDown(FlixelInputDevice device, int code) {
+   *     if (device == Flixel.keys && code == FlixelKey.F7) {
    *       triggerDebugFunction();
    *     }
    *   }
    * });
-   *
-   * // Check keyboard press directly instead of using the polled keys manager.
-   * if (Flixel.inputs.isKeyPressed(FlixelKey.ESCAPE)) {
-   *   openPauseMenu();
-   * }
    * }</pre>
    *
    * @see FlixelInputs
@@ -1113,9 +1104,9 @@ public final class Flixel {
     game = gameInstance;
 
     // Initialize the core systems.
-    keys = new FlixelDefaultKeyInputManager();
+    keys = new FlixelKeyInputManager();
     save = new FlixelSave();
-    mouse = new FlixelDefaultMouseInputManager();
+    mouse = new FlixelMouseInputManager();
     touches = new FlixelDefaultTouchManager();
     gamepads = new FlixelDefaultGamepadInputManager();
     sound = new FlixelDefaultSoundManager(FlixelDefaultSoundManager.defaultFactory);

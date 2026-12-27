@@ -23,10 +23,9 @@
  */
 package org.flixelgdx.backend.desktop.input;
 
+import org.flixelgdx.Flixel;
 import org.flixelgdx.backend.desktop.FlixelDesktopRunner;
 import org.flixelgdx.input.FlixelInputs;
-import org.flixelgdx.input.FlixelKeyboardListener;
-import org.flixelgdx.input.FlixelMouseListener;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.lwjgl.sdl.SDLKeyboard;
 import org.lwjgl.sdl.SDLMouse;
@@ -36,25 +35,14 @@ import org.lwjgl.system.MemoryStack;
 /**
  * The desktop input device, driven by SDL3 events pumped from the game loop.
  *
- * <p>The {@link FlixelDesktopRunner runner} translates SDL keyboard
- * and mouse events into the {@code on*} calls here, which update the cached state (for
- * {@link #isKeyPressed(int)} / pointer getters) and forward to the registered
- * {@link FlixelKeyboardListener} and {@link FlixelMouseListener} instances that the framework's
- * input managers install.
+ * <p>The {@link FlixelDesktopRunner runner} translates SDL keyboard and mouse events into the
+ * {@code on*} calls here, which report them straight into {@link Flixel#keys} and
+ * {@link Flixel#mouse}.
  */
 public class FlixelDesktopInputs extends FlixelInputs {
 
   /** Native SDL_Window pointer, bound by the runner once the window exists. */
   private long windowHandle;
-
-  /** Down state per FlixelKey code; sized to cover the whole key-code range. */
-  private final boolean[] keyDown = new boolean[512];
-
-  /** Down state per mouse button. */
-  private final boolean[] buttonDown = new boolean[8];
-
-  private int mouseX;
-  private int mouseY;
 
   /**
    * Feeds a key-down event from the runner.
@@ -62,10 +50,7 @@ public class FlixelDesktopInputs extends FlixelInputs {
    * @param flixelKey The mapped {@link FlixelKey} code.
    */
   public void onKeyDown(int flixelKey) {
-    if (flixelKey >= 0 && flixelKey < keyDown.length) {
-      keyDown[flixelKey] = true;
-    }
-    dispatchKeyDown(flixelKey);
+    Flixel.keys.setButton(flixelKey, true);
   }
 
   /**
@@ -74,10 +59,7 @@ public class FlixelDesktopInputs extends FlixelInputs {
    * @param flixelKey The mapped {@link FlixelKey} code.
    */
   public void onKeyUp(int flixelKey) {
-    if (flixelKey >= 0 && flixelKey < keyDown.length) {
-      keyDown[flixelKey] = false;
-    }
-    dispatchKeyUp(flixelKey);
+    Flixel.keys.setButton(flixelKey, false);
   }
 
   /**
@@ -88,7 +70,7 @@ public class FlixelDesktopInputs extends FlixelInputs {
    * @param flixelKey The mapped {@link FlixelKey} code.
    */
   public void onKeyRepeated(int flixelKey) {
-    dispatchKeyRepeated(flixelKey);
+    Flixel.keys.repeatButton(flixelKey);
   }
 
   /**
@@ -97,7 +79,7 @@ public class FlixelDesktopInputs extends FlixelInputs {
    * @param character The typed character.
    */
   public void onKeyTyped(char character) {
-    dispatchKeyTyped(character);
+    Flixel.keys.typeChar(character);
   }
 
   /**
@@ -108,12 +90,8 @@ public class FlixelDesktopInputs extends FlixelInputs {
    * @param y The pointer y in pixels.
    */
   public void onMouseDown(int button, int x, int y) {
-    if (button >= 0 && button < buttonDown.length) {
-      buttonDown[button] = true;
-    }
-    mouseX = x;
-    mouseY = y;
-    dispatchMouseDown(button, x, y);
+    Flixel.mouse.moveTo(x, y);
+    Flixel.mouse.setButton(button, true);
   }
 
   /**
@@ -124,12 +102,8 @@ public class FlixelDesktopInputs extends FlixelInputs {
    * @param y The pointer y in pixels.
    */
   public void onMouseUp(int button, int x, int y) {
-    if (button >= 0 && button < buttonDown.length) {
-      buttonDown[button] = false;
-    }
-    mouseX = x;
-    mouseY = y;
-    dispatchMouseUp(button, x, y);
+    Flixel.mouse.moveTo(x, y);
+    Flixel.mouse.setButton(button, false);
   }
 
   /**
@@ -139,13 +113,7 @@ public class FlixelDesktopInputs extends FlixelInputs {
    * @param y The pointer y in pixels.
    */
   public void onMouseMoved(int x, int y) {
-    mouseX = x;
-    mouseY = y;
-    if (buttonDown[0] || buttonDown[1] || buttonDown[2]) {
-      dispatchMouseDragged(x, y);
-    } else {
-      dispatchMouseMoved(x, y);
-    }
+    Flixel.mouse.moveTo(x, y);
   }
 
   /**
@@ -155,7 +123,7 @@ public class FlixelDesktopInputs extends FlixelInputs {
    * @param amountY Vertical scroll amount.
    */
   public void onScrolled(float amountX, float amountY) {
-    dispatchScrolled(amountX, amountY);
+    Flixel.mouse.scroll(amountX, amountY);
   }
 
   @Override
@@ -192,9 +160,9 @@ public class FlixelDesktopInputs extends FlixelInputs {
   }
 
   /**
-   * Moves the OS cursor with {@code SDL_WarpMouseInWindow} and updates the cached position right
-   * away, so reads in the same frame already see the new spot. The motion event SDL queues for the
-   * warp carries the same coordinates, so handling it later is harmless.
+   * Moves the OS cursor with {@code SDL_WarpMouseInWindow}. {@code Flixel.mouse} records the new
+   * spot itself, and the motion event SDL queues for the warp carries the same coordinates, so
+   * handling it later is harmless.
    *
    * @param x The target X in window pixels from the left edge.
    * @param y The target Y in window pixels from the top edge.
@@ -205,8 +173,6 @@ public class FlixelDesktopInputs extends FlixelInputs {
       return;
     }
     SDLMouse.SDL_WarpMouseInWindow(windowHandle, x, y);
-    mouseX = x;
-    mouseY = y;
   }
 
   @Override
@@ -223,35 +189,5 @@ public class FlixelDesktopInputs extends FlixelInputs {
    */
   public void setWindowHandle(long windowHandle) {
     this.windowHandle = windowHandle;
-  }
-
-  @Override
-  public boolean isKeyPressed(int key) {
-    return key >= 0 && key < keyDown.length && keyDown[key];
-  }
-
-  @Override
-  public boolean isButtonPressed(int button) {
-    return button >= 0 && button < buttonDown.length && buttonDown[button];
-  }
-
-  @Override
-  public int getX() {
-    return mouseX;
-  }
-
-  @Override
-  public int getY() {
-    return mouseY;
-  }
-
-  @Override
-  public int getX(int pointer) {
-    return pointer == 0 ? mouseX : 0;
-  }
-
-  @Override
-  public int getY(int pointer) {
-    return pointer == 0 ? mouseY : 0;
   }
 }

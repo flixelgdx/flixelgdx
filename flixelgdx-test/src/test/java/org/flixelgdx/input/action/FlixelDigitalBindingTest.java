@@ -30,12 +30,10 @@ import org.flixelgdx.graphics.FlixelGraphicsManager;
 import org.flixelgdx.input.gamepad.FlixelDefaultGamepadInputManager;
 import org.flixelgdx.input.gamepad.FlixelGamepadButton;
 import org.flixelgdx.input.gamepad.FlixelNoopGamepadInputManager;
-import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
-import org.flixelgdx.input.keyboard.FlixelNoopKeyInputManager;
-import org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager;
+import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
-import org.flixelgdx.input.mouse.FlixelNoopMouseInputManager;
+import org.flixelgdx.input.mouse.FlixelMouseInputManager;
 import org.flixelgdx.input.touch.FlixelDefaultTouchManager;
 import org.flixelgdx.input.touch.FlixelNoopTouchManager;
 import org.junit.jupiter.api.Test;
@@ -47,8 +45,8 @@ class FlixelDigitalBindingTest {
 
   @Test
   void bindingsAreFalseWithoutTheirInputManager() {
-    Flixel.keys = FlixelNoopKeyInputManager.INSTANCE;
-    Flixel.mouse = FlixelNoopMouseInputManager.INSTANCE;
+    Flixel.keys = new FlixelKeyInputManager();
+    Flixel.mouse = new FlixelMouseInputManager();
     Flixel.gamepads = FlixelNoopGamepadInputManager.INSTANCE;
     Flixel.touches = FlixelNoopTouchManager.INSTANCE;
     assertFalse(FlixelDigitalBinding.key(FlixelKey.A).evaluate());
@@ -61,10 +59,10 @@ class FlixelDigitalBindingTest {
 
   @Test
   void disabledManagersAreFalse() {
-    Flixel.keys = new FlixelDefaultKeyInputManager();
-    Flixel.keys.keyDown(FlixelKey.A);
+    Flixel.keys = new FlixelKeyInputManager();
+    Flixel.keys.setButton(FlixelKey.A, true);
     Flixel.keys.setEnabled(false);
-    Flixel.mouse = new FlixelDefaultMouseInputManager();
+    Flixel.mouse = new FlixelMouseInputManager();
     Flixel.mouse.setEnabled(false);
     Flixel.gamepads = new FlixelDefaultGamepadInputManager();
     Flixel.gamepads.setEnabled(false);
@@ -80,14 +78,14 @@ class FlixelDigitalBindingTest {
 
   @Test
   void keyMouseAndGamepadBindingsReadTheirManagers() {
-    Flixel.keys = new FlixelDefaultKeyInputManager();
-    Flixel.keys.keyDown(FlixelKey.A);
+    Flixel.keys = new FlixelKeyInputManager();
+    Flixel.keys.setButton(FlixelKey.A, true);
     assertTrue(FlixelDigitalBinding.key(FlixelKey.A).evaluate());
     assertFalse(FlixelDigitalBinding.key(FlixelKey.B).evaluate());
 
-    Flixel.mouse = new FlixelDefaultMouseInputManager();
+    Flixel.mouse = new FlixelMouseInputManager();
     Flixel.mouse.injectButton(FlixelMouseButton.LEFT, true);
-    Flixel.mouse.update();
+    Flixel.mouse.update(0f);
     assertTrue(FlixelDigitalBinding.mouseButton(FlixelMouseButton.LEFT).evaluate());
 
     Flixel.gamepads = new FlixelDefaultGamepadInputManager();

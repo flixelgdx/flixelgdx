@@ -23,9 +23,8 @@
  */
 package org.flixelgdx.input.keyboard;
 
-import org.flixelgdx.Flixel;
-import org.flixelgdx.input.FlixelInputs;
-import org.flixelgdx.input.FlixelKeyboardListener;
+import org.flixelgdx.input.FlixelInputDevice;
+import org.flixelgdx.input.FlixelInputListener;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -47,11 +46,11 @@ class FlixelKeyInputManagerTest {
 
   @BeforeEach
   void setUp() {
-    keys = new FlixelDefaultKeyInputManager();
+    keys = new FlixelKeyInputManager();
   }
 
   private void tap(int key) {
-    keys.keyDown(key);
+    keys.setButton(key, true);
   }
 
   @Test
@@ -98,7 +97,7 @@ class FlixelKeyInputManagerTest {
   void anyJustReleasedChecksEveryArgument() {
     tap(G);
     keys.endFrame();
-    keys.keyUp(G);
+    keys.setButton(G, false);
     assertFalse(keys.anyJustReleased(A));
     assertFalse(keys.anyJustReleased(A, B));
     assertFalse(keys.anyJustReleased(A, B, C));
@@ -132,7 +131,7 @@ class FlixelKeyInputManagerTest {
   void aDisabledManagerReportsNothing() {
     tap(A);
     keys.endFrame();
-    keys.keyUp(A);
+    keys.setButton(A, false);
     tap(B);
     keys.setEnabled(false);
     assertFalse(keys.pressed(B));
@@ -155,15 +154,15 @@ class FlixelKeyInputManagerTest {
 
   @Test
   void invalidKeycodesAreIgnored() {
-    keys.keyDown(-3);
-    keys.keyUp(-3);
+    keys.setButton(-3, true);
+    keys.setButton(-3, false);
     assertFalse(keys.pressed(FlixelKey.MAX_KEYCODE + 5));
     assertFalse(keys.justPressed(FlixelKey.MAX_KEYCODE + 5));
     assertFalse(keys.justReleased(FlixelKey.MAX_KEYCODE + 5));
-    assertFalse(keys.isValidKeycode(-1));
+    assertFalse(keys.isValid(-1));
     keys.block(-1);
     assertFalse(keys.isBlocked(-1));
-    keys.injectKey(-1, true);
+    keys.injectButton(-1, true);
     assertFalse(keys.isInjected(-1));
   }
 
@@ -194,32 +193,43 @@ class FlixelKeyInputManagerTest {
   }
 
   @Test
-  void injectedKeysPassThroughBlocksAndReachTheDevice() {
-    Device device = new Device();
-    Flixel.inputs = device;
+  void injectedKeysPassThroughBlocksAndReachListeners() {
+    Recorder recorder = new Recorder();
+    keys.addListener(recorder);
     keys.block(A);
-    keys.injectKey(A, true);
+    keys.injectButton(A, true);
     assertTrue(keys.isInjected(A));
     assertTrue(keys.pressed(A), "an injected key is not blocked");
     assertTrue(keys.pressed(FlixelKey.ANY));
-    assertEquals(1, device.downs);
+    assertEquals(1, recorder.downs);
 
-    keys.injectTyped('x');
-    assertEquals(1, device.typed);
+    keys.typeChar('x');
+    assertEquals(1, recorder.typed);
 
     keys.releaseInjected();
     assertFalse(keys.isInjected(A));
     assertFalse(keys.rawPressed(A));
-    assertEquals(1, device.ups);
+    assertEquals(1, recorder.ups);
   }
 
   @Test
-  void injectingWithoutABaseDeviceStillUpdatesTheManager() {
-    keys.injectKey(A, true);
-    keys.injectTyped('x');
-    assertTrue(keys.pressed(A));
-    keys.injectKey(A, false);
+  void aTapWithinOneFrameIsSeen() {
+    keys.setButton(A, true);
+    keys.setButton(A, false);
+    assertTrue(keys.justPressed(A));
+    assertTrue(keys.justReleased(A));
     assertFalse(keys.pressed(A));
+  }
+
+  @Test
+  void keysHaveNamesAndTheKeyboardOrder() {
+    assertEquals(FlixelKeyInputManager.NAME, keys.getName());
+    assertEquals(FlixelKey.MAX_KEYCODE + 1, keys.getButtonCount());
+    assertEquals("SPACE", keys.getButtonName(FlixelKey.SPACE));
+    assertEquals(FlixelKey.SPACE, keys.findButton("space"));
+    assertEquals(null, keys.getButtonName(FlixelKey.MAX_KEYCODE));
+    assertEquals(null, keys.getButtonName(-5));
+    assertEquals(FlixelKeyInputManager.ORDER_KEYS, keys.getOrder());
   }
 
   @Test
@@ -234,47 +244,43 @@ class FlixelKeyInputManagerTest {
 
     tap(A);
     keys.endFrame();
-    keys.injectKey(B, true);
+    keys.injectButton(B, true);
     keys.reset();
     assertFalse(keys.pressed(FlixelKey.ANY));
     assertFalse(keys.justReleased(A));
     assertFalse(keys.isInjected(B));
-    keys.update();
+    keys.update(0f);
   }
 
   @Test
   void blockedKeysAreHiddenFromAnyReleases() {
     tap(A);
     keys.endFrame();
-    keys.keyUp(A);
+    keys.setButton(A, false);
     keys.block(A);
     assertFalse(keys.justReleased(FlixelKey.ANY));
     assertTrue(keys.rawJustReleased(A));
   }
 
-  private static final class Device extends FlixelInputs {
+  private static final class Recorder implements FlixelInputListener {
 
     int downs;
     int ups;
     int typed;
 
-    Device() {
-      addKeyboardListener(new FlixelKeyboardListener() {
-        @Override
-        public void keyDown(int keycode) {
-          downs++;
-        }
+    @Override
+    public void buttonDown(FlixelInputDevice device, int code) {
+      downs++;
+    }
 
-        @Override
-        public void keyUp(int keycode) {
-          ups++;
-        }
+    @Override
+    public void buttonUp(FlixelInputDevice device, int code) {
+      ups++;
+    }
 
-        @Override
-        public void keyTyped(char character) {
-          typed++;
-        }
-      });
+    @Override
+    public void textTyped(FlixelInputDevice device, char character) {
+      typed++;
     }
   }
 }

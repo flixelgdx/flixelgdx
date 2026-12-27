@@ -23,9 +23,8 @@
  */
 package org.flixelgdx.backend.html5.input;
 
+import org.flixelgdx.Flixel;
 import org.flixelgdx.input.FlixelInputs;
-import org.flixelgdx.input.FlixelKeyboardListener;
-import org.flixelgdx.input.FlixelMouseListener;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
 import org.jetbrains.annotations.Nullable;
 import org.teavm.jso.JSBody;
@@ -44,9 +43,8 @@ import org.teavm.jso.dom.html.HTMLTextAreaElement;
  * <p>This is the web counterpart of the desktop input device. Where desktop pumps SDL events from
  * its loop, the browser pushes events to registered listeners on its own schedule, so this class
  * attaches DOM handlers once in {@link #attach(HTMLCanvasElement)} and lets them run whenever the
- * browser fires them. Each handler updates the same cached state the desktop device keeps (for
- * {@link #isKeyPressed(int)} and the pointer getters) and forwards to the framework's input
- * managers through the {@link FlixelKeyboardListener} and {@link FlixelMouseListener} lists.
+ * browser fires them. Each handler reports straight into {@link Flixel#keys} and
+ * {@link Flixel#mouse}, the same way the desktop device does.
  *
  * <p>Browser games are played with a mouse, keyboard, or gamepad, so this device does not listen
  * for touch events. On a touch screen, taps still reach the game because the browser falls back to
@@ -65,7 +63,7 @@ import org.teavm.jso.dom.html.HTMLTextAreaElement;
  * the audience sees it, but it is the one seat in the room wired into the interpreter's equipment.
  * The booth does not perform for the room itself; it exists purely so the browser's own IME and
  * text-composition pipeline has somewhere to attach. Typed and composed characters that land in the
- * bridge are drained through {@link #dispatchKeyTyped} and never rendered anywhere, so the game
+ * bridge are drained into {@link Flixel#keys} as typed text and never rendered anywhere, so the game
  * never learns the bridge exists.
  *
  * <p>Copy, cut, select-all, and paste are deliberately left to the game's own clipboard handling
@@ -77,14 +75,8 @@ import org.teavm.jso.dom.html.HTMLTextAreaElement;
  */
 public class FlixelHtml5Inputs extends FlixelInputs {
 
-  private final boolean[] keyDown = new boolean[512];
-  private final boolean[] buttonDown = new boolean[8];
-
   private HTMLCanvasElement canvas;
   private HTMLTextAreaElement textInputBridge;
-
-  private int mouseX;
-  private int mouseY;
 
   private boolean composing;
 
@@ -150,57 +142,37 @@ public class FlixelHtml5Inputs extends FlixelInputs {
   }
 
   private void onKeyDown(int flixelKey) {
-    if (flixelKey >= 0 && flixelKey < keyDown.length) {
-      keyDown[flixelKey] = true;
-    }
-    dispatchKeyDown(flixelKey);
+    Flixel.keys.setButton(flixelKey, true);
   }
 
   private void onKeyUp(int flixelKey) {
-    if (flixelKey >= 0 && flixelKey < keyDown.length) {
-      keyDown[flixelKey] = false;
-    }
-    dispatchKeyUp(flixelKey);
+    Flixel.keys.setButton(flixelKey, false);
   }
 
   private void onKeyRepeated(int flixelKey) {
-    dispatchKeyRepeated(flixelKey);
+    Flixel.keys.repeatButton(flixelKey);
   }
 
   private void onKeyTyped(char character) {
-    dispatchKeyTyped(character);
+    Flixel.keys.typeChar(character);
   }
 
   private void onMouseDown(int button, int x, int y) {
-    if (button >= 0 && button < buttonDown.length) {
-      buttonDown[button] = true;
-    }
-    mouseX = x;
-    mouseY = y;
-    dispatchMouseDown(button, x, y);
+    Flixel.mouse.moveTo(x, y);
+    Flixel.mouse.setButton(button, true);
   }
 
   private void onMouseUp(int button, int x, int y) {
-    if (button >= 0 && button < buttonDown.length) {
-      buttonDown[button] = false;
-    }
-    mouseX = x;
-    mouseY = y;
-    dispatchMouseUp(button, x, y);
+    Flixel.mouse.moveTo(x, y);
+    Flixel.mouse.setButton(button, false);
   }
 
   private void onMouseMoved(int x, int y) {
-    mouseX = x;
-    mouseY = y;
-    if (buttonDown[0] || buttonDown[1] || buttonDown[2]) {
-      dispatchMouseDragged(x, y);
-    } else {
-      dispatchMouseMoved(x, y);
-    }
+    Flixel.mouse.moveTo(x, y);
   }
 
   private void onScrolled(float amountX, float amountY) {
-    dispatchScrolled(amountX, amountY);
+    Flixel.mouse.scroll(amountX, amountY);
   }
 
   /**
@@ -388,36 +360,6 @@ public class FlixelHtml5Inputs extends FlixelInputs {
       return "KeyC".equals(code) || "KeyX".equals(code) || "KeyV".equals(code) || "KeyA".equals(code);
     }
     return false;
-  }
-
-  @Override
-  public boolean isKeyPressed(int key) {
-    return key >= 0 && key < keyDown.length && keyDown[key];
-  }
-
-  @Override
-  public boolean isButtonPressed(int button) {
-    return button >= 0 && button < buttonDown.length && buttonDown[button];
-  }
-
-  @Override
-  public int getX() {
-    return mouseX;
-  }
-
-  @Override
-  public int getY() {
-    return mouseY;
-  }
-
-  @Override
-  public int getX(int pointer) {
-    return pointer == 0 ? mouseX : 0;
-  }
-
-  @Override
-  public int getY(int pointer) {
-    return pointer == 0 ? mouseY : 0;
   }
 
   /**

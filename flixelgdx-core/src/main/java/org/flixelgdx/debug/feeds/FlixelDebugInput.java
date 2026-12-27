@@ -96,7 +96,7 @@ import org.jetbrains.annotations.NotNull;
  * <p>All methods must be called from the game's main thread.
  *
  * @see FlixelDebugProtocol#KIND_INPUT
- * @see FlixelKeyInputManager#injectKey(int, boolean)
+ * @see FlixelKeyInputManager#injectButton(int, boolean)
  * @see FlixelMouseInputManager#injectButton(int, boolean)
  */
 public class FlixelDebugInput extends FlixelDebugFeedBase {
@@ -195,7 +195,7 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
    */
   public boolean key(int key, boolean down) {
     FlixelKeyInputManager keys = Flixel.keys;
-    if (!keys.isValidKeycode(key)) {
+    if (!keys.isValid(key)) {
       return false;
     }
     return push(EVENT_KEY, key, down ? 1 : 0, 0f, 0f);
@@ -336,7 +336,7 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
     switch (kinds[i]) {
       case EVENT_KEY -> {
         FlixelKeyInputManager keys = Flixel.keys;
-        keys.injectKey(first, second != 0);
+        keys.injectButton(first, second != 0);
         pop();
         return true;
       }
@@ -354,7 +354,7 @@ public class FlixelDebugInput extends FlixelDebugFeedBase {
       case EVENT_TEXT -> {
         FlixelKeyInputManager keys = Flixel.keys;
         for (int k = 0; k < second; k++) {
-          keys.injectTyped(texts.charAt(first + k));
+          keys.typeChar(texts.charAt(first + k));
         }
         pop();
         return false;

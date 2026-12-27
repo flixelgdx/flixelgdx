@@ -23,14 +23,10 @@
  */
 package org.flixelgdx.input;
 
-import org.flixelgdx.Flixel;
-import org.flixelgdx.input.keyboard.FlixelDefaultKeyInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
-import org.flixelgdx.input.mouse.FlixelDefaultMouseInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
 import org.flixelgdx.input.mouse.FlixelMouseInputManager;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -39,19 +35,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FlixelInputBlockingTest {
 
-  private ButtonDevice device;
-
-  @BeforeEach
-  void setUp() {
-    device = new ButtonDevice();
-    Flixel.inputs = device;
-  }
-
   @Test
   void aBlockedKeyReadsAsReleasedToTheGameButNotToRawReads() {
-    FlixelKeyInputManager keys = new FlixelDefaultKeyInputManager();
+    FlixelKeyInputManager keys = new FlixelKeyInputManager();
     keys.block(FlixelKey.W);
-    keys.keyDown(FlixelKey.W);
+    keys.setButton(FlixelKey.W, true);
 
     assertFalse(keys.pressed(FlixelKey.W));
     assertFalse(keys.justPressed(FlixelKey.W));
@@ -65,7 +53,7 @@ class FlixelInputBlockingTest {
     assertTrue(keys.rawJustPressed(FlixelKey.W));
 
     keys.endFrame();
-    keys.keyUp(FlixelKey.W);
+    keys.setButton(FlixelKey.W, false);
     assertFalse(keys.justReleased(FlixelKey.W));
     assertTrue(keys.rawJustReleased(FlixelKey.W));
     assertEquals(FlixelKey.NONE, keys.firstJustReleased());
@@ -73,10 +61,10 @@ class FlixelInputBlockingTest {
 
   @Test
   void otherKeysStillWorkWhileOneIsBlockedAndUnblockingRestoresTheBlockedOne() {
-    FlixelKeyInputManager keys = new FlixelDefaultKeyInputManager();
+    FlixelKeyInputManager keys = new FlixelKeyInputManager();
     keys.block(FlixelKey.W);
-    keys.keyDown(FlixelKey.W);
-    keys.keyDown(FlixelKey.SPACE);
+    keys.setButton(FlixelKey.W, true);
+    keys.setButton(FlixelKey.SPACE, true);
 
     assertTrue(keys.pressed(FlixelKey.SPACE));
     assertTrue(keys.pressed(FlixelKey.ANY));
@@ -95,9 +83,9 @@ class FlixelInputBlockingTest {
 
   @Test
   void aConsumedClickIsHiddenFromTheGameUntilTheButtonIsReleased() {
-    FlixelMouseInputManager mouse = new FlixelDefaultMouseInputManager();
-    device.buttons[FlixelMouseButton.LEFT] = true;
-    mouse.update();
+    FlixelMouseInputManager mouse = new FlixelMouseInputManager();
+    mouse.setButton(FlixelMouseButton.LEFT, true);
+    mouse.update(0f);
     assertTrue(mouse.justPressed(FlixelMouseButton.LEFT));
 
     mouse.consume(FlixelMouseButton.LEFT);
@@ -108,41 +96,41 @@ class FlixelInputBlockingTest {
     assertTrue(mouse.rawPressed(FlixelMouseButton.LEFT));
 
     mouse.endFrame();
-    mouse.update();
+    mouse.update(0f);
     assertFalse(mouse.pressed(FlixelMouseButton.LEFT), "still held, still hidden");
     assertTrue(mouse.rawPressed(FlixelMouseButton.LEFT));
 
     mouse.endFrame();
-    device.buttons[FlixelMouseButton.LEFT] = false;
-    mouse.update();
+    mouse.setButton(FlixelMouseButton.LEFT, false);
+    mouse.update(0f);
     assertFalse(mouse.justReleased(FlixelMouseButton.LEFT), "the release belongs to the consumed press");
     assertFalse(mouse.rawJustReleased(FlixelMouseButton.LEFT));
 
     mouse.endFrame();
-    device.buttons[FlixelMouseButton.LEFT] = true;
-    mouse.update();
+    mouse.setButton(FlixelMouseButton.LEFT, true);
+    mouse.update(0f);
     assertTrue(mouse.justPressed(FlixelMouseButton.LEFT), "the next click is the game's again");
   }
 
   @Test
   void consumingAButtonThatIsNotHeldDoesNothing() {
-    FlixelMouseInputManager mouse = new FlixelDefaultMouseInputManager();
-    mouse.update();
+    FlixelMouseInputManager mouse = new FlixelMouseInputManager();
+    mouse.update(0f);
     mouse.consume(FlixelMouseButton.LEFT);
     mouse.endFrame();
-    device.buttons[FlixelMouseButton.LEFT] = true;
-    mouse.update();
+    mouse.setButton(FlixelMouseButton.LEFT, true);
+    mouse.update(0f);
     assertTrue(mouse.justPressed(FlixelMouseButton.LEFT));
   }
 
   @Test
   void aBlockedButtonAndABlockedWheelStayHiddenUntilUnblocked() {
-    FlixelMouseInputManager mouse = new FlixelDefaultMouseInputManager();
-    mouse.setBlocked(FlixelMouseButton.RIGHT, true);
+    FlixelMouseInputManager mouse = new FlixelMouseInputManager();
+    mouse.block(FlixelMouseButton.RIGHT);
     mouse.setScrollBlocked(true);
-    device.buttons[FlixelMouseButton.RIGHT] = true;
-    mouse.scrolled(0f, -2f);
-    mouse.update();
+    mouse.setButton(FlixelMouseButton.RIGHT, true);
+    mouse.scroll(0f, -2f);
+    mouse.update(0f);
 
     assertTrue(mouse.isBlocked(FlixelMouseButton.RIGHT));
     assertFalse(mouse.pressed(FlixelMouseButton.RIGHT));
@@ -151,19 +139,9 @@ class FlixelInputBlockingTest {
     assertEquals(0f, mouse.getScrollDeltaY(), 0f);
     assertEquals(-2f, mouse.getRawScrollDeltaY(), 0f);
 
-    mouse.setBlocked(FlixelMouseButton.RIGHT, false);
+    mouse.unblock(FlixelMouseButton.RIGHT);
     mouse.setScrollBlocked(false);
     assertTrue(mouse.pressed(FlixelMouseButton.RIGHT));
     assertEquals(-2f, mouse.getScrollDeltaY(), 0f);
-  }
-
-  private static final class ButtonDevice extends FlixelInputs {
-
-    final boolean[] buttons = new boolean[8];
-
-    @Override
-    public boolean isButtonPressed(int button) {
-      return button >= 0 && button < buttons.length && buttons[button];
-    }
   }
 }

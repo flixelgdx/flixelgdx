@@ -218,7 +218,7 @@ public final class FlixelHeadlessExtension
     }
 
     private static void removeAddedDevices(FlixelInputs from) {
-      while (from.getDeviceCount() > 0) {
+      while (from.getDeviceCount() > FlixelInputs.BUILT_IN_DEVICES) {
         from.remove(from.getDevice(from.getDeviceCount() - 1));
       }
     }
