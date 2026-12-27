@@ -296,20 +296,18 @@ public class FlixelSprite extends FlixelObject
     currentFrame = null;
   }
 
-  /**
-   * Loads a texture from a file handle and automatically resizes {@code this} sprite.
-   *
-   * <p>Obtain a handle from {@code Flixel.files.internal("player.png")} and queue the asset with
-   * {@link FlixelAssetManager#load(String)} before the first frame to avoid a synchronous stall.
-   *
-   * <pre>{@code
-   * FlixelFile file = Flixel.files.internal("player.png");
-   * sprite.loadGraphic(file);
-   * }</pre>
-   *
-   * @param file A handle to the {@code .png} to load onto {@code this} sprite. Must not be {@code null}.
-   * @return {@code this} sprite for chaining.
-   */
+  /// Loads a texture from a file handle and automatically resizes `this` sprite.
+  ///
+  /// Obtain a handle from `Flixel.files.internal("player.png")` and queue the asset with
+  /// [FlixelAssetManager#queue(String)] before the first frame to avoid a synchronous stall.
+  ///
+  /// ```java
+  /// FlixelFile file = Flixel.files.internal("player.png");
+  /// sprite.loadGraphic(file);
+  /// ```
+  ///
+  /// @param file A handle to the `.png` to load onto `this` sprite. Must not be `null`.
+  /// @return `this` sprite for chaining.
   public FlixelSprite loadGraphic(@NotNull FlixelFile file) {
     FlixelGraphic g = Flixel.assets.<FlixelGraphic>get(file.getPath()).retain().get();
     FlixelTexture t = g.getTexture();

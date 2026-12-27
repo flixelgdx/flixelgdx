@@ -37,7 +37,7 @@ import org.jetbrains.annotations.NotNull;
 /// [FlixelSoundSource], which spawns fresh [FlixelSound] instances on demand.
 ///
 /// [FlixelDefaultSoundManager] registers this loader for the audio extensions when it is created; games only interact
-/// with it indirectly through `Flixel.assets.load(...)`.
+/// with it indirectly through `Flixel.assets.queue(...)`.
 public final class FlixelSoundSourceLoader implements FlixelAssetLoader<FlixelSoundSource, FlixelSoundBuffer> {
 
   @NotNull

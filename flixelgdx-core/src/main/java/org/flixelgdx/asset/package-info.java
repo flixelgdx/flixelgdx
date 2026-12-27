@@ -19,7 +19,7 @@
 ///
 /// ```java
 /// // Loading state.
-/// Flixel.assets.load("images/player.png");
+/// Flixel.assets.queue("images/player.png");
 /// while (!Flixel.assets.update()) { ... }
 /// // Game state.
 /// FlixelAsset<FlixelGraphic> asset = Flixel.assets.get("images/player.png");

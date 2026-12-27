@@ -41,7 +41,7 @@ import java.util.Objects;
 /// manager can warn if the asset is unloaded while still in use.
 ///
 /// Use [#getTexture()] to access the underlying [FlixelTexture]. If the texture is not loaded yet it is loaded
-/// synchronously; queue the asset with [FlixelAssetManager#load(String)] in a loading state to avoid mid-frame stalls.
+/// synchronously; queue the asset with [FlixelAssetManager#queue(String)] in a loading state to avoid mid-frame stalls.
 ///
 /// ## Owned and path-keyed graphics
 ///

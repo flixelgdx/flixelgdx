@@ -180,7 +180,7 @@ public class FlixelDefaultSoundManager implements FlixelSoundManager {
       return factory.createSound(buffer, targetGroup);
     }
     if (!assets.isLoaded(path)) {
-      assets.load(path);
+      assets.queue(path);
       assets.finishLoadingAsset(path);
     }
     FlixelAsset<FlixelSoundSource> sourceHandle = assets.get(path);

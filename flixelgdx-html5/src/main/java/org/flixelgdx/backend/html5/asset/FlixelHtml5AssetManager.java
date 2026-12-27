@@ -57,7 +57,7 @@ import java.nio.ByteOrder;
 /// **Restriction: images cannot be waited for on web.** Blocking calls such as [#finishLoading()] and
 /// [#finishLoadingAsset(String)] throw [UnsupportedOperationException] while images are still being decoded, because
 /// blocking the JS thread prevents the decode Promises from ever resolving. Use [#update()] in a loading-state game loop
-/// instead, and always preload images through [#load(String)] and [#update()].
+/// instead, and always preload images through [#queue(String)] and [#update()].
 ///
 /// The decoded pixels are stored behind a `FLXI` header in `window.__flixelDecodedImages`, the same compact format the
 /// web graphics backend unpacks through `Flixel.graphics.decodeImage(...)`. This keeps the pixel extraction path in one
@@ -295,7 +295,7 @@ public class FlixelHtml5AssetManager extends FlixelAssetManager {
       if (flxiBytes == null) {
         throw new UnsupportedOperationException(
             "Image '" + path + "' has not been decoded yet. On web, images must be loaded through "
-                + "Flixel.assets.load() and Flixel.assets.update(), not through blocking load calls.");
+                + "Flixel.assets.queue() and Flixel.assets.update(), not through blocking load calls.");
       }
       byte[] bytes = flxiBytes.copyToJavaArray();
       ByteBuffer encoded = ByteBuffer.wrap(bytes).order(ByteOrder.nativeOrder());

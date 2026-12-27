@@ -23,42 +23,37 @@
  */
 package org.flixelgdx.backend.html5.asset;
 
-import org.flixelgdx.backend.html5.file.FlixelHtml5File;
 import org.flixelgdx.graphics.FlixelGraphicsManager;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.JSFunctor;
 import org.teavm.jso.JSObject;
 
-/**
- * Downloads non-image bundled assets up front so the rest of the framework can read them
- * synchronously, while deferring image loading to save memory.
- *
- * <p>A browser has no file system and every network read is asynchronous, but the framework's file
- * API expects to read text and binary assets and get bytes back immediately. This preloader bridges
- * that gap for non-image assets (configs, audio, fonts, shaders): at startup it reads an
- * {@code assets.txt} manifest that the build plugin generated, downloads every non-image file into
- * an in-memory cache ({@code window.__flixelAssets}), and only then lets the game start. From that
- * point on, a text or audio read is just a lookup in the cache, which is instant and synchronous.
- *
- * <p>Image files ({@code .png}, {@code .jpg}, {@code .jpeg}, {@code .bmp}, {@code .tga}) are
- * intentionally excluded from the upfront download. Preloading all images at startup would consume
- * enormous amounts of memory (each uncompressed RGBA image is {@code width * height * 4} bytes in
- * the browser heap, on top of the compressed bytes already downloaded). Instead, images are fetched
- * and decoded on demand by {@link FlixelHtml5AssetManager} when a game
- * calls {@code Flixel.assets.load()}, so only images the game actually requests are ever decoded,
- * and each decoded image is freed from CPU memory once it is uploaded to the GPU.
- *
- * <p>All paths from the manifest (including image paths) are recorded in
- * {@code window.__flixelAssetPaths} so that {@link FlixelHtml5File#exists()} can report correctly
- * for image paths even though their content is not in {@code window.__flixelAssets}.
- *
- * <p>The manifest is required. If it is missing or any non-image download fails, the preloader
- * reports the failure through its error callback (and logs detail to the console) so the runner can
- * fail loudly with a clear message rather than silently rendering a blank page.
- *
- * <p>As non-image files download, progress is reported through the page's loading overlay
- * ({@code window.__flixelLoading}) so the player sees a bar fill rather than a frozen screen.
- */
+/// Downloads non-image bundled assets up front so the rest of the framework can read them synchronously, while
+/// deferring image loading to save memory.
+///
+/// A browser has no file system and every network read is asynchronous, but the framework's file API expects to read
+/// text and binary assets and get bytes back immediately. This preloader bridges that gap for non-image assets (configs,
+/// audio, fonts, shaders): at startup it reads an `assets.txt` manifest that the build plugin generated, downloads every
+/// non-image file into an in-memory cache (`window.__flixelAssets`), and only then lets the game start. From that point
+/// on, a text or audio read is just a lookup in the cache, which is instant and synchronous.
+///
+/// Image files (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.tga`) are intentionally excluded from the upfront download.
+/// Preloading all images at startup would consume enormous amounts of memory (each uncompressed RGBA image is `width *
+/// height * 4` bytes in the browser heap, on top of the compressed bytes already downloaded). Instead, images are
+/// fetched and decoded on demand by [FlixelHtml5AssetManager] when a game calls `Flixel.assets.queue()`, so only images
+/// the game actually requests are ever decoded, and each decoded image is freed from CPU memory once it is uploaded to
+/// the GPU.
+///
+/// All paths from the manifest (including image paths) are recorded in `window.__flixelAssetPaths` so that
+/// `FlixelHtml5File.exists()` can report correctly for image paths even though their content is not in
+/// `window.__flixelAssets`.
+///
+/// The manifest is required. If it is missing or any non-image download fails, the preloader reports the failure through
+/// its error callback (and logs detail to the console) so the runner can fail loudly with a clear message rather than
+/// silently rendering a blank page.
+///
+/// As non-image files download, progress is reported through the page's loading overlay (`window.__flixelLoading`) so
+/// the player sees a bar fill rather than a frozen screen.
 public final class FlixelHtml5AssetPreloader {
 
   private FlixelHtml5AssetPreloader() {}

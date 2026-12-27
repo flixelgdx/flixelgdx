@@ -55,8 +55,8 @@ import java.nio.ByteOrder;
 ///
 /// ```java
 /// // Loading state: queue assets.
-/// Flixel.assets.load("player.png");
-/// Flixel.assets.load("music/bg.mp3");
+/// Flixel.assets.queue("player.png");
+/// Flixel.assets.queue("music/bg.mp3");
 /// // Each frame until done.
 /// Flixel.assets.update();
 /// // Game state: get and retain a handle.
@@ -70,7 +70,7 @@ import java.nio.ByteOrder;
 /// Flixel.assets.unload("player.png");
 /// ```
 ///
-/// [#load(String)] infers the asset type from the file extension using the loader registry ([#registerLoader]). On
+/// [#queue(String)] infers the asset type from the file extension using the loader registry ([#registerLoader]). On
 /// platforms that support multithreading, queued assets load asynchronously on worker threads and finish (for example,
 /// upload to the GPU) during [#update()] on the main thread. The finished content lives on the handle itself, so there
 /// is exactly one place to look for an asset: the handle [#get(String)] returns.
@@ -151,7 +151,7 @@ public abstract class FlixelAssetManager implements FlixelManager {
   ///
   /// @param path Asset path (for example, `"images/player.png"`).
   /// @throws IllegalArgumentException if the path has no extension or no loader is registered for it.
-  public void load(@NotNull String path) {
+  public void queue(@NotNull String path) {
     Entry entry = entryFor(FlixelAssetPaths.normalizeAssetPath(path));
     if (entry.loader != null && entry.load == null && !entry.handle.isLoaded()) {
       startLoad(entry);
@@ -162,7 +162,7 @@ public abstract class FlixelAssetManager implements FlixelManager {
   ///
   /// The handle's content is filled in once loading completes. Its [FlixelAsset#get()] (or the handle's own content
   /// getter, such as `FlixelGraphic.getTexture()`) loads the asset synchronously when it is not loaded yet, so call
-  /// [#load(String)] in a loading state first to avoid mid-frame stalls.
+  /// [#queue(String)] in a loading state first to avoid mid-frame stalls.
   ///
   /// Multiple calls with the same path return the same cached handle. Call [FlixelAsset#retain()] when you take
   /// ownership and [FlixelAsset#release()] when done, so the manager can track which assets are still in use.
@@ -336,7 +336,7 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// Blocks until the asset at `path` finishes loading, queuing it first when it is not queued yet.
   ///
   /// This is the synchronous path handles use when their content is asked for before it has loaded. It stalls the frame
-  /// for as long as the load takes, so prefer [#load(String)] plus [#update()] in a loading state. Other queued assets
+  /// for as long as the load takes, so prefer [#queue(String)] plus [#update()] in a loading state. Other queued assets
   /// are left queued. When the load fails, the failure is logged and the asset stays without content.
   ///
   /// @param path Asset path.
