@@ -285,6 +285,18 @@ A failed asset stays failed: asking its handle for content throws an `IllegalSta
 original error, instead of quietly trying (and stalling) again in the middle of gameplay. To try again, for example
 after the player picks "Retry", queue it once more with `Flixel.assets.queue(path)`.
 
+To hear about failures (or finished loads, or unloads) as they happen instead of checking afterward, add a
+listener. Override only the methods you need:
+
+```java
+Flixel.assets.addListener(new FlixelAssetListener() {
+  @Override
+  public void onFailed(@NotNull FlixelAssetError error) {
+    Flixel.warn("Missing asset: {}", error.path());
+  }
+});
+```
+
 ## Loading options
 
 Some loaders accept options that change how one asset is loaded. Pass them as the second argument to `queue(...)`:
