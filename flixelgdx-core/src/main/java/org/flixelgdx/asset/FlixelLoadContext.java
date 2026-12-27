@@ -1,0 +1,57 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 stringdotjar
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.flixelgdx.asset;
+
+import org.jetbrains.annotations.NotNull;
+
+/// Describes the asset a [FlixelAssetLoader] is working on.
+///
+/// The manager passes the same context to both [FlixelAssetLoader#load] and [FlixelAssetLoader#finish] for one load, so
+/// a loader can always tell which asset it is handling and which manager owns it.
+public interface FlixelLoadContext {
+
+  /// Returns the normalized path the asset was requested with, such as `"images/player.png"`.
+  ///
+  /// This is the key the handle is stored under. It can differ from [#getSourcePath()] when a compressed sibling is
+  /// loaded in its place.
+  ///
+  /// @return The requested asset path; never `null`.
+  @NotNull
+  String getPath();
+
+  /// Returns the normalized path of the file actually being read.
+  ///
+  /// This equals [#getPath()] unless the manager swapped in a compressed `.ktx2` sibling for a texture (see
+  /// [FlixelAssetManager#resolveTexturePath(String)]).
+  ///
+  /// @return The path of the file being read; never `null`.
+  @NotNull
+  String getSourcePath();
+
+  /// Returns the asset manager running this load.
+  ///
+  /// @return The owning manager; never `null`.
+  @NotNull
+  FlixelAssetManager getAssets();
+}

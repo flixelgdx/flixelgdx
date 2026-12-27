@@ -26,7 +26,6 @@ package org.flixelgdx.debug.assets;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.asset.FlixelAsset;
 import org.flixelgdx.audio.FlixelSound;
-import org.flixelgdx.audio.FlixelSoundBuffer;
 import org.flixelgdx.audio.FlixelSoundGroup;
 import org.flixelgdx.audio.FlixelSoundSource;
 import org.flixelgdx.debug.ui.FlixelDebugButton;
@@ -220,8 +219,10 @@ public class FlixelDebugSoundViewer implements FlixelDebugAssetViewer {
    */
   @Override
   public long getBytes(@NotNull FlixelAsset<?> asset, @NotNull Object content) {
-    Object raw = Flixel.assets.getRaw(asset.getPath());
-    return raw instanceof FlixelSoundBuffer buffer ? buffer.data().length : -1L;
+    if (content instanceof FlixelSoundSource source && source.isLoaded()) {
+      return source.getBuffer().data().length;
+    }
+    return -1L;
   }
 
   @NotNull

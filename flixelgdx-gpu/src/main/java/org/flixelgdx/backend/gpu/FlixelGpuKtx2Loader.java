@@ -24,9 +24,9 @@
 package org.flixelgdx.backend.gpu;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.asset.FlixelAsset;
 import org.flixelgdx.asset.FlixelAssetLoader;
 import org.flixelgdx.asset.FlixelAssetManager;
+import org.flixelgdx.asset.FlixelLoadContext;
 import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.graphics.FlixelGraphic;
 import org.jetbrains.annotations.NotNull;
@@ -34,29 +34,34 @@ import org.jetbrains.annotations.NotNull;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
-/**
- * Loads {@code .ktx2} compressed textures through the asset manager.
- *
- * <p>Once this loader is registered for {@code ".ktx2"}, the asset manager quietly prefers a {@code .ktx2} file
- * next to any requested image: asking for {@code "images/player.png"} loads {@code "images/player.ktx2"} when it
- * exists. Game code keeps using {@code .png} paths and gets a texture that stays compressed on the GPU. The FlixelGDX
- * Basis Universal Gradle plugin produces those files at build time.
- *
- * <p>The slow work (reading the file and transcoding Basis Universal data, see {@link FlixelKtx2}) happens in
- * {@link #loadRaw} on an asset loading thread. Only the upload happens on the render thread, in {@link #finishRaw}.
- *
- * <pre>{@code
- * Flixel.assets.registerLoader(".ktx2", new FlixelGpuKtx2Loader());
- * }</pre>
- *
- * <p>The Android backend registers it at launch. It needs the shared WebGPU renderer ({@link FlixelGpuGraphics}) to
- * be the installed graphics manager.
- */
-public class FlixelGpuKtx2Loader implements FlixelAssetLoader<FlixelGraphic> {
+/// Loads `.ktx2` compressed textures through the asset manager.
+///
+/// Once this loader is registered for `".ktx2"`, the asset manager quietly prefers a `.ktx2` file next to any requested
+/// image: asking for `"images/player.png"` loads `"images/player.ktx2"` when it exists. Game code keeps using `.png`
+/// paths and gets a texture that stays compressed on the GPU. The FlixelGDX Basis Universal Gradle plugin produces those
+/// files at build time.
+///
+/// The slow work (reading the file and transcoding Basis Universal data, see [FlixelKtx2]) happens in [#load] on an
+/// asset loading thread. Only the upload happens on the render thread, in [#finish].
+///
+/// ```java
+/// Flixel.assets.registerLoader(".ktx2", new FlixelGpuKtx2Loader());
+/// ```
+///
+/// The Android backend registers it at launch. It needs the shared WebGPU renderer ([FlixelGpuGraphics]) to be the
+/// installed graphics manager.
+public class FlixelGpuKtx2Loader implements FlixelAssetLoader<FlixelGraphic, FlixelGpuCompressedImage> {
 
   @NotNull
   @Override
-  public Object loadRaw(@NotNull FlixelAssetManager assets, @NotNull String path, @NotNull FlixelFile file) {
+  public FlixelGraphic createHandle(@NotNull FlixelAssetManager assets, @NotNull String path) {
+    return new FlixelGraphic(assets, path);
+  }
+
+  @NotNull
+  @Override
+  public FlixelGpuCompressedImage load(@NotNull FlixelLoadContext ctx, @NotNull FlixelFile file) {
+    String path = ctx.getSourcePath();
     byte[] bytes = file.readBytes();
     if (bytes.length == 0) {
       throw new IllegalStateException("Compressed texture file not found or empty: '" + path + "'.");
@@ -70,19 +75,10 @@ public class FlixelGpuKtx2Loader implements FlixelAssetLoader<FlixelGraphic> {
     }
   }
 
-  @NotNull
   @Override
-  public Object finishRaw(@NotNull FlixelAssetManager assets, @NotNull String path, @NotNull Object raw) {
-    if (raw instanceof FlixelGpuCompressedImage image) {
-      return renderer(path).createTexture(image);
-    }
-    return raw;
-  }
-
-  @NotNull
-  @Override
-  public FlixelAsset<FlixelGraphic> createHandle(@NotNull FlixelAssetManager assets, @NotNull String path) {
-    return new FlixelGraphic(assets, path);
+  public void finish(@NotNull FlixelLoadContext ctx, @NotNull FlixelGraphic handle,
+      @NotNull FlixelGpuCompressedImage data) {
+    handle.setTexture(renderer(ctx.getSourcePath()).createTexture(data));
   }
 
   private static FlixelGpuGraphics renderer(String path) {

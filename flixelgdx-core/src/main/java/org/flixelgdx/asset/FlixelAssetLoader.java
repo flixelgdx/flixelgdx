@@ -24,98 +24,92 @@
 package org.flixelgdx.asset;
 
 import org.flixelgdx.file.FlixelFile;
-import org.flixelgdx.graphics.FlixelGraphic;
-import org.flixelgdx.graphics.FlixelImage;
+import org.flixelgdx.functional.FlixelDestroyable;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Loads one kind of asset, in two stages, and wraps it in a {@link FlixelAsset} handle.
- * Register loaders per file extension via
- * {@link FlixelAssetManager#registerLoader(String, FlixelAssetLoader)}.
- *
- * <p>The two stages exist so platforms with threads can do the slow part in the background:
- *
- * <ol>
- *   <li>{@link #loadRaw(FlixelAssetManager, String, FlixelFile)} reads and parses the file into
- *     a <b>raw</b> object (decoded pixels, decoded audio, text). On platforms that support
- *     multithreading this runs on a worker thread, so it must not touch the GPU or other
- *     main-thread-only systems.</li>
- *   <li>{@link #finishRaw(FlixelAssetManager, String, Object)} runs on the main thread and may
- *     finalize the raw object (for example, uploading decoded pixels into a GPU texture). The
- *     default keeps the raw object as-is.</li>
- * </ol>
- *
- * <p>Separately, {@link #createHandle(FlixelAssetManager, String)} builds the <b>wrapper</b>
- * handle game code holds (a {@link FlixelGraphic}, a
- * {@link FlixelDefaultAsset}, and so on). The handle reads the finished raw content back from
- * the manager's cache when first used, which keeps raw loading and wrapping one system instead
- * of two.
- *
- * <p>Example, a loader for a custom text-based config extension:
- *
- * <pre>{@code
- * Flixel.assets.registerLoader(".cfg", new FlixelAssetLoader<String>() {
- *   public Object loadRaw(FlixelAssetManager assets, String path, FlixelFile file) {
- *     return file.readString();
- *   }
- *
- *   public FlixelAsset<String> createHandle(FlixelAssetManager assets, String path) {
- *     return new FlixelDefaultAsset<>(assets, path);
- *   }
- * });
- * }</pre>
- *
- * <p>The framework registers loaders for image ({@code .png}, {@code .jpg}, {@code .jpeg},
- * {@code .bmp}, {@code .tga}), audio ({@code .mp3}, {@code .ogg}, {@code .wav},
- * {@code .flac}), and text ({@code .txt}, {@code .xml}, {@code .json}) files by default. Platforms
- * that support compressed textures (Android) also register one for {@code .ktx2}.
- *
- * @param <T> The wrapper type that game code receives from {@link FlixelAsset#get()}.
- */
-public interface FlixelAssetLoader<T> {
+/// Loads one kind of asset (images, sounds, text, or a custom type) for [FlixelAssetManager].
+///
+/// Every load runs in two stages, like a delivery: the box is packed in the warehouse, then unpacked at the door.
+///
+/// 1. [#load(FlixelLoadContext, FlixelFile)] reads and parses the file into plain data, such as decoded pixels,
+///    audio bytes, or text. On platforms with threads this runs on a worker thread, so it must not touch the GPU or
+///    any other system that only works on the main thread.
+/// 1. [#finish(FlixelLoadContext, FlixelAsset, Object)] runs on the main thread and turns that data into the
+///    finished content of the handle, for example by uploading pixels into a GPU texture.
+///
+/// The handle itself comes from [#createHandle(FlixelAssetManager, String)]. It is created before anything is
+/// loaded, so game code can hold on to it right away, and it keeps the finished content once [#finish] fills it in.
+/// When the asset is unloaded, [#unload(FlixelAsset)] frees that content again.
+///
+/// A loader for a custom text-based config extension:
+///
+/// ```java
+/// Flixel.assets.registerLoader(".cfg", new FlixelAssetLoader<FlixelDefaultAsset<String>, String>() {
+///   @Override
+///   public FlixelDefaultAsset<String> createHandle(FlixelAssetManager assets, String path) {
+///     return new FlixelDefaultAsset<>(assets, path);
+///   }
+///
+///   @Override
+///   public String load(FlixelLoadContext ctx, FlixelFile file) {
+///     return file.readString(); // Worker thread: read and parse only.
+///   }
+///
+///   @Override
+///   public void finish(FlixelLoadContext ctx, FlixelDefaultAsset<String> handle, String data) {
+///     handle.set(data); // Main thread: hand the content to the handle.
+///   }
+/// });
+/// ```
+///
+/// The framework registers loaders for images (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.tga`), audio (`.mp3`, `.ogg`,
+/// `.wav`, `.flac`), and text (`.txt`, `.xml`, `.json`) by default. Platforms that support compressed textures
+/// (Android) also register one for `.ktx2`.
+///
+/// @param <H> The handle type game code receives from [FlixelAssetManager#get(String)], such as `FlixelGraphic`.
+/// @param <D> The data [#load] produces and [#finish] consumes, such as decoded pixels.
+public interface FlixelAssetLoader<H extends FlixelAsset<?>, D> {
 
-  /**
-   * Stage one: reads and parses the file into a raw object.
-   *
-   * <p>On platforms with threads this may run on a worker thread; do not touch the GPU or any
-   * main-thread-only system here. Decode into CPU-side data ({@link FlixelImage
-   * FlixelImage}, byte arrays, strings) and let {@link #finishRaw} do main-thread work.
-   *
-   * @param assets The owning asset manager.
-   * @param path Normalized asset path (e.g. {@code "images/player.png"}).
-   * @param file The resolved file to read.
-   * @return The raw parsed content; never {@code null}.
-   * @throws Exception If reading or parsing fails; the manager logs and skips the asset.
-   */
+  /// Creates the empty handle for `path`.
+  ///
+  /// Handles are created once per path and cached by the manager. A new handle holds no content yet; [#finish]
+  /// fills it in once the asset has loaded.
+  ///
+  /// @param assets The owning asset manager.
+  /// @param path Normalized asset path.
+  /// @return A new handle; never `null`.
   @NotNull
-  Object loadRaw(@NotNull FlixelAssetManager assets, @NotNull String path, @NotNull FlixelFile file) throws Exception;
+  H createHandle(@NotNull FlixelAssetManager assets, @NotNull String path);
 
-  /**
-   * Stage two: finalizes the raw object on the main thread.
-   *
-   * <p>The default returns the raw object unchanged. Override when finalization needs the main
-   * thread, such as uploading decoded pixels into a GPU texture.
-   *
-   * @param assets The owning asset manager.
-   * @param path Normalized asset path.
-   * @param raw The object produced by {@link #loadRaw}.
-   * @return The finished raw content stored in the manager's cache; never {@code null}.
-   */
+  /// Stage one: reads and parses the file into plain data.
+  ///
+  /// On platforms with threads this may run on a worker thread. Do not touch the GPU or any main-thread-only system
+  /// here; decode into CPU-side data (byte arrays, strings, decoded images) and let [#finish] do main-thread work.
+  ///
+  /// @param ctx Describes the asset being loaded.
+  /// @param file The resolved file to read.
+  /// @return The parsed data; never `null`.
+  /// @throws Exception If reading or parsing fails. The asset is then left without content.
   @NotNull
-  default Object finishRaw(@NotNull FlixelAssetManager assets, @NotNull String path, @NotNull Object raw) {
-    return raw;
+  D load(@NotNull FlixelLoadContext ctx, @NotNull FlixelFile file) throws Exception;
+
+  /// Stage two: turns the data from [#load] into the handle's finished content, on the main thread.
+  ///
+  /// @param ctx Describes the asset being loaded.
+  /// @param handle The handle to fill in, created earlier by [#createHandle].
+  /// @param data The data [#load] produced.
+  /// @throws Exception If finishing fails. The asset is then left without content.
+  void finish(@NotNull FlixelLoadContext ctx, @NotNull H handle, @NotNull D data) throws Exception;
+
+  /// Frees the content of `handle` when its asset is unloaded.
+  ///
+  /// The default destroys the handle when it is [FlixelDestroyable], which is how the built-in handles release their
+  /// textures and buffers. Override it when a custom handle needs something else.
+  ///
+  /// @param handle The handle being unloaded.
+  default void unload(@NotNull H handle) {
+    if (handle instanceof FlixelDestroyable destroyable) {
+      destroyable.destroy();
+    }
   }
-
-  /**
-   * Creates the {@link FlixelAsset} wrapper handle for {@code path}.
-   *
-   * <p>Handles are created lazily and cached by the manager; the handle fetches the finished
-   * raw content from the manager when first used.
-   *
-   * @param assets The owning asset manager.
-   * @param path Normalized asset path.
-   * @return A new handle; never {@code null}.
-   */
-  @NotNull
-  FlixelAsset<T> createHandle(@NotNull FlixelAssetManager assets, @NotNull String path);
 }

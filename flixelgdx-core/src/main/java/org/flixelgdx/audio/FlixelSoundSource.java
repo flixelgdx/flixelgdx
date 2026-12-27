@@ -26,24 +26,23 @@ package org.flixelgdx.audio;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.asset.FlixelAsset;
 import org.flixelgdx.asset.FlixelAssetManager;
+import org.flixelgdx.functional.FlixelDestroyable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
-/**
- * Cached sound "source" (asset) that can spawn fresh {@link FlixelSound} instances on demand,
- * implementing {@link FlixelAsset}{@code <FlixelSoundSource>}.
- *
- * <p>Do not cache {@link FlixelSound} playback objects directly: a playback
- * object has mutable state (volume/pan/time/playing) and cannot be safely
- * shared across callers or overlapping plays. Cache this source instead and call
- * {@link #create()} for each play.
- *
- * <p>The source's content is a {@link FlixelSoundBuffer} (the encoded file bytes) held in the
- * asset manager's raw cache, so spawning a sound never touches the file system after loading.
- */
-public final class FlixelSoundSource implements FlixelAsset<FlixelSoundSource> {
+/// A cached sound "source" (asset) that spawns fresh [FlixelSound] instances on demand.
+///
+/// It implements `FlixelAsset<FlixelSoundSource>`, so the source is its own handle and [#get()] returns itself.
+///
+/// Do not cache [FlixelSound] playback objects directly: a playback object has mutable state (volume, pan, time,
+/// playing) and cannot be safely shared across callers or overlapping plays. Cache this source instead and call
+/// [#create()] for each play.
+///
+/// The source holds a [FlixelSoundBuffer] (the encoded file bytes) once its loader has finished, so spawning a sound
+/// never touches the file system after loading.
+public final class FlixelSoundSource implements FlixelAsset<FlixelSoundSource>, FlixelDestroyable {
 
   @NotNull
   private final FlixelAssetManager assets;
@@ -51,40 +50,27 @@ public final class FlixelSoundSource implements FlixelAsset<FlixelSoundSource> {
   @NotNull
   private final String path;
 
+  @Nullable
+  private FlixelSoundBuffer buffer;
+
   private int refCount;
 
-  /**
-   * Creates a sound source for the given asset path.
-   *
-   * @param assets The owning asset manager.
-   * @param path Normalized asset path.
-   */
+  private boolean destroyed;
+
+  /// Creates an empty sound source for the given asset path.
+  ///
+  /// @param assets The owning asset manager.
+  /// @param path Normalized asset path.
   public FlixelSoundSource(@NotNull FlixelAssetManager assets, @NotNull String path) {
     this.assets = Objects.requireNonNull(assets, "assets cannot be null.");
     this.path = Objects.requireNonNull(path, "path cannot be null.");
   }
 
-  @NotNull
-  @Override
-  public String getPath() {
-    return path;
-  }
-
-  /** Returns {@code this}, since the source is its own handle. */
+  /// Returns `this`, since the source is its own handle.
   @NotNull
   @Override
   public FlixelSoundSource get() {
     return this;
-  }
-
-  @Override
-  public boolean isLoaded() {
-    return assets.getRaw(path) != null;
-  }
-
-  @Override
-  public int getRefCount() {
-    return refCount;
   }
 
   @NotNull
@@ -97,52 +83,82 @@ public final class FlixelSoundSource implements FlixelAsset<FlixelSoundSource> {
   @NotNull
   @Override
   public FlixelSoundSource release() {
-    if (refCount <= 0) {
-      refCount = 0;
-      return this;
+    if (refCount > 0) {
+      refCount--;
     }
-    refCount--;
     return this;
   }
 
-  /**
-   * Returns this source's encoded audio bytes, block-loading them if they were never queued.
-   *
-   * @return The audio buffer; never {@code null}.
-   */
+  /// Returns this source's encoded audio bytes, loading them synchronously first when they are not loaded yet.
+  ///
+  /// @return The audio buffer; never `null`.
+  /// @throws IllegalStateException if the source was unloaded, or its file could not be loaded.
   @NotNull
   public FlixelSoundBuffer getBuffer() {
-    Object raw = assets.getRaw(path);
-    if (raw == null) {
-      raw = assets.loadRawSync(path);
+    FlixelSoundBuffer current = buffer;
+    if (current == null) {
+      if (destroyed) {
+        throw new IllegalStateException("Sound '" + path + "' was unloaded.");
+      }
+      assets.finishLoadingAsset(path);
+      current = buffer;
+      if (current == null) {
+        throw new IllegalStateException("Sound '" + path + "' could not be loaded.");
+      }
     }
-    if (!(raw instanceof FlixelSoundBuffer buffer)) {
-      throw new IllegalStateException(
-          "Asset at '" + path + "' is not audio (got " + raw.getClass().getSimpleName() + ").");
-    }
-    return buffer;
+    return current;
   }
 
-  /**
-   * Creates a new playable {@link FlixelSound} instance in the default SFX group.
-   *
-   * @return A new sound instance.
-   */
+  /// Gives this source its loaded audio bytes.
+  ///
+  /// The sound loader calls this from its `finish(...)` stage. Game code rarely needs it.
+  ///
+  /// @param buffer The finished audio buffer.
+  public void setBuffer(@NotNull FlixelSoundBuffer buffer) {
+    this.buffer = Objects.requireNonNull(buffer, "buffer cannot be null.");
+  }
+
+  /// Creates a new playable [FlixelSound] instance in the default SFX group.
+  ///
+  /// @return A new sound instance.
   @NotNull
   public FlixelSound create() {
     return create(null);
   }
 
-  /**
-   * Creates a new playable {@link FlixelSound} instance in the provided group (or the default
-   * SFX group if {@code null}).
-   *
-   * @param group The group for the new sound, or {@code null} for the SFX group.
-   * @return A new sound instance.
-   */
+  /// Creates a new playable [FlixelSound] instance in the provided group, or the default SFX group if `null`.
+  ///
+  /// @param group The group for the new sound, or `null` for the SFX group.
+  /// @return A new sound instance.
   @NotNull
   public FlixelSound create(@Nullable FlixelSoundGroup group) {
     FlixelSoundGroup targetGroup = (group != null) ? group : Flixel.sound.getSfxGroup();
     return Flixel.sound.getFactory().createSound(getBuffer(), targetGroup);
+  }
+
+  /// Drops the audio bytes.
+  ///
+  /// The asset manager calls this when the source is unloaded. Afterward [#getBuffer()] throws instead of loading the
+  /// file again, because this source no longer belongs to the manager. Sounds already created from it keep playing.
+  @Override
+  public void destroy() {
+    buffer = null;
+    destroyed = true;
+  }
+
+  @NotNull
+  @Override
+  public String getPath() {
+    return path;
+  }
+
+  @Override
+  public boolean isLoaded() {
+    return buffer != null;
+  }
+
+  @Override
+  public int getRefCount() {
+    return refCount;
   }
 }
