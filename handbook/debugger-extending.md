@@ -348,11 +348,16 @@ Flixel.debug.save.saveNow();                    // Write the save.
 Flixel.debug.viewport.pan(0f, -100f);           // Fly the camera up a little.
 Flixel.debug.input.key(FlixelKey.SPACE, true);  // Press a key, as if a player did.
 Flixel.debug.input.key(FlixelKey.SPACE, false); // And release it.
+Flixel.debug.input.button(drumPad, 36, true);    // Press a button of any input device, even your own.
 Flixel.debug.capture.request(1, 640);           // Ask for a picture of the next frame, at most 640 pixels wide.
 ```
 
 Injected input is queued and applied one change per frame, so a tap takes two frames. This makes the debugger a useful
 base for automated playtests.
+
+The input feed also lists every device in `Flixel.inputs`, with its button and axis names, so the app (and the AI
+agents that drive it) can press the buttons of a [custom device](input.md#your-own-devices) without knowing anything
+about it beyond its name.
 
 ## Feeds: the debugger for programs
 

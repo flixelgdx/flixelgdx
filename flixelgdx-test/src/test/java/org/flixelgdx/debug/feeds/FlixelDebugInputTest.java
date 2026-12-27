@@ -42,6 +42,7 @@ import org.flixelgdx.input.mouse.FlixelMouseInputManager;
 import org.flixelgdx.input.touch.FlixelTouchManager;
 import org.flixelgdx.logging.FlixelDefaultLogger;
 import org.flixelgdx.logging.FlixelLogMode;
+import org.flixelgdx.util.FlixelString;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -349,12 +350,146 @@ class FlixelDebugInputTest {
   void theStateReportsTheSupportedFlags() {
     var r = DebugTestSupport.payload(input);
     int flags = r.readU8();
-    assertEquals(0, r.getRemaining());
     assertEquals(FlixelDebugProtocol.INPUT_FLAG_KEYS | FlixelDebugProtocol.INPUT_FLAG_POINTER
-        | FlixelDebugProtocol.INPUT_FLAG_SCROLL | FlixelDebugProtocol.INPUT_FLAG_TEXT, flags);
+        | FlixelDebugProtocol.INPUT_FLAG_SCROLL | FlixelDebugProtocol.INPUT_FLAG_TEXT
+        | FlixelDebugProtocol.INPUT_FLAG_DEVICES, flags);
     touches.setEnabled(true);
     assertEquals(FlixelDebugProtocol.INPUT_FLAG_TOUCH,
         DebugTestSupport.payload(input).readU8() & FlixelDebugProtocol.INPUT_FLAG_TOUCH);
+  }
+
+  @Test
+  void theStateListsEveryDeviceWithItsNames() {
+    Flixel.inputs.add(new Pad());
+    var r = DebugTestSupport.payload(input);
+    r.readU8();
+    int count = r.readU16();
+    assertEquals(FlixelInputs.BUILT_IN_DEVICES + 1, count);
+    FlixelString text = new FlixelString();
+    assertEquals("flixel.keys", r.readString(text).toString());
+    int keyFlags = r.readU8();
+    assertTrue((keyFlags & FlixelDebugProtocol.INPUT_DEVICE_INJECTABLE) != 0);
+    assertEquals(FlixelKey.MAX_KEYCODE + 1, r.readU16());
+    assertEquals(0, r.readU16());
+    int namedKeys = r.readU16();
+    assertTrue(namedKeys > 50);
+    for (int i = 0; i < namedKeys; i++) {
+      r.readU16();
+      r.readString(text);
+    }
+    r.readU16();
+    for (int i = 1; i < count - 1; i++) {
+      r.readString(text);
+      int flags = r.readU8();
+      r.readU16();
+      r.readU16();
+      int buttons = r.readU16();
+      for (int k = 0; k < buttons; k++) {
+        r.readU16();
+        r.readString(text);
+      }
+      int axes = r.readU16();
+      for (int k = 0; k < axes; k++) {
+        r.readU16();
+        r.readString(text);
+      }
+      assertTrue((flags & FlixelDebugProtocol.INPUT_DEVICE_INJECTABLE) != 0, "every built-in device can be pressed");
+    }
+    assertEquals("pad", r.readString(text).toString());
+    assertEquals(FlixelDebugProtocol.INPUT_DEVICE_CONNECTED | FlixelDebugProtocol.INPUT_DEVICE_ENABLED
+        | FlixelDebugProtocol.INPUT_DEVICE_INJECTABLE, r.readU8());
+    assertEquals(4, r.readU16());
+    assertEquals(1, r.readU16());
+    assertEquals(1, r.readU16());
+    assertEquals(2, r.readU16());
+    assertEquals("Red", r.readString(text).toString());
+    assertEquals(1, r.readU16());
+    assertEquals(0, r.readU16());
+    assertEquals("Knob", r.readString(text).toString());
+    assertEquals(0, r.getRemaining());
+  }
+
+  @Test
+  void addingADeviceResendsTheState() {
+    input.update(0f);
+    long before = input.getRevision();
+    input.update(0f);
+    assertEquals(before, input.getRevision());
+    Flixel.inputs.add(new Pad());
+    input.update(0f);
+    assertTrue(input.getRevision() > before);
+  }
+
+  @Test
+  void deviceButtonsAndAxesArePressedThroughTheQueue() {
+    Pad pad = Flixel.inputs.add(new Pad());
+    DebugTestSupport.send(input, FlixelDebugProtocol.INPUT_DEVICE_BUTTON,
+        w -> w.writeString("pad").writeU16(2).writeBool(true));
+    DebugTestSupport.send(input, FlixelDebugProtocol.INPUT_DEVICE_AXIS,
+        w -> w.writeString("pad").writeU16(0).writeF32(0.5f));
+    DebugTestSupport.send(input, FlixelDebugProtocol.INPUT_DEVICE_BUTTON,
+        w -> w.writeString("pad").writeU16(2).writeBool(false));
+    DebugTestSupport.send(input, FlixelDebugProtocol.INPUT_DEVICE_BUTTON,
+        w -> w.writeString("missing").writeU16(0).writeBool(true));
+    DebugTestSupport.send(input, FlixelDebugProtocol.INPUT_DEVICE_AXIS,
+        w -> w.writeString("missing").writeU16(0).writeF32(1f));
+    assertEquals(3, input.getQueued());
+
+    frame();
+    assertTrue(pad.pressed(2));
+    assertTrue(pad.isInjected(2));
+    assertEquals(0f, pad.getAxis(0));
+    endFrame();
+    pad.endFrame();
+
+    frame();
+    assertFalse(pad.pressed(2));
+    assertEquals(0.5f, pad.getAxis(0));
+  }
+
+  @Test
+  void deviceActionsAreCheckedBeforeQueuing() {
+    Pad pad = Flixel.inputs.add(new Pad());
+    assertFalse(input.button(pad, 4, true));
+    assertFalse(input.button(pad, -1, true));
+    assertFalse(input.axis(pad, 1, 0f));
+    assertFalse(input.axis(pad, 0, Float.NaN));
+    FlixelInputDevice locked = new FlixelInputDevice("locked", 2, 1) {
+      @Override
+      public boolean canInject() {
+        return false;
+      }
+    };
+    assertFalse(input.button(locked, 0, true));
+    assertFalse(input.axis(locked, 0, 1f));
+    assertTrue(input.button(Flixel.keys, FlixelKey.Q, true));
+    assertTrue(input.button(Flixel.gamepads.ensureDevice(0), 3, true));
+    assertEquals(2, input.getQueued());
+    frame();
+    assertTrue(keys.pressed(FlixelKey.Q));
+    endFrame();
+    frame();
+    assertTrue(Flixel.gamepads.ensureDevice(0).isInjected(3), "gamepad slots can be pressed now");
+  }
+
+  @Test
+  void resettingReleasesEveryDevice() {
+    Pad pad = Flixel.inputs.add(new Pad());
+    input.button(pad, 1, true);
+    frame();
+    assertTrue(pad.pressed(1));
+    input.reset();
+    assertFalse(pad.pressed(1));
+    assertEquals(0, input.getQueued());
+  }
+
+  @Test
+  void devicesAreFoundByNameWithoutAllocating() {
+    Pad pad = Flixel.inputs.add(new Pad());
+    assertEquals(pad, FlixelDebugInput.findDevice(new FlixelString("pad")));
+    assertEquals(Flixel.keys, FlixelDebugInput.findDevice("flixel.keys"));
+    assertEquals(null, FlixelDebugInput.findDevice("pa"));
+    assertEquals(null, FlixelDebugInput.findDevice("paq"));
   }
 
   @Test
@@ -372,6 +507,23 @@ class FlixelDebugInputTest {
     endFrame();
     frame();
     assertEquals("ok", typed.toString());
+  }
+
+  private static final class Pad extends FlixelInputDevice {
+
+    private Pad() {
+      super("pad", 4, 1);
+    }
+
+    @Override
+    public String getButtonName(int code) {
+      return code == 2 ? "Red" : null;
+    }
+
+    @Override
+    public String getAxisName(int code) {
+      return code == 0 ? "Knob" : null;
+    }
   }
 
   private static final class TestDevice extends FlixelInputs {

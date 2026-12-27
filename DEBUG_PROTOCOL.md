@@ -10,7 +10,7 @@ The Java implementation lives in `org.flixelgdx.debug.remote` (`FlixelDebugProto
 with a README listing the exact values each file encodes. An app implementation should copy that folder
 and assert the same values.
 
-Current version: **1.0**.
+Current version: **1.2**.
 
 
 ## Table of contents
@@ -1092,13 +1092,14 @@ Actions:
 
 ### input
 
-Id `input`, kind 13. Presses keys, moves and clicks a pointer, scrolls, and types text in the game, through the same input
-managers real input uses, so game code and user interface widgets see it exactly like a person's input. Single payload
-(state), sent on connect and whenever it changes:
+Id `input`, kind 13. Presses keys, moves and clicks a pointer, scrolls, types text, and presses the buttons of any input
+device in the game, through the same input managers real input uses, so game code and user interface widgets see it
+exactly like a person's input. Single payload (state), sent on connect and whenever it changes:
 
-| Field   | Type | Notes |
-|---------|------|-------|
-| `flags` | `u8` | What the game supports, below. |
+| Field     | Type          | Notes |
+|-----------|---------------|-------|
+| `flags`   | `u8`          | What the game supports, below. |
+| `devices` | `u16` + items | Since 1.2. Every input device of the game, below. Present only when bit 5 of `flags` is set. |
 
 | Bit | Value | Meaning |
 |-----|-------|---------|
@@ -1107,8 +1108,25 @@ managers real input uses, so game code and user interface widgets see it exactly
 | 2   | 4     | `SCROLL` works. |
 | 3   | 8     | `TEXT` works. |
 | 4   | 16    | Touch input is on, so a pointer that presses the left button also starts touch pointer 0. |
+| 5   | 32    | Since 1.2. `DEVICE_BUTTON` and `DEVICE_AXIS` work. |
 
 Other bits are reserved and are 0.
+
+Each device item lists one device of `Flixel.inputs`, in the game's order: the keyboard (`flixel.keys`), the mouse
+(`flixel.mouse`), and the touch screen (`flixel.touches`) first, then one device per gamepad slot (`flixel.gamepad0`
+and up), then the devices the game added. A gamepad slot's codes are the controller's native button and axis numbers,
+and only the ones its mapping names are listed.
+
+| Field          | Type          | Notes |
+|----------------|---------------|-------|
+| `name`         | `string`      | The device's unique name. |
+| `deviceFlags`  | `u8`          | Bit 0 (1): connected. Bit 1 (2): enabled. Bit 2 (4): can be pressed with `DEVICE_BUTTON`/`DEVICE_AXIS`. |
+| `buttonCount`  | `u16`         | Buttons are numbered from 0 to `buttonCount` minus one. |
+| `axisCount`    | `u16`         | Axes are numbered from 0 to `axisCount` minus one. |
+| `buttonNames`  | `u16` + items | Each item is `u16 code`, `string name`, for the buttons that have a name. |
+| `axisNames`    | `u16` + items | Each item is `u16 code`, `string name`, for the axes that have a name. |
+
+The payload is sent again whenever a device is added, removed, connected, disconnected, enabled, or disabled.
 
 Actions:
 
@@ -1119,6 +1137,8 @@ Actions:
 | 3    | `SCROLL`       | `f32 amount` |
 | 4    | `TEXT`         | `string text` |
 | 5    | `CLICK_OBJECT` | `i32 id`, `u8 button` |
+| 6    | `DEVICE_BUTTON` | `string device`, `u16 code`, `bool down` (since 1.2) |
+| 7    | `DEVICE_AXIS`  | `string device`, `u16 code`, `f32 value` (since 1.2) |
 
 - `KEY` presses (`down` true) or releases a key. `key` is the framework's key code (`FlixelKey`, which is not an ASCII
   code and not an operating system scan code), from 0 to 255. Other values are ignored. An injected key is visible to every
@@ -1136,11 +1156,18 @@ Actions:
   that draws the object: the camera the viewport shows is tried first, then the other cameras in order. The pointer moves
   to that spot in window pixels, `button` goes down, and in the next frame it goes up. An unknown `id`, or an object that
   no camera draws when the click runs, does nothing (the game logs a warning).
+- `DEVICE_BUTTON` presses (`down` true) or releases a button of the device named `device`, numbered the way that device
+  numbers its buttons. The press is visible to every way the game reads that device, including its listeners and input
+  actions bound to it, and it is never hidden by a block. An unknown device, a device that cannot be injected, or a code
+  out of range is ignored. Pressing the keyboard this way is the same as `KEY`.
+- `DEVICE_AXIS` sets an axis of the device named `device`. The value lasts until the device reports a new one. An unknown
+  device, a device that cannot be injected, a code out of range, or a value that is not finite is ignored.
 
 **Timing.** The game puts actions in a queue of at most 256 entries and applies it once per frame, before it reads the
 input devices. A key or button transition needs a frame of its own, or `justPressed` and `justReleased` would never be
 seen for a quick tap. So the game applies **at most one key or button transition per frame** (a `KEY`, a `POINTER` press
-or release, or one stage of `CLICK_OBJECT`) and leaves the rest for the next frames. Pointer moves, `SCROLL`, and `TEXT` are
+or release, one stage of `CLICK_OBJECT`, or a `DEVICE_BUTTON`) and leaves the rest for the next frames. Pointer moves,
+`SCROLL`, `TEXT`, and `DEVICE_AXIS` are
 not transitions and are all applied in the frame they reach the front of the queue. A tap (press, then release) therefore
 takes two frames. Actions beyond the queue's size are dropped.
 
@@ -1152,7 +1179,8 @@ input it cannot act on, and an app that steps one frame at a time knows exactly 
 reads them to fly the camera. Injected input is never hidden from the game, and the free camera never reacts to it, so an
 agent can press `W` to walk the player while the free camera is on.
 
-**Disconnect.** When the connection to the app is lost, the game releases every key and button it was holding, hands the
+**Disconnect.** When the connection to the app is lost, the game releases every key and button it was holding on every
+device, hands the
 pointer back to the real mouse, and empties the queue, so nothing stays stuck.
 
 
