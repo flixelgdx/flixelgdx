@@ -1262,5 +1262,4 @@ public abstract class FlixelInputDevice implements FlixelManager {
   public void setEnabled(boolean enabled) {
     this.enabled = enabled;
   }
-
 }

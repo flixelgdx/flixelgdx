@@ -330,7 +330,7 @@ public interface FlixelAssetManager extends FlixelManager {
    * file resolver.
    *
    * @param path Normalized asset path.
-   * @return The file to read; never {@code null}, though it may not {@link FlixelFile#exists() exist}.
+   * @return The file to read; never {@code null}, though it may not {@linkplain FlixelFile#exists() exist}.
    */
   @NotNull
   FlixelFile resolveFile(@NotNull String path);
