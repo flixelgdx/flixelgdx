@@ -99,6 +99,19 @@ public interface FlixelAssetLoader<H extends FlixelAsset<?>, D> {
   /// @throws Exception If finishing fails. The asset is then left without content.
   void finish(@NotNull FlixelLoadContext ctx, @NotNull H handle, @NotNull D data) throws Exception;
 
+  /// Returns how much this asset counts toward loading progress, compared to other assets.
+  ///
+  /// The manager calls this on the main thread when the load is queued. The default is the file's size in bytes (at
+  /// least `1`), so a long song moves a loading bar further than a small text file. Override it when the size is a poor
+  /// measure of the work, for example when decoding takes far longer than reading.
+  ///
+  /// @param ctx Describes the asset being queued.
+  /// @param file The resolved file that will be read.
+  /// @return A positive weight.
+  default long estimateWeight(@NotNull FlixelLoadContext ctx, @NotNull FlixelFile file) {
+    return Math.max(1L, file.length());
+  }
+
   /// Frees the content of `handle` when its asset is unloaded.
   ///
   /// The default destroys the handle when it is [FlixelDestroyable], which is how the built-in handles release their

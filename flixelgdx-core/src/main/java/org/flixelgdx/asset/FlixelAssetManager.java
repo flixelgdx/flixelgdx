@@ -143,6 +143,12 @@ public abstract class FlixelAssetManager implements FlixelManager {
   @Nullable
   private static FlixelLogger log;
 
+  /// Total weight of the loads started in the current batch.
+  private long queuedWeight;
+
+  /// Weight of the loads in the current batch that already ended.
+  private long finishedWeight;
+
   @NotNull
   private final FlixelMap<String, Entry> entries = new FlixelMap<>();
 
@@ -172,8 +178,6 @@ public abstract class FlixelAssetManager implements FlixelManager {
   private FlixelAssetFileResolver fileResolver;
 
   private int syntheticCounter;
-  private int queuedThisBatch;
-  private int finishedThisBatch;
 
   private boolean compressedTextures;
 
@@ -389,22 +393,25 @@ public abstract class FlixelAssetManager implements FlixelManager {
     step(null, System.currentTimeMillis() + millis);
     boolean finished = pending.isEmpty() && waiting.isEmpty();
     if (finished) {
-      queuedThisBatch = 0;
-      finishedThisBatch = 0;
+      queuedWeight = 0L;
+      finishedWeight = 0L;
     }
     return finished;
   }
 
   /// Returns overall loading progress for the current batch, in `[0, 1]`.
   ///
-  /// Dependencies count once they are queued, so the value can briefly step back while loaders report them.
+  /// Each asset counts by its [weight][#getWeight(String)], which is its file size by default, so a long song moves the
+  /// value further than a small text file. An asset counts as done once it is loaded or has failed. Dependencies count
+  /// once they are queued, so the value can briefly step back while loaders report them. A batch ends when
+  /// [#update()] returns `true`; the next queued asset starts a new one.
   ///
-  /// @return Progress fraction.
+  /// @return Progress fraction; `1` when nothing is loading.
   public float getProgress() {
-    if (queuedThisBatch == 0) {
+    if (queuedWeight <= 0L) {
       return 1f;
     }
-    return Math.min(1f, finishedThisBatch / (float) queuedThisBatch);
+    return Math.min(1f, (float) ((double) finishedWeight / queuedWeight));
   }
 
   /// Fills `out` with every [FlixelAsset] handle currently tracked in the manager cache, clearing any previous contents
@@ -500,6 +507,16 @@ public abstract class FlixelAssetManager implements FlixelManager {
       return FlixelAssetState.WAITING;
     }
     return task.started ? FlixelAssetState.LOADING : FlixelAssetState.QUEUED;
+  }
+
+  /// Returns how much the asset at `path` counts toward loading progress, as estimated by its loader when it was last
+  /// queued (see [FlixelAssetLoader#estimateWeight(FlixelLoadContext, FlixelFile)]).
+  ///
+  /// @param path Asset path.
+  /// @return The weight, or `0` when the asset was never queued (or the manager does not know the path).
+  public long getWeight(@NotNull String path) {
+    Entry entry = entries.get(FlixelAssetPaths.normalizeAssetPath(path));
+    return entry != null ? entry.weight : 0L;
   }
 
   /// Returns the options the asset at `path` was queued with.
@@ -662,8 +679,8 @@ public abstract class FlixelAssetManager implements FlixelManager {
     }
     pending.clear();
     waiting.clear();
-    queuedThisBatch = 0;
-    finishedThisBatch = 0;
+    queuedWeight = 0L;
+    finishedWeight = 0L;
   }
 
   /// Turns on compressed texture support when the game starts.
@@ -829,8 +846,10 @@ public abstract class FlixelAssetManager implements FlixelManager {
     PendingLoad task = new PendingLoad(this, entry, source, resolveFile(source));
     entry.error = null;
     entry.load = task;
+    entry.weight = estimateWeight(task);
+    task.weight = entry.weight;
     pending.add(task);
-    queuedThisBatch++;
+    queuedWeight += task.weight;
     submitLoad(task);
   }
 
@@ -992,7 +1011,7 @@ public abstract class FlixelAssetManager implements FlixelManager {
       finishTask(task);
     }
     entry.load = null;
-    finishedThisBatch++;
+    finishedWeight += task.weight;
     return true;
   }
 
@@ -1074,7 +1093,7 @@ public abstract class FlixelAssetManager implements FlixelManager {
   private void dropLoad(@NotNull PendingLoad task) {
     task.entry.load = null;
     if (pending.removeValue(task, true) || waiting.removeValue(task, true)) {
-      finishedThisBatch++;
+      finishedWeight += task.weight;
     }
     cancelLoad(task);
   }
@@ -1172,6 +1191,19 @@ public abstract class FlixelAssetManager implements FlixelManager {
     return loader;
   }
 
+  /// Asks the loader how much a new load counts toward progress, falling back to `1` when it cannot tell.
+  private static long estimateWeight(@NotNull PendingLoad task) {
+    FlixelAssetLoader<?, ?> loader = task.entry.loader;
+    if (loader == null) {
+      return 1L;
+    }
+    try {
+      return Math.max(1L, loader.estimateWeight(task, task.file));
+    } catch (RuntimeException e) {
+      return 1L;
+    }
+  }
+
   /// Throws the stored failure of `entry`, if it has one.
   private static void throwIfFailed(@NotNull Entry entry) {
     FlixelAssetError error = entry.error;
@@ -1236,6 +1268,9 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// It is also the [FlixelLoadContext] the loader receives. [#run()] executes stage one and may run on a worker thread;
   /// the result fields are volatile so the main thread sees them once the load is done.
   protected static final class PendingLoad implements FlixelLoadContext {
+
+    /// How much this load counts toward progress; main thread only.
+    private long weight;
 
     @NotNull
     private final FlixelAssetManager owner;
@@ -1390,6 +1425,9 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// One tracked asset: its handle, the loader that fills the handle in, its dependencies, and the load in flight for
   /// it, if any.
   private static final class Entry {
+
+    /// How much the last load of this asset counted toward progress.
+    long weight;
 
     @NotNull
     final String path;
