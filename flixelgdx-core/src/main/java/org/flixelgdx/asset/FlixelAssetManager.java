@@ -564,7 +564,8 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// Releases every asset in `group` and unloads each one that nothing else still uses.
   ///
   /// An asset that another group, another asset's dependencies, or your own [FlixelAsset#retain()] still holds stays
-  /// loaded. Afterward the group is no longer queued; queue it again to reload it.
+  /// loaded. When only other assets still need it, it is handed over to them and unloads along with the last of them.
+  /// Afterward the group is no longer queued; queue it again to reload it.
   ///
   /// @param group The group to unload.
   public void unload(@NotNull FlixelAssetGroup group) {
@@ -579,8 +580,17 @@ public abstract class FlixelAssetManager implements FlixelManager {
       group.held.set(i, null);
       handle.release();
       Entry entry = entries.get(handle.getPath());
-      if (entry != null && entry.handle == handle && entry.parents <= 0 && handle.getRefCount() == 0) {
+      if (entry == null || entry.handle != handle) {
+        continue;
+      }
+      int parents = Math.max(0, entry.parents);
+      if (handle.getRefCount() > parents) {
+        continue;
+      }
+      if (parents == 0) {
         unload(entry.path);
+      } else {
+        entry.explicit = false;
       }
     }
     group.assets = null;

@@ -159,6 +159,24 @@ class FlixelAssetGroupTest {
   }
 
   @Test
+  void aMemberAnotherAssetNeedsUnloadsWithThatAsset() {
+    DeferredAssets assets = new DeferredAssets();
+    assets.install(0);
+    FlixelAssetGroup shared = new FlixelAssetGroup().add("music.cfg");
+    FlixelAssetGroup level = new FlixelAssetGroup().add("level.cfg", "music.cfg");
+    assets.queue(shared);
+    assets.queue(level);
+    assets.finishLoading();
+
+    assets.unload(shared);
+    assertEquals(FlixelAssetState.LOADED, assets.getState("music.cfg"));
+
+    assets.unload(level);
+    assertEquals(FlixelAssetState.NONE, assets.getState("level.cfg"));
+    assertEquals(FlixelAssetState.NONE, assets.getState("music.cfg"));
+  }
+
+  @Test
   void anAssetSomethingElseRetainsStays() {
     DeferredAssets assets = new DeferredAssets();
     assets.install(0);
