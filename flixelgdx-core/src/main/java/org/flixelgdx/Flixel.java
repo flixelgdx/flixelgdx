@@ -137,27 +137,27 @@ import java.util.function.Supplier;
 /// ```java
 /// // Switch states.
 /// Flixel.switchState(() -> new MyGameState());
-/// /// // Play a sound.
+/// // Play a sound.
 /// Flixel.sound.play("explosion.mp3");
-/// /// // Check if a key is pressed.
+/// // Check if a key is pressed.
 /// if (Flixel.keys.justPressed(FlixelKeys.SPACE)) {
 ///   // Jump!
 /// }
-/// /// // Check if a mouse button is pressed.
+/// // Check if a mouse button is pressed.
 /// if (Flixel.mouse.justPressed(FlixelMouseButton.LEFT)) {
 ///   // Left mouse button was just pressed!
 /// }
-/// /// // Log diagnostic information.
+/// // Log diagnostic information.
 /// Flixel.info("Player has reached checkpoint.");
 /// Flixel.warn("Player is low on health: {}", health);
 /// Flixel.error("Game crashed!");
 /// Flixel.debug("Player just touched the ground.");
-/// /// // Keep a tagged logger for a class that logs a lot.
+/// // Keep a tagged logger for a class that logs a lot.
 /// private static final FlixelLogger LOG = Flixel.log.tagged("PlayState");
 /// LOG.info("Spawned {} enemies.", count);
-/// /// // Load an asset.
+/// // Load an asset.
 /// Flixel.assets.queue("player.png");
-/// /// // Use the global signal system.
+/// // Use the global signal system.
 /// Flixel.Signals.preStateSwitch.add(data -> {
 ///   Flixel.info("Now switching to state: {}", data.state());
 /// });
@@ -492,7 +492,7 @@ public final class Flixel {
   /// // Load a texture and retrieve it.
   /// Flixel.assets.queue("player.png");
   /// FlixelGraphic tex = Flixel.assets.get < FlixelGraphic > ("player.png").get();
-  /// /// // Free the asset when it is no longer needed.
+  /// // Free the asset when it is no longer needed.
   /// Flixel.assets.unload("player.png");
   /// ```
   ///
