@@ -309,6 +309,11 @@ if (pad != null) {
 FlixelGamepadDevice second = Flixel.gamepads.ensureDevice(1); // Always the same object for slot 1.
 ```
 
+Each slot's `FlixelGamepadDevice` is also a full input device, just like the keyboard and the mouse, so it has
+listeners, blocking, and injection (the remote debugger can press its buttons). Its button and axis numbers are the
+controller's own **native** numbers, which differ between controllers, so use `pad.codeOf(FlixelGamepadButton.A)` to
+find the number of a logical button, and `pad.buttonAt(code)` to turn a number back into one.
+
 ### Dead zones
 
 Analog sticks rarely rest at exactly zero, so a character can drift slowly with nobody touching the stick. A dead zone
@@ -466,8 +471,8 @@ if (board.justPressed(ArcadeBoard.RED)) {
   `buttonRepeated`, `axisMoved`, and `textTyped`. Each call says which device sent it, so one listener can watch
   several devices. Add it to one device with `addListener(...)`, or to `Flixel.inputs` to hear every device at once.
 - **A place in the device list.** `Flixel.inputs.get("arcade")` finds your device by name, and
-  `Flixel.inputs.getDevice(i)` walks every device, starting with the keyboard and the mouse. The remote debugger uses
-  this list to show and press your device's buttons.
+  `Flixel.inputs.getDevice(i)` walks every device, starting with the keyboard, the mouse, and the gamepad slots. The
+  remote debugger uses this list to show and press your device's buttons.
 - **Input actions.** `FlixelDigitalBinding.button(board, ArcadeBoard.RED)` and `FlixelAnalogBinding.axisX(mixer, 0)`
   bind your device to the same actions as keys and sticks.
 - **Blocking and injection.** `block(code)` hides a button from the game, and tools such as the debugger can press it

@@ -27,9 +27,8 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.collections.FlixelList;
 import org.flixelgdx.graphics.FlixelDisplayMode;
 import org.flixelgdx.graphics.FlixelGraphicsManager;
-import org.flixelgdx.input.gamepad.FlixelDefaultGamepadInputManager;
 import org.flixelgdx.input.gamepad.FlixelGamepadButton;
-import org.flixelgdx.input.gamepad.FlixelNoopGamepadInputManager;
+import org.flixelgdx.input.gamepad.FlixelGamepadInputManager;
 import org.flixelgdx.input.keyboard.FlixelKey;
 import org.flixelgdx.input.keyboard.FlixelKeyInputManager;
 import org.flixelgdx.input.mouse.FlixelMouseButton;
@@ -47,7 +46,7 @@ class FlixelDigitalBindingTest {
   void bindingsAreFalseWithoutTheirInputManager() {
     Flixel.keys = new FlixelKeyInputManager();
     Flixel.mouse = new FlixelMouseInputManager();
-    Flixel.gamepads = FlixelNoopGamepadInputManager.INSTANCE;
+    Flixel.gamepads = new FlixelGamepadInputManager();
     Flixel.touches = FlixelNoopTouchManager.INSTANCE;
     assertFalse(FlixelDigitalBinding.key(FlixelKey.A).evaluate());
     assertFalse(FlixelDigitalBinding.mouseButton(FlixelMouseButton.LEFT).evaluate());
@@ -64,7 +63,7 @@ class FlixelDigitalBindingTest {
     Flixel.keys.setEnabled(false);
     Flixel.mouse = new FlixelMouseInputManager();
     Flixel.mouse.setEnabled(false);
-    Flixel.gamepads = new FlixelDefaultGamepadInputManager();
+    Flixel.gamepads = new FlixelGamepadInputManager();
     Flixel.gamepads.setEnabled(false);
     Flixel.touches = new FlixelDefaultTouchManager();
     assertFalse(FlixelDigitalBinding.key(FlixelKey.A).evaluate());
@@ -88,7 +87,7 @@ class FlixelDigitalBindingTest {
     Flixel.mouse.update(0f);
     assertTrue(FlixelDigitalBinding.mouseButton(FlixelMouseButton.LEFT).evaluate());
 
-    Flixel.gamepads = new FlixelDefaultGamepadInputManager();
+    Flixel.gamepads = new FlixelGamepadInputManager();
     assertFalse(FlixelDigitalBinding.gamepadButton(FlixelDigitalBinding.GAMEPAD_SLOT_ANY, FlixelGamepadButton.A)
         .evaluate());
     assertFalse(FlixelDigitalBinding.gamepadButton(0, FlixelGamepadButton.A).evaluate());

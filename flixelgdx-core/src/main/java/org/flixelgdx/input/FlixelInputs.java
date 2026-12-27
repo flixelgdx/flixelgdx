@@ -25,6 +25,7 @@ package org.flixelgdx.input;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.collections.FlixelArray;
+import org.flixelgdx.input.gamepad.FlixelGamepadInputManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -72,9 +73,10 @@ import java.util.Objects;
 public class FlixelInputs {
 
   /**
-   * How many built-in devices come first in {@link #getDevice(int)}: the keyboard and the mouse.
+   * How many built-in devices come first in {@link #getDevice(int)}: the keyboard, the mouse, and
+   * one device per gamepad slot.
    */
-  public static final int BUILT_IN_DEVICES = 2;
+  public static final int BUILT_IN_DEVICES = 2 + FlixelGamepadInputManager.MAX_GAMEPADS;
 
   protected FlixelArray<FlixelTouchListener> touchListeners = new FlixelArray<>();
 
@@ -295,8 +297,9 @@ public class FlixelInputs {
 
   /**
    * Returns a device by its position, for listing every device in a menu or a tool. The built-in
-   * devices come first ({@link Flixel#keys} at {@code 0}, then {@link Flixel#mouse}), followed by
-   * the devices added with {@link #add(FlixelInputDevice)}.
+   * devices come first ({@link Flixel#keys} at {@code 0}, then {@link Flixel#mouse}, then the
+   * gamepad slots of {@link Flixel#gamepads}), followed by the devices added with
+   * {@link #add(FlixelInputDevice)}.
    *
    * @param index The position, from {@code 0} to {@link #getDeviceCount()} minus one.
    * @return The device at that position.
@@ -308,11 +311,16 @@ public class FlixelInputs {
       throw new IndexOutOfBoundsException("Device index " + index + " is out of range (0 to "
           + (getDeviceCount() - 1) + ").");
     }
-    return switch (index) {
-      case 0 -> Flixel.keys;
-      case 1 -> Flixel.mouse;
-      default -> devices.get(index - BUILT_IN_DEVICES);
-    };
+    if (index == 0) {
+      return Flixel.keys;
+    }
+    if (index == 1) {
+      return Flixel.mouse;
+    }
+    if (index < BUILT_IN_DEVICES) {
+      return Flixel.gamepads.ensureDevice(index - 2);
+    }
+    return devices.get(index - BUILT_IN_DEVICES);
   }
 
   /**

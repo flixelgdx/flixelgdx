@@ -6,20 +6,15 @@
  *
  * <ul>
  *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadInputManager FlixelGamepadInputManager}:
- *       the main manager interface, on {@link org.flixelgdx.Flixel#gamepads Flixel.gamepads}.</li>
- *   <li>{@link org.flixelgdx.input.gamepad.FlixelDefaultGamepadInputManager FlixelDefaultGamepadInputManager}:
- *       the implementation installed when the game starts.</li>
- *   <li>{@link org.flixelgdx.input.gamepad.FlixelNoopGamepadInputManager FlixelNoopGamepadInputManager}:
- *       the safe stand-in that {@code Flixel.gamepads} holds before the game starts, which never sees a
- *       gamepad.</li>
+ *       the manager, on {@link org.flixelgdx.Flixel#gamepads Flixel.gamepads}.</li>
  *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadButton FlixelGamepadButton}: logical
  *       button tokens (A, B, X, Y, L1, L2, etc.).</li>
  *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadAxis FlixelGamepadAxis}: logical axis
  *       tokens (LEFT_X, LEFT_Y, RIGHT_X, RIGHT_Y, L2, R2).</li>
  *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadModel FlixelGamepadModel}: controller
  *       family identification (PS4, Xbox, Switch Pro, etc.).</li>
- *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadDevice FlixelGamepadDevice}: optional
- *       per-slot facade, created with
+ *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepadDevice FlixelGamepadDevice}: one slot as
+ *       an {@link org.flixelgdx.input.FlixelInputDevice FlixelInputDevice}, reached with
  *       {@link org.flixelgdx.input.gamepad.FlixelGamepadInputManager#ensureDevice(int)
  *       ensureDevice(int)}.</li>
  *   <li>{@link org.flixelgdx.input.gamepad.FlixelGamepad FlixelGamepad}: single controller
@@ -132,10 +127,10 @@
  * <h2>Per-slot facade</h2>
  *
  * <p>If you prefer to hold a reference to a specific slot rather than passing the slot ID on every
- * call, create a {@link org.flixelgdx.input.gamepad.FlixelGamepadDevice FlixelGamepadDevice}
- * facade with
+ * call, get its {@link org.flixelgdx.input.gamepad.FlixelGamepadDevice FlixelGamepadDevice} with
  * {@link org.flixelgdx.input.gamepad.FlixelGamepadInputManager#ensureDevice(int) ensureDevice(int)}.
- * The manager guarantees at most one instance per slot:
+ * Every slot has exactly one device, which is also a full input device: it has listeners, blocking,
+ * and injection, and its codes are the controller's native indices:
  *
  * <pre>{@code
  * FlixelGamepadDevice pad = Flixel.gamepads.ensureDevice(0);

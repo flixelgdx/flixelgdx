@@ -78,6 +78,7 @@ public class FlixelGamepadMapping {
   private final FlixelMap<FlixelGamepadButton, Integer> buttons = new FlixelMap<>();
   private final FlixelMap<FlixelGamepadAxis, Integer> axes = new FlixelMap<>();
   private final FlixelMap<Integer, FlixelGamepadButton> buttonsByIndex = new FlixelMap<>();
+  private final FlixelMap<Integer, FlixelGamepadAxis> axesByIndex = new FlixelMap<>();
 
   /** Creates an empty mapping; populate with {@link #registerButton} and {@link #registerAxis}. */
   public FlixelGamepadMapping() {}
@@ -115,10 +116,16 @@ public class FlixelGamepadMapping {
    * @param nativeIndex The hardware axis index this controller reports for that axis.
    */
   public void registerAxis(@NotNull FlixelGamepadAxis axis, int nativeIndex) {
+    Integer previous = axes.get(axis);
+    if (previous != null && axesByIndex.get(previous) == axis) {
+      // Drop the stale reverse entry so it does not outlive its logical axis.
+      axesByIndex.remove(previous);
+    }
     if (nativeIndex == UNDEFINED) {
       axes.remove(axis);
     } else {
       axes.put(axis, nativeIndex);
+      axesByIndex.put(nativeIndex, axis);
     }
   }
 
@@ -163,10 +170,24 @@ public class FlixelGamepadMapping {
     return index != null ? index : UNDEFINED;
   }
 
+  /**
+   * Returns the logical axis registered at a native axis index.
+   *
+   * <p>If several logical axes share one native index, the last one registered wins.
+   *
+   * @param nativeIndex The native axis index the controller reports.
+   * @return The logical axis, or {@code null} when no axis is registered at that index.
+   */
+  @Nullable
+  public FlixelGamepadAxis getAxisForIndex(int nativeIndex) {
+    return axesByIndex.get(nativeIndex);
+  }
+
   /** Removes all button and axis registrations from this mapping. */
   public void clear() {
     buttons.clear();
     axes.clear();
     buttonsByIndex.clear();
+    axesByIndex.clear();
   }
 }

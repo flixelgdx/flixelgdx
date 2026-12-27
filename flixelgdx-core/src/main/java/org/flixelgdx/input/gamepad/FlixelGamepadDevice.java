@@ -23,11 +23,14 @@
  */
 package org.flixelgdx.input.gamepad;
 
+import org.flixelgdx.input.FlixelInputDevice;
+import org.flixelgdx.input.FlixelInputListener;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * A per-slot facade that makes it easier to query a single controller without passing a gamepad ID
- * everywhere.
+ * One gamepad slot as a {@link FlixelInputDevice}, so a controller can be queried without passing a
+ * slot ID everywhere and can be read like any other device.
  *
  * <p>Think of a {@link FlixelGamepadDevice} as a "named remote control" for one slot. Instead of
  * writing {@code Flixel.gamepads.pressed(0, FlixelGamepadButton.A)} every time, you can ask for a
@@ -40,39 +43,123 @@ import org.jetbrains.annotations.NotNull;
  * }
  * }</pre>
  *
- * <p>Instances are created on demand by {@link FlixelGamepadInputManager#ensureDevice(int)} and
- * cached for the lifetime of the manager (until {@link FlixelGamepadInputManager#reset()} is
- * called). {@link FlixelGamepadInputManager#getById(int)} returns {@code null} until
- * {@link FlixelGamepadInputManager#ensureDevice(int)} has been called for that slot at least once.
+ * <p>Every slot has one device for the life of the {@link FlixelGamepadInputManager}. Each frame
+ * the manager reads the controller and reports its buttons and axes into the device through
+ * {@link #setButton(int, boolean)} and {@link #setAxis(int, float)}. The device's button and axis
+ * codes are the controller's <b>native</b> indices, which differ between controllers; the slot's
+ * {@link FlixelGamepadMapping} turns a logical {@link FlixelGamepadButton} or
+ * {@link FlixelGamepadAxis} into one of them. Use {@link #codeOf(FlixelGamepadButton)} to find the
+ * native code of a logical button, for example to bind it, and {@link #buttonAt(int)} to turn a
+ * native code from a {@link FlixelInputListener} back into a logical button.
  *
- * <p>A device object is just a convenience wrapper; it always delegates to the
- * {@link FlixelGamepadInputManager}, so every query reflects the current frame's state.
+ * <p>The methods that take a {@link FlixelGamepadButton} or a {@link FlixelGamepadAxis} go through
+ * the manager, so they work exactly like {@code Flixel.gamepads.pressed(slot, button)}, triggers and
+ * dead zone included.
  *
  * @see FlixelGamepadInputManager
  * @see FlixelGamepadButton
  * @see FlixelGamepadAxis
  */
-public final class FlixelGamepadDevice {
+public class FlixelGamepadDevice extends FlixelInputDevice {
 
-  private final FlixelGamepadInputManager manager;
+  /** The manager that owns this slot and reads its controller. */
+  protected final FlixelGamepadInputManager manager;
+
   private final int id;
 
-  FlixelGamepadDevice(@NotNull FlixelGamepadInputManager manager, int id) {
+  /**
+   * Creates the device of one slot. The manager creates one per slot; you rarely need to.
+   *
+   * @param manager The manager that owns the slot.
+   * @param id The slot index.
+   */
+  public FlixelGamepadDevice(@NotNull FlixelGamepadInputManager manager, int id) {
+    super("flixel.gamepad" + id, FlixelGamepadInputManager.MAX_BUTTONS, FlixelGamepadInputManager.MAX_AXES);
     this.manager = manager;
     this.id = id;
   }
 
   /**
-   * Returns the slot index for this device.
+   * Returns the native button code of a logical button on this slot's controller.
    *
-   * <p>The ID is stable for as long as the controller stays at the same position in the backend's
-   * list. If the player unplugs the controller and plugs in a different one, the new hardware takes
-   * over the same slot and this device object automatically reflects it.
-   *
-   * @return Slot index in the range {@code [0, }{@link FlixelGamepadInputManager#MAX_GAMEPADS}{@code )}.
+   * @param button The logical button.
+   * @return The native code, or {@link #NONE} when the controller has no such button or no
+   *     controller is connected.
    */
-  public int getId() {
-    return id;
+  public int codeOf(@NotNull FlixelGamepadButton button) {
+    FlixelGamepadMapping mapping = manager.mappingAt(id);
+    if (mapping == null) {
+      return NONE;
+    }
+    int code = mapping.getButtonIndex(button);
+    if (code != FlixelGamepadMapping.UNDEFINED) {
+      return code;
+    }
+    if (button == FlixelGamepadButton.L2) {
+      return FlixelGamepadInputManager.SYNTHETIC_TRIGGER_L;
+    }
+    if (button == FlixelGamepadButton.R2) {
+      return FlixelGamepadInputManager.SYNTHETIC_TRIGGER_R;
+    }
+    return NONE;
+  }
+
+  /**
+   * Returns the logical button a native code stands for on this slot's controller.
+   *
+   * @param code The native button code.
+   * @return The logical button, or {@code null} when the mapping does not name that code.
+   */
+  @Nullable
+  public FlixelGamepadButton buttonAt(int code) {
+    if (code == FlixelGamepadInputManager.SYNTHETIC_TRIGGER_L) {
+      return FlixelGamepadButton.L2;
+    }
+    if (code == FlixelGamepadInputManager.SYNTHETIC_TRIGGER_R) {
+      return FlixelGamepadButton.R2;
+    }
+    FlixelGamepadMapping mapping = manager.mappingAt(id);
+    return mapping != null ? mapping.getButtonForIndex(code) : null;
+  }
+
+  /**
+   * Returns the logical axis a native code stands for on this slot's controller.
+   *
+   * @param code The native axis code.
+   * @return The logical axis, or {@code null} when the mapping does not name that code.
+   */
+  @Nullable
+  public FlixelGamepadAxis axisAt(int code) {
+    FlixelGamepadMapping mapping = manager.mappingAt(id);
+    return mapping != null ? mapping.getAxisForIndex(code) : null;
+  }
+
+  /**
+   * Returns the name of a native button, from the logical button the mapping gives it.
+   *
+   * @param code The native button code.
+   * @return The logical button's ID, such as {@code "A"}, or {@code null} for a code the mapping
+   *     does not name.
+   */
+  @Nullable
+  @Override
+  public String getButtonName(int code) {
+    FlixelGamepadButton button = isValid(code) ? buttonAt(code) : null;
+    return button != null ? button.getId() : null;
+  }
+
+  /**
+   * Returns the name of a native axis, from the logical axis the mapping gives it.
+   *
+   * @param code The native axis code.
+   * @return The logical axis name, such as {@code "LEFT_X"}, or {@code null} for a code the mapping
+   *     does not name.
+   */
+  @Nullable
+  @Override
+  public String getAxisName(int code) {
+    FlixelGamepadAxis axis = isValidAxis(code) ? axisAt(code) : null;
+    return axis != null ? axis.toString() : null;
   }
 
   /**
@@ -91,6 +178,7 @@ public final class FlixelGamepadDevice {
    *
    * @return {@code true} when a controller is connected to this slot right now.
    */
+  @Override
   public boolean isConnected() {
     return manager.isConnected(id);
   }
@@ -388,5 +476,18 @@ public final class FlixelGamepadDevice {
    */
   public float getTriggerR() {
     return manager.getTriggerR(id);
+  }
+
+  /**
+   * Returns the slot index for this device.
+   *
+   * <p>The ID is stable for as long as the controller stays at the same position in the backend's
+   * list. If the player unplugs the controller and plugs in a different one, the new hardware takes
+   * over the same slot and this device object automatically reflects it.
+   *
+   * @return Slot index in the range {@code [0, }{@link FlixelGamepadInputManager#MAX_GAMEPADS}{@code )}.
+   */
+  public int getId() {
+    return id;
   }
 }
