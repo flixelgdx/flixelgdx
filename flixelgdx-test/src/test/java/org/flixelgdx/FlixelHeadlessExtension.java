@@ -121,7 +121,7 @@ public final class FlixelHeadlessExtension
     private FlixelHostIntegration host;
     private FlixelHaptics haptics;
     private FlixelProfiler profiler;
-    private FlixelInputs input;
+    private FlixelInputs inputs;
     private FlixelFiles files;
     private FlixelRuntimeDevice runtime;
     private FlixelArray<FlixelCamera> cameras;
@@ -160,7 +160,7 @@ public final class FlixelHeadlessExtension
       g.host = Flixel.host;
       g.haptics = Flixel.haptics;
       g.profiler = Flixel.profiler;
-      g.input = Flixel.inputs;
+      g.inputs = Flixel.inputs;
       g.files = Flixel.files;
       g.runtime = Flixel.runtime;
       g.cameras = new FlixelArray<>(FlixelCamera[]::new);
@@ -202,7 +202,9 @@ public final class FlixelHeadlessExtension
       Flixel.host = host;
       Flixel.haptics = haptics;
       Flixel.profiler = profiler;
-      Flixel.inputs = input;
+      removeAddedDevices(Flixel.inputs);
+      removeAddedDevices(inputs);
+      Flixel.inputs = inputs;
       Flixel.files = files;
       Flixel.runtime = runtime;
       Flixel.cameras.clear();
@@ -213,6 +215,12 @@ public final class FlixelHeadlessExtension
       FlixelDebugManager.defaultEndpoint = debugEndpoint;
       Flixel.applyAntialiasingOnStateAdd = applyAntialiasingOnStateAdd;
       Flixel.autoPause = autoPause;
+    }
+
+    private static void removeAddedDevices(FlixelInputs from) {
+      while (from.getDeviceCount() > 0) {
+        from.remove(from.getDevice(from.getDeviceCount() - 1));
+      }
     }
   }
 }

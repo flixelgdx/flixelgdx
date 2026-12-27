@@ -24,8 +24,12 @@
 package org.flixelgdx.input.action;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.input.FlixelInputDevice;
 import org.flixelgdx.input.gamepad.FlixelGamepadAxis;
 import org.flixelgdx.math.FlixelVector;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 
 /**
  * Two-axis input contributor for a {@link FlixelActionAnalog}.
@@ -42,6 +46,7 @@ import org.flixelgdx.math.FlixelVector;
  * move.addBinding("posX",   FlixelAnalogBinding.posXKey(FlixelKey.D));
  * move.addBinding("stickX", FlixelAnalogBinding.gamepadAxisX(0, FlixelGamepadAxis.LEFT_X));
  * move.addBinding("stickY", FlixelAnalogBinding.gamepadAxisY(0, FlixelGamepadAxis.LEFT_Y));
+ * move.addBinding("knob",   FlixelAnalogBinding.axisX(myMixer, 0));
  * move.addBinding("custom", out -> out.x += myJoystick.getX());
  * }</pre>
  *
@@ -157,5 +162,32 @@ public interface FlixelAnalogBinding {
         out.y += Flixel.gamepads.getAxis(slot, axis);
       }
     };
+  }
+
+  /**
+   * Adds an axis of any input device to the X component, including devices you write yourself.
+   *
+   * @param device The device to read.
+   * @param code The axis, numbered the way that device numbers its axes.
+   * @return Binding that contributes the axis value to X.
+   * @throws NullPointerException If {@code device} is {@code null}.
+   */
+  static FlixelAnalogBinding axisX(@NotNull FlixelInputDevice device, int code) {
+    Objects.requireNonNull(device, "The device cannot be null.");
+    return out -> out.x += device.getAxis(code);
+  }
+
+  /**
+   * Adds an axis of any input device to the Y component, including devices you write yourself. Like
+   * the rest of the framework, positive Y means down.
+   *
+   * @param device The device to read.
+   * @param code The axis, numbered the way that device numbers its axes.
+   * @return Binding that contributes the axis value to Y.
+   * @throws NullPointerException If {@code device} is {@code null}.
+   */
+  static FlixelAnalogBinding axisY(@NotNull FlixelInputDevice device, int code) {
+    Objects.requireNonNull(device, "The device cannot be null.");
+    return out -> out.y += device.getAxis(code);
   }
 }
