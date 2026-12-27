@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.asset;
 
+import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.file.FlixelFile;
 import org.jetbrains.annotations.NotNull;
 
@@ -31,6 +32,8 @@ class CountingLoader implements FlixelAssetLoader<FlixelDefaultAsset<TestContent
   FlixelAssetManager lastAssets;
   String lastPath;
   String lastSource;
+
+  FlixelArray<String> finished;
 
   int failures;
   int loads;
@@ -64,6 +67,9 @@ class CountingLoader implements FlixelAssetLoader<FlixelDefaultAsset<TestContent
   public void finish(@NotNull FlixelLoadContext ctx, @NotNull FlixelDefaultAsset<TestContent> handle,
       @NotNull String data) {
     finishes++;
+    if (finished != null) {
+      finished.add(data);
+    }
     handle.set(new TestContent(data));
   }
 }
