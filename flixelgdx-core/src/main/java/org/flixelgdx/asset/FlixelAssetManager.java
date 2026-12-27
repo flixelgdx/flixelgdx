@@ -114,6 +114,23 @@ import java.nio.ByteOrder;
 /// }
 /// ```
 ///
+/// **Dependencies.** Some assets need others: a sprite atlas needs its image, a level needs its tileset. A loader
+/// reports what it needs from its `load(...)` stage with [FlixelLoadContext#depend(String)], and a caller can add more
+/// with [#queue(String, String...)]. Either way the manager queues the dependencies, lets every file be read in
+/// parallel, and only runs an asset's `finish(...)` stage once all of its dependencies have loaded. It works like
+/// cooking from a recipe: you can chop the vegetables while the oven preheats, but the tray only goes in once the oven
+/// is ready. If a dependency fails, every asset that needs it fails too, and [FlixelAssetError#causePath()] names the
+/// dependency that started it. A dependency loop (`a.json -> b.xml -> a.json`) fails with a [FlixelAssetCycleException].
+///
+/// ```java
+/// // forest.json is only loaded once its music has loaded too.
+/// Flixel.assets.queue("levels/forest.json", "music/forest.ogg");
+/// ```
+///
+/// An asset holds a reference to each of its dependencies (see [FlixelAsset#retain()]). Unloading the asset releases
+/// them, and a dependency that was only loaded because something needed it (never queued or requested by you) is then
+/// unloaded too once nothing else uses it. A dependency you queued or requested yourself stays until you unload it.
+///
 /// **Extending it.** A platform subclass overrides [#submitLoad(PendingLoad)] to run stage one of each load somewhere
 /// else (such as a worker thread), [#waitForLoads()] to pause while blocking calls wait for that work, and
 /// [#cancelLoad(PendingLoad)] to drop work for an asset that was unloaded before it finished.
@@ -134,8 +151,21 @@ public abstract class FlixelAssetManager implements FlixelManager {
   @NotNull
   private final FlixelMap<String, String> texturePathCache = new FlixelMap<>();
 
+  /// Loads handed to the platform whose stage one has not been collected yet.
   @NotNull
   private final FlixelArray<PendingLoad> pending = new FlixelArray<>();
+
+  /// Loads whose stage one is done, waiting for their dependencies before they can finish.
+  @NotNull
+  private final FlixelArray<PendingLoad> waiting = new FlixelArray<>();
+
+  /// Reused by [#finishLoadingAsset(String)] to hold the asset being waited for and everything it depends on.
+  @NotNull
+  private final FlixelArray<Entry> scope = new FlixelArray<>();
+
+  /// Reused by the dependency-loop checks.
+  @NotNull
+  private final FlixelArray<Entry> search = new FlixelArray<>();
 
   @Nullable
   private FlixelAssetFileResolver fileResolver;
@@ -167,10 +197,37 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// @param path Asset path (for example, `"images/player.png"`).
   /// @throws IllegalArgumentException if the path has no extension or no loader is registered for it.
   public void queue(@NotNull String path) {
-    Entry entry = entryFor(FlixelAssetPaths.normalizeAssetPath(path));
-    if (entry.loader != null && entry.load == null && !entry.handle.isLoaded()) {
-      startLoad(entry);
+    Entry entry = explicitEntryFor(path);
+    startIfNeeded(entry);
+  }
+
+  /// Queues an asset that needs other assets, which are queued too.
+  ///
+  /// The asset is only finished once every dependency has loaded, so code that uses it can rely on them being ready. Use
+  /// this for relationships its loader cannot know about, such as level data that needs its music:
+  ///
+  /// ```java
+  /// Flixel.assets.queue("levels/forest.json", "tiles/forest.png", "music/forest.ogg");
+  /// ```
+  ///
+  /// Dependencies are added to the ones the asset already has (including those its loader reports). When the asset
+  /// already loaded, its new dependencies are still queued, but they no longer delay it.
+  ///
+  /// @param path Asset path.
+  /// @param dependencies Paths of the assets it needs.
+  /// @throws IllegalArgumentException if a path has no extension or no loader is registered for it.
+  /// @throws FlixelAssetCycleException if a dependency already needs `path`, directly or through other assets.
+  public void queue(@NotNull String path, @NotNull String... dependencies) {
+    Entry entry = explicitEntryFor(path);
+    for (String dependency : dependencies) {
+      String key = FlixelAssetPaths.normalizeAssetPath(dependency);
+      Entry child = entryFor(key);
+      if (child == entry || reaches(child, entry)) {
+        throw new FlixelAssetCycleException(cycleChain(entry, child));
+      }
+      link(entry, child);
     }
+    startIfNeeded(entry);
   }
 
   /// Returns the [FlixelAsset] handle for `path`, creating it if it does not exist.
@@ -193,7 +250,7 @@ public abstract class FlixelAssetManager implements FlixelManager {
   @NotNull
   @SuppressWarnings("unchecked")
   public <T> FlixelAsset<T> get(@NotNull String path) {
-    return (FlixelAsset<T>) entryFor(FlixelAssetPaths.normalizeAssetPath(path)).handle;
+    return (FlixelAsset<T>) explicitEntryFor(path).handle;
   }
 
   /// Returns the cached [FlixelAsset] handle for `path` without creating one.
@@ -246,7 +303,9 @@ public abstract class FlixelAssetManager implements FlixelManager {
     if (previous != null && previous.load != null) {
       dropLoad(previous.load);
     }
-    entries.put(key, new Entry(key, asset, null));
+    Entry entry = new Entry(key, asset, null);
+    entry.explicit = true;
+    entries.put(key, entry);
   }
 
   /// Allocates a unique synthetic key for caller-created assets that have no natural path.
@@ -259,8 +318,8 @@ public abstract class FlixelAssetManager implements FlixelManager {
     return "flixel://synthetic/" + (syntheticCounter++);
   }
 
-  /// Advances the loading pipeline: finishes assets whose background work completed (uploading textures, caching
-  /// decoded audio) and, on single-threaded platforms, loads the next queued asset.
+  /// Advances the loading pipeline: collects loads whose background work completed, queues the dependencies they
+  /// report, and finishes every asset whose dependencies are ready (uploading textures, caching decoded audio).
   ///
   /// Call it once per frame in a loading state.
   ///
@@ -274,21 +333,8 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// @param millis Maximum time to spend updating.
   /// @return `true` when all queued loading is finished.
   public boolean update(int millis) {
-    long deadline = System.currentTimeMillis() + millis;
-    int i = 0;
-    while (i < pending.getSize()) {
-      PendingLoad task = pending.get(i);
-      if (!task.done) {
-        i++;
-        continue;
-      }
-      pending.removeIndex(i);
-      finishTask(task);
-      if (System.currentTimeMillis() >= deadline) {
-        break;
-      }
-    }
-    boolean finished = pending.isEmpty();
+    step(null, System.currentTimeMillis() + millis);
+    boolean finished = pending.isEmpty() && waiting.isEmpty();
     if (finished) {
       queuedThisBatch = 0;
       finishedThisBatch = 0;
@@ -297,6 +343,8 @@ public abstract class FlixelAssetManager implements FlixelManager {
   }
 
   /// Returns overall loading progress for the current batch, in `[0, 1]`.
+  ///
+  /// Dependencies count once they are queued, so the value can briefly step back while loaders report them.
   ///
   /// @return Progress fraction.
   public float getProgress() {
@@ -351,8 +399,8 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// Blocks until the asset at `path` finishes loading, queuing it first when it is not queued yet.
   ///
   /// This is the synchronous path handles use when their content is asked for before it has loaded. It stalls the frame
-  /// for as long as the load takes, so prefer [#queue(String)] plus [#update()] in a loading state. Other queued assets
-  /// are left queued.
+  /// for as long as the load takes, so prefer [#queue(String)] plus [#update()] in a loading state. Only the asset and
+  /// the dependencies it needs are finished; other queued assets are left queued.
   ///
   /// An asset that already [failed][FlixelAssetState#FAILED] is not retried here; queue it again with
   /// [#queue(String)] to retry it.
@@ -361,20 +409,14 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// @throws IllegalArgumentException if the path has no extension or no loader is registered for it.
   /// @throws IllegalStateException if the asset fails to load, or already failed; its cause is the original error.
   public void finishLoadingAsset(@NotNull String path) {
-    Entry entry = entryFor(FlixelAssetPaths.normalizeAssetPath(path));
+    Entry entry = explicitEntryFor(path);
     throwIfFailed(entry);
     if (entry.loader == null || entry.handle.isLoaded()) {
       return;
     }
-    if (entry.load == null) {
-      startLoad(entry);
-    }
-    PendingLoad task = entry.load;
-    while (task != null && entry.load == task) {
-      if (task.done) {
-        pending.removeValue(task, true);
-        finishTask(task);
-      } else {
+    startIfNeeded(entry);
+    while (entry.load != null && entries.get(entry.path) == entry) {
+      if (!step(entry, Long.MAX_VALUE)) {
         waitForLoads();
       }
     }
@@ -400,6 +442,9 @@ public abstract class FlixelAssetManager implements FlixelManager {
     PendingLoad task = entry.load;
     if (task == null) {
       return FlixelAssetState.IDLE;
+    }
+    if (task.linked) {
+      return FlixelAssetState.WAITING;
     }
     return task.started ? FlixelAssetState.LOADING : FlixelAssetState.QUEUED;
   }
@@ -444,12 +489,33 @@ public abstract class FlixelAssetManager implements FlixelManager {
     }
   }
 
+  /// Fills `out` with the paths of the assets `path` depends on, clearing any previous contents first.
+  ///
+  /// This includes dependencies its loader reported and ones added with [#queue(String, String...)]. Loader-reported
+  /// dependencies appear once the asset's stage one has run.
+  ///
+  /// @param path Asset path.
+  /// @param out The array to fill; cleared before populating.
+  public void getDependencies(@NotNull String path, @NotNull FlixelArray<String> out) {
+    out.clear();
+    Entry entry = entries.get(FlixelAssetPaths.normalizeAssetPath(path));
+    if (entry == null || entry.children == null) {
+      return;
+    }
+    for (int i = 0; i < entry.children.getSize(); i++) {
+      out.add(entry.children.get(i).path);
+    }
+  }
+
   /// Unloads the asset at `path`, removing its handle from the cache and destroying the content it holds.
   ///
   /// A texture's GPU memory is released right away, including in the browser, instead of waiting for garbage collection.
-  /// A load still in flight for the asset is dropped. If the asset's reference count is still above zero, a warning is
-  /// logged and the unload still proceeds; code still holding the handle afterward gets an [IllegalStateException] when
-  /// it asks for the content.
+  /// A load still in flight for the asset is dropped. If the asset's reference count is still above zero (which includes
+  /// other assets that depend on it), a warning is logged and the unload still proceeds; code still holding the handle
+  /// afterward gets an [IllegalStateException] when it asks for the content.
+  ///
+  /// The asset's own dependencies are released. Each one that was only loaded because something depended on it, and that
+  /// nothing else uses anymore, is unloaded as well.
   ///
   /// @param path Asset key to unload.
   public void unload(@NotNull String path) {
@@ -463,10 +529,11 @@ public abstract class FlixelAssetManager implements FlixelManager {
       log().warn("Unloading '{}' while it still has {} active reference(s).", key, refs);
     }
     evict(entry);
+    releaseChildren(entry);
   }
 
-  /// Returns multi-line diagnostics: every cached handle with its path, state, reference count, and whether its content
-  /// is loaded.
+  /// Returns multi-line diagnostics: every cached handle with its path, state, reference count, number of dependencies,
+  /// and whether its content is loaded.
   ///
   /// @return Diagnostic string; never `null`.
   @NotNull
@@ -475,9 +542,11 @@ public abstract class FlixelAssetManager implements FlixelManager {
     out.concat("Assets tracked: ").concat(entries.getSize()).concat('\n');
     for (FlixelMap.Entry<String, Entry> entry : entries.entries()) {
       FlixelAsset<?> handle = entry.value.handle;
+      FlixelArray<Entry> children = entry.value.children;
       out.concat("  ").concat(entry.key)
           .concat(" state=").concat(getState(entry.key).name())
           .concat(" refs=").concat(handle.getRefCount())
+          .concat(" deps=").concat(children != null ? children.getSize() : 0)
           .concat(" loaded=").concat(handle.isLoaded())
           .concat('\n');
     }
@@ -494,6 +563,7 @@ public abstract class FlixelAssetManager implements FlixelManager {
       cancelLoad(pending.get(i));
     }
     pending.clear();
+    waiting.clear();
     queuedThisBatch = 0;
     finishedThisBatch = 0;
   }
@@ -622,6 +692,21 @@ public abstract class FlixelAssetManager implements FlixelManager {
     return entry;
   }
 
+  /// Returns the entry for a path the game asked for directly, marking it as owned by the game.
+  @NotNull
+  private Entry explicitEntryFor(@NotNull String path) {
+    Entry entry = entryFor(FlixelAssetPaths.normalizeAssetPath(path));
+    entry.explicit = true;
+    return entry;
+  }
+
+  /// Starts a load for `entry` unless it is loaded, already loading, or has no loader.
+  private void startIfNeeded(@NotNull Entry entry) {
+    if (entry.loader != null && entry.load == null && !entry.handle.isLoaded()) {
+      startLoad(entry);
+    }
+  }
+
   /// Hands a new load for `entry` to the platform.
   private void startLoad(@NotNull Entry entry) {
     String source = sourcePathFor(entry.path);
@@ -633,35 +718,180 @@ public abstract class FlixelAssetManager implements FlixelManager {
     submitLoad(task);
   }
 
-  /// Applies stage two of a completed load, filling in the handle's content.
-  private void finishTask(@NotNull PendingLoad task) {
-    finishedThisBatch++;
+  /// Collects finished stage-one work and finishes every asset whose dependencies are ready.
+  ///
+  /// With a `root`, only that asset and its dependencies are touched, so a synchronous load never does work (such as GPU
+  /// uploads) for unrelated assets.
+  ///
+  /// @return `true` when anything moved forward.
+  private boolean step(@Nullable Entry root, long deadline) {
+    boolean changed = false;
+    if (root != null) {
+      collectScope(root);
+    }
+    int i = 0;
+    while (i < pending.getSize()) {
+      PendingLoad task = pending.get(i);
+      if (!task.done || (root != null && !scope.contains(task.entry, true))) {
+        i++;
+        continue;
+      }
+      pending.removeIndex(i);
+      collect(task);
+      changed = true;
+      if (root != null) {
+        collectScope(root);
+      }
+    }
+    boolean progressed = true;
+    while (progressed) {
+      progressed = false;
+      int j = 0;
+      while (j < waiting.getSize()) {
+        PendingLoad task = waiting.get(j);
+        if ((root != null && !scope.contains(task.entry, true)) || !resolve(task)) {
+          j++;
+          continue;
+        }
+        waiting.removeIndex(j);
+        progressed = true;
+        changed = true;
+        if (System.currentTimeMillis() >= deadline) {
+          return true;
+        }
+      }
+    }
+    return changed;
+  }
+
+  /// Takes a load whose stage one is done, links the dependencies its loader reported, and moves it to the
+  /// waiting list.
+  private void collect(@NotNull PendingLoad task) {
     Entry entry = task.entry;
     if (entry.load != task) {
       return;
     }
-    entry.load = null;
-    Throwable error = task.error;
-    if (error != null) {
-      fail(entry, error);
+    task.linked = true;
+    FlixelArray<String> found = task.found;
+    if (task.error == null && found != null) {
+      for (int i = 0; i < found.getSize(); i++) {
+        if (!dependOn(entry, found.get(i))) {
+          break;
+        }
+      }
+    }
+    waiting.add(task);
+  }
+
+  /// Adds a dependency a loader reported, failing `parent` instead of throwing when it cannot be added.
+  ///
+  /// @return `false` when `parent` failed.
+  private boolean dependOn(@NotNull Entry parent, @NotNull String path) {
+    String key = FlixelAssetPaths.normalizeAssetPath(path);
+    Entry child;
+    try {
+      child = entryFor(key);
+    } catch (IllegalArgumentException e) {
+      fail(parent, key, e);
+      return false;
+    }
+    if (child == parent || reaches(child, parent)) {
+      fail(parent, key, new FlixelAssetCycleException(cycleChain(parent, child)));
+      return false;
+    }
+    link(parent, child);
+    return true;
+  }
+
+  /// Records that `parent` needs `child`, and makes sure `child` is loading.
+  private void link(@NotNull Entry parent, @NotNull Entry child) {
+    FlixelArray<Entry> children = parent.children;
+    if (children == null) {
+      children = new FlixelArray<>();
+      parent.children = children;
+    } else if (children.contains(child, true)) {
       return;
     }
+    children.add(child);
+    child.parents++;
+    child.handle.retain();
+    startIfNeeded(child);
+  }
+
+  /// Tries to end a waiting load: fails it when a dependency failed, finishes it when all of them are loaded, and
+  /// otherwise leaves it waiting.
+  ///
+  /// @return `true` when the load ended, either way.
+  private boolean resolve(@NotNull PendingLoad task) {
+    Entry entry = task.entry;
+    if (entry.load != task) {
+      return true;
+    }
+    if (entry.error == null && task.error != null) {
+      fail(entry, null, task.error);
+    }
+    FlixelArray<Entry> children = entry.children;
+    if (entry.error == null && children != null) {
+      for (int i = 0; i < children.getSize(); i++) {
+        Entry child = children.get(i);
+        if (entries.get(child.path) != child) {
+          failBecauseOf(entry, child, "was unloaded");
+        } else if (child.error != null) {
+          fail(entry, child.path, child.error.cause());
+        } else if (child.loader == null && !child.handle.isLoaded()) {
+          failBecauseOf(entry, child, "has no content");
+        }
+        if (entry.error != null) {
+          break;
+        }
+      }
+      if (entry.error == null) {
+        for (int i = 0; i < children.getSize(); i++) {
+          if (!children.get(i).handle.isLoaded()) {
+            return false;
+          }
+        }
+      }
+    }
+    if (entry.error == null) {
+      finishTask(task);
+    }
+    entry.load = null;
+    finishedThisBatch++;
+    return true;
+  }
+
+  /// Applies stage two of a load whose dependencies are ready, filling in the handle's content.
+  private void finishTask(@NotNull PendingLoad task) {
+    Entry entry = task.entry;
     Object data = task.data;
     if (data == null) {
-      fail(entry, new IllegalStateException("The loader returned no data for '" + entry.path + "'."));
+      fail(entry, null, new IllegalStateException("The loader returned no data for '" + entry.path + "'."));
       return;
     }
+    task.finishing = true;
     try {
       finishContent(task, entry, data);
     } catch (Exception e) {
-      fail(entry, e);
+      fail(entry, null, e);
+    } finally {
+      task.finishing = false;
     }
   }
 
   /// Marks `entry` as failed and logs why.
-  private void fail(@NotNull Entry entry, @NotNull Throwable cause) {
-    entry.error = new FlixelAssetError(entry.path, null, cause);
-    log().error("Failed to load asset '{}'.", entry.path, cause);
+  private void fail(@NotNull Entry entry, @Nullable String causePath, @NotNull Throwable cause) {
+    entry.error = new FlixelAssetError(entry.path, causePath, cause);
+    if (causePath == null) {
+      log().error("Failed to load asset '{}'.", entry.path, cause);
+    } else {
+      log().error("Failed to load asset '{}' because of '{}'.", entry.path, causePath, cause);
+    }
+  }
+
+  /// Fails `entry` because one of its dependencies can never be ready.
+  private void failBecauseOf(@NotNull Entry entry, @NotNull Entry child, @NotNull String reason) {
+    fail(entry, child.path, new IllegalStateException("Dependency '" + child.path + "' " + reason + "."));
   }
 
   /// Calls the loader's typed `finish(...)` stage. The loader created the handle and produced the data, so their types
@@ -685,13 +915,107 @@ public abstract class FlixelAssetManager implements FlixelManager {
     }
   }
 
-  /// Removes a load from the pending list and tells the platform it was dropped.
+  /// Releases the dependencies of an unloaded entry, unloading each one that only existed for something else and that
+  /// nothing uses anymore.
+  private void releaseChildren(@NotNull Entry entry) {
+    FlixelArray<Entry> children = entry.children;
+    if (children == null) {
+      return;
+    }
+    for (int i = 0; i < children.getSize(); i++) {
+      Entry child = children.get(i);
+      child.handle.release();
+      child.parents--;
+      if (!child.explicit && child.parents <= 0 && child.handle.getRefCount() == 0
+          && entries.get(child.path) == child) {
+        entries.remove(child.path);
+        evict(child);
+        releaseChildren(child);
+      }
+    }
+  }
+
+  /// Removes a load from the pending or waiting list and tells the platform it was dropped.
   private void dropLoad(@NotNull PendingLoad task) {
     task.entry.load = null;
-    if (pending.removeValue(task, true)) {
+    if (pending.removeValue(task, true) || waiting.removeValue(task, true)) {
       finishedThisBatch++;
     }
     cancelLoad(task);
+  }
+
+  /// Fills [#scope] with `root` and everything it depends on.
+  private void collectScope(@NotNull Entry root) {
+    scope.clear();
+    scope.add(root);
+    for (int i = 0; i < scope.getSize(); i++) {
+      FlixelArray<Entry> children = scope.get(i).children;
+      if (children == null) {
+        continue;
+      }
+      for (int j = 0; j < children.getSize(); j++) {
+        Entry child = children.get(j);
+        if (!scope.contains(child, true)) {
+          scope.add(child);
+        }
+      }
+    }
+  }
+
+  /// Returns whether `target` can be reached from `from` by following dependencies.
+  private boolean reaches(@NotNull Entry from, @NotNull Entry target) {
+    search.clear();
+    search.add(from);
+    for (int i = 0; i < search.getSize(); i++) {
+      Entry current = search.get(i);
+      if (current == target) {
+        return true;
+      }
+      FlixelArray<Entry> children = current.children;
+      if (children == null) {
+        continue;
+      }
+      for (int j = 0; j < children.getSize(); j++) {
+        Entry child = children.get(j);
+        if (!search.contains(child, true)) {
+          search.add(child);
+        }
+      }
+    }
+    return false;
+  }
+
+  /// Returns the loop that adding the dependency `parent -> child` would close, starting and ending at `parent`.
+  @NotNull
+  private String[] cycleChain(@NotNull Entry parent, @NotNull Entry child) {
+    FlixelArray<Entry> path = new FlixelArray<>();
+    findPath(child, parent, path);
+    String[] chain = new String[path.getSize() + 1];
+    chain[0] = parent.path;
+    for (int i = 0; i < path.getSize(); i++) {
+      chain[i + 1] = path.get(i).path;
+    }
+    return chain;
+  }
+
+  /// Fills `path` with one route of dependencies from `from` to `target`, both included.
+  ///
+  /// The dependency graph has no loops yet when this runs, so the search always ends.
+  private static boolean findPath(@NotNull Entry from, @NotNull Entry target, @NotNull FlixelArray<Entry> path) {
+    path.add(from);
+    if (from == target) {
+      return true;
+    }
+    FlixelArray<Entry> children = from.children;
+    if (children != null) {
+      for (int i = 0; i < children.getSize(); i++) {
+        if (findPath(children.get(i), target, path)) {
+          return true;
+        }
+      }
+    }
+    path.pop();
+    return false;
   }
 
   /// Returns the path of the file actually read for `key`, which differs only for textures with a compressed sibling.
@@ -790,6 +1114,11 @@ public abstract class FlixelAssetManager implements FlixelManager {
     @NotNull
     private final FlixelFile file;
 
+    /// Dependencies reported during stage one. Only the thread running stage one writes it, and the main thread reads
+    /// it after [#done] flips.
+    @Nullable
+    private FlixelArray<String> found;
+
     @Nullable
     private volatile Object data;
 
@@ -798,6 +1127,12 @@ public abstract class FlixelAssetManager implements FlixelManager {
 
     private volatile boolean started;
     private volatile boolean done;
+
+    /// Main thread only: stage one was collected and the load is waiting for its dependencies.
+    private boolean linked;
+
+    /// Main thread only: stage two is running.
+    private boolean finishing;
 
     PendingLoad(@NotNull FlixelAssetManager owner, @NotNull Entry entry, @NotNull String sourcePath,
         @NotNull FlixelFile file) {
@@ -832,6 +1167,45 @@ public abstract class FlixelAssetManager implements FlixelManager {
       done = true;
     }
 
+    @Override
+    public void depend(@NotNull String path) {
+      if (!started || done) {
+        throw new IllegalStateException("depend(...) can only be called from a loader's load(...) stage.");
+      }
+      FlixelArray<String> list = found;
+      if (list == null) {
+        list = new FlixelArray<>();
+        found = list;
+      }
+      list.add(path);
+    }
+
+    @NotNull
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T> T dependency(@NotNull String path) {
+      if (!finishing) {
+        throw new IllegalStateException("dependency(...) can only be called from a loader's finish(...) stage.");
+      }
+      String key = FlixelAssetPaths.normalizeAssetPath(path);
+      FlixelArray<Entry> children = entry.children;
+      if (children != null) {
+        for (int i = 0; i < children.getSize(); i++) {
+          Entry child = children.get(i);
+          if (child.path.equals(key)) {
+            return (T) child.handle.get();
+          }
+        }
+      }
+      throw new IllegalStateException("'" + key + "' is not a dependency of '" + entry.path + "'.");
+    }
+
+    @NotNull
+    @Override
+    public String resolveSibling(@NotNull String relative) {
+      return FlixelAssetPaths.resolveSibling(entry.path, relative);
+    }
+
     @NotNull
     @Override
     public String getPath() {
@@ -855,7 +1229,8 @@ public abstract class FlixelAssetManager implements FlixelManager {
     }
   }
 
-  /// One tracked asset: its handle, the loader that fills the handle in, and the load in flight for it, if any.
+  /// One tracked asset: its handle, the loader that fills the handle in, its dependencies, and the load in flight for
+  /// it, if any.
   private static final class Entry {
 
     @NotNull
@@ -874,6 +1249,16 @@ public abstract class FlixelAssetManager implements FlixelManager {
     /// The reason the last load failed, or `null` when it has not failed.
     @Nullable
     FlixelAssetError error;
+
+    /// The assets this one needs, or `null` when it has none.
+    @Nullable
+    FlixelArray<Entry> children;
+
+    /// How many assets depend on this one.
+    int parents;
+
+    /// Whether the game asked for this asset itself, rather than only through another asset's dependencies.
+    boolean explicit;
 
     Entry(@NotNull String path, @NotNull FlixelAsset<?> handle, @Nullable FlixelAssetLoader<?, ?> loader) {
       this.path = path;

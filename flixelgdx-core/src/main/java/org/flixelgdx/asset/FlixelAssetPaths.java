@@ -77,6 +77,58 @@ public final class FlixelAssetPaths {
     return sb.toString();
   }
 
+  /// Resolves `relative` against the folder that `base` is in, the same way a link in a web page resolves against the
+  /// page's folder.
+  ///
+  /// `"."` segments are dropped and `".."` segments step out of a folder; stepping out of the assets root stays at the
+  /// root. A `relative` path starting with `/` is taken from the assets root instead.
+  ///
+  /// ```java
+  /// FlixelAssetPaths.resolveSibling("tiles/forest.xml", "forest.png");       // "tiles/forest.png"
+  /// FlixelAssetPaths.resolveSibling("tiles/forest.xml", "../ui/icons.png");  // "ui/icons.png"
+  /// FlixelAssetPaths.resolveSibling("tiles/forest.xml", "/music/theme.ogg"); // "music/theme.ogg"
+  /// ```
+  ///
+  /// @param base The path of the asset the relative path belongs to.
+  /// @param relative The relative path.
+  /// @return The resolved, normalized path; never `null`.
+  @NotNull
+  public static String resolveSibling(@NotNull String base, @NotNull String relative) {
+    Objects.requireNonNull(base, "base cannot be null.");
+    String rel = normalizeAssetPath(Objects.requireNonNull(relative, "relative cannot be null."));
+    String joined;
+    if (rel.startsWith("/")) {
+      joined = rel;
+    } else {
+      String normalizedBase = normalizeAssetPath(base);
+      int slash = normalizedBase.lastIndexOf('/');
+      joined = slash < 0 ? rel : normalizedBase.substring(0, slash + 1) + rel;
+    }
+    String[] segments = joined.split("/");
+    String[] kept = new String[segments.length];
+    int count = 0;
+    for (String segment : segments) {
+      if (segment.isEmpty() || segment.equals(".")) {
+        continue;
+      }
+      if (segment.equals("..")) {
+        if (count > 0) {
+          count--;
+        }
+        continue;
+      }
+      kept[count++] = segment;
+    }
+    StringBuilder out = new StringBuilder(joined.length());
+    for (int i = 0; i < count; i++) {
+      if (i > 0) {
+        out.append('/');
+      }
+      out.append(kept[i]);
+    }
+    return out.toString();
+  }
+
   private static boolean needsNormalization(@NotNull String path) {
     int n = path.length();
     boolean prevSlash = false;
