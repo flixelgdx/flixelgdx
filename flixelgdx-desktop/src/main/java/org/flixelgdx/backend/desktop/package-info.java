@@ -91,8 +91,6 @@
  *       {@code FlixelSdlMouseIconManager}).</li>
  *   <li>{@code text} - stb_truetype font rasterizer ({@code FlixelStbFontRasterizer},
  *       {@code FlixelStbRasterizedFont}).</li>
- *   <li>{@code asset} - JVM asset manager with background loading
- *       ({@code FlixelDesktopAssetManager}).</li>
  *   <li>{@code file} - classpath and OS filesystem seam
  *       ({@code FlixelDesktopFiles}, built on the shared JVM file classes).</li>
  *   <li>{@code logging} - desktop logging helpers.</li>
