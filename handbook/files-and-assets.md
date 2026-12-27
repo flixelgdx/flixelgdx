@@ -14,12 +14,13 @@ reference counting decides when memory is freed.
 6. [Listing a folder](#listing-a-folder)
 7. [The asset manager](#the-asset-manager)
 8. [Building a loading screen](#building-a-loading-screen)
-9. [Getting a loaded asset](#getting-a-loaded-asset)
-10. [Reference counting and unloading](#reference-counting-and-unloading)
-11. [What the asset manager loads by default](#what-the-asset-manager-loads-by-default)
-12. [Platform notes](#platform-notes)
-13. [Naming rules that save headaches](#naming-rules-that-save-headaches)
-14. [Check your understanding](#check-your-understanding)
+9. [When something fails to load](#when-something-fails-to-load)
+10. [Getting a loaded asset](#getting-a-loaded-asset)
+11. [Reference counting and unloading](#reference-counting-and-unloading)
+12. [What the asset manager loads by default](#what-the-asset-manager-loads-by-default)
+13. [Platform notes](#platform-notes)
+14. [Naming rules that save headaches](#naming-rules-that-save-headaches)
+15. [Check your understanding](#check-your-understanding)
 
 ## Two layers: files and assets
 
@@ -183,6 +184,9 @@ background, and only the final step (uploading a texture to the GPU) happens on 
 | `finishLoadingAsset(path)`          | Block until one asset is loaded.                                   |
 | `get(path)`                         | The asset's handle (a `FlixelAsset`).                              |
 | `unload(path)`                      | Remove an asset and free its memory.                               |
+| `getState(path)`                    | Where one asset is: queued, loading, loaded, failed, and so on.    |
+| `getError(path)`                    | Why one asset failed to load, or `null`.                           |
+| `getFailedCount()`                  | How many assets failed to load.                                    |
 | `getDiagnostics()`                  | A text report of every cached asset, for debugging.                |
 
 ## Building a loading screen
@@ -218,6 +222,30 @@ public class LoadingState extends FlixelState {
 
 Use `update(millis)` with a small budget so the loading screen itself stays smooth. Make the loading state your
 game's first state, and every later `loadGraphic(...)` finds its image already in memory.
+
+## When something fails to load
+
+A missing or broken file does not crash the loading screen. The asset manager logs the problem, marks the asset as
+failed, and moves on, so `update()` still returns `true` once the whole queue has been tried. Check for failures
+before switching states:
+
+```java
+if (Flixel.assets.update(10)) {
+  if (Flixel.assets.getFailedCount() > 0) {
+    FlixelArray<FlixelAssetError> errors = new FlixelArray<>();
+    Flixel.assets.getErrors(errors);
+    for (FlixelAssetError error : errors) {
+      Flixel.error("Could not load {}: {}", error.path(), error.cause().getMessage());
+    }
+    return;
+  }
+  Flixel.switchState(MenuState::new);
+}
+```
+
+A failed asset stays failed: asking its handle for content throws an `IllegalStateException` whose cause is the
+original error, instead of quietly trying (and stalling) again in the middle of gameplay. To try again, for example
+after the player picks "Retry", queue it once more with `Flixel.assets.queue(path)`.
 
 ## Getting a loaded asset
 
