@@ -180,7 +180,7 @@ background, and only the final step (uploading a texture to the GPU) happens on 
 | `queue(path)`                       | Queue an asset for loading. Does not wait.                         |
 | `update()`                          | Make progress on the queue. Returns `true` when everything is ready. |
 | `update(millis)`                    | Make progress for at most `millis` milliseconds.                   |
-| `getProgress()`                     | From 0 to 1, for a loading bar.                                    |
+| `getProgress()`                     | From 0 to 1, weighted by file size, for a loading bar.             |
 | `isLoaded(path)`                    | Whether one asset is ready.                                        |
 | `finishLoading()`                   | Block until the whole queue is loaded.                             |
 | `finishLoadingAsset(path)`          | Block until one asset is loaded.                                   |
@@ -222,7 +222,9 @@ public class LoadingState extends FlixelState {
 }
 ```
 
-Use `update(millis)` with a small budget so the loading screen itself stays smooth. Make the loading state your
+`getProgress()` weighs each asset by its file size, so one long song moves the bar about as far as it takes to load,
+instead of counting the same as a tiny text file. Use `update(millis)` with a small budget so the loading screen
+itself stays smooth. Make the loading state your
 game's first state, and every later `loadGraphic(...)` finds its image already in memory.
 
 ### Loading a whole level at once with a group
