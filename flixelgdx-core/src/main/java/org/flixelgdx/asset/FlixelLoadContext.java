@@ -24,6 +24,7 @@
 package org.flixelgdx.asset;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /// Describes the asset a [FlixelAssetLoader] is working on.
 ///
@@ -40,6 +41,18 @@ public interface FlixelLoadContext {
   @NotNull
   String getPath();
 
+  /// Returns the options this asset was queued with.
+  ///
+  /// Check for the option type your loader understands, and fall back to defaults otherwise:
+  ///
+  /// ```java
+  /// boolean full = ctx.getParams() instanceof LevelParams params && params.includeSecrets();
+  /// ```
+  ///
+  /// @return The options, or `null` when the asset was queued without any.
+  @Nullable
+  FlixelAssetParams getParams();
+
   /// Reports another asset this one needs.
   ///
   /// The dependency is queued (if it is not loaded already), and this asset's `finish(...)` stage only runs once the
@@ -50,6 +63,16 @@ public interface FlixelLoadContext {
   ///          relative to this asset).
   /// @throws IllegalStateException if called outside the loader's `load(...)` stage.
   void depend(@NotNull String path);
+
+  /// Reports another asset this one needs, loaded with the given options.
+  ///
+  /// This works like [#depend(String)]. If the dependency is already loaded or loading with different options, this
+  /// asset fails instead of loading it twice.
+  ///
+  /// @param path The dependency's asset path.
+  /// @param params The options to load it with, or `null` for none.
+  /// @throws IllegalStateException if called outside the loader's `load(...)` stage.
+  void depend(@NotNull String path, @Nullable FlixelAssetParams params);
 
   /// Returns the content of a dependency reported with [#depend(String)] or added by the caller.
   ///
