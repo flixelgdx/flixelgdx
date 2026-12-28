@@ -41,10 +41,12 @@ import java.util.Objects;
  *   <li>{@link #beforeStart(Runnable)}: before the core managers exist.</li>
  *   <li>{@link #afterStart(Runnable)}: the core managers exist, but the window and the GPU do not.</li>
  *   <li>{@link #onReady(Runnable)}: everything works, and the first state is about to be created.</li>
+ *   <li>{@link #onFirstFrame(Runnable)}: the player can see the game.</li>
  * </ol>
  *
  * <p>Think of a theater. {@code beforeStart} is choosing the crew, {@code afterStart} is briefing them in an empty
  * building, and {@code onReady} is the moment the lights and the sound work but the curtain is still closed.
+ * {@code onFirstFrame} is the curtain going up.
  *
  * <p>Register callbacks before the launcher runs. The constructor of your {@link FlixelGame} is a convenient place.
  *
@@ -71,9 +73,11 @@ public class FlixelBootManager {
   private final FlixelArray<Runnable> beforeStart = new FlixelArray<>();
   private final FlixelArray<Runnable> afterStart = new FlixelArray<>();
   private final FlixelArray<Runnable> onReady = new FlixelArray<>();
+  private final FlixelArray<Runnable> onFirstFrame = new FlixelArray<>();
 
   private boolean initialized = false;
   private boolean ready = false;
+  private boolean firstFramePresented = false;
 
   /**
    * Adds a new callback that runs <i>before</i> {@link Flixel#start} is executed.
@@ -136,6 +140,45 @@ public class FlixelBootManager {
     }
     ready = true;
     runAndClear(onReady);
+  }
+
+  /**
+   * Adds a callback that runs once, right after the first frame of the game was drawn and sent to the screen.
+   *
+   * <p>Use it for anything that should wait until the player sees the game, such as closing a splash screen or
+   * measuring how long startup took:
+   *
+   * <pre>{@code
+   * Flixel.boot.onFirstFrame(() -> Flixel.info("Started in {} ms", Flixel.runtime.getUptimeMillis()));
+   * }</pre>
+   *
+   * <p>A frame the screen could not show (for example because the window is not visible yet) does not count.
+   * Callbacks run in the order they were added, on the game's main thread. A callback added after this moment has
+   * passed runs immediately, on the calling thread. Headless games draw no frames, so it never runs there.
+   *
+   * @param callback The callback to run.
+   */
+  public void onFirstFrame(@NotNull Runnable callback) {
+    Objects.requireNonNull(callback, "The callback cannot be null.");
+    if (firstFramePresented) {
+      callback.run();
+      return;
+    }
+    onFirstFrame.add(callback);
+  }
+
+  /**
+   * Runs the {@link #onFirstFrame(Runnable)} callbacks. A platform's {@link FlixelGameRunner} calls this after every
+   * frame it presented.
+   *
+   * <p>Only the first call does anything, so a runner does not have to keep track of the first frame itself.
+   */
+  public void markFramePresented() {
+    if (firstFramePresented) {
+      return;
+    }
+    firstFramePresented = true;
+    runAndClear(onFirstFrame);
   }
 
   /** Runs every callback in order, then lets go of them, since each one only ever runs once. */
@@ -212,5 +255,14 @@ public class FlixelBootManager {
    */
   public boolean isReady() {
     return ready;
+  }
+
+  /**
+   * Returns whether the first frame of the game was sent to the screen.
+   *
+   * @return {@code true} from the moment the {@link #onFirstFrame(Runnable)} callbacks run.
+   */
+  public boolean isFirstFramePresented() {
+    return firstFramePresented;
   }
 }

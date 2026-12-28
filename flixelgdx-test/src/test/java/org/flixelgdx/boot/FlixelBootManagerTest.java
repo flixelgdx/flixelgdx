@@ -94,6 +94,27 @@ class FlixelBootManagerTest {
   }
 
   @Test
+  void firstFrameCallbacksRunOnlyForTheFirstFrame() {
+    boot.onFirstFrame(() -> log.append("a "));
+    boot.onFirstFrame(() -> log.append("b "));
+    boot.markReady();
+    assertEquals("", log.toString());
+    assertFalse(boot.isFirstFramePresented());
+    boot.markFramePresented();
+    boot.markFramePresented();
+    assertEquals("a b ", log.toString());
+    assertTrue(boot.isFirstFramePresented());
+  }
+
+  @Test
+  void aLateFirstFrameCallbackRunsImmediately() {
+    boot.markFramePresented();
+    boot.onFirstFrame(() -> log.append("late "));
+    assertEquals("late ", log.toString());
+    assertThrows(NullPointerException.class, () -> boot.onFirstFrame(null));
+  }
+
+  @Test
   void creatingTheGameRunsReadyCallbacksBetweenTheManagersAndTheFirstState() {
     Flixel.boot = boot;
     Flixel.state = null;

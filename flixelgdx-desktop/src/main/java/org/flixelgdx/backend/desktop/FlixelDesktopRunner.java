@@ -237,7 +237,11 @@ public class FlixelDesktopRunner implements FlixelGameRunner {
         game.update(elapsed);
         game.draw(graphics.getBatch());
         game.endFrame();
+        boolean drawn = graphics.isFrameActive();
         graphics.endFrame();
+        if (drawn) {
+          Flixel.boot.markFramePresented();
+        }
 
         limitFrameRate();
       }

@@ -42,6 +42,7 @@ import org.jetbrains.annotations.NotNull;
  * <p>The runner is expected to call {@link FlixelGame#create()} once the platform surface is
  * ready, then {@link FlixelRuntimeDevice#runMainThreadTasks()}, {@link FlixelGame#update(float)}
  * and {@link FlixelGame#draw(FlixelBatch)} every frame,
+ * {@link FlixelBootManager#markFramePresented()} after each frame that reached the screen,
  * {@link FlixelGame#resize(int, int)} on size changes, and the focus/lifecycle hooks as its platform
  * reports them.
  */
