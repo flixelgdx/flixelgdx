@@ -38,6 +38,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.Objects;
 
 /// The asset manager every platform builds on, reached through [Flixel#assets].
 ///
@@ -228,6 +229,29 @@ public abstract class FlixelAssetManager implements FlixelManager {
     for (int i = 0; i < group.paths.getSize(); i++) {
       queueMember(group, i);
     }
+  }
+
+  /// Queues an asset with options that change how its loader loads it, such as `FlixelSoundParams`.
+  ///
+  /// An asset is loaded once, with one set of options. Queuing it again with equal options (or with none) does nothing
+  /// extra. Different options are only accepted while the asset is not loaded and not loading; otherwise unload it
+  /// first.
+  ///
+  /// ```java
+  /// Flixel.assets.queue("music/credits.ogg", FlixelSoundParams.LAZY);
+  /// ```
+  ///
+  /// @param path Asset path.
+  /// @param params The options, or `null` for the loader's defaults.
+  /// @throws IllegalArgumentException if the path has no extension or no loader is registered for it.
+  /// @throws IllegalStateException if the asset is already loaded or loading with different options.
+  public void queue(@NotNull String path, @Nullable FlixelAssetParams params) {
+    Entry entry = explicitEntryFor(path);
+    if (!acceptParams(entry, params)) {
+      throw new IllegalStateException(
+          "Asset '" + entry.path + "' is already loaded or loading with different parameters. Unload it first.");
+    }
+    startIfNeeded(entry);
   }
 
   /// Queues an asset that needs other assets, which are queued too.
@@ -476,6 +500,16 @@ public abstract class FlixelAssetManager implements FlixelManager {
       return FlixelAssetState.WAITING;
     }
     return task.started ? FlixelAssetState.LOADING : FlixelAssetState.QUEUED;
+  }
+
+  /// Returns the options the asset at `path` was queued with.
+  ///
+  /// @param path Asset path.
+  /// @return The options, or `null` when it was queued without any (or the manager does not know the path).
+  @Nullable
+  public FlixelAssetParams getParams(@NotNull String path) {
+    Entry entry = entries.get(FlixelAssetPaths.normalizeAssetPath(path));
+    return entry != null ? entry.params : null;
   }
 
   /// Returns why the asset at `path` failed to load.
@@ -748,9 +782,13 @@ public abstract class FlixelAssetManager implements FlixelManager {
   void queueMember(@NotNull FlixelAssetGroup group, int index) {
     String path = group.paths.get(index);
     String[] dependencies = group.dependencies.get(index);
+    FlixelAssetParams params = group.params.get(index);
+    if (params != null) {
+      queue(path, params);
+    }
     if (dependencies != null) {
       queue(path, dependencies);
-    } else {
+    } else if (params == null) {
       queue(path);
     }
     if (group.held.get(index) == null) {
@@ -851,9 +889,10 @@ public abstract class FlixelAssetManager implements FlixelManager {
     }
     task.linked = true;
     FlixelArray<String> found = task.found;
-    if (task.error == null && found != null) {
+    FlixelArray<FlixelAssetParams> foundParams = task.foundParams;
+    if (task.error == null && found != null && foundParams != null) {
       for (int i = 0; i < found.getSize(); i++) {
-        if (!dependOn(entry, found.get(i))) {
+        if (!dependOn(entry, found.get(i), foundParams.get(i))) {
           break;
         }
       }
@@ -864,7 +903,7 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// Adds a dependency a loader reported, failing `parent` instead of throwing when it cannot be added.
   ///
   /// @return `false` when `parent` failed.
-  private boolean dependOn(@NotNull Entry parent, @NotNull String path) {
+  private boolean dependOn(@NotNull Entry parent, @NotNull String path, @Nullable FlixelAssetParams params) {
     String key = FlixelAssetPaths.normalizeAssetPath(path);
     Entry child;
     try {
@@ -877,7 +916,25 @@ public abstract class FlixelAssetManager implements FlixelManager {
       fail(parent, key, new FlixelAssetCycleException(cycleChain(parent, child)));
       return false;
     }
+    if (!acceptParams(child, params)) {
+      failBecauseOf(parent, child, "is already loaded or loading with different parameters");
+      return false;
+    }
     link(parent, child);
+    return true;
+  }
+
+  /// Gives `entry` the options it is about to be loaded with.
+  ///
+  /// @return `false` when `entry` is already loaded or loading with different options.
+  private static boolean acceptParams(@NotNull Entry entry, @Nullable FlixelAssetParams params) {
+    if (params == null || Objects.equals(entry.params, params)) {
+      return true;
+    }
+    if (entry.load != null || entry.handle.isLoaded()) {
+      return false;
+    }
+    entry.params = params;
     return true;
   }
 
@@ -1195,7 +1252,14 @@ public abstract class FlixelAssetManager implements FlixelManager {
     /// Dependencies reported during stage one. Only the thread running stage one writes it, and the main thread reads
     /// it after [#done] flips.
     @Nullable
+    private final FlixelAssetParams params;
+
+    @Nullable
     private FlixelArray<String> found;
+
+    /// The options of each dependency in [#found], parallel to it.
+    @Nullable
+    private FlixelArray<FlixelAssetParams> foundParams;
 
     @Nullable
     private volatile Object data;
@@ -1218,6 +1282,7 @@ public abstract class FlixelAssetManager implements FlixelManager {
       this.entry = entry;
       this.sourcePath = sourcePath;
       this.file = file;
+      this.params = entry.params;
     }
 
     /// Executes stage one of the load, capturing the result or the failure.
@@ -1247,15 +1312,24 @@ public abstract class FlixelAssetManager implements FlixelManager {
 
     @Override
     public void depend(@NotNull String path) {
+      depend(path, null);
+    }
+
+    @Override
+    public void depend(@NotNull String path, @Nullable FlixelAssetParams dependencyParams) {
       if (!started || done) {
         throw new IllegalStateException("depend(...) can only be called from a loader's load(...) stage.");
       }
       FlixelArray<String> list = found;
-      if (list == null) {
+      FlixelArray<FlixelAssetParams> listParams = foundParams;
+      if (list == null || listParams == null) {
         list = new FlixelArray<>();
+        listParams = new FlixelArray<>();
         found = list;
+        foundParams = listParams;
       }
       list.add(path);
+      listParams.add(dependencyParams);
     }
 
     @NotNull
@@ -1302,6 +1376,12 @@ public abstract class FlixelAssetManager implements FlixelManager {
       return owner;
     }
 
+    @Nullable
+    @Override
+    public FlixelAssetParams getParams() {
+      return params;
+    }
+
     public boolean isDone() {
       return done;
     }
@@ -1327,6 +1407,10 @@ public abstract class FlixelAssetManager implements FlixelManager {
     /// The reason the last load failed, or `null` when it has not failed.
     @Nullable
     FlixelAssetError error;
+
+    /// The options the asset is loaded with, or `null` for the loader's defaults.
+    @Nullable
+    FlixelAssetParams params;
 
     /// The assets this one needs, or `null` when it has none.
     @Nullable

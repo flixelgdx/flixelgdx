@@ -33,8 +33,8 @@ import org.jetbrains.annotations.NotNull;
 /// Asset loader for audio files (`.mp3`, `.ogg`, `.wav`, and `.flac`).
 ///
 /// Stage one reads the encoded file into a [FlixelSoundBuffer] (on a worker thread where supported) and asks the active
-/// [FlixelSoundFactory] to pre-decode it, so the first play has no decode lag. The handle is a
-/// [FlixelSoundSource], which spawns fresh [FlixelSound] instances on demand.
+/// [FlixelSoundFactory] to pre-decode it, so the first play has no decode lag. Queue it with [FlixelSoundParams#LAZY] to
+/// skip that pre-decode. The handle is a [FlixelSoundSource], which spawns fresh [FlixelSound] instances on demand.
 ///
 /// [FlixelDefaultSoundManager] registers this loader for the audio extensions when it is created; games only interact
 /// with it indirectly through `Flixel.assets.queue(...)`.
@@ -50,7 +50,9 @@ public final class FlixelSoundSourceLoader implements FlixelAssetLoader<FlixelSo
   @Override
   public FlixelSoundBuffer load(@NotNull FlixelLoadContext ctx, @NotNull FlixelFile file) {
     FlixelSoundBuffer buffer = FlixelSoundBuffer.read(ctx.getSourcePath(), file);
-    Flixel.sound.getFactory().prewarm(buffer);
+    if (!(ctx.getParams() instanceof FlixelSoundParams params) || params.prewarm()) {
+      Flixel.sound.getFactory().prewarm(buffer);
+    }
     return buffer;
   }
 

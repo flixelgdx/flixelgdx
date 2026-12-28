@@ -15,13 +15,14 @@ reference counting decides when memory is freed.
 7. [The asset manager](#the-asset-manager)
 8. [Building a loading screen](#building-a-loading-screen)
 9. [When something fails to load](#when-something-fails-to-load)
-10. [Assets that need other assets](#assets-that-need-other-assets)
-11. [Getting a loaded asset](#getting-a-loaded-asset)
-12. [Reference counting and unloading](#reference-counting-and-unloading)
-13. [What the asset manager loads by default](#what-the-asset-manager-loads-by-default)
-14. [Platform notes](#platform-notes)
-15. [Naming rules that save headaches](#naming-rules-that-save-headaches)
-16. [Check your understanding](#check-your-understanding)
+10. [Loading options](#loading-options)
+11. [Assets that need other assets](#assets-that-need-other-assets)
+12. [Getting a loaded asset](#getting-a-loaded-asset)
+13. [Reference counting and unloading](#reference-counting-and-unloading)
+14. [What the asset manager loads by default](#what-the-asset-manager-loads-by-default)
+15. [Platform notes](#platform-notes)
+16. [Naming rules that save headaches](#naming-rules-that-save-headaches)
+17. [Check your understanding](#check-your-understanding)
 
 ## Two layers: files and assets
 
@@ -281,6 +282,21 @@ if (Flixel.assets.update(10)) {
 A failed asset stays failed: asking its handle for content throws an `IllegalStateException` whose cause is the
 original error, instead of quietly trying (and stalling) again in the middle of gameplay. To try again, for example
 after the player picks "Retry", queue it once more with `Flixel.assets.queue(path)`.
+
+## Loading options
+
+Some loaders accept options that change how one asset is loaded. Pass them as the second argument to `queue(...)`:
+
+```java
+// A long track that is rarely played: do not decode it ahead of time.
+Flixel.assets.queue("music/credits.ogg", FlixelSoundParams.LAZY);
+```
+
+An asset is loaded once, with one set of options. Queuing it again with the same options (or none) is fine, but
+different options throw while it is loaded or loading, because two parts of the game would otherwise expect two
+different versions of the same file. Unload it first if you really need to reload it differently. Custom loaders can
+define their own options by implementing `FlixelAssetParams`, preferably as a `record`, and reading
+`ctx.getParams()` (see [Extending the Framework](extending-the-framework.md#custom-asset-types)).
 
 ## Assets that need other assets
 

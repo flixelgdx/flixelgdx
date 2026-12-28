@@ -76,6 +76,10 @@ public final class FlixelAssetGroup {
   @NotNull
   final FlixelArray<String[]> dependencies = new FlixelArray<>();
 
+  /// The options each member was added with, parallel to [#paths]; `null` for none.
+  @NotNull
+  final FlixelArray<FlixelAssetParams> params = new FlixelArray<>();
+
   /// The handle each member holds a reference to while queued, parallel to [#paths]; `null` when not held.
   @NotNull
   final FlixelArray<FlixelAsset<?>> held = new FlixelArray<>();
@@ -111,6 +115,18 @@ public final class FlixelAssetGroup {
     return add(path, (String[]) null);
   }
 
+  /// Adds an asset with options, as with [FlixelAssetManager#queue(String, FlixelAssetParams)].
+  ///
+  /// Adding a path that is already in the group does nothing, even with other options.
+  ///
+  /// @param path Asset path.
+  /// @param options The options to load it with, or `null` for none.
+  /// @return This group, for chaining.
+  @NotNull
+  public FlixelAssetGroup add(@NotNull String path, @Nullable FlixelAssetParams options) {
+    return addMember(path, null, options);
+  }
+
   /// Adds an asset that needs other assets, as with [FlixelAssetManager#queue(String, String...)].
   ///
   /// The dependencies are loaded with the group but are not members themselves; they are freed with the asset that needs
@@ -121,18 +137,7 @@ public final class FlixelAssetGroup {
   /// @return This group, for chaining.
   @NotNull
   public FlixelAssetGroup add(@NotNull String path, @Nullable String... dependencies) {
-    String key = FlixelAssetPaths.normalizeAssetPath(Objects.requireNonNull(path, "path cannot be null."));
-    if (paths.contains(key, false)) {
-      return this;
-    }
-    paths.add(key);
-    this.dependencies.add(dependencies != null && dependencies.length > 0 ? dependencies.clone() : null);
-    held.add(null);
-    FlixelAssetManager owner = assets;
-    if (owner != null) {
-      owner.queueMember(this, paths.getSize() - 1);
-    }
-    return this;
+    return addMember(path, dependencies != null && dependencies.length > 0 ? dependencies.clone() : null, null);
   }
 
   /// Returns whether `path` is a member of the group.
@@ -255,6 +260,25 @@ public final class FlixelAssetGroup {
   /// @return `true` once [FlixelAssetManager#queue(FlixelAssetGroup)] has been called with it.
   public boolean isQueued() {
     return assets != null;
+  }
+
+  /// Adds one member and queues it right away when the group is already queued.
+  @NotNull
+  private FlixelAssetGroup addMember(@NotNull String path, @Nullable String[] memberDependencies,
+      @Nullable FlixelAssetParams memberParams) {
+    String key = FlixelAssetPaths.normalizeAssetPath(Objects.requireNonNull(path, "path cannot be null."));
+    if (paths.contains(key, false)) {
+      return this;
+    }
+    paths.add(key);
+    dependencies.add(memberDependencies);
+    params.add(memberParams);
+    held.add(null);
+    FlixelAssetManager owner = assets;
+    if (owner != null) {
+      owner.queueMember(this, paths.getSize() - 1);
+    }
+    return this;
   }
 
   private static boolean isSettled(@NotNull FlixelAssetState state) {

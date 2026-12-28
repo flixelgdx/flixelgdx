@@ -34,6 +34,7 @@ class CountingLoader implements FlixelAssetLoader<FlixelDefaultAsset<TestContent
   String lastSource;
 
   FlixelArray<String> finished;
+  FlixelAssetParams lastParams;
 
   int failures;
   int loads;
@@ -56,6 +57,7 @@ class CountingLoader implements FlixelAssetLoader<FlixelDefaultAsset<TestContent
     lastAssets = ctx.getAssets();
     lastPath = ctx.getPath();
     lastSource = ctx.getSourcePath();
+    lastParams = ctx.getParams();
     if (failures > 0) {
       failures--;
       throw new IllegalStateException("Simulated failure for '" + ctx.getPath() + "'.");
