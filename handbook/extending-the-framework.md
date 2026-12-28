@@ -183,7 +183,7 @@ Flixel.assets.registerLoader(".level", new FlixelAssetLoader<FlixelDefaultAsset<
 });
 
 // Then it works like any other asset:
-Flixel.assets.load("levels/forest.level");
+Flixel.assets.queue("levels/forest.level");
 LevelData forest = Flixel.assets.<LevelData>get("levels/forest.level").get();
 ```
 

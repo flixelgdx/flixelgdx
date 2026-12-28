@@ -43,7 +43,7 @@ public final class FlixelNoopAssetManager extends FlixelAssetManager {
   private FlixelNoopAssetManager() {}
 
   @Override
-  public void load(@NotNull String path) {}
+  public void queue(@NotNull String path) {}
 
   @NotNull
   @Override

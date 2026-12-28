@@ -38,7 +38,7 @@ the game can write:
 ```java
 import com.mygame.Assets;
 
-Flixel.assets.load(Assets.Shared.Sprites.PLAYER_PNG);              // "shared/sprites/player.png"
+Flixel.assets.queue(Assets.Shared.Sprites.PLAYER_PNG);              // "shared/sprites/player.png"
 Flixel.sound.play(Flixel.files.internal(Assets.Music.THEME_OGG)); // "music/theme.ogg"
 ```
 

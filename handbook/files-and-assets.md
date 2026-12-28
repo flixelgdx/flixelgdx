@@ -174,7 +174,7 @@ background, and only the final step (uploading a texture to the GPU) happens on 
 
 | Method                              | Purpose                                                            |
 |-------------------------------------|--------------------------------------------------------------------|
-| `load(path)`                        | Queue an asset for loading. Does not wait.                         |
+| `queue(path)`                       | Queue an asset for loading. Does not wait.                         |
 | `update()`                          | Make progress on the queue. Returns `true` when everything is ready. |
 | `update(millis)`                    | Make progress for at most `millis` milliseconds.                   |
 | `getProgress()`                     | From 0 to 1, for a loading bar.                                    |
@@ -195,10 +195,10 @@ public class LoadingState extends FlixelState {
   @Override
   public void create() {
     super.create();
-    Flixel.assets.load("images/player.png");
-    Flixel.assets.load("images/tiles.png");
-    Flixel.assets.load("music/theme.ogg");
-    Flixel.assets.load("sounds/explosion.ogg");
+    Flixel.assets.queue("images/player.png");
+    Flixel.assets.queue("images/tiles.png");
+    Flixel.assets.queue("music/theme.ogg");
+    Flixel.assets.queue("sounds/explosion.ogg");
 
     bar = new FlixelBar(170f, 170f, 300f, 12f).setRange(0f, 1f);
     bar.setTrack(Flixel.assets::getProgress);

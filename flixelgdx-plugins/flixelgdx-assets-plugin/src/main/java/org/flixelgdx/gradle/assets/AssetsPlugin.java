@@ -34,45 +34,41 @@ import org.gradle.api.tasks.TaskProvider;
 
 import java.util.List;
 
-/**
- * Gradle plugin that generates a type-safe {@code Assets} class listing every file in a game's assets folder.
- *
- * <p>Asset paths are usually typed as plain strings, so a typo or a renamed file only shows up when the game runs
- * and fails to load something. This plugin turns the assets folder into Java code: every folder becomes a nested
- * class in PascalCase, and every file becomes an UPPER_SNAKE_CASE constant holding its path. A missing or renamed
- * file then breaks the build instead of the game.
- *
- * <h2>Usage</h2>
- *
- * <pre>{@code
- * plugins {
- *   java
- *   id("org.flixelgdx.assets") version "<flixel-version>"
- * }
- *
- * assetsClass {
- *   packageName = "com.mygame"
- * }
- * }</pre>
- *
- * <p>With {@code assets/shared/sprites/player.png} in the project, game code can then write:
- *
- * <pre>{@code
- * Flixel.assets.load(Assets.Shared.Sprites.PLAYER_PNG); // "shared/sprites/player.png"
- * }</pre>
- *
- * <h2>When the class is generated</h2>
- *
- * <ul>
- *   <li>Before the code compiles: the {@value #TASK_NAME} task's output folder is a Java source folder of the
- *       {@code main} source set, so {@code compileJava} (and anything else that reads the sources) runs it first.</li>
- *   <li>When an IDE reloads the Gradle project: the class is written while the project is loaded, so code
- *       completion knows about new files right after a reload, before anything is built.</li>
- * </ul>
- *
- * @see AssetsExtension
- * @see GenerateAssetsTask
- */
+/// Gradle plugin that generates a type-safe `Assets` class listing every file in a game's assets folder.
+///
+/// Asset paths are usually typed as plain strings, so a typo or a renamed file only shows up when the game runs and
+/// fails to load something. This plugin turns the assets folder into Java code: every folder becomes a nested class in
+/// PascalCase, and every file becomes an UPPER_SNAKE_CASE constant holding its path. A missing or renamed file then
+/// breaks the build instead of the game.
+///
+/// ## Usage
+///
+/// ```java
+/// plugins {
+///   java
+///   id("org.flixelgdx.assets") version "<flixel-version>"
+/// }
+///
+/// assetsClass {
+///   packageName = "com.mygame"
+/// }
+/// ```
+///
+/// With `assets/shared/sprites/player.png` in the project, game code can then write:
+///
+/// ```java
+/// Flixel.assets.queue(Assets.Shared.Sprites.PLAYER_PNG); // "shared/sprites/player.png"
+/// ```
+///
+/// ## When the class is generated
+///
+/// - Before the code compiles: the {@value #TASK_NAME} task's output folder is a Java source folder of the `main` source
+///   set, so `compileJava` (and anything else that reads the sources) runs it first.
+/// - When an IDE reloads the Gradle project: the class is written while the project is loaded, so code completion knows
+///   about new files right after a reload, before anything is built.
+///
+/// @see AssetsExtension
+/// @see GenerateAssetsTask
 public class AssetsPlugin implements Plugin<Project> {
 
   /** The name of the task that generates the assets class. */

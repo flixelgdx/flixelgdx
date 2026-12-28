@@ -80,7 +80,7 @@ class FlixelDebugSoundViewerTest {
     sound = new FlixelDefaultSoundManager(factory);
     Flixel.sound = sound;
     Flixel.files.absolute("/sounds/beep.wav").writeBytes(new byte[] { 1, 2, 3, 4, 5 });
-    assets.load("beep.wav");
+    assets.queue("beep.wav");
     assets.finishLoading();
     beep = assets.get("beep.wav");
     viewer = new FlixelDebugSoundViewer();

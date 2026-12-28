@@ -40,7 +40,7 @@ import org.jetbrains.annotations.NotNull;
 ///
 /// ```java
 /// // In a loading state.
-/// Flixel.assets.load("player.png");
+/// Flixel.assets.queue("player.png");
 /// // In a game state.
 /// FlixelAsset<FlixelGraphic> asset = Flixel.assets.get("player.png");
 /// asset.retain();
@@ -62,7 +62,7 @@ public interface FlixelAsset<T> {
 
   /// Returns the content for this asset, loading it synchronously if it is not ready yet.
   ///
-  /// Prefer loading assets ahead of time in a loading state with [FlixelAssetManager#load(String)] and
+  /// Prefer loading assets ahead of time in a loading state with [FlixelAssetManager#queue(String)] and
   /// [FlixelAssetManager#update()], to avoid mid-frame stalls caused by a synchronous load.
   ///
   /// @return The asset content; never `null`.

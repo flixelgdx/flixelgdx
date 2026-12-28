@@ -42,7 +42,7 @@ class FlixelAssetManagerSyncLoadTest {
   void aFinishedQueuedLoadIsReusedInsteadOfLoadedAgain() {
     DeferredAssets assets = new DeferredAssets();
     CountingLoader loader = assets.install(0);
-    assets.load("data/level.cfg");
+    assets.queue("data/level.cfg");
     assets.runQueued();
 
     Raw content = assets.<Raw>get("data/level.cfg").get();
@@ -58,7 +58,7 @@ class FlixelAssetManagerSyncLoadTest {
   void aQueuedLoadStillRunningIsWaitedForInsteadOfLoadedAgain() {
     DeferredAssets assets = new DeferredAssets();
     CountingLoader loader = assets.install(0);
-    assets.load("data/level.cfg");
+    assets.queue("data/level.cfg");
 
     assets.<Raw>get("data/level.cfg").get();
 
@@ -87,7 +87,7 @@ class FlixelAssetManagerSyncLoadTest {
     CountingLoader loader = assets.install(0);
     assets.get("data/level.cfg").get();
 
-    assets.load("data/level.cfg");
+    assets.queue("data/level.cfg");
     assets.runQueued();
 
     assertEquals(1, loader.loads);
@@ -99,8 +99,8 @@ class FlixelAssetManagerSyncLoadTest {
     DeferredAssets assets = new DeferredAssets();
     CountingLoader loader = assets.install(0);
 
-    assets.load("data/level.cfg");
-    assets.load("data//level.cfg");
+    assets.queue("data/level.cfg");
+    assets.queue("data//level.cfg");
     assets.runQueued();
     assets.update();
 
@@ -112,7 +112,7 @@ class FlixelAssetManagerSyncLoadTest {
   void aFailedQueuedLoadIsRetriedSynchronously() {
     DeferredAssets assets = new DeferredAssets();
     CountingLoader loader = assets.install(1);
-    assets.load("data/level.cfg");
+    assets.queue("data/level.cfg");
     assets.runQueued();
     assertTrue(assets.update());
     assertFalse(assets.isLoaded("data/level.cfg"));
@@ -127,7 +127,7 @@ class FlixelAssetManagerSyncLoadTest {
   void aLoadThatKeepsFailingThrows() {
     DeferredAssets assets = new DeferredAssets();
     CountingLoader loader = assets.install(2);
-    assets.load("data/level.cfg");
+    assets.queue("data/level.cfg");
     assets.runQueued();
     assets.update();
 
@@ -139,8 +139,8 @@ class FlixelAssetManagerSyncLoadTest {
   void finishingOneAssetLeavesTheOthersQueued() {
     DeferredAssets assets = new DeferredAssets();
     CountingLoader loader = assets.install(0);
-    assets.load("data/a.cfg");
-    assets.load("data/b.cfg");
+    assets.queue("data/a.cfg");
+    assets.queue("data/b.cfg");
 
     assets.finishLoadingAsset("data/b.cfg");
 
@@ -171,7 +171,7 @@ class FlixelAssetManagerSyncLoadTest {
   void unloadingAnAssetStillLoadingDropsTheLoad() {
     DeferredAssets assets = new DeferredAssets();
     CountingLoader loader = assets.install(0);
-    assets.load("data/level.cfg");
+    assets.queue("data/level.cfg");
 
     assets.unload("data/level.cfg");
     assets.runQueued();
@@ -186,8 +186,8 @@ class FlixelAssetManagerSyncLoadTest {
   void clearingDropsEveryLoadStillRunning() {
     DeferredAssets assets = new DeferredAssets();
     assets.install(0);
-    assets.load("data/a.cfg");
-    assets.load("data/b.cfg");
+    assets.queue("data/a.cfg");
+    assets.queue("data/b.cfg");
 
     assets.clear();
 
@@ -200,8 +200,8 @@ class FlixelAssetManagerSyncLoadTest {
   void progressCountsFinishedLoadsInTheBatch() {
     DeferredAssets assets = new DeferredAssets();
     assets.install(0);
-    assets.load("data/a.cfg");
-    assets.load("data/b.cfg");
+    assets.queue("data/a.cfg");
+    assets.queue("data/b.cfg");
     assertEquals(0f, assets.getProgress());
 
     assets.finishLoadingAsset("data/a.cfg");
@@ -230,8 +230,8 @@ class FlixelAssetManagerSyncLoadTest {
   void aPathWithoutALoaderIsRejected() {
     DeferredAssets assets = new DeferredAssets();
 
-    assertThrows(IllegalArgumentException.class, () -> assets.load("data/level.unknown"));
-    assertThrows(IllegalArgumentException.class, () -> assets.load("data/no-extension"));
+    assertThrows(IllegalArgumentException.class, () -> assets.queue("data/level.unknown"));
+    assertThrows(IllegalArgumentException.class, () -> assets.queue("data/no-extension"));
   }
 
   @Test

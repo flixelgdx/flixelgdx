@@ -23,31 +23,23 @@
  */
 package org.flixelgdx.backend.html5.file;
 
-import org.flixelgdx.backend.html5.asset.FlixelHtml5AssetPreloader;
 import org.flixelgdx.file.FlixelFile;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.typedarrays.Int8Array;
 
-/**
- * A single file handle on the web, backed either by a preloaded asset or by browser storage.
- *
- * <p>The browser has no real file system, so a "file" on the web is one of two very different
- * things depending on the root it came from, captured here by {@link Kind}:
- *
- * <ul>
- *   <li>{@link Kind#ASSET} - a read-only resource bundled with the game. Because the browser cannot
- *       read files synchronously, non-image assets are downloaded up front by
- *       {@link FlixelHtml5AssetPreloader} into an in-memory cache; a read here is then just an
- *       instant lookup in that cache. Image assets are not preloaded and must be requested through
- *       the asset manager ({@code Flixel.assets.load()}) instead. Writes are impossible and return
- *       {@code false}.</li>
- *   <li>{@link Kind#STORAGE} - a read/write entry in the browser's {@code localStorage}, used for
- *       save data. It persists between sessions on the same origin but is not a real file, so it
- *       has no meaningful directory listing.</li>
- * </ul>
- */
+/// A single file handle on the web, backed either by a preloaded asset or by browser storage.
+///
+/// The browser has no real file system, so a "file" on the web is one of two very different things depending on the root
+/// it came from, captured here by [Kind]:
+///
+/// - [Kind#ASSET] - a read-only resource bundled with the game. Because the browser cannot read files synchronously,
+///   non-image assets are downloaded up front by `FlixelHtml5AssetPreloader` into an in-memory cache; a read here is
+///   then just an instant lookup in that cache. Image assets are not preloaded and must be requested through the asset
+///   manager (`Flixel.assets.queue()`) instead. Writes are impossible and return `false`.
+/// - [Kind#STORAGE] - a read/write entry in the browser's `localStorage`, used for save data. It persists between
+///   sessions on the same origin but is not a real file, so it has no meaningful directory listing.
 public class FlixelHtml5File implements FlixelFile {
 
   @NotNull

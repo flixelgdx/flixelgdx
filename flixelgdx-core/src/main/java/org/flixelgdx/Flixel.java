@@ -86,7 +86,6 @@ import org.flixelgdx.signal.FlixelSignalData.StateSwitchSignalData;
 import org.flixelgdx.signal.FlixelSignalData.UpdateSignalData;
 import org.flixelgdx.text.FlixelFontRegistry;
 import org.flixelgdx.timer.FlixelTimer;
-import org.flixelgdx.timer.FlixelTimerListener;
 import org.flixelgdx.tween.FlixelTween;
 import org.flixelgdx.tween.type.FlixelAngleTween;
 import org.flixelgdx.tween.type.FlixelColorTween;
@@ -108,122 +107,76 @@ import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 
-/**
- * The static singleton entry point and global manager for the FlixelGDX framework.
- *
- * <p>This class exposes core services, settings, and utility methods needed to develop games and interactive
- * applications using FlixelGDX. Nearly all main gameplay logic interacts with Flixel via this class, either to control
- * the playback loop, switch states/scenes, access global systems (input, audio, asset management, logging, debugging),
- * or modify global properties.
- *
- * <h2>Core Responsibilities</h2>
- * <ul>
- *   <li>
- *     <b>State Management:</b>
- *     Switches between {@link FlixelState} instances to manage major scenes in your game.
- *   </li>
- *   <li>
- *     <b>Input Handling:</b>
- *     Provides access to the keyboard manager ({@link #keys}) for polling key states and input events.
- *   </li>
- *   <li>
- *     <b>Sound System:</b>
- *     Exposes a global {@link #sound} manager for playing music and sound effects.
- *   </li>
- *   <li>
- *     <b>Asset Loading:</b>
- *     Offers a unified {@link #assets} interface for loading, caching, and retrieving textures, sounds, and data.
- *   </li>
- *   <li>
- *     <b>Host integration:</b>
- *     Desktop notifications and task attention via {@link #host}. Separate from blocking
- *     {@link FlixelAlerter#info(String, String)} dialogs.
- *   </li>
- *   <li>
- *     <b>Window control:</b>
- *     Transparency helpers and desktop window tweaks via {@link #window}.
- *   </li>
- *   <li>
- *     <b>Logging and Debugging:</b>
- *     Centralizes log output through {@link #log}, and supplies tools for watches and performance tracking.
- *   </li>
- *   <li>
- *     <b>Camera and Drawing Context:</b>
- *     Handles the active camera selection and global antialiasing options.
- *   </li>
- *   <li>
- *     <b>Signals and Events:</b>
- *     Emits signals for state switches, updates, and critical events.
- *   </li>
- *   <li>
- *     <b>Frame timers:</b>
- *     {@link FlixelTimer#getGlobalManager()} is stepped from {@link FlixelGame}.
- *     Use {@link FlixelTimer#wait(float, FlixelTimerListener)} or {@code start(...)} on the manager.
- *     {@link #timeScale} scales timer elapsed only (not the whole game loop).
- *   </li>
- * </ul>
- *
- * <h2>Typical Usage</h2>
- *
- * <pre>{@code
- * // Switch states.
- * Flixel.switchState(() -> new MyGameState());
- *
- * // Play a sound.
- * Flixel.sound.play("explosion.mp3");
- *
- * // Check if a key is pressed.
- * if (Flixel.keys.justPressed(FlixelKeys.SPACE)) {
- *   // Jump!
- * }
- *
- * // Check if a mouse button is pressed.
- * if (Flixel.mouse.justPressed(FlixelMouseButton.LEFT)) {
- *   // Left mouse button was just pressed!
- * }
- *
- * // Log diagnostic information.
- * Flixel.info("Player has reached checkpoint.");
- * Flixel.warn("Player is low on health: {}", health);
- * Flixel.error("Game crashed!");
- * Flixel.debug("Player just touched the ground.");
- *
- * // Keep a tagged logger for a class that logs a lot.
- * private static final FlixelLogger LOG = Flixel.log.tagged("PlayState");
- * LOG.info("Spawned {} enemies.", count);
- *
- * // Load an asset.
- * Flixel.assets.load("player.png");
- *
- * // Use the global signal system.
- * Flixel.Signals.preStateSwitch.add(data -> {
- *   Flixel.info("Now switching to state: {}", data.state());
- * });
- * }</pre>
- *
- * <h2>Design Notes</h2>
- * <ul>
- *   <li>
- *     The {@code Flixel} class is <em>not</em> meant to be instantiated. It should be interacted with strictly via
- *     its static fields and methods.
- *   </li>
- *   <li>
- *     Custom configuration and subsystems can be plugged in by replacing or augmenting the static references, e.g.,
- *     custom {@link FlixelLogger} for advanced logging.
- *   </li>
- *   <li>
- *     All engine systems are globally accessible through this class to simplify game logic implementation.
- *   </li>
- * </ul>
- *
- * <h2>Threading</h2>
- * <p>
- * All Flixel APIs, unless otherwise noted, are intended to be called from the main rendering thread. Doing so on
- * another thread may have unknown results.
- * </p>
- *
- * @author stringdotjar
- */
+/// The static singleton entry point and global manager for the FlixelGDX framework.
+///
+/// This class exposes core services, settings, and utility methods needed to develop games and interactive applications
+/// using FlixelGDX. Nearly all main gameplay logic interacts with Flixel via this class, either to control the playback
+/// loop, switch states/scenes, access global systems (input, audio, asset management, logging, debugging), or modify
+/// global properties.
+///
+/// ## Core Responsibilities
+///
+/// - **State Management:** Switches between [FlixelState] instances to manage major scenes in your game.
+/// - **Input Handling:** Provides access to the keyboard manager ([#keys]) for polling key states and input events.
+/// - **Sound System:** Exposes a global [#sound] manager for playing music and sound effects.
+/// - **Asset Loading:** Offers a unified [#assets] interface for loading, caching, and retrieving textures, sounds, and
+///   data.
+/// - **Host integration:** Desktop notifications and task attention via [#host]. Separate from blocking
+///   [FlixelAlerter#info(String,String)] dialogs.
+/// - **Window control:** Transparency helpers and desktop window tweaks via [#window].
+/// - **Logging and Debugging:** Centralizes log output through [#log], and supplies tools for watches and performance
+///   tracking.
+/// - **Camera and Drawing Context:** Handles the active camera selection and global antialiasing options.
+/// - **Signals and Events:** Emits signals for state switches, updates, and critical events.
+/// - **Frame timers:** [FlixelTimer#getGlobalManager()] is stepped from [FlixelGame]. Use
+///   [FlixelTimer#wait(float,FlixelTimerListener)] or `start(...)` on the manager. [#timeScale] scales timer elapsed
+///   only (not the whole game loop).
+///
+/// ## Typical Usage
+///
+/// ```java
+/// // Switch states.
+/// Flixel.switchState(() -> new MyGameState());
+/// // Play a sound.
+/// Flixel.sound.play("explosion.mp3");
+/// // Check if a key is pressed.
+/// if (Flixel.keys.justPressed(FlixelKeys.SPACE)) {
+///   // Jump!
+/// }
+/// // Check if a mouse button is pressed.
+/// if (Flixel.mouse.justPressed(FlixelMouseButton.LEFT)) {
+///   // Left mouse button was just pressed!
+/// }
+/// // Log diagnostic information.
+/// Flixel.info("Player has reached checkpoint.");
+/// Flixel.warn("Player is low on health: {}", health);
+/// Flixel.error("Game crashed!");
+/// Flixel.debug("Player just touched the ground.");
+/// // Keep a tagged logger for a class that logs a lot.
+/// private static final FlixelLogger LOG = Flixel.log.tagged("PlayState");
+/// LOG.info("Spawned {} enemies.", count);
+/// // Load an asset.
+/// Flixel.assets.queue("player.png");
+/// // Use the global signal system.
+/// Flixel.Signals.preStateSwitch.add(data -> {
+///   Flixel.info("Now switching to state: {}", data.state());
+/// });
+/// ```
+///
+/// ## Design Notes
+///
+/// - The `Flixel` class is _not_ meant to be instantiated. It should be interacted with strictly via its static fields
+///   and methods.
+/// - Custom configuration and subsystems can be plugged in by replacing or augmenting the static references, e.g.,
+///   custom [FlixelLogger] for advanced logging.
+/// - All engine systems are globally accessible through this class to simplify game logic implementation.
+///
+/// ## Threading
+///
+/// All Flixel APIs, unless otherwise noted, are intended to be called from the main rendering thread. Doing so on
+/// another thread may have unknown results.
+///
+/// @author stringdotjar
 public final class Flixel {
 
   /**
@@ -527,24 +480,23 @@ public final class Flixel {
   @NotNull
   public static FlixelSoundManager sound = FlixelNoopSoundManager.INSTANCE;
 
-  /**
-   * The central asset manager for the game.
-   *
-   * <p>Use this manager to load, cache, and retrieve any external resource your game needs:
-   * textures, audio clips, fonts, JSON data files, and more. The manager tracks which assets have
-   * been loaded so the same file is never loaded twice. Assets stay in memory until explicitly
-   * freed with {@link FlixelAssetManager#unload(String)}.
-   *
-   * <p>Example:
-   * <pre>{@code
-   * // Load a texture and retrieve it.
-   * Flixel.assets.load("player.png");
-   * FlixelGraphic tex = Flixel.assets.get<FlixelGraphic>("player.png").get();
-   *
-   * // Free the asset when it is no longer needed.
-   * Flixel.assets.unload("player.png");
-   * }</pre>
-   */
+  /// The central asset manager for the game.
+  ///
+  /// Use this manager to load, cache, and retrieve any external resource your game needs: textures, audio clips, fonts,
+  /// JSON data files, and more. The manager tracks which assets have been loaded so the same file is never loaded twice.
+  /// Assets stay in memory until explicitly freed with [FlixelAssetManager#unload(String)].
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// // Load a texture and retrieve it.
+  /// Flixel.assets.queue("player.png");
+  /// FlixelAsset<FlixelGraphic> handle = Flixel.assets.get("player.png");
+  /// FlixelGraphic tex = handle.get();
+  /// // Free the asset when it is no longer needed.
+  /// Flixel.assets.unload("player.png");
+  /// ```
+  ///
   @NotNull
   public static FlixelAssetManager assets = FlixelNoopAssetManager.INSTANCE;
 

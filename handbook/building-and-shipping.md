@@ -194,7 +194,7 @@ assetsClass {
 ```
 
 ```java
-Flixel.assets.load(Assets.Shared.Sprites.PLAYER_PNG); // assets/shared/sprites/player.png
+Flixel.assets.queue(Assets.Shared.Sprites.PLAYER_PNG); // assets/shared/sprites/player.png
 ```
 
 The class is generated before the code compiles and whenever the IDE reloads the Gradle project. See the
