@@ -33,7 +33,6 @@ import org.jetbrains.annotations.NotNull;
 ///
 /// ```java
 /// Flixel.assets.addListener(new FlixelAssetListener() {
-///   &#64;Override
 ///   public void onFailed(@NotNull FlixelAssetError error) {
 ///     Flixel.warn("Missing asset: {}", error.path());
 ///   }
