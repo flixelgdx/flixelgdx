@@ -43,9 +43,10 @@ import androidx.activity.result.contract.ActivityResultContracts;
  * result callbacks, the framework launches this transparent helper, which opens the Storage Access
  * Framework picker with the modern Activity Result API, hands the result to the pending
  * {@link Listener}, and closes itself. When started with {@link #EXTRA_SAVE_NAME}, it shows the
- * "create document" dialog instead, which is how saving works. It is declared in this library's
- * manifest, so games do not register it by hand. Game code never starts it directly; use
- * {@link FlixelHostIntegration#pickFile} or {@link FlixelHostIntegration#saveFile} instead.
+ * "create document" dialog instead, which is how saving works, and with {@link #EXTRA_FOLDER} it asks
+ * for a folder. It is declared in this library's manifest, so games do not register it by hand. Game
+ * code never starts it directly; use {@link FlixelHostIntegration#pickFile},
+ * {@link FlixelHostIntegration#pickFolder}, or {@link FlixelHostIntegration#saveFile} instead.
  */
 public class FlixelAndroidPickerActivity extends ComponentActivity {
 
@@ -54,6 +55,9 @@ public class FlixelAndroidPickerActivity extends ComponentActivity {
 
   /** Intent extra holding whether several files may be chosen. */
   static final String EXTRA_MANY = "org.flixelgdx.PICK_MANY";
+
+  /** Intent extra holding whether a folder should be chosen instead of files. */
+  static final String EXTRA_FOLDER = "org.flixelgdx.PICK_FOLDER";
 
   /** Intent extra holding the suggested file name; its presence switches to save mode. */
   static final String EXTRA_SAVE_NAME = "org.flixelgdx.SAVE_NAME";
@@ -92,6 +96,7 @@ public class FlixelAndroidPickerActivity extends ComponentActivity {
     super.onCreate(savedInstanceState);
     Intent request = getIntent();
     boolean many = request.getBooleanExtra(EXTRA_MANY, false);
+    boolean folder = request.getBooleanExtra(EXTRA_FOLDER, false);
     String saveName = request.getStringExtra(EXTRA_SAVE_NAME);
     String saveType = request.getStringExtra(EXTRA_SAVE_TYPE);
     String[] types = request.getStringArrayExtra(EXTRA_TYPES);
@@ -103,6 +108,8 @@ public class FlixelAndroidPickerActivity extends ComponentActivity {
         new ActivityResultContracts.OpenDocument(), uri -> finishWith(uri != null ? new Uri[] { uri } : null));
     ActivityResultLauncher<String[]> multiple = registerForActivityResult(
         new ActivityResultContracts.OpenMultipleDocuments(), this::finishWithList);
+    ActivityResultLauncher<Uri> tree = registerForActivityResult(
+        new ActivityResultContracts.OpenDocumentTree(), uri -> finishWith(uri != null ? new Uri[] { uri } : null));
     ActivityResultLauncher<String> create = registerForActivityResult(
         new ActivityResultContracts.CreateDocument(saveType != null ? saveType : BINARY_TYPE),
         uri -> finishWith(uri != null ? new Uri[] { uri } : null));
@@ -117,6 +124,8 @@ public class FlixelAndroidPickerActivity extends ComponentActivity {
     try {
       if (saveName != null) {
         create.launch(saveName);
+      } else if (folder) {
+        tree.launch(null);
       } else if (many) {
         multiple.launch(types);
       } else {

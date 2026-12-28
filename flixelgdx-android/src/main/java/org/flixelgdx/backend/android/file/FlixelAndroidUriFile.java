@@ -37,7 +37,7 @@ import android.content.ContentResolver;
 import android.net.Uri;
 
 /**
- * A read-only {@link FlixelFile} backed by a {@code content://} URI from the system file picker.
+ * A read-only {@link FlixelFile} backed by a {@code content://} URI from the system file or folder picker.
  *
  * <p>Android does not give apps real paths for files the user picks, only a URI that must be read
  * through a {@link ContentResolver}. This class hides that detail: {@link #readBytes()} and
@@ -57,6 +57,9 @@ public class FlixelAndroidUriFile implements FlixelFile {
   @NotNull
   private final String name;
 
+  @NotNull
+  private final String path;
+
   /**
    * Creates a file handle for a picked URI.
    *
@@ -66,9 +69,28 @@ public class FlixelAndroidUriFile implements FlixelFile {
    * @param size The size in bytes, or {@code -1} if the provider did not report one.
    */
   public FlixelAndroidUriFile(@NotNull ContentResolver resolver, @NotNull Uri uri, @NotNull String name, long size) {
+    this(resolver, uri, name, name, size);
+  }
+
+  /**
+   * Creates a file handle for a file inside a picked folder.
+   *
+   * @param resolver The resolver used to open the URI.
+   * @param uri The {@code content://} URI of the file.
+   * @param name The display name reported by the provider.
+   * @param path The path to report from {@link #getPath()}, such as {@code "songs/intro.ogg"}.
+   * @param size The size in bytes, or {@code -1} if the provider did not report one.
+   */
+  public FlixelAndroidUriFile(
+      @NotNull ContentResolver resolver,
+      @NotNull Uri uri,
+      @NotNull String name,
+      @NotNull String path,
+      long size) {
     this.resolver = resolver;
     this.uri = uri;
     this.name = name;
+    this.path = path;
     this.size = size;
   }
 
@@ -128,7 +150,7 @@ public class FlixelAndroidUriFile implements FlixelFile {
   @Override
   @NotNull
   public String getPath() {
-    return name;
+    return path;
   }
 
   @Override
