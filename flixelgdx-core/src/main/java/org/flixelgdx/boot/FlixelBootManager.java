@@ -78,6 +78,7 @@ public class FlixelBootManager {
   private final FlixelArray<Runnable> onReady = new FlixelArray<>();
   private final FlixelArray<Runnable> onFirstFrame = new FlixelArray<>();
   private final FlixelArray<FlixelBootFailureListener> onFailure = new FlixelArray<>();
+  private final FlixelArray<FlixelBootProgressListener> onPreloadProgress = new FlixelArray<>();
 
   @Nullable
   private Throwable failureCause;
@@ -194,6 +195,38 @@ public class FlixelBootManager {
     firstFramePresented = true;
     runAndClear(onFirstFrame);
     enter(FlixelBootStage.RUNNING);
+  }
+
+  /**
+   * Adds a listener that follows the download of the bundled assets, for example to drive a custom loading bar.
+   *
+   * <p>Only the web downloads its assets before the game starts, so on every other platform the listener is never
+   * called. To follow the assets your game loads itself, use {@link Flixel#assets} instead.
+   *
+   * <pre>{@code
+   * Flixel.boot.onPreloadProgress((loaded, total) -> Flixel.info("Downloaded {} of {} files", loaded, total));
+   * }</pre>
+   *
+   * <p>The game has not been created yet, so do not draw here. An exception in a listener stops the startup, and is
+   * reported to the {@link #onFailure(FlixelBootFailureListener)} listeners.
+   *
+   * @param listener The listener to add.
+   */
+  public void onPreloadProgress(@NotNull FlixelBootProgressListener listener) {
+    onPreloadProgress.add(Objects.requireNonNull(listener, "The listener cannot be null."));
+  }
+
+  /**
+   * Tells every {@link #onPreloadProgress(FlixelBootProgressListener)} listener how far the download has come. Called
+   * by platforms that download their assets first.
+   *
+   * @param loaded How many files have been downloaded so far.
+   * @param total How many files there are.
+   */
+  public void reportPreloadProgress(int loaded, int total) {
+    for (int i = 0; i < onPreloadProgress.getSize(); i++) {
+      onPreloadProgress.get(i).onProgress(loaded, total);
+    }
   }
 
   /**

@@ -160,6 +160,10 @@ public class FlixelHtml5Runner implements FlixelGameRunner {
   @Override
   public void run(@NotNull FlixelGame game) {
     this.game = game;
+    // Fetched first, so that every callback below can report an exception through the crash overlay.
+    if (Flixel.runtime instanceof FlixelHtml5RuntimeDevice device) {
+      crashHandler = device.getCrashHandler();
+    }
 
     HTMLDocument document = HTMLDocument.current();
     HTMLCanvasElement element = resolveCanvas(document);
@@ -207,8 +211,27 @@ public class FlixelHtml5Runner implements FlixelGameRunner {
   private void onGpuReady() {
     Flixel.boot.enter(FlixelBootStage.PRELOAD);
     FlixelHtml5AssetPreloader.preload(FlixelHtml5Files.ASSET_MANIFEST, FlixelHtml5Files.ASSET_ROOT,
+        this::onPreloadProgress,
         () -> FlixelHtml5AssetPreloader.preloadFrameworkImages(FlixelHtml5Files.ASSET_ROOT, this::startGame),
         FlixelHtml5Runner::onPreloadFailed);
+  }
+
+  /**
+   * Passes the download progress on to the game. An exception is caught here, because letting it reach the browser
+   * would make it look like a failed download.
+   */
+  private void onPreloadProgress(int loaded, int total) {
+    if (Flixel.boot.isFailed()) {
+      return;
+    }
+    try {
+      Flixel.boot.reportPreloadProgress(loaded, total);
+    } catch (Throwable t) {
+      hideLoadingOverlay();
+      if (crashHandler != null) {
+        crashHandler.onCrash(null, t);
+      }
+    }
   }
 
   /**
@@ -231,20 +254,14 @@ public class FlixelHtml5Runner implements FlixelGameRunner {
    * Runs once every asset is cached: dismisses the loading overlay, creates the first state, and
    * starts the loop.
    *
-   * <p>The crash handler is fetched before {@link FlixelGame#create()} so that any exception
-   * thrown during the initial state's create phase is routed through the same overlay as runtime
-   * exceptions. Without this ordering the handler field is still {@code null} when {@code create}
-   * runs, and the exception escapes to the browser with only a console log from
-   * {@code window.onerror}.
+   * <p>Exceptions thrown during the initial state's create phase are routed through the same overlay as
+   * runtime exceptions.
    */
   private void startGame() {
     if (Flixel.boot.isFailed()) {
       return;
     }
     hideLoadingOverlay();
-    if (Flixel.runtime instanceof FlixelHtml5RuntimeDevice device) {
-      crashHandler = device.getCrashHandler();
-    }
     try {
       game.create();
     } catch (Throwable t) {

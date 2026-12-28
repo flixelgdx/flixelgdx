@@ -118,6 +118,16 @@ class FlixelBootManagerTest {
   }
 
   @Test
+  void preloadProgressReachesEveryListenerEachTime() {
+    boot.onPreloadProgress((loaded, total) -> log.append(loaded).append('/').append(total).append(' '));
+    boot.onPreloadProgress((loaded, total) -> log.append("b "));
+    boot.reportPreloadProgress(0, 2);
+    boot.reportPreloadProgress(2, 2);
+    assertEquals("0/2 b 2/2 b ", log.toString());
+    assertThrows(NullPointerException.class, () -> boot.onPreloadProgress(null));
+  }
+
+  @Test
   void stagesOnlyMoveForward() {
     assertEquals(FlixelBootStage.LAUNCH, boot.getStage());
     boot.enter(FlixelBootStage.GPU);
