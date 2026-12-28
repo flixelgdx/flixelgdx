@@ -134,14 +134,32 @@ public interface FlixelFile {
    *
    * <p>This is a convenience filter over {@link #list()}. The suffix is matched against the child's
    * file name, so passing {@code "png"} keeps every child whose name ends with {@code png} (such as
-   * {@code hero.png}). The same empty-array rules as {@link #list()} apply.
+   * {@code hero.png}). The same empty-array rules as {@link #list()} apply. Backends only need to
+   * override it if they can filter faster than listing everything first.
    *
    * @param suffix The file-name suffix to keep, for example {@code "png"} or {@code ".ogg"}.
    * @return The matching child handles, or an empty array when there are none. Never {@code null}.
    */
   @NotNull
   default FlixelFile[] list(@NotNull String suffix) {
-    return new FlixelFile[0];
+    FlixelFile[] all = list();
+    int count = 0;
+    for (int i = 0; i < all.length; i++) {
+      if (all[i].getName().endsWith(suffix)) {
+        count++;
+      }
+    }
+    if (count == all.length) {
+      return all;
+    }
+    FlixelFile[] out = new FlixelFile[count];
+    int next = 0;
+    for (int i = 0; i < all.length; i++) {
+      if (all[i].getName().endsWith(suffix)) {
+        out[next++] = all[i];
+      }
+    }
+    return out;
   }
 
   /**
