@@ -28,7 +28,6 @@ import org.flixelgdx.FlixelCamera;
 import org.flixelgdx.FlixelConfig;
 import org.flixelgdx.FlixelGame;
 import org.flixelgdx.audio.FlixelDefaultSoundManager;
-import org.flixelgdx.backend.android.asset.FlixelAndroidAssetManager;
 import org.flixelgdx.backend.android.file.FlixelAndroidFiles;
 import org.flixelgdx.backend.android.graphics.FlixelAndroidBasisTranscoder;
 import org.flixelgdx.backend.android.graphics.FlixelAndroidGraphics;
@@ -41,6 +40,7 @@ import org.flixelgdx.backend.android.save.FlixelAndroidSaveHandler;
 import org.flixelgdx.backend.android.text.FlixelAndroidFontRasterizer;
 import org.flixelgdx.backend.gpu.FlixelGpuKtx2Loader;
 import org.flixelgdx.backend.jvm.FlixelJvmDebugger;
+import org.flixelgdx.backend.jvm.asset.FlixelJvmAssetManager;
 import org.flixelgdx.backend.miniaudio.FlixelMiniAudioFactory;
 import org.flixelgdx.backend.miniaudio.FlixelMiniAudioJni;
 import org.flixelgdx.graphics.FlixelViewport;
@@ -137,7 +137,7 @@ public final class FlixelAndroidLauncher {
     Flixel.runtime = runtime;
     Flixel.alert = new FlixelAndroidAlerter(activity);
     Flixel.files = new FlixelAndroidFiles(activity);
-    Flixel.assets = new FlixelAndroidAssetManager();
+    Flixel.assets = new FlixelJvmAssetManager();
     Flixel.host = new FlixelAndroidHostIntegration(activity);
     Flixel.profiler = new FlixelAndroidProfiler();
 

@@ -9,5 +9,9 @@
  * <p>The {@code file} subpackage holds the file system code both backends share:
  * {@link org.flixelgdx.backend.jvm.file.FlixelJvmFile FlixelJvmFile} for files on disk and on the classpath, and
  * {@link org.flixelgdx.backend.jvm.file.FlixelJvmFiles FlixelJvmFiles}, the base each platform's file system extends.
+ *
+ * <p>The {@code asset} subpackage holds
+ * {@link org.flixelgdx.backend.jvm.asset.FlixelJvmAssetManager FlixelJvmAssetManager}, the asset manager both backends
+ * install, which loads files on background worker threads.
  */
 package org.flixelgdx.backend.jvm;

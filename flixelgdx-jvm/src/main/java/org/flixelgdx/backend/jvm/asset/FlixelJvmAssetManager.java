@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.flixelgdx.backend.android.asset;
+package org.flixelgdx.backend.jvm.asset;
 
 import org.flixelgdx.asset.FlixelAssetManager;
 import org.jetbrains.annotations.NotNull;
@@ -31,21 +31,43 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/// The Android asset manager: the shared [FlixelAssetManager] pipeline with stage-one loads running on background
-/// worker threads.
+/// The asset manager both JVM backends (desktop and Android) use: the shared [FlixelAssetManager] pipeline with
+/// stage-one loads running on background worker threads.
 ///
-/// Queued loads (file reads, image and audio decoding) run on a daemon thread pool; the GL thread finishes each asset
-/// (GPU uploads, cache registration) inside [#update()], so GL-thread-only operations are never touched from a worker.
-public class FlixelAndroidAssetManager extends FlixelAssetManager {
+/// Think of it as a kitchen with a few prep cooks: the workers read and decode files (chopping vegetables) in the
+/// background, and the main thread does the final plating (GPU uploads and registering the content) inside
+/// [#update()], so systems that only work on the main or GL thread are never touched from a worker.
+///
+/// The launchers install one for you. Create your own only to pick a different number of workers:
+///
+/// ```java
+/// Flixel.assets = new FlixelJvmAssetManager(4); // Before anything is queued.
+/// ```
+///
+public class FlixelJvmAssetManager extends FlixelAssetManager {
 
-  /// Worker count is capped: asset loading is I/O-bound and two workers keep the queue moving.
-  private static final int MAX_WORKERS = 2;
+  /// The default worker cap: loading is mostly I/O-bound, and two workers keep the queue moving.
+  public static final int DEFAULT_WORKERS = 2;
+
+  private final int workerCount;
 
   @NotNull
   private final ExecutorService workers;
 
-  /// Creates a manager with its own daemon worker pool.
-  public FlixelAndroidAssetManager() {
+  /// Creates a manager with up to [#DEFAULT_WORKERS] daemon workers, fewer on machines with fewer cores.
+  public FlixelJvmAssetManager() {
+    this(Math.min(DEFAULT_WORKERS, Runtime.getRuntime().availableProcessors()));
+  }
+
+  /// Creates a manager with its own pool of `workerCount` daemon workers.
+  ///
+  /// @param workerCount How many files may load at the same time.
+  /// @throws IllegalArgumentException if `workerCount` is less than `1`.
+  public FlixelJvmAssetManager(int workerCount) {
+    if (workerCount < 1) {
+      throw new IllegalArgumentException("workerCount must be at least 1, but was " + workerCount + ".");
+    }
+    this.workerCount = workerCount;
     ThreadFactory factory = new ThreadFactory() {
       private final AtomicInteger counter = new AtomicInteger();
 
@@ -56,8 +78,7 @@ public class FlixelAndroidAssetManager extends FlixelAssetManager {
         return thread;
       }
     };
-    workers = Executors.newFixedThreadPool(
-        Math.min(MAX_WORKERS, Runtime.getRuntime().availableProcessors()), factory);
+    workers = Executors.newFixedThreadPool(workerCount, factory);
   }
 
   @Override
@@ -78,5 +99,9 @@ public class FlixelAndroidAssetManager extends FlixelAssetManager {
   public void destroy() {
     super.destroy();
     workers.shutdownNow();
+  }
+
+  public int getWorkerCount() {
+    return workerCount;
   }
 }

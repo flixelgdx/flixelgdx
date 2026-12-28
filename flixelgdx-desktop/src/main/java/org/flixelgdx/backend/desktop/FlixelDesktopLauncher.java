@@ -27,7 +27,6 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelConfig;
 import org.flixelgdx.FlixelGame;
 import org.flixelgdx.audio.FlixelDefaultSoundManager;
-import org.flixelgdx.backend.desktop.asset.FlixelDesktopAssetManager;
 import org.flixelgdx.backend.desktop.audio.FlixelMiniAudioFfm;
 import org.flixelgdx.backend.desktop.file.FlixelDesktopFiles;
 import org.flixelgdx.backend.desktop.graphics.FlixelStbImage;
@@ -42,6 +41,7 @@ import org.flixelgdx.backend.desktop.save.FlixelDesktopSaveHandler;
 import org.flixelgdx.backend.desktop.text.FlixelStbFontRasterizer;
 import org.flixelgdx.backend.gpu.FlixelGpuGraphics;
 import org.flixelgdx.backend.jvm.FlixelJvmDebugger;
+import org.flixelgdx.backend.jvm.asset.FlixelJvmAssetManager;
 import org.flixelgdx.backend.miniaudio.FlixelMiniAudioFactory;
 import org.flixelgdx.boot.FlixelGameRunner;
 import org.flixelgdx.logging.FlixelLogger;
@@ -320,7 +320,7 @@ public final class FlixelDesktopLauncher {
     FlixelGameRunner runner = new FlixelDesktopRunner(window, input, graphics, gamepads,
         iconManager, host, width, height, icons);
 
-    Flixel.assets = new FlixelDesktopAssetManager();
+    Flixel.assets = new FlixelJvmAssetManager();
 
     FlixelFontRegistry.setRasterizer(new FlixelStbFontRasterizer());
 
