@@ -62,6 +62,10 @@ import java.nio.charset.StandardCharsets;
  * thread, with a possibly empty array of files. On the web, the browser only allows the dialog to
  * open from a user gesture, so call these from a click or key handler.
  *
+ * <p>{@link #pickFolder(FlixelFilePickListener)} works the same way but asks for a whole folder, which
+ * suits mod folders and song libraries. Fewer platforms have a folder dialog, so it has its own check,
+ * {@link #supportsFolderPicker()}.
+ *
  * <p>{@link #saveFile(byte[], String, FlixelFileSaveListener, String...)} is the other direction:
  * the game hands over bytes, the user chooses where to save them, and a
  * {@link FlixelFileSaveListener} hears whether the file was written.
@@ -90,6 +94,13 @@ import java.nio.charset.StandardCharsets;
  *     byte[] data = files[0].readBytes();
  *   }
  * }, "png", "jpg");
+ *
+ * // Folder picker (every OGG directly inside the chosen folder).
+ * Flixel.host.pickFolder(folders -> {
+ *   if (folders.length > 0) {
+ *     FlixelFile[] songs = folders[0].list(".ogg");
+ *   }
+ * });
  *
  * // Save dialog (export a level).
  * Flixel.host.saveFile(levelBytes, "level.json", saved -> {}, "json");
@@ -258,6 +269,40 @@ public interface FlixelHostIntegration {
    * @param extensions The allowed extensions; empty allows any file.
    */
   default void pickFiles(@NotNull FlixelFilePickListener listener, @NotNull String... extensions) {
+    listener.onPick(FlixelFilePickerHelpers.NO_FILES);
+  }
+
+  /**
+   * Opens the system folder picker so the user can choose one folder to read from.
+   *
+   * <p>Think of {@link #pickFile(FlixelFilePickListener, String...)} as being handed one sheet of
+   * paper, and this as being handed the whole binder: you receive the folder itself and look through
+   * it with {@link FlixelFile#list()}. That method only returns direct children, so call it again on
+   * any child whose {@link FlixelFile#isDirectory()} is {@code true} to go deeper.
+   *
+   * <p>Like the other pickers, this returns right away and calls the listener later on the main
+   * thread. Check {@link #supportsFolderPicker()} first: on unsupported platforms the listener is
+   * called immediately with an empty array.
+   *
+   * <p>Example:
+   *
+   * <pre>{@code
+   * Flixel.host.pickFolder(folders -> {
+   *   if (folders.length == 0) {
+   *     return; // The user canceled.
+   *   }
+   *   FlixelFile[] children = folders[0].list();
+   *   for (int i = 0; i < children.length; i++) {
+   *     if (children[i].isDirectory()) {
+   *       loadMod(children[i]);
+   *     }
+   *   }
+   * });
+   * }</pre>
+   *
+   * @param listener Receives an array holding the chosen folder, or an empty array on cancel.
+   */
+  default void pickFolder(@NotNull FlixelFilePickListener listener) {
     listener.onPick(FlixelFilePickerHelpers.NO_FILES);
   }
 
@@ -432,6 +477,18 @@ public interface FlixelHostIntegration {
    *     {@link #saveFile(byte[], String, FlixelFileSaveListener, String...)} can show a dialog.
    */
   default boolean supportsFilePicker() {
+    return false;
+  }
+
+  /**
+   * Returns {@code true} if the folder picker is supported on this platform.
+   *
+   * <p>This is separate from {@link #supportsFilePicker()} because some platforms can show a file
+   * dialog but have no way to choose a folder.
+   *
+   * @return {@code true} if {@link #pickFolder(FlixelFilePickListener)} can show a dialog.
+   */
+  default boolean supportsFolderPicker() {
     return false;
   }
 
