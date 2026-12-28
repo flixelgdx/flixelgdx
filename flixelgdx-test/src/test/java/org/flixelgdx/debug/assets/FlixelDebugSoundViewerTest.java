@@ -25,7 +25,7 @@ package org.flixelgdx.debug.assets;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.asset.FlixelAsset;
-import org.flixelgdx.asset.FlixelBaseAssetManager;
+import org.flixelgdx.asset.FlixelAssetManager;
 import org.flixelgdx.audio.FlixelDefaultSoundManager;
 import org.flixelgdx.audio.FlixelNoopSoundFactory;
 import org.flixelgdx.audio.FlixelSound;
@@ -72,7 +72,8 @@ class FlixelDebugSoundViewerTest {
     FlixelDefaultLogger log = new FlixelDefaultLogger(FlixelLogMode.SIMPLE);
     log.setConsoleSink(null);
     Flixel.log = log;
-    FlixelBaseAssetManager assets = new FlixelBaseAssetManager();
+    FlixelAssetManager assets = new FlixelAssetManager() {
+    };
     assets.setFileResolver(path -> Flixel.files.absolute("/sounds/" + path));
     Flixel.assets = assets;
     factory = new TestFactory();

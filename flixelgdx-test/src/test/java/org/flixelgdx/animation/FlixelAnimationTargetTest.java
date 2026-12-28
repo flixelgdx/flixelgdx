@@ -24,7 +24,7 @@
 package org.flixelgdx.animation;
 
 import org.flixelgdx.FlixelSprite;
-import org.flixelgdx.asset.FlixelBaseAssetManager;
+import org.flixelgdx.asset.FlixelAssetManager;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.graphics.FlixelFrame;
 import org.flixelgdx.graphics.FlixelGraphic;
@@ -169,7 +169,8 @@ class FlixelAnimationTargetTest {
   }
 
   private static FlixelGraphic graphic(FlixelTexture texture) {
-    FlixelBaseAssetManager assets = new FlixelBaseAssetManager();
+    FlixelAssetManager assets = new FlixelAssetManager() {
+    };
     return new FlixelGraphic(assets, assets.allocateSyntheticKey(), texture);
   }
 

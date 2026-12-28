@@ -23,7 +23,7 @@
  */
 package org.flixelgdx;
 
-import org.flixelgdx.asset.FlixelBaseAssetManager;
+import org.flixelgdx.asset.FlixelAssetManager;
 import org.flixelgdx.asset.FlixelNoopAssetManager;
 import org.flixelgdx.audio.FlixelDefaultSoundManager;
 import org.flixelgdx.audio.FlixelNoopSoundManager;
@@ -173,7 +173,8 @@ class FlixelBuiltInManagersTest {
         order.append("stop ");
       }
     };
-    Flixel.assets = new FlixelBaseAssetManager();
+    Flixel.assets = new FlixelAssetManager() {
+    };
     Flixel.registerShutdownListeners();
     FlixelSignal.SignalHandler<Void> late = data -> order.append("listener ");
     Flixel.Signals.postGameClose.add(late);

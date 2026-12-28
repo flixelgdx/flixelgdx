@@ -33,7 +33,8 @@ class FlixelAssetManagerHooksTest {
 
   @Test
   void creatingTheAssetsTurnsOnCompressedTextures() {
-    FlixelBaseAssetManager assets = new FlixelBaseAssetManager();
+    FlixelAssetManager assets = new FlixelAssetManager() {
+    };
     assets.setCompressedTexturesEnabled(false);
     assets.create();
     assertTrue(assets.isCompressedTexturesEnabled());
@@ -41,7 +42,8 @@ class FlixelAssetManagerHooksTest {
 
   @Test
   void theAssetsAreCreatedFirstAndDestroyedLast() {
-    assertEquals(FlixelManager.ORDER_ASSETS, new FlixelBaseAssetManager().getOrder());
+    assertEquals(FlixelManager.ORDER_ASSETS, new FlixelAssetManager() {
+    }.getOrder());
     assertTrue(FlixelManager.ORDER_ASSETS < FlixelManager.ORDER_FONTS);
   }
 }

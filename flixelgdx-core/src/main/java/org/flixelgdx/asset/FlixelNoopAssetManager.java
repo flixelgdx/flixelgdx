@@ -30,19 +30,17 @@ import org.flixelgdx.graphics.FlixelNoopTexture;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Safe default {@link FlixelAssetManager} used before a backend installs a real one and on
- * headless sessions.
- *
- * <p>Nothing is cached and nothing is ever really loaded: image requests produce size-only
- * stand-in textures and everything else produces empty strings, so game and test code that
- * touches assets before startup never crashes. Handles created here are not shared between
- * calls, so reference counting is effectively inert.
- */
-public enum FlixelNoopAssetManager implements FlixelAssetManager {
+/// Safe default [FlixelAssetManager] used before a backend installs a real one and on headless sessions.
+///
+/// Nothing is cached and nothing is ever really loaded: image requests produce size-only stand-in textures and
+/// everything else produces empty strings, so game and test code that touches assets before startup never crashes.
+/// Handles created here are not shared between calls, so reference counting is effectively inert.
+public final class FlixelNoopAssetManager extends FlixelAssetManager {
 
-  /** Shared no-op instance. */
-  INSTANCE;
+  /// Shared no-op instance.
+  public static final FlixelNoopAssetManager INSTANCE = new FlixelNoopAssetManager();
+
+  private FlixelNoopAssetManager() {}
 
   @Override
   public void load(@NotNull String path) {}
@@ -77,11 +75,6 @@ public enum FlixelNoopAssetManager implements FlixelAssetManager {
   @Override
   public String allocateSyntheticKey() {
     return "flixel://noop";
-  }
-
-  @Override
-  public boolean update() {
-    return true;
   }
 
   @Override
@@ -141,14 +134,14 @@ public enum FlixelNoopAssetManager implements FlixelAssetManager {
     return Flixel.files.internal(path);
   }
 
-  @Override
-  public void setFileResolver(@Nullable FlixelAssetFileResolver resolver) {}
-
   @NotNull
   @Override
   public String resolveTexturePath(@NotNull String path) {
     return FlixelAssetPaths.normalizeAssetPath(path);
   }
+
+  @Override
+  public void setFileResolver(@Nullable FlixelAssetFileResolver resolver) {}
 
   private static boolean looksLikeImage(@NotNull String path) {
     String lower = path.toLowerCase();

@@ -137,7 +137,7 @@ class FlixelAssetManagerSyncLoadTest {
     assertEquals(2, loader.loads);
   }
 
-  private static final class DeferredAssets extends FlixelBaseAssetManager {
+  private static final class DeferredAssets extends FlixelAssetManager {
 
     private final FlixelArray<PendingLoad> queued = new FlixelArray<>();
 

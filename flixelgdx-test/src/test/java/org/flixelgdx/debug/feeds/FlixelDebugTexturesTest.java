@@ -27,7 +27,6 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelSprite;
 import org.flixelgdx.FlixelState;
 import org.flixelgdx.asset.FlixelAssetManager;
-import org.flixelgdx.asset.FlixelBaseAssetManager;
 import org.flixelgdx.debug.DebugTestSupport;
 import org.flixelgdx.debug.FlixelDebugObjectIds;
 import org.flixelgdx.debug.ReadbackTestSupport.FakeTexture;
@@ -55,7 +54,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FlixelDebugTexturesTest {
 
-  private FlixelBaseAssetManager assets;
+  private FlixelAssetManager assets;
   private ReadbackGraphics graphics;
   private FlixelDebugObjectIds ids;
   private FlixelDebugTextures panel;
@@ -65,7 +64,8 @@ class FlixelDebugTexturesTest {
     FlixelDefaultLogger log = new FlixelDefaultLogger(FlixelLogMode.SIMPLE);
     log.setConsoleSink(null);
     Flixel.log = log;
-    assets = new FlixelBaseAssetManager();
+    assets = new FlixelAssetManager() {
+    };
     Flixel.assets = assets;
     graphics = new ReadbackGraphics();
     Flixel.graphics = graphics;

@@ -25,7 +25,7 @@ package org.flixelgdx.debug.assets;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.asset.FlixelAsset;
-import org.flixelgdx.asset.FlixelBaseAssetManager;
+import org.flixelgdx.asset.FlixelAssetManager;
 import org.flixelgdx.debug.FlixelDebugObjectIds;
 import org.flixelgdx.debug.assets.AssetTestSupport.RecordingViewer;
 import org.flixelgdx.debug.assets.AssetTestSupport.TestAsset;
@@ -46,7 +46,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FlixelDebugAssetsTest {
 
-  private FlixelBaseAssetManager manager;
+  private FlixelAssetManager manager;
   private FlixelDebugObjectIds ids;
   private FlixelDebugAssets assets;
 
@@ -55,7 +55,8 @@ class FlixelDebugAssetsTest {
     FlixelDefaultLogger log = new FlixelDefaultLogger(FlixelLogMode.SIMPLE);
     log.setConsoleSink(null);
     Flixel.log = log;
-    manager = new FlixelBaseAssetManager();
+    manager = new FlixelAssetManager() {
+    };
     Flixel.assets = manager;
     ids = new FlixelDebugObjectIds();
     assets = new FlixelDebugAssets(ids);

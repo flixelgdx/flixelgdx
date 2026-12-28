@@ -24,7 +24,7 @@
 package org.flixelgdx.debug.panels;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.asset.FlixelBaseAssetManager;
+import org.flixelgdx.asset.FlixelAssetManager;
 import org.flixelgdx.debug.FlixelDebugManager;
 import org.flixelgdx.debug.assets.AssetTestSupport.RecordingViewer;
 import org.flixelgdx.debug.assets.AssetTestSupport.TestAsset;
@@ -53,7 +53,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FlixelDebugAssetsPanelTest {
 
-  private FlixelBaseAssetManager files;
+  private FlixelAssetManager files;
   private FlixelDebugManager manager;
   private FlixelDebugPanel panel;
   private RecordingViewer levels;
@@ -63,7 +63,8 @@ class FlixelDebugAssetsPanelTest {
     FlixelDefaultLogger log = new FlixelDefaultLogger(FlixelLogMode.SIMPLE);
     log.setConsoleSink(null);
     Flixel.log = log;
-    files = new FlixelBaseAssetManager();
+    files = new FlixelAssetManager() {
+    };
     Flixel.assets = files;
     manager = new FlixelDebugManager();
     levels = manager.assets.register(new RecordingViewer("Level", int[].class));

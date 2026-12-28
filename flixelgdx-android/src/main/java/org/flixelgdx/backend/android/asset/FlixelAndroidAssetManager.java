@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.backend.android.asset;
 
-import org.flixelgdx.asset.FlixelBaseAssetManager;
+import org.flixelgdx.asset.FlixelAssetManager;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.ExecutorService;
@@ -31,24 +31,20 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Android asset manager: the {@link FlixelBaseAssetManager} pipeline with background worker threads.
- *
- * <p>Queued loads (file reads, image and audio decoding) run on a daemon thread pool; the GL thread
- * finishes each asset (GPU uploads, cache registration) inside {@link #update()}, so GL-thread-only
- * operations are never touched from a worker.
- */
-public class FlixelAndroidAssetManager extends FlixelBaseAssetManager {
+/// The Android asset manager: the shared [FlixelAssetManager] pipeline with stage-one loads running on background
+/// worker threads.
+///
+/// Queued loads (file reads, image and audio decoding) run on a daemon thread pool; the GL thread finishes each asset
+/// (GPU uploads, cache registration) inside [#update()], so GL-thread-only operations are never touched from a worker.
+public class FlixelAndroidAssetManager extends FlixelAssetManager {
 
-  /** Worker count is capped: asset loading is I/O-bound and two workers keep the queue moving. */
+  /// Worker count is capped: asset loading is I/O-bound and two workers keep the queue moving.
   private static final int MAX_WORKERS = 2;
 
   @NotNull
   private final ExecutorService workers;
 
-  /**
-   * Creates a manager with its own daemon worker pool.
-   */
+  /// Creates a manager with its own daemon worker pool.
   public FlixelAndroidAssetManager() {
     ThreadFactory factory = new ThreadFactory() {
       private final AtomicInteger counter = new AtomicInteger();
