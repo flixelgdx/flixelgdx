@@ -104,6 +104,23 @@ public final class FlixelHtml5Launcher {
    * @param runtimeMode The runtime mode for this session.
    */
   public static void launch(FlixelGame game, FlixelRuntimeMode runtimeMode) {
+    FlixelHtml5Runner runner;
+    try {
+      runner = install(runtimeMode);
+    } catch (RuntimeException | Error e) {
+      // The crash handler is only installed by Flixel.start(...), so report the failure from here.
+      if (!Flixel.boot.fail(e)) {
+        Flixel.alert.error("The game could not start", e.toString());
+      }
+      throw e;
+    }
+    Flixel.start(game, runner);
+  }
+
+  /** Fills every service in {@link Flixel} with its web implementation and builds the main loop. */
+  private static FlixelHtml5Runner install(FlixelRuntimeMode runtimeMode) {
+    // Alerts come first, so any later problem can be shown to the player.
+    Flixel.alert = new FlixelHtml5Alerter();
     FlixelConfig config = Flixel.config;
     // The renderer is the same one the desktop uses. It cannot draw until the browser has handed out a GPU device,
     // which is asynchronous, so the runner finishes setting it up before the assets are downloaded. Decoding is
@@ -123,7 +140,6 @@ public final class FlixelHtml5Launcher {
     Flixel.log.setSiteResolver(FlixelLogSiteMarker.INSTANCE);
     Flixel.log.setConsoleSink(new FlixelHtml5ConsoleSink());
 
-    Flixel.alert = new FlixelHtml5Alerter();
     Flixel.window = window;
     Flixel.host = host;
     FlixelHtml5RuntimeDevice runtime = new FlixelHtml5RuntimeDevice();
@@ -154,7 +170,7 @@ public final class FlixelHtml5Launcher {
     FlixelHtml5Runner runner = new FlixelHtml5Runner(CANVAS_ID, config.getWidth(), config.getHeight(),
         graphics, window, host, input, iconManager);
     window.setRunner(runner);
-    Flixel.start(game, runner);
+    return runner;
   }
 
   /**

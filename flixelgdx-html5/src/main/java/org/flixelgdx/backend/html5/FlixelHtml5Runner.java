@@ -31,6 +31,7 @@ import org.flixelgdx.backend.html5.file.FlixelHtml5Files;
 import org.flixelgdx.backend.html5.graphics.FlixelHtml5Gpu;
 import org.flixelgdx.backend.html5.input.FlixelHtml5Inputs;
 import org.flixelgdx.backend.html5.input.FlixelHtml5MouseIconManager;
+import org.flixelgdx.boot.FlixelBootStage;
 import org.flixelgdx.boot.FlixelGameRunner;
 import org.flixelgdx.logging.FlixelLogger;
 import org.flixelgdx.runtime.FlixelCrashHandler;
@@ -184,6 +185,7 @@ public class FlixelHtml5Runner implements FlixelGameRunner {
       FlixelHtml5MonitorHelper.requestScreenDetails(host::updateMonitors);
     }
 
+    Flixel.boot.enter(FlixelBootStage.GPU);
     // The canvas locks to the first kind of context it is given, so WebGPU has to be set up before anything else
     // touches it. The adapter and the device arrive asynchronously, so the assets are only downloaded from the
     // callback below, and the game starts after that.
@@ -203,6 +205,7 @@ public class FlixelHtml5Runner implements FlixelGameRunner {
    * stored so the runtime can read them synchronously at startup.
    */
   private void onGpuReady() {
+    Flixel.boot.enter(FlixelBootStage.PRELOAD);
     FlixelHtml5AssetPreloader.preload(FlixelHtml5Files.ASSET_MANIFEST, FlixelHtml5Files.ASSET_ROOT,
         () -> FlixelHtml5AssetPreloader.preloadFrameworkImages(FlixelHtml5Files.ASSET_ROOT, this::startGame),
         FlixelHtml5Runner::onPreloadFailed);
@@ -210,13 +213,18 @@ public class FlixelHtml5Runner implements FlixelGameRunner {
 
   /**
    * Runs when WebGPU cannot be used. The game is not started; the player sees a message that names
-   * the cause and the browsers that have WebGPU, and the technical reason is written to the log.
+   * the cause and the browsers that have WebGPU, and the technical reason is written to the log. A game that shows
+   * its own message replaces the built-in one.
    *
    * @param reason What went wrong, in a technical sentence.
    */
   private void onGpuFailed(String reason) {
     LOG.error("WebGPU is required but could not be used: {}", reason);
-    FlixelHtml5WebGpuNotice.show(reason);
+    if (Flixel.boot.fail(reason, null)) {
+      hideLoadingOverlay();
+    } else {
+      FlixelHtml5WebGpuNotice.show(reason);
+    }
   }
 
   /**
@@ -230,6 +238,9 @@ public class FlixelHtml5Runner implements FlixelGameRunner {
    * {@code window.onerror}.
    */
   private void startGame() {
+    if (Flixel.boot.isFailed()) {
+      return;
+    }
     hideLoadingOverlay();
     if (Flixel.runtime instanceof FlixelHtml5RuntimeDevice device) {
       crashHandler = device.getCrashHandler();
@@ -255,14 +266,21 @@ public class FlixelHtml5Runner implements FlixelGameRunner {
    *
    * <p>Common causes: the manifest ({@code assets/assets.txt}) is missing because the game was
    * built without the {@code org.flixelgdx.html5} plugin, or an individual non-image asset could
-   * not be downloaded. The browser console contains the specific error logged by the preloader.
+   * not be downloaded.
+   *
+   * @param reason What went wrong, in a technical sentence.
    */
-  private static void onPreloadFailed() {
+  private static void onPreloadFailed(String reason) {
     LOG.error(
-        "Asset preloading failed. Common causes: the 'assets/assets.txt' manifest is missing "
+        "Asset preloading failed: {}. Common causes: the 'assets/assets.txt' manifest is missing "
             + "(make sure the org.flixelgdx.html5 plugin is applied), or a non-image asset could not be "
-            + "downloaded. The game will not start.");
-    showLoadingError("Failed to load game assets. See the console for details.");
+            + "downloaded. The game will not start.",
+        reason);
+    if (Flixel.boot.fail("The assets could not be downloaded: " + reason, null)) {
+      hideLoadingOverlay();
+    } else {
+      showLoadingError("Failed to load game assets. See the console for details.");
+    }
   }
 
   @JSBody(script = "if (window.__flixelLoading) { window.__flixelLoading.done(); }")

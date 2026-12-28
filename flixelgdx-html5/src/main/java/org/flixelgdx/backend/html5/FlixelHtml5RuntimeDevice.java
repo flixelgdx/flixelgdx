@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.backend.html5;
 
+import org.flixelgdx.Flixel;
 import org.flixelgdx.logging.FlixelExceptionUtil;
 import org.flixelgdx.runtime.FlixelCrashHandler;
 import org.flixelgdx.runtime.FlixelLaunchArgs;
@@ -162,9 +163,13 @@ public class FlixelHtml5RuntimeDevice implements FlixelRuntimeDevice {
       String threadName = thread != null ? thread.getName() : "main";
       String msg = "There was an uncaught exception on thread \"" + threadName + "\"!\n"
           + FlixelExceptionUtil.getFullExceptionMessage(throwable);
-      // Show the crash overlay (Copy report) and persist before delegating. alert.error() inside
-      // the handler skips creating a second overlay because the id is already present.
-      showJavaCrashOverlay("Uncaught Exception", msg);
+      // A game that failed to start may have its own message for the player. The handler below reports
+      // the same exception again and gets the same answer.
+      if (!Flixel.boot.fail(throwable)) {
+        // Show the crash overlay (Copy report) and persist before delegating. alert.error() inside
+        // the handler skips creating a second overlay because the id is already present.
+        showJavaCrashOverlay("Uncaught Exception", msg);
+      }
       handler.onCrash(thread, throwable);
     };
     installJsErrorHandlers();

@@ -29,6 +29,7 @@ import org.flixelgdx.FlixelGame;
 import org.flixelgdx.backend.android.graphics.FlixelAndroidGraphics;
 import org.flixelgdx.backend.android.graphics.FlixelAndroidImageDecoder;
 import org.flixelgdx.backend.gpu.FlixelGpuBootstrap;
+import org.flixelgdx.boot.FlixelBootStage;
 import org.flixelgdx.boot.FlixelGameRunner;
 import org.flixelgdx.graphics.FlixelGraphicsApi;
 import org.flixelgdx.graphics.FlixelGraphicsManager;
@@ -453,6 +454,7 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
     if (s == null) {
       return;
     }
+    Flixel.boot.enter(FlixelBootStage.GPU);
     window.setBackBufferSize(width, height);
     input.setScale(width, height, width, height);
     GpuInstance gpu = instance;
@@ -460,7 +462,7 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
       try {
         gpu = JWebGpu.createInstance();
       } catch (RuntimeException e) {
-        fatal("WebGPU could not be started: " + e.getMessage());
+        fatal("WebGPU could not be started: " + e.getMessage(), e);
         return;
       }
       instance = gpu;
@@ -468,7 +470,7 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
     try {
       target = AndroidSurface.create(gpu, s);
     } catch (RuntimeException e) {
-      fatal("The screen could not be used for WebGPU: " + e.getMessage());
+      fatal("The screen could not be used for WebGPU: " + e.getMessage(), e);
       return;
     }
     if (deviceReady) {
@@ -479,7 +481,8 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
     }
     if (!createDevice(gpu)) {
       releaseTarget();
-      fatal("No GPU that supports Vulkan 1.1 could be opened. FlixelGDX on Android needs a Vulkan 1.1 device.");
+      fatal("No GPU that supports Vulkan 1.1 could be opened. FlixelGDX on Android needs a Vulkan 1.1 device.",
+          null);
       return;
     }
     FlixelGame g = game;
@@ -726,10 +729,11 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
     }
   }
 
-  private void fatal(@NotNull String message) {
+  /** Stops the game for good and tells the player why, unless the game shows its own message. */
+  private void fatal(@NotNull String message, @Nullable Throwable cause) {
     LOG.error("{}", message);
     crashed = true;
-    if (Flixel.alert != null) {
+    if (!Flixel.boot.fail(message, cause) && Flixel.alert != null) {
       Flixel.alert.error("FlixelGDX", message);
     }
   }

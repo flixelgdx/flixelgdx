@@ -266,14 +266,34 @@ public final class FlixelDesktopLauncher {
   public static void launch(@Nullable String[] args, @NotNull FlixelGame game,
       @NotNull FlixelRuntimeMode runtimeMode, @Nullable String... icons) {
     useForeignMemoryForLwjgl();
-    // Install logging before anything else.
     if (loggingInstalled) {
       return;
     }
     loggingInstalled = true;
+    FlixelGameRunner runner;
+    try {
+      runner = install(args, runtimeMode, icons);
+    } catch (RuntimeException | Error e) {
+      // The crash handler is only installed by Flixel.start(...), so report the failure from here.
+      if (!Flixel.boot.fail(e)) {
+        Flixel.alert.error("The game could not start", e.toString());
+      }
+      throw e;
+    }
+    Flixel.start(game, runner);
+    if (AnsiConsole.isInstalled()) {
+      AnsiConsole.systemUninstall();
+    }
+  }
+
+  /** Fills every service in {@link Flixel} with its desktop implementation and builds the main loop. */
+  private static FlixelGameRunner install(@Nullable String[] args, @NotNull FlixelRuntimeMode runtimeMode,
+      @Nullable String... icons) {
+    // Install logging before anything else, then the alerts, so any later problem can be reported.
     Flixel.log.setSiteResolver(new FlixelDesktopLogSiteResolver());
     Flixel.log.setConsoleSink(new FlixelAnsiConsoleSink());
     Flixel.log.setFileSink(new FlixelDesktopLogFileSink());
+    Flixel.alert = new FlixelDesktopAlerter();
     if (!FlixelDesktopLauncher.class.getModule().isNativeAccessEnabled()) {
       LOG.warn("Native access is not enabled, so Java warns about the restricted methods WebGPU and SDL use, and"
           + " a future Java release will block them. Start the game with --enable-native-access=ALL-UNNAMED (the"
@@ -309,7 +329,6 @@ public final class FlixelDesktopLauncher {
     int width = config.isRenderResolutionEnabled() ? config.getRenderWidth() : config.getWidth();
     int height = config.isRenderResolutionEnabled() ? config.getRenderHeight() : config.getHeight();
 
-    Flixel.alert = new FlixelDesktopAlerter();
     Flixel.window = window;
     Flixel.host = host;
     Flixel.files = new FlixelDesktopFiles();
@@ -317,7 +336,7 @@ public final class FlixelDesktopLauncher {
     Flixel.graphics = graphics;
     FlixelSave.defaultHandler = new FlixelDesktopSaveHandler();
     FlixelDefaultSoundManager.defaultFactory = FlixelMiniAudioFactory.create(new FlixelMiniAudioFfm());
-    FlixelGameRunner runner = new FlixelDesktopRunner(window, input, graphics, gamepads,
+    final FlixelGameRunner runner = new FlixelDesktopRunner(window, input, graphics, gamepads,
         iconManager, host, width, height, icons);
 
     Flixel.assets = new FlixelJvmAssetManager();
@@ -337,10 +356,7 @@ public final class FlixelDesktopLauncher {
       FlixelJvmDebugger.install(System.getProperty(FlixelJvmDebugger.HOST_KEY));
     }
 
-    Flixel.start(game, runner);
-    if (AnsiConsole.isInstalled()) {
-      AnsiConsole.systemUninstall();
-    }
+    return runner;
   }
 
   /**
