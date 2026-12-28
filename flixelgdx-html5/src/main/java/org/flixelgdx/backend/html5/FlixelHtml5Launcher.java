@@ -100,6 +100,10 @@ public final class FlixelHtml5Launcher {
   /**
    * Launches the game with an explicit runtime mode, ignoring the URL parameter.
    *
+   * <p>An exception during the startup is logged, reported to the {@code Flixel.boot.onFailure(...)} listeners, and
+   * shown to the player, but not thrown from here. The page would take it for a broken WebAssembly build and start
+   * the game a second time with the JavaScript one.
+   *
    * @param game The game instance to run.
    * @param runtimeMode The runtime mode for this session.
    */
@@ -108,13 +112,26 @@ public final class FlixelHtml5Launcher {
     try {
       runner = install(runtimeMode);
     } catch (RuntimeException | Error e) {
-      // The crash handler is only installed by Flixel.start(...), so report the failure from here.
-      if (!Flixel.boot.fail(e)) {
-        Flixel.alert.error("The game could not start", e.toString());
+      // The crash handler is only installed by Flixel.start(...), so report the failure from here. The alert
+      // overlay is installed there too, so the message goes on the loading screen instead.
+      Flixel.error("The game could not start.", e);
+      if (Flixel.boot.fail(e)) {
+        FlixelHtml5Runner.hideLoadingOverlay();
+      } else {
+        FlixelHtml5Runner.showLoadingError("The game could not start. See the console for details.");
+      }
+      return;
+    }
+    try {
+      Flixel.start(game, runner);
+    } catch (RuntimeException | Error e) {
+      if (Flixel.runtime instanceof FlixelHtml5RuntimeDevice device && device.getCrashHandler() != null) {
+        FlixelHtml5Runner.hideLoadingOverlay();
+        device.getCrashHandler().onCrash(null, e);
+        return;
       }
       throw e;
     }
-    Flixel.start(game, runner);
   }
 
   /** Fills every service in {@link Flixel} with its web implementation and builds the main loop. */

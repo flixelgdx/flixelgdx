@@ -301,10 +301,10 @@ public class FlixelHtml5Runner implements FlixelGameRunner {
   }
 
   @JSBody(script = "if (window.__flixelLoading) { window.__flixelLoading.done(); }")
-  private static native void hideLoadingOverlay();
+  static native void hideLoadingOverlay();
 
   @JSBody(params = "message", script = "if (window.__flixelLoading) { window.__flixelLoading.error(message); }")
-  private static native void showLoadingError(String message);
+  static native void showLoadingError(String message);
 
   /**
    * Advances the game by one frame, then schedules the next callback.
