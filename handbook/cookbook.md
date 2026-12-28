@@ -327,6 +327,10 @@ Annotate it with `@JsonSerializable` and use the generated `...JsonSerializer.to
 **...let the player choose a file?**
 `Flixel.host.pickFile(files -> ..., "json");`
 
+**...let the player choose a folder?**
+`Flixel.host.pickFolder(folders -> ...);`
+([Window and Platform Services](window-and-platform-services.md#opening-and-saving-files-with-the-system-dialog))
+
 **...vibrate a phone?**
 `Flixel.haptics.vibrate(30);`
 
