@@ -695,8 +695,8 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
     FlixelGame g = game;
     try {
       if (g != null && gameCreated) {
+        // This destroys every manager, including the sound manager and its native audio engine.
         g.destroy();
-        Flixel.sound.destroy();
       }
     } catch (Throwable ignored) {
       // Best-effort; the OS reclaims native memory when the process exits.
