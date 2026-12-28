@@ -160,7 +160,8 @@ public final class FlixelAssetGroup {
 
   /// Returns how far the group's members are, from `0` to `1`.
   ///
-  /// A member counts as done once it is loaded or has failed. An empty group is always done.
+  /// Each member counts by its [weight][FlixelAssetManager#getWeight(String)] (its file size by default), and counts as
+  /// done once it is loaded or has failed. An empty group is always done.
   ///
   /// @return Progress fraction; `0` while the group has not been queued.
   public float getProgress() {
@@ -171,13 +172,17 @@ public final class FlixelAssetGroup {
     if (owner == null) {
       return 0f;
     }
-    int done = 0;
+    long total = 0L;
+    long done = 0L;
     for (int i = 0; i < paths.getSize(); i++) {
-      if (isSettled(owner.getState(paths.get(i)))) {
-        done++;
+      String path = paths.get(i);
+      long weight = Math.max(1L, owner.getWeight(path));
+      total += weight;
+      if (isSettled(owner.getState(path))) {
+        done += weight;
       }
     }
-    return done / (float) paths.getSize();
+    return (float) ((double) done / total);
   }
 
   /// Returns whether every member has either loaded or failed.
