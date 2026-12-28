@@ -28,9 +28,12 @@ import org.flixelgdx.FlixelGame;
 import org.flixelgdx.FlixelState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -112,6 +115,103 @@ class FlixelBootManagerTest {
     boot.onFirstFrame(() -> log.append("late "));
     assertEquals("late ", log.toString());
     assertThrows(NullPointerException.class, () -> boot.onFirstFrame(null));
+  }
+
+  @Test
+  void stagesOnlyMoveForward() {
+    assertEquals(FlixelBootStage.LAUNCH, boot.getStage());
+    boot.enter(FlixelBootStage.GPU);
+    boot.enter(FlixelBootStage.WINDOW);
+    assertEquals(FlixelBootStage.GPU, boot.getStage());
+    boot.markFramePresented();
+    boot.enter(FlixelBootStage.GPU);
+    assertEquals(FlixelBootStage.RUNNING, boot.getStage());
+  }
+
+  @ParameterizedTest
+  @EnumSource(value = FlixelBootStage.class, names = "RUNNING", mode = EnumSource.Mode.EXCLUDE)
+  void aFailureInAnyStageReachesTheListeners(FlixelBootStage failing) {
+    RuntimeException cause = new RuntimeException("broken");
+    boot.onFailure((stage, reason, error) -> {
+      assertSame(cause, error);
+      log.append(stage).append(' ').append(reason);
+      return false;
+    });
+    boot.enter(failing);
+    assertFalse(boot.fail("no luck", cause));
+    assertEquals(failing + " no luck", log.toString());
+    assertTrue(boot.isFailed());
+    boot.enter(FlixelBootStage.RUNNING);
+    assertEquals(failing, boot.getStage());
+  }
+
+  @Test
+  void aFailureIsHandledWhenAnyListenerToldThePlayer() {
+    boot.onFailure((stage, reason, cause) -> {
+      log.append("a ");
+      return true;
+    });
+    boot.onFailure((stage, reason, cause) -> {
+      log.append("b ");
+      return false;
+    });
+    assertTrue(boot.fail("no GPU", null));
+    assertEquals("a b ", log.toString());
+  }
+
+  @Test
+  void reportingTheSameExceptionAgainGivesTheSameAnswerWithoutTellingTheListenersTwice() {
+    RuntimeException cause = new RuntimeException("broken");
+    boot.onFailure((stage, reason, error) -> {
+      log.append(reason);
+      return true;
+    });
+    assertTrue(boot.fail(cause));
+    assertTrue(boot.fail(cause));
+    assertFalse(boot.fail(new RuntimeException("another")));
+    assertFalse(boot.fail("another", null));
+    assertEquals(cause.toString(), log.toString());
+  }
+
+  @Test
+  void aBrokenFailureListenerDoesNotStopTheOthers() {
+    boot.onFailure((stage, reason, cause) -> {
+      throw new IllegalStateException("broken listener");
+    });
+    boot.onFailure((stage, reason, cause) -> {
+      log.append("told");
+      return true;
+    });
+    assertTrue(boot.fail("no GPU", null));
+    assertEquals("told", log.toString());
+  }
+
+  @Test
+  void failuresAreNotReportedOnceTheGameRuns() {
+    boot.onFailure((stage, reason, cause) -> {
+      log.append("told");
+      return true;
+    });
+    boot.markFramePresented();
+    assertFalse(boot.fail(new RuntimeException("a regular crash")));
+    assertFalse(boot.isFailed());
+    assertEquals("", log.toString());
+  }
+
+  @Test
+  void aNullFailureListenerIsRejected() {
+    assertThrows(NullPointerException.class, () -> boot.onFailure(null));
+  }
+
+  @Test
+  void callbacksRunInTheStageNamedAfterThem() {
+    boot.onReady(() -> log.append(boot.getStage()).append(' '));
+    boot.onFirstFrame(() -> log.append(boot.getStage()));
+    boot.markReady();
+    boot.enter(FlixelBootStage.FIRST_STATE);
+    boot.enter(FlixelBootStage.FIRST_FRAME);
+    boot.markFramePresented();
+    assertEquals("READY FIRST_FRAME", log.toString());
   }
 
   @Test
