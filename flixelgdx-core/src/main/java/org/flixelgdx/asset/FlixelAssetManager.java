@@ -201,6 +201,35 @@ public abstract class FlixelAssetManager implements FlixelManager {
     startIfNeeded(entry);
   }
 
+  /// Queues every asset in `group`, which then tracks their progress and can be unloaded as one.
+  ///
+  /// The group holds a reference to each of its assets until [#unload(FlixelAssetGroup)]. Paths added to the group
+  /// afterward are queued right away. Queuing a group twice has no extra effect.
+  ///
+  /// ```java
+  /// FlixelAssetGroup level = new FlixelAssetGroup("level1")
+  ///     .add("levels/1.json", "music/level1.ogg")
+  ///     .add("tiles/grass.png");
+  /// Flixel.assets.queue(level);
+  /// // Each frame:
+  /// bar.setValue(level.getProgress());
+  /// ```
+  ///
+  /// @param group The group to queue.
+  /// @throws IllegalArgumentException if a path in the group has no extension or no loader is registered for it.
+  /// @throws IllegalStateException if the group is already queued on another manager.
+  /// @throws FlixelAssetCycleException if the group's dependencies form a loop.
+  public void queue(@NotNull FlixelAssetGroup group) {
+    FlixelAssetManager owner = group.assets;
+    if (owner != null && owner != this) {
+      throw new IllegalStateException("Group '" + group.getName() + "' is already queued on another asset manager.");
+    }
+    group.assets = this;
+    for (int i = 0; i < group.paths.getSize(); i++) {
+      queueMember(group, i);
+    }
+  }
+
   /// Queues an asset that needs other assets, which are queued too.
   ///
   /// The asset is only finished once every dependency has loaded, so code that uses it can rely on them being ready. Use
@@ -532,6 +561,41 @@ public abstract class FlixelAssetManager implements FlixelManager {
     releaseChildren(entry);
   }
 
+  /// Releases every asset in `group` and unloads each one that nothing else still uses.
+  ///
+  /// An asset that another group, another asset's dependencies, or your own [FlixelAsset#retain()] still holds stays
+  /// loaded. When only other assets still need it, it is handed over to them and unloads along with the last of them.
+  /// Afterward the group is no longer queued; queue it again to reload it.
+  ///
+  /// @param group The group to unload.
+  public void unload(@NotNull FlixelAssetGroup group) {
+    if (group.assets != this) {
+      return;
+    }
+    for (int i = 0; i < group.paths.getSize(); i++) {
+      FlixelAsset<?> handle = group.held.get(i);
+      if (handle == null) {
+        continue;
+      }
+      group.held.set(i, null);
+      handle.release();
+      Entry entry = entries.get(handle.getPath());
+      if (entry == null || entry.handle != handle) {
+        continue;
+      }
+      int parents = Math.max(0, entry.parents);
+      if (handle.getRefCount() > parents) {
+        continue;
+      }
+      if (parents == 0) {
+        unload(entry.path);
+      } else {
+        entry.explicit = false;
+      }
+    }
+    group.assets = null;
+  }
+
   /// Returns multi-line diagnostics: every cached handle with its path, state, reference count, number of dependencies,
   /// and whether its content is loaded.
   ///
@@ -679,6 +743,20 @@ public abstract class FlixelAssetManager implements FlixelManager {
   ///
   /// @param task The dropped load.
   protected void cancelLoad(@NotNull PendingLoad task) {}
+
+  /// Queues the member of `group` at `index` and holds a reference to it for the group.
+  void queueMember(@NotNull FlixelAssetGroup group, int index) {
+    String path = group.paths.get(index);
+    String[] dependencies = group.dependencies.get(index);
+    if (dependencies != null) {
+      queue(path, dependencies);
+    } else {
+      queue(path);
+    }
+    if (group.held.get(index) == null) {
+      group.held.set(index, entries.get(path).handle.retain());
+    }
+  }
 
   /// Returns the entry for `key`, creating it (and its empty handle) when it does not exist yet.
   @NotNull

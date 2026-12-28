@@ -224,6 +224,40 @@ public class LoadingState extends FlixelState {
 Use `update(millis)` with a small budget so the loading screen itself stays smooth. Make the loading state your
 game's first state, and every later `loadGraphic(...)` finds its image already in memory.
 
+### Loading a whole level at once with a group
+
+When a set of assets belongs together (everything one level needs), put it in a `FlixelAssetGroup`. Queue the group
+like a single asset, keep it in a field, and ask the group itself how far along it is:
+
+```java
+private final FlixelAssetGroup forest = new FlixelAssetGroup("forest")
+    .add("levels/forest.json", "music/forest.ogg") // A member can have dependencies too.
+    .add("tiles/forest.png")
+    .add("sounds/birds.ogg");
+
+@Override
+public void create() {
+  super.create();
+  Flixel.assets.queue(forest);
+  bar = new FlixelBar(170f, 170f, 300f, 12f).setRange(0f, 1f);
+  bar.setTrack(forest::getProgress);
+  add(bar);
+}
+
+@Override
+public void update(float elapsed) {
+  super.update(elapsed);
+  Flixel.assets.update(10);
+  if (forest.isDone()) {
+    Flixel.switchState(ForestState::new);
+  }
+}
+```
+
+The group holds a reference to each of its assets. When you leave the level for good, `Flixel.assets.unload(forest)`
+frees every asset in it that nothing else still uses, so two groups can share a texture without one pulling it out
+from under the other.
+
 ## When something fails to load
 
 A missing or broken file does not crash the loading screen. The asset manager logs the problem, marks the asset as
