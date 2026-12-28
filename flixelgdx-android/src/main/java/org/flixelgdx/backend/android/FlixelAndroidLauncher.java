@@ -124,6 +124,10 @@ public final class FlixelAndroidLauncher {
   /**
    * Launches the game with the specified runtime mode.
    *
+   * <p>An exception during the startup is logged, reported to the {@code Flixel.boot.onFailure(...)} listeners, and
+   * shown to the player, but not thrown from here. Letting it reach Android would end the UI thread, which has to
+   * stay alive to show the message.
+   *
    * @param activity The host activity.
    * @param game The game instance to run.
    * @param runtimeMode The {@link FlixelRuntimeMode} for this session.
@@ -135,12 +139,21 @@ public final class FlixelAndroidLauncher {
       runner = install(activity, runtimeMode);
     } catch (RuntimeException | Error e) {
       // The crash handler is only installed by Flixel.start(...), so report the failure from here.
+      Flixel.error("The game could not start.", e);
       if (!Flixel.boot.fail(e)) {
         Flixel.alert.error("The game could not start", e.toString());
       }
+      return;
+    }
+    try {
+      Flixel.start(game, runner);
+    } catch (RuntimeException | Error e) {
+      if (Flixel.runtime instanceof FlixelAndroidRuntimeDevice device && device.getCrashHandler() != null) {
+        device.getCrashHandler().onCrash(Thread.currentThread(), e);
+        return;
+      }
       throw e;
     }
-    Flixel.start(game, runner);
     if (Flixel.runtime instanceof FlixelAndroidRuntimeDevice device) {
       runner.setCrashHandler(device.getCrashHandler());
     }
