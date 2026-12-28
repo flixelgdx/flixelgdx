@@ -24,36 +24,39 @@
 package org.flixelgdx.audio;
 
 import org.flixelgdx.Flixel;
-import org.flixelgdx.asset.FlixelAsset;
 import org.flixelgdx.asset.FlixelAssetLoader;
 import org.flixelgdx.asset.FlixelAssetManager;
+import org.flixelgdx.asset.FlixelLoadContext;
 import org.flixelgdx.file.FlixelFile;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Asset loader for audio files ({@code .mp3}, {@code .ogg}, {@code .wav}, {@code .flac}).
- *
- * <p>Stage one reads the encoded file into a {@link FlixelSoundBuffer} (on a worker thread
- * where supported) and asks the active {@link FlixelSoundFactory} to pre-decode it, so the
- * first play has no decode lag. The wrapper handle is a {@link FlixelSoundSource}, which spawns
- * fresh {@link FlixelSound} instances on demand.
- *
- * <p>{@link FlixelDefaultSoundManager} registers this loader for the audio extensions when it is
- * created; games only interact with it indirectly through {@code Flixel.assets.load(...)}.
- */
-public final class FlixelSoundSourceLoader implements FlixelAssetLoader<FlixelSoundSource> {
+/// Asset loader for audio files (`.mp3`, `.ogg`, `.wav`, and `.flac`).
+///
+/// Stage one reads the encoded file into a [FlixelSoundBuffer] (on a worker thread where supported) and asks the active
+/// [FlixelSoundFactory] to pre-decode it, so the first play has no decode lag. The handle is a
+/// [FlixelSoundSource], which spawns fresh [FlixelSound] instances on demand.
+///
+/// [FlixelDefaultSoundManager] registers this loader for the audio extensions when it is created; games only interact
+/// with it indirectly through `Flixel.assets.load(...)`.
+public final class FlixelSoundSourceLoader implements FlixelAssetLoader<FlixelSoundSource, FlixelSoundBuffer> {
 
   @NotNull
   @Override
-  public Object loadRaw(@NotNull FlixelAssetManager assets, @NotNull String path, @NotNull FlixelFile file) {
-    FlixelSoundBuffer buffer = FlixelSoundBuffer.read(path, file);
-    Flixel.sound.getFactory().prewarm(buffer);
-    return buffer;
+  public FlixelSoundSource createHandle(@NotNull FlixelAssetManager assets, @NotNull String path) {
+    return new FlixelSoundSource(assets, path);
   }
 
   @NotNull
   @Override
-  public FlixelAsset<FlixelSoundSource> createHandle(@NotNull FlixelAssetManager assets, @NotNull String path) {
-    return new FlixelSoundSource(assets, path);
+  public FlixelSoundBuffer load(@NotNull FlixelLoadContext ctx, @NotNull FlixelFile file) {
+    FlixelSoundBuffer buffer = FlixelSoundBuffer.read(ctx.getSourcePath(), file);
+    Flixel.sound.getFactory().prewarm(buffer);
+    return buffer;
+  }
+
+  @Override
+  public void finish(@NotNull FlixelLoadContext ctx, @NotNull FlixelSoundSource handle,
+      @NotNull FlixelSoundBuffer data) {
+    handle.setBuffer(data);
   }
 }

@@ -53,7 +53,9 @@ public final class FlixelNoopAssetManager extends FlixelAssetManager {
     if (looksLikeImage(key)) {
       return (FlixelAsset<T>) new FlixelGraphic(this, key, new FlixelNoopTexture(1, 1));
     }
-    return (FlixelAsset<T>) new FlixelDefaultAsset<String>(this, key);
+    FlixelDefaultAsset<String> text = new FlixelDefaultAsset<>(this, key);
+    text.set("");
+    return (FlixelAsset<T>) text;
   }
 
   @Nullable
@@ -63,7 +65,7 @@ public final class FlixelNoopAssetManager extends FlixelAssetManager {
   }
 
   @Override
-  public <T> void registerLoader(@NotNull String extension, @NotNull FlixelAssetLoader<T> loader) {}
+  public void registerLoader(@NotNull String extension, @NotNull FlixelAssetLoader<?, ?> loader) {}
 
   @Override
   public void unregisterLoader(@NotNull String extension) {}
@@ -112,21 +114,6 @@ public final class FlixelNoopAssetManager extends FlixelAssetManager {
 
   @Override
   public void destroy() {}
-
-  @Nullable
-  @Override
-  public Object getRaw(@NotNull String path) {
-    return null;
-  }
-
-  @NotNull
-  @Override
-  public Object loadRawSync(@NotNull String path) {
-    if (looksLikeImage(path)) {
-      return new FlixelNoopTexture(1, 1);
-    }
-    return "";
-  }
 
   @NotNull
   @Override

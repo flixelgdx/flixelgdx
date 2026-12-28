@@ -30,7 +30,6 @@ import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.functional.FlixelDestroyable;
 import org.flixelgdx.graphics.FlixelGraphic;
 import org.flixelgdx.graphics.FlixelImage;
-import org.flixelgdx.graphics.FlixelTexture;
 import org.flixelgdx.logging.FlixelLogger;
 import org.flixelgdx.manager.FlixelManager;
 import org.flixelgdx.util.FlixelString;
@@ -42,11 +41,11 @@ import java.nio.ByteOrder;
 
 /// The asset manager every platform builds on, reached through [Flixel#assets].
 ///
-/// This class holds the whole loading pipeline: the loader registry, the content cache, the wrapper handles, reference
-/// counting, and compressed-texture path resolution. Each platform extends it and only changes how work is scheduled.
-/// The desktop and Android managers run stage one of each load on worker threads, the web manager waits for the browser
-/// to decode images, and [FlixelNoopAssetManager] stands in before any backend starts. Everything else is shared, so a
-/// load behaves the same way everywhere.
+/// This class holds the whole loading pipeline: the loader registry, one handle per asset path, reference counting, and
+/// compressed-texture path resolution. Each platform extends it and only changes how work is scheduled. The desktop and
+/// Android managers run stage one of each load on worker threads, the web manager waits for the browser to decode
+/// images, and [FlixelNoopAssetManager] stands in before any backend starts. Everything else is shared, so a load
+/// behaves the same way everywhere.
 ///
 /// Assets are **lazy by design**: once loaded, an asset stays in memory until [#unload(String)] is called explicitly.
 /// There is no automatic eviction on state switches. This keeps the lifecycle simple and predictable; you decide when
@@ -73,7 +72,8 @@ import java.nio.ByteOrder;
 ///
 /// [#load(String)] infers the asset type from the file extension using the loader registry ([#registerLoader]). On
 /// platforms that support multithreading, queued assets load asynchronously on worker threads and finish (for example,
-/// upload to the GPU) during [#update()] on the main thread.
+/// upload to the GPU) during [#update()] on the main thread. The finished content lives on the handle itself, so there
+/// is exactly one place to look for an asset: the handle [#get(String)] returns.
 ///
 /// Path keys are normalized (collapsed slashes, unified separators) through
 /// [FlixelAssetPaths#normalizeAssetPath(String)], so duplicate slashes or backslashes do not cause mismatches on web
@@ -101,7 +101,8 @@ import java.nio.ByteOrder;
 /// Audio extensions are registered by the sound system once a sound factory is installed.
 ///
 /// **Extending it.** A platform subclass overrides [#submitLoad(PendingLoad)] to run stage one of each load somewhere
-/// else (such as a worker thread) and [#waitForLoads()] to pause while blocking calls wait for that work.
+/// else (such as a worker thread), [#waitForLoads()] to pause while blocking calls wait for that work, and
+/// [#cancelLoad(PendingLoad)] to drop work for an asset that was unloaded before it finished.
 public abstract class FlixelAssetManager implements FlixelManager {
 
   private static final String[] TEXTURE_EXTENSIONS = { ".png", ".jpg", ".jpeg", ".bmp", ".tga" };
@@ -111,13 +112,10 @@ public abstract class FlixelAssetManager implements FlixelManager {
   private static FlixelLogger log;
 
   @NotNull
-  private final FlixelMap<String, FlixelAsset<?>> handles = new FlixelMap<>();
+  private final FlixelMap<String, Entry> entries = new FlixelMap<>();
 
   @NotNull
-  private final FlixelMap<String, Object> rawCache = new FlixelMap<>();
-
-  @NotNull
-  private final FlixelMap<String, FlixelAssetLoader<?>> loaders = new FlixelMap<>();
+  private final FlixelMap<String, FlixelAssetLoader<?, ?>> loaders = new FlixelMap<>();
 
   @NotNull
   private final FlixelMap<String, String> texturePathCache = new FlixelMap<>();
@@ -136,11 +134,11 @@ public abstract class FlixelAssetManager implements FlixelManager {
 
   /// Creates a manager with the default image and text loaders registered.
   protected FlixelAssetManager() {
-    FlixelAssetLoader<FlixelGraphic> imageLoader = new ImageLoader();
+    ImageLoader imageLoader = new ImageLoader();
     for (String ext : TEXTURE_EXTENSIONS) {
       registerLoader(ext, imageLoader);
     }
-    FlixelAssetLoader<String> textLoader = new TextLoader();
+    TextLoader textLoader = new TextLoader();
     registerLoader(".txt", textLoader);
     registerLoader(".xml", textLoader);
     registerLoader(".json", textLoader);
@@ -154,20 +152,17 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// @param path Asset path (for example, `"images/player.png"`).
   /// @throws IllegalArgumentException if the path has no extension or no loader is registered for it.
   public void load(@NotNull String path) {
-    String key = normalizeForLoad(path);
-    if (rawCache.containsKey(key) || isQueued(key)) {
-      return;
+    Entry entry = entryFor(FlixelAssetPaths.normalizeAssetPath(path));
+    if (entry.loader != null && entry.load == null && !entry.handle.isLoaded()) {
+      startLoad(entry);
     }
-    PendingLoad task = new PendingLoad(this, key, loaderFor(key), resolveFile(key));
-    pending.add(task);
-    queuedThisBatch++;
-    submitLoad(task);
   }
 
   /// Returns the [FlixelAsset] handle for `path`, creating it if it does not exist.
   ///
-  /// The handle's content is resolved lazily: [FlixelAsset#get()] fetches the data once loading completes, or triggers a
-  /// synchronous load if needed. Call [#load(String)] in a loading state first to avoid mid-frame stalls.
+  /// The handle's content is filled in once loading completes. Its [FlixelAsset#get()] (or the handle's own content
+  /// getter, such as `FlixelGraphic.getTexture()`) loads the asset synchronously when it is not loaded yet, so call
+  /// [#load(String)] in a loading state first to avoid mid-frame stalls.
   ///
   /// Multiple calls with the same path return the same cached handle. Call [FlixelAsset#retain()] when you take
   /// ownership and [FlixelAsset#release()] when done, so the manager can track which assets are still in use.
@@ -177,19 +172,13 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// does not match.
   ///
   /// @param path Asset path.
-  /// @param <T> Expected wrapper type (for example, [FlixelGraphic]).
+  /// @param <T> Expected content type (for example, `FlixelGraphic`).
   /// @return The cached or newly created handle; never `null`.
   /// @throws IllegalArgumentException if no loader is registered for the path's extension.
   @NotNull
   @SuppressWarnings("unchecked")
   public <T> FlixelAsset<T> get(@NotNull String path) {
-    String key = FlixelAssetPaths.normalizeAssetPath(path);
-    FlixelAsset<?> handle = handles.get(key);
-    if (handle == null) {
-      handle = loaderFor(key).createHandle(this, key);
-      handles.put(key, handle);
-    }
-    return (FlixelAsset<T>) handle;
+    return (FlixelAsset<T>) entryFor(FlixelAssetPaths.normalizeAssetPath(path)).handle;
   }
 
   /// Returns the cached [FlixelAsset] handle for `path` without creating one.
@@ -201,7 +190,8 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// @return The cached handle, or `null` if none exists.
   @Nullable
   public FlixelAsset<?> peek(@NotNull String path) {
-    return handles.get(FlixelAssetPaths.normalizeAssetPath(path));
+    Entry entry = entries.get(FlixelAssetPaths.normalizeAssetPath(path));
+    return entry != null ? entry.handle : null;
   }
 
   /// Registers a loader for a file extension, replacing any loader already registered for it.
@@ -212,10 +202,11 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// Flixel.assets.registerLoader(".cfg", myConfigLoader);
   /// ```
   ///
+  /// Handles that already exist keep the loader they were created with.
+  ///
   /// @param extension File extension with or without a leading dot (for example, `".png"` or `"png"`).
-  /// @param loader Loads content and creates handles for paths with this extension.
-  /// @param <T> The wrapper type the loader produces.
-  public <T> void registerLoader(@NotNull String extension, @NotNull FlixelAssetLoader<T> loader) {
+  /// @param loader Creates handles for paths with this extension and loads their content.
+  public void registerLoader(@NotNull String extension, @NotNull FlixelAssetLoader<?, ?> loader) {
     loaders.put(normalizeExtension(extension), loader);
   }
 
@@ -229,11 +220,18 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// Registers a caller-constructed asset handle directly with the manager cache.
   ///
   /// Use this for assets created outside the normal loading pipeline, such as a texture built from a [FlixelImage]. The
-  /// handle is keyed by [FlixelAsset#getPath()]. If a handle is already registered under that key, it is replaced.
+  /// handle is keyed by [FlixelAsset#getPath()]. If a handle is already registered under that key, it is replaced. The
+  /// manager never loads anything for a registered handle; unloading it destroys the handle when it is
+  /// [FlixelDestroyable].
   ///
   /// @param asset The handle to register. Use [#allocateSyntheticKey()] when no natural path exists.
   public void register(@NotNull FlixelAsset<?> asset) {
-    handles.put(asset.getPath(), asset);
+    String key = asset.getPath();
+    Entry previous = entries.get(key);
+    if (previous != null && previous.load != null) {
+      dropLoad(previous.load);
+    }
+    entries.put(key, new Entry(key, asset, null));
   }
 
   /// Allocates a unique synthetic key for caller-created assets that have no natural path.
@@ -262,9 +260,11 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// @return `true` when all queued loading is finished.
   public boolean update(int millis) {
     long deadline = System.currentTimeMillis() + millis;
-    for (int i = pending.getSize() - 1; i >= 0; i--) {
+    int i = 0;
+    while (i < pending.getSize()) {
       PendingLoad task = pending.get(i);
       if (!task.done) {
+        i++;
         continue;
       }
       pending.removeIndex(i);
@@ -312,8 +312,8 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// @param out The array to fill; cleared before populating.
   public void getAssets(@NotNull FlixelArray<FlixelAsset<?>> out) {
     out.clear();
-    for (FlixelMap.Entry<String, FlixelAsset<?>> entry : handles.entries()) {
-      out.add(entry.value);
+    for (FlixelMap.Entry<String, Entry> entry : entries.entries()) {
+      out.add(entry.value.handle);
     }
   }
 
@@ -322,8 +322,8 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// @param path Asset path.
   /// @return `true` if the asset is loaded and available.
   public boolean isLoaded(@NotNull String path) {
-    String key = normalizeForLoad(path);
-    return rawCache.containsKey(key);
+    Entry entry = entries.get(FlixelAssetPaths.normalizeAssetPath(path));
+    return entry != null && entry.handle.isLoaded();
   }
 
   /// Blocks until all queued assets finish loading.
@@ -333,34 +333,52 @@ public abstract class FlixelAssetManager implements FlixelManager {
     }
   }
 
-  /// Blocks until the specific asset at `path` finishes loading.
+  /// Blocks until the asset at `path` finishes loading, queuing it first when it is not queued yet.
   ///
-  /// Does nothing when `path` was never queued.
+  /// This is the synchronous path handles use when their content is asked for before it has loaded. It stalls the frame
+  /// for as long as the load takes, so prefer [#load(String)] plus [#update()] in a loading state. Other queued assets
+  /// are left queued. When the load fails, the failure is logged and the asset stays without content.
   ///
   /// @param path Asset path.
+  /// @throws IllegalArgumentException if the path has no extension or no loader is registered for it.
   public void finishLoadingAsset(@NotNull String path) {
-    finishQueued(normalizeForLoad(path));
+    Entry entry = entryFor(FlixelAssetPaths.normalizeAssetPath(path));
+    if (entry.loader == null || entry.handle.isLoaded()) {
+      return;
+    }
+    if (entry.load == null) {
+      startLoad(entry);
+    }
+    PendingLoad task = entry.load;
+    while (task != null && entry.load == task) {
+      if (task.done) {
+        pending.removeValue(task, true);
+        finishTask(task);
+      } else {
+        waitForLoads();
+      }
+    }
   }
 
-  /// Unloads the asset at `path`, removing its handle from the cache and destroying GPU or native resources it holds.
+  /// Unloads the asset at `path`, removing its handle from the cache and destroying the content it holds.
   ///
   /// A texture's GPU memory is released right away, including in the browser, instead of waiting for garbage collection.
-  /// If the asset's reference count is still above zero, a warning is logged and the unload still proceeds. Any code
-  /// still holding the underlying resource after an unload observes a disposed object.
+  /// A load still in flight for the asset is dropped. If the asset's reference count is still above zero, a warning is
+  /// logged and the unload still proceeds; code still holding the handle afterward gets an [IllegalStateException] when
+  /// it asks for the content.
   ///
   /// @param path Asset key to unload.
   public void unload(@NotNull String path) {
     String key = FlixelAssetPaths.normalizeAssetPath(path);
-    FlixelAsset<?> handle = handles.remove(key);
-    if (handle != null) {
-      int refs = handle.getRefCount();
-      if (refs > 0) {
-        log().warn("Unloading '{}' while it still has {} active reference(s).", key, refs);
-      }
-      evict(handle);
-    } else {
-      destroyRaw(rawCache.remove(key));
+    Entry entry = entries.remove(key);
+    if (entry == null) {
+      return;
     }
+    int refs = entry.handle.getRefCount();
+    if (refs > 0) {
+      log().warn("Unloading '{}' while it still has {} active reference(s).", key, refs);
+    }
+    evict(entry);
   }
 
   /// Returns multi-line diagnostics: every cached handle with its path, reference count, and whether its content is
@@ -370,9 +388,9 @@ public abstract class FlixelAssetManager implements FlixelManager {
   @NotNull
   public String getDiagnostics() {
     FlixelString out = new FlixelString(256);
-    out.concat("Assets tracked: ").concat(handles.getSize()).concat('\n');
-    for (FlixelMap.Entry<String, FlixelAsset<?>> entry : handles.entries()) {
-      FlixelAsset<?> handle = entry.value;
+    out.concat("Assets tracked: ").concat(entries.getSize()).concat('\n');
+    for (FlixelMap.Entry<String, Entry> entry : entries.entries()) {
+      FlixelAsset<?> handle = entry.value.handle;
       out.concat("  ").concat(entry.key)
           .concat(" refs=").concat(handle.getRefCount())
           .concat(" loaded=").concat(handle.isLoaded())
@@ -383,14 +401,13 @@ public abstract class FlixelAssetManager implements FlixelManager {
 
   /// Unloads and removes all cached asset handles, regardless of their reference counts.
   public void clear() {
-    for (FlixelMap.Entry<String, FlixelAsset<?>> entry : handles.entries()) {
+    for (FlixelMap.Entry<String, Entry> entry : entries.entries()) {
       evict(entry.value);
     }
-    handles.clear();
-    for (FlixelMap.Entry<String, Object> entry : rawCache.entries()) {
-      destroyRaw(entry.value);
+    entries.clear();
+    for (int i = 0; i < pending.getSize(); i++) {
+      cancelLoad(pending.get(i));
     }
-    rawCache.clear();
     pending.clear();
     queuedThisBatch = 0;
     finishedThisBatch = 0;
@@ -423,57 +440,6 @@ public abstract class FlixelAssetManager implements FlixelManager {
     return "flixel.assets";
   }
 
-  /// Returns the finished raw content cached for `path`, or `null` when it has not been loaded yet.
-  ///
-  /// This is the storage half of the loader pipeline: wrapper handles such as [FlixelGraphic] call it to look up their
-  /// content (a texture, a string, decoded audio) without knowing how it was produced.
-  ///
-  /// @param path Normalized asset path.
-  /// @return The raw content, or `null` when not loaded.
-  @Nullable
-  public Object getRaw(@NotNull String path) {
-    return rawCache.get(FlixelAssetPaths.normalizeAssetPath(path));
-  }
-
-  /// Loads the asset at `path` synchronously right now and returns its raw content.
-  ///
-  /// This is the mid-frame fallback used by wrapper handles when their content was never queued; it stalls the frame for
-  /// as long as the load takes. Prefer [#load(String)] plus [#update()] in a loading state.
-  ///
-  /// When `path` was already queued with [#load(String)] but [#update()] has not finished it yet, that queued load is
-  /// finished right away instead of a second one being started, so the asset is only ever loaded once.
-  ///
-  /// @param path Normalized asset path.
-  /// @return The finished raw content; never `null`.
-  /// @throws IllegalArgumentException if no loader is registered for the path's extension.
-  /// @throws IllegalStateException if the loader fails to read or finish the asset.
-  @NotNull
-  public Object loadRawSync(@NotNull String path) {
-    String key = FlixelAssetPaths.normalizeAssetPath(path);
-    Object cached = rawCache.get(key);
-    if (cached != null) {
-      return cached;
-    }
-    // A queued load for the same path is finished instead of started again, so the asset is
-    // never loaded twice and the queued result never replaces (and leaks) a synchronous one.
-    if (isQueued(key)) {
-      finishQueued(key);
-      cached = rawCache.get(key);
-      if (cached != null) {
-        return cached;
-      }
-    }
-    FlixelAssetLoader<?> loader = loaderFor(key);
-    try {
-      Object raw = loader.loadRaw(this, key, resolveFile(key));
-      Object finished = loader.finishRaw(this, key, raw);
-      rawCache.put(key, finished);
-      return finished;
-    } catch (Exception e) {
-      throw new IllegalStateException("Failed to load asset '" + key + "'.", e);
-    }
-  }
-
   /// Turns an asset path into the [FlixelFile] it will be read from, using the installed file resolver.
   ///
   /// @param path Normalized asset path.
@@ -487,16 +453,15 @@ public abstract class FlixelAssetManager implements FlixelManager {
     return Flixel.files.internal(path);
   }
 
-  /// Resolves `path` to the key actually loaded for a texture request, returning a `.ktx2` sibling instead of `path`
+  /// Resolves `path` to the file actually loaded for a texture request, returning a `.ktx2` sibling instead of `path`
   /// when compressed textures are enabled and that sibling exists.
   ///
-  /// Every part of the framework that needs to know whether a texture path has a compressed variant (loading, unloading,
-  /// checking load state) goes through this method rather than re-implementing the check, so the compressed or plain
-  /// decision is made in exactly one place. Results are cached, since a path's compressed-sibling status never changes
-  /// at runtime.
+  /// Every part of the framework that needs to know whether a texture path has a compressed variant goes through this
+  /// method rather than re-implementing the check, so the compressed or plain decision is made in exactly one place.
+  /// Results are cached, since a path's compressed-sibling status never changes at runtime.
   ///
   /// @param path Normalized asset path.
-  /// @return The key to load for this texture.
+  /// @return The path to load for this texture.
   /// @see #setCompressedTexturesEnabled(boolean)
   @NotNull
   public String resolveTexturePath(@NotNull String path) {
@@ -536,7 +501,8 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// Runs stage one of a queued load.
   ///
   /// The default runs it inline, which suits single-threaded platforms. Subclasses with threads override this to hand
-  /// [PendingLoad#run()] to a worker.
+  /// [PendingLoad#run()] to a worker. Whoever runs the load must eventually call either [PendingLoad#run()] or
+  /// [PendingLoad#fail(Throwable)], or the asset never finishes.
   ///
   /// @param task The queued load to execute.
   protected void submitLoad(@NotNull PendingLoad task) {
@@ -546,98 +512,108 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// Waits briefly for background loads to progress while blocking in [#finishLoading()] or
   /// [#finishLoadingAsset(String)].
   ///
-  /// The default does nothing, because loads run inline. Threaded subclasses override this to yield or sleep.
+  /// The default does nothing, because loads run inline. Threaded subclasses override this to yield or sleep, and
+  /// platforms that cannot wait at all (such as the web) throw instead.
   protected void waitForLoads() {}
 
-  /// Waits for the queued load of `key` to finish stage one, then applies stage two.
+  /// Called when a load that was handed to [#submitLoad(PendingLoad)] is dropped before it finished, because its asset
+  /// was unloaded or the manager was cleared.
   ///
-  /// Does nothing when no load for `key` is queued.
+  /// The default does nothing. Subclasses that keep their own queue of work override this to forget the load. A dropped
+  /// load may still run; its result is simply ignored.
   ///
-  /// @param key The normalized key the load was queued under.
-  private void finishQueued(@NotNull String key) {
-    while (isQueued(key)) {
-      for (int i = 0; i < pending.getSize(); i++) {
-        PendingLoad task = pending.get(i);
-        if (task.path.equals(key) && task.done) {
-          pending.removeIndex(i);
-          finishTask(task);
-          return;
-        }
-      }
-      waitForLoads();
+  /// @param task The dropped load.
+  protected void cancelLoad(@NotNull PendingLoad task) {}
+
+  /// Returns the entry for `key`, creating it (and its empty handle) when it does not exist yet.
+  @NotNull
+  private Entry entryFor(@NotNull String key) {
+    Entry entry = entries.get(key);
+    if (entry == null) {
+      FlixelAssetLoader<?, ?> loader = loaderFor(sourcePathFor(key));
+      entry = new Entry(key, loader.createHandle(this, key), loader);
+      entries.put(key, entry);
     }
+    return entry;
   }
 
-  /// Applies stage two of a completed load and stores its result in the raw cache.
+  /// Hands a new load for `entry` to the platform.
+  private void startLoad(@NotNull Entry entry) {
+    String source = sourcePathFor(entry.path);
+    PendingLoad task = new PendingLoad(this, entry, source, resolveFile(source));
+    entry.load = task;
+    pending.add(task);
+    queuedThisBatch++;
+    submitLoad(task);
+  }
+
+  /// Applies stage two of a completed load, filling in the handle's content.
   private void finishTask(@NotNull PendingLoad task) {
     finishedThisBatch++;
-    if (task.error != null) {
-      log().error("Failed to load asset '{}'.", task.path, task.error);
+    Entry entry = task.entry;
+    if (entry.load != task) {
       return;
     }
-    Object raw = task.raw;
-    if (raw == null) {
+    entry.load = null;
+    Throwable error = task.error;
+    if (error != null) {
+      log().error("Failed to load asset '{}'.", entry.path, error);
+      return;
+    }
+    Object data = task.data;
+    if (data == null) {
       return;
     }
     try {
-      Object finished = task.loader.finishRaw(this, task.path, raw);
-      rawCache.put(task.path, finished);
+      finishContent(task, entry, data);
     } catch (Exception e) {
-      log().error("Failed to finish asset '{}'.", task.path, e);
-      return;
-    }
-    FlixelAsset<?> handle = handles.get(task.path);
-    if (handle == null) {
-      handle = task.loader.createHandle(this, task.path);
-      handles.put(task.path, handle);
+      log().error("Failed to finish asset '{}'.", entry.path, e);
     }
   }
 
-  /// Frees whatever the handle owns and its cached raw content.
-  private void evict(@NotNull FlixelAsset<?> handle) {
-    if (handle instanceof FlixelGraphic graphic) {
-      if (graphic.isOwned()) {
-        FlixelTexture owned = graphic.getOwnedTexture();
-        if (owned != null) {
-          owned.destroy();
-        }
-        return;
-      }
-      destroyRaw(rawCache.remove(graphic.getResolvedPath()));
-      return;
-    }
-    destroyRaw(rawCache.remove(handle.getPath()));
+  /// Calls the loader's typed `finish(...)` stage. The loader created the handle and produced the data, so their types
+  /// always match the loader's own type parameters.
+  @SuppressWarnings("unchecked")
+  private void finishContent(@NotNull PendingLoad task, @NotNull Entry entry, @NotNull Object data) throws Exception {
+    ((FlixelAssetLoader<FlixelAsset<?>, Object>) entry.loader).finish(task, entry.handle, data);
   }
 
-  /// Destroys GPU or native resources held by raw content.
-  private void destroyRaw(@Nullable Object raw) {
-    if (raw instanceof FlixelDestroyable destroyable) {
+  /// Frees whatever the entry's handle holds, and drops any load still in flight for it.
+  @SuppressWarnings("unchecked")
+  private void evict(@NotNull Entry entry) {
+    if (entry.load != null) {
+      dropLoad(entry.load);
+    }
+    FlixelAssetLoader<?, ?> loader = entry.loader;
+    if (loader != null) {
+      ((FlixelAssetLoader<FlixelAsset<?>, Object>) loader).unload(entry.handle);
+    } else if (entry.handle instanceof FlixelDestroyable destroyable) {
       destroyable.destroy();
     }
   }
 
-  /// Normalizes a path and reroutes texture requests to their compressed sibling.
-  @NotNull
-  private String normalizeForLoad(@NotNull String path) {
-    return resolveTexturePath(FlixelAssetPaths.normalizeAssetPath(path));
-  }
-
-  private boolean isQueued(@NotNull String key) {
-    for (int i = 0; i < pending.getSize(); i++) {
-      if (pending.get(i).path.equals(key)) {
-        return true;
-      }
+  /// Removes a load from the pending list and tells the platform it was dropped.
+  private void dropLoad(@NotNull PendingLoad task) {
+    task.entry.load = null;
+    if (pending.removeValue(task, true)) {
+      finishedThisBatch++;
     }
-    return false;
+    cancelLoad(task);
+  }
+
+  /// Returns the path of the file actually read for `key`, which differs only for textures with a compressed sibling.
+  @NotNull
+  private String sourcePathFor(@NotNull String key) {
+    return resolveTexturePath(key);
   }
 
   @NotNull
-  private FlixelAssetLoader<?> loaderFor(@NotNull String path) {
+  private FlixelAssetLoader<?, ?> loaderFor(@NotNull String path) {
     int dot = path.lastIndexOf('.');
     if (dot < 0) {
       throw new IllegalArgumentException("Asset path '" + path + "' has no file extension.");
     }
-    FlixelAssetLoader<?> loader = loaders.get(path.substring(dot).toLowerCase());
+    FlixelAssetLoader<?, ?> loader = loaders.get(path.substring(dot).toLowerCase());
     if (loader == null) {
       throw new IllegalArgumentException("No asset loader registered for '" + path + "'.");
     }
@@ -677,7 +653,7 @@ public abstract class FlixelAssetManager implements FlixelManager {
   ///
   /// @return Number of cached handles.
   public int getLoadedAssetCount() {
-    return handles.getSize();
+    return entries.getSize();
   }
 
   /// Installs the function that turns asset paths into [FlixelFile]s.
@@ -695,99 +671,160 @@ public abstract class FlixelAssetManager implements FlixelManager {
     return compressedTextures;
   }
 
-  /// One queued load: the path, its loader, the resolved file, and the stage-one result.
+  /// One load in flight: the asset it is for, the file being read, and the result of stage one.
   ///
-  /// [#run()] executes stage one and may run on a worker thread; the result fields are volatile so the main thread sees
-  /// them once [#done] flips.
-  protected static final class PendingLoad {
+  /// It is also the [FlixelLoadContext] the loader receives. [#run()] executes stage one and may run on a worker thread;
+  /// the result fields are volatile so the main thread sees them once the load is done.
+  protected static final class PendingLoad implements FlixelLoadContext {
 
     @NotNull
-    final FlixelAssetManager owner;
+    private final FlixelAssetManager owner;
 
     @NotNull
-    final String path;
+    private final Entry entry;
 
     @NotNull
-    final FlixelAssetLoader<?> loader;
+    private final String sourcePath;
 
     @NotNull
-    final FlixelFile file;
+    private final FlixelFile file;
 
     @Nullable
-    volatile Object raw;
+    private volatile Object data;
 
     @Nullable
-    volatile Throwable error;
+    private volatile Throwable error;
 
-    volatile boolean done;
+    private volatile boolean done;
 
-    PendingLoad(@NotNull FlixelAssetManager owner, @NotNull String path, @NotNull FlixelAssetLoader<?> loader,
+    PendingLoad(@NotNull FlixelAssetManager owner, @NotNull Entry entry, @NotNull String sourcePath,
         @NotNull FlixelFile file) {
       this.owner = owner;
-      this.path = path;
-      this.loader = loader;
+      this.entry = entry;
+      this.sourcePath = sourcePath;
       this.file = file;
     }
 
     /// Executes stage one of the load, capturing the result or the failure.
     public void run() {
+      FlixelAssetLoader<?, ?> loader = entry.loader;
       try {
-        raw = loader.loadRaw(owner, path, file);
+        if (loader == null) {
+          throw new IllegalStateException("Asset '" + entry.path + "' has no loader.");
+        }
+        data = loader.load(this, file);
       } catch (Throwable t) {
         error = t;
       }
       done = true;
     }
-  }
 
-  /// Decodes image files into GPU textures wrapped in [FlixelGraphic] handles.
-  private static final class ImageLoader implements FlixelAssetLoader<FlixelGraphic> {
+    /// Ends the load with a failure instead of running stage one.
+    ///
+    /// Platforms call this when the work they do before stage one (such as a browser fetch) fails.
+    ///
+    /// @param cause Why the load failed.
+    public void fail(@NotNull Throwable cause) {
+      error = cause;
+      done = true;
+    }
 
     @NotNull
     @Override
-    public Object loadRaw(@NotNull FlixelAssetManager assets, @NotNull String path, @NotNull FlixelFile file) {
+    public String getPath() {
+      return entry.path;
+    }
+
+    @NotNull
+    @Override
+    public String getSourcePath() {
+      return sourcePath;
+    }
+
+    @NotNull
+    @Override
+    public FlixelAssetManager getAssets() {
+      return owner;
+    }
+
+    public boolean isDone() {
+      return done;
+    }
+  }
+
+  /// One tracked asset: its handle, the loader that fills the handle in, and the load in flight for it, if any.
+  private static final class Entry {
+
+    @NotNull
+    final String path;
+
+    @NotNull
+    final FlixelAsset<?> handle;
+
+    /// `null` for handles added with [FlixelAssetManager#register(FlixelAsset)], which are never loaded.
+    @Nullable
+    final FlixelAssetLoader<?, ?> loader;
+
+    @Nullable
+    PendingLoad load;
+
+    Entry(@NotNull String path, @NotNull FlixelAsset<?> handle, @Nullable FlixelAssetLoader<?, ?> loader) {
+      this.path = path;
+      this.handle = handle;
+      this.loader = loader;
+    }
+  }
+
+  /// Decodes image files into GPU textures held by [FlixelGraphic] handles.
+  private static final class ImageLoader implements FlixelAssetLoader<FlixelGraphic, FlixelImage> {
+
+    @NotNull
+    @Override
+    public FlixelGraphic createHandle(@NotNull FlixelAssetManager assets, @NotNull String path) {
+      return new FlixelGraphic(assets, path);
+    }
+
+    @NotNull
+    @Override
+    public FlixelImage load(@NotNull FlixelLoadContext ctx, @NotNull FlixelFile file) {
       byte[] bytes = file.readBytes();
       if (bytes.length == 0) {
-        throw new IllegalStateException("Image file not found or empty: '" + path + "'.");
+        throw new IllegalStateException("Image file not found or empty: '" + ctx.getSourcePath() + "'.");
       }
       ByteBuffer encoded = ByteBuffer.allocateDirect(bytes.length).order(ByteOrder.nativeOrder());
       encoded.put(bytes).flip();
       FlixelImage image = Flixel.graphics.decodeImage(encoded);
       if (image == null) {
-        throw new IllegalStateException("Could not decode image: '" + path + "'.");
+        throw new IllegalStateException("Could not decode image: '" + ctx.getSourcePath() + "'.");
       }
       return image;
     }
 
-    @NotNull
     @Override
-    public Object finishRaw(@NotNull FlixelAssetManager assets, @NotNull String path, @NotNull Object raw) {
-      if (raw instanceof FlixelImage image) {
-        return Flixel.graphics.createTexture(image);
-      }
-      return raw;
-    }
-
-    @NotNull
-    @Override
-    public FlixelAsset<FlixelGraphic> createHandle(@NotNull FlixelAssetManager assets, @NotNull String path) {
-      return new FlixelGraphic(assets, path);
+    public void finish(@NotNull FlixelLoadContext ctx, @NotNull FlixelGraphic handle, @NotNull FlixelImage data) {
+      handle.setTexture(Flixel.graphics.createTexture(data));
     }
   }
 
-  /// Loads text files as plain strings wrapped in [FlixelDefaultAsset] handles.
-  private static final class TextLoader implements FlixelAssetLoader<String> {
+  /// Loads text files as plain strings held by [FlixelDefaultAsset] handles.
+  private static final class TextLoader implements FlixelAssetLoader<FlixelDefaultAsset<String>, String> {
 
     @NotNull
     @Override
-    public Object loadRaw(@NotNull FlixelAssetManager assets, @NotNull String path, @NotNull FlixelFile file) {
-      return file.readString();
+    public FlixelDefaultAsset<String> createHandle(@NotNull FlixelAssetManager assets, @NotNull String path) {
+      return new FlixelDefaultAsset<>(assets, path);
     }
 
     @NotNull
     @Override
-    public FlixelAsset<String> createHandle(@NotNull FlixelAssetManager assets, @NotNull String path) {
-      return new FlixelDefaultAsset<>(assets, path);
+    public String load(@NotNull FlixelLoadContext ctx, @NotNull FlixelFile file) {
+      return file.readString();
+    }
+
+    @Override
+    public void finish(@NotNull FlixelLoadContext ctx, @NotNull FlixelDefaultAsset<String> handle,
+        @NotNull String data) {
+      handle.set(data);
     }
   }
 }

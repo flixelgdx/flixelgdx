@@ -23,24 +23,20 @@
  */
 package org.flixelgdx.asset;
 
-import org.flixelgdx.audio.FlixelSoundSource;
-import org.flixelgdx.graphics.FlixelGraphic;
+import org.flixelgdx.functional.FlixelDestroyable;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
-/**
- * General-purpose {@link FlixelAsset} handle for content that does not need its own wrapper
- * class, such as text files.
- *
- * <p>The handle looks its content up in the owning manager's raw cache on each
- * {@link #get()}, block-loading it when it was never queued. Types with richer behavior
- * ({@link FlixelGraphic} for textures, {@link FlixelSoundSource} for audio) implement
- * {@link FlixelAsset} themselves instead.
- *
- * @param <T> The content type game code receives from {@link #get()} (e.g. {@link String}).
- */
-public final class FlixelDefaultAsset<T> implements FlixelAsset<T> {
+/// General-purpose [FlixelAsset] handle for content that does not need its own handle class, such as text files.
+///
+/// The handle starts empty and receives its content from the loader through [#set(Object)]. Calling [#get()] before that
+/// loads the asset synchronously. Types with richer behavior (`FlixelGraphic` for textures, and the sound source for
+/// audio) implement [FlixelAsset] themselves instead.
+///
+/// @param <T> The content type game code receives from [#get()] (for example, [String]).
+public final class FlixelDefaultAsset<T> implements FlixelAsset<T>, FlixelDestroyable {
 
   @NotNull
   private final FlixelAssetManager assets;
@@ -48,44 +44,68 @@ public final class FlixelDefaultAsset<T> implements FlixelAsset<T> {
   @NotNull
   private final String path;
 
+  @Nullable
+  private T content;
+
   private int refCount;
 
-  /**
-   * Creates a handle for {@code path}.
-   *
-   * @param assets The owning asset manager.
-   * @param path Normalized asset path.
-   */
+  private boolean destroyed;
+
+  /// Creates an empty handle for `path`.
+  ///
+  /// @param assets The owning asset manager.
+  /// @param path Normalized asset path.
   public FlixelDefaultAsset(@NotNull FlixelAssetManager assets, @NotNull String path) {
     this.assets = Objects.requireNonNull(assets, "assets cannot be null.");
     this.path = Objects.requireNonNull(path, "path cannot be null.");
   }
 
+  /// Returns the content, loading it synchronously first when it is not loaded yet.
+  ///
+  /// @return The content; never `null`.
+  /// @throws IllegalStateException if the asset was unloaded, or could not be loaded.
   @NotNull
   @Override
-  public String getPath() {
-    return path;
+  public T get() {
+    T current = content;
+    if (current == null) {
+      if (destroyed) {
+        throw new IllegalStateException("Asset '" + path + "' was unloaded.");
+      }
+      assets.finishLoadingAsset(path);
+      current = content;
+      if (current == null) {
+        throw new IllegalStateException("Asset '" + path + "' could not be loaded.");
+      }
+    }
+    return current;
   }
 
-  @NotNull
+  /// Gives this handle its loaded content.
+  ///
+  /// Loaders call this from [FlixelAssetLoader#finish]. Game code rarely needs it.
+  ///
+  /// @param content The finished content.
+  public void set(@NotNull T content) {
+    this.content = Objects.requireNonNull(content, "content cannot be null.");
+  }
+
+  /// Frees the content, destroying it first when it is [FlixelDestroyable].
+  ///
+  /// The manager calls this when the asset is unloaded. Afterward [#get()] throws instead of loading the asset again,
+  /// because this handle no longer belongs to the manager.
   @Override
-  @SuppressWarnings("unchecked")
-  public T get() {
-    Object raw = assets.getRaw(path);
-    if (raw == null) {
-      raw = assets.loadRawSync(path);
+  public void destroy() {
+    if (content instanceof FlixelDestroyable destroyable) {
+      destroyable.destroy();
     }
-    return (T) raw;
+    content = null;
+    destroyed = true;
   }
 
   @Override
   public boolean isLoaded() {
-    return assets.getRaw(path) != null;
-  }
-
-  @Override
-  public int getRefCount() {
-    return refCount;
+    return content != null;
   }
 
   @NotNull
@@ -98,11 +118,20 @@ public final class FlixelDefaultAsset<T> implements FlixelAsset<T> {
   @NotNull
   @Override
   public FlixelDefaultAsset<T> release() {
-    if (refCount <= 0) {
-      refCount = 0;
-      return this;
+    if (refCount > 0) {
+      refCount--;
     }
-    refCount--;
     return this;
+  }
+
+  @NotNull
+  @Override
+  public String getPath() {
+    return path;
+  }
+
+  @Override
+  public int getRefCount() {
+    return refCount;
   }
 }

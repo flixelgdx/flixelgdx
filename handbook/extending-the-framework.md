@@ -150,26 +150,35 @@ registers a slot that always reaches the current `MyLibrary.instance`.
 
 ## Custom asset types
 
-Teach the asset manager a new file type with a `FlixelAssetLoader`, registered per file extension. Loading has two
-stages so platforms with threads can do the slow part in the background:
+Teach the asset manager a new file type with a `FlixelAssetLoader`, registered per file extension. A loader has two
+type parameters: the handle game code receives, and the plain data it passes between its two loading stages. Loading
+has two stages so platforms with threads can do the slow part in the background:
 
-1. `loadRaw(...)` reads and parses the file into a raw object. It may run on a worker thread, so it must not touch the
-   GPU or other main-thread-only systems.
-2. `finishRaw(...)` (optional) runs on the main thread to finish the object, such as uploading pixels to the GPU.
+1. `load(...)` reads and parses the file into plain data. It may run on a worker thread, so it must not touch the GPU
+   or other main-thread-only systems.
+2. `finish(...)` runs on the main thread and hands the finished content to the handle, for example by uploading pixels
+   to the GPU first.
 
-`createHandle(...)` builds the handle game code receives from `Flixel.assets.get(...)`.
+`createHandle(...)` builds the empty handle game code receives from `Flixel.assets.get(...)`. The handle keeps the
+content once `finish(...)` fills it in, and `unload(...)` frees it again (by default, by destroying the handle when it
+can be destroyed).
 
 ```java
 // A level format: JSON text parsed into a LevelData object.
-Flixel.assets.registerLoader(".level", new FlixelAssetLoader<LevelData>() {
+Flixel.assets.registerLoader(".level", new FlixelAssetLoader<FlixelDefaultAsset<LevelData>, LevelData>() {
   @Override
-  public Object loadRaw(FlixelAssetManager assets, String path, FlixelFile file) {
+  public FlixelDefaultAsset<LevelData> createHandle(FlixelAssetManager assets, String path) {
+    return new FlixelDefaultAsset<>(assets, path);
+  }
+
+  @Override
+  public LevelData load(FlixelLoadContext ctx, FlixelFile file) {
     return LevelDataJsonSerializer.fromJson(FlixelJson.parse(file.readString()));
   }
 
   @Override
-  public FlixelAsset<LevelData> createHandle(FlixelAssetManager assets, String path) {
-    return new FlixelDefaultAsset<>(assets, path);
+  public void finish(FlixelLoadContext ctx, FlixelDefaultAsset<LevelData> handle, LevelData data) {
+    handle.set(data);
   }
 });
 
@@ -354,13 +363,13 @@ process, and `COMPILING.md` explains how to build the framework and test it in a
 
 1. Where do you replace `FlixelSave.defaultHandler`, and why there?
 2. How can players override a sprite's image without you changing any loading code?
-3. Your custom asset loader uploads a texture inside `loadRaw(...)` and crashes on desktop. Why?
+3. Your custom asset loader uploads a texture inside `load(...)` and crashes on desktop. Why?
 4. Your library's manager needs to read this frame's input actions before the debugger hides the input it takes.
    Which order should it return?
 
 (Answers: in a `beforeStart` boot callback, before any save object is created with the old default; with a custom
-file resolver on `Flixel.assets` that checks a mods folder first; `loadRaw(...)` may run on a worker thread, and GPU
-work must happen on the main thread, in `finishRaw(...)`; an order between `ORDER_ACTIONS` and `ORDER_DEBUG`, such as
+file resolver on `Flixel.assets` that checks a mods folder first; `load(...)` may run on a worker thread, and GPU
+work must happen on the main thread, in `finish(...)`; an order between `ORDER_ACTIONS` and `ORDER_DEBUG`, such as
 `ORDER_ACTIONS + 50`.)
 
 **Next:** [Cookbook](cookbook.md)
