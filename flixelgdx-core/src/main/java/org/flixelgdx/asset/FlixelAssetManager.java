@@ -100,6 +100,20 @@ import java.nio.ByteOrder;
 ///
 /// Audio extensions are registered by the sound system once a sound factory is installed.
 ///
+/// **Knowing what happened.** Every asset has a [FlixelAssetState] you can read with [#getState(String)]. A load that
+/// fails is logged and marked [FlixelAssetState#FAILED]; [#getError(String)] returns the reason, and the asset stays
+/// failed (asking its handle for content throws) until you queue it again:
+///
+/// ```java
+/// if (Flixel.assets.update()) {
+///   if (Flixel.assets.getFailedCount() > 0) {
+///     Flixel.assets.getErrors(errors); // Show these on an error screen.
+///   } else {
+///     Flixel.switchState(PlayState::new);
+///   }
+/// }
+/// ```
+///
 /// **Extending it.** A platform subclass overrides [#submitLoad(PendingLoad)] to run stage one of each load somewhere
 /// else (such as a worker thread), [#waitForLoads()] to pause while blocking calls wait for that work, and
 /// [#cancelLoad(PendingLoad)] to drop work for an asset that was unloaded before it finished.
@@ -147,7 +161,8 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// Queues an asset for loading, using the file extension to select a loader from the registry.
   ///
   /// Call [#update()] each frame (or [#finishLoading()] to block) until loading completes, then retrieve the handle with
-  /// [#get(String)]. Queuing a path that is already loaded or already queued does nothing.
+  /// [#get(String)]. Queuing a path that is already loaded or already queued does nothing, and queuing a path whose load
+  /// [failed][FlixelAssetState#FAILED] retries it.
   ///
   /// @param path Asset path (for example, `"images/player.png"`).
   /// @throws IllegalArgumentException if the path has no extension or no loader is registered for it.
@@ -337,12 +352,17 @@ public abstract class FlixelAssetManager implements FlixelManager {
   ///
   /// This is the synchronous path handles use when their content is asked for before it has loaded. It stalls the frame
   /// for as long as the load takes, so prefer [#queue(String)] plus [#update()] in a loading state. Other queued assets
-  /// are left queued. When the load fails, the failure is logged and the asset stays without content.
+  /// are left queued.
+  ///
+  /// An asset that already [failed][FlixelAssetState#FAILED] is not retried here; queue it again with
+  /// [#queue(String)] to retry it.
   ///
   /// @param path Asset path.
   /// @throws IllegalArgumentException if the path has no extension or no loader is registered for it.
+  /// @throws IllegalStateException if the asset fails to load, or already failed; its cause is the original error.
   public void finishLoadingAsset(@NotNull String path) {
     Entry entry = entryFor(FlixelAssetPaths.normalizeAssetPath(path));
+    throwIfFailed(entry);
     if (entry.loader == null || entry.handle.isLoaded()) {
       return;
     }
@@ -356,6 +376,70 @@ public abstract class FlixelAssetManager implements FlixelManager {
         finishTask(task);
       } else {
         waitForLoads();
+      }
+    }
+    throwIfFailed(entry);
+  }
+
+  /// Returns where the asset at `path` is in its loading lifecycle.
+  ///
+  /// @param path Asset path.
+  /// @return The asset's state; [FlixelAssetState#NONE] when the manager does not know the path.
+  @NotNull
+  public FlixelAssetState getState(@NotNull String path) {
+    Entry entry = entries.get(FlixelAssetPaths.normalizeAssetPath(path));
+    if (entry == null) {
+      return FlixelAssetState.NONE;
+    }
+    if (entry.error != null) {
+      return FlixelAssetState.FAILED;
+    }
+    if (entry.handle.isLoaded()) {
+      return FlixelAssetState.LOADED;
+    }
+    PendingLoad task = entry.load;
+    if (task == null) {
+      return FlixelAssetState.IDLE;
+    }
+    return task.started ? FlixelAssetState.LOADING : FlixelAssetState.QUEUED;
+  }
+
+  /// Returns why the asset at `path` failed to load.
+  ///
+  /// @param path Asset path.
+  /// @return The error, or `null` when the asset has not failed (or the manager does not know the path).
+  @Nullable
+  public FlixelAssetError getError(@NotNull String path) {
+    Entry entry = entries.get(FlixelAssetPaths.normalizeAssetPath(path));
+    return entry != null ? entry.error : null;
+  }
+
+  /// Returns how many tracked assets are currently [failed][FlixelAssetState#FAILED].
+  ///
+  /// Check it once [#update()] returns `true` to tell a finished batch apart from a broken one.
+  ///
+  /// @return The number of failed assets.
+  public int getFailedCount() {
+    int count = 0;
+    for (FlixelMap.Entry<String, Entry> entry : entries.entries()) {
+      if (entry.value.error != null) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  /// Fills `out` with the error of every currently failed asset, clearing any previous contents first.
+  ///
+  /// Pass the same [FlixelArray] instance across calls to avoid allocating a new one each time.
+  ///
+  /// @param out The array to fill; cleared before populating.
+  public void getErrors(@NotNull FlixelArray<FlixelAssetError> out) {
+    out.clear();
+    for (FlixelMap.Entry<String, Entry> entry : entries.entries()) {
+      FlixelAssetError error = entry.value.error;
+      if (error != null) {
+        out.add(error);
       }
     }
   }
@@ -381,8 +465,8 @@ public abstract class FlixelAssetManager implements FlixelManager {
     evict(entry);
   }
 
-  /// Returns multi-line diagnostics: every cached handle with its path, reference count, and whether its content is
-  /// loaded.
+  /// Returns multi-line diagnostics: every cached handle with its path, state, reference count, and whether its content
+  /// is loaded.
   ///
   /// @return Diagnostic string; never `null`.
   @NotNull
@@ -392,6 +476,7 @@ public abstract class FlixelAssetManager implements FlixelManager {
     for (FlixelMap.Entry<String, Entry> entry : entries.entries()) {
       FlixelAsset<?> handle = entry.value.handle;
       out.concat("  ").concat(entry.key)
+          .concat(" state=").concat(getState(entry.key).name())
           .concat(" refs=").concat(handle.getRefCount())
           .concat(" loaded=").concat(handle.isLoaded())
           .concat('\n');
@@ -541,6 +626,7 @@ public abstract class FlixelAssetManager implements FlixelManager {
   private void startLoad(@NotNull Entry entry) {
     String source = sourcePathFor(entry.path);
     PendingLoad task = new PendingLoad(this, entry, source, resolveFile(source));
+    entry.error = null;
     entry.load = task;
     pending.add(task);
     queuedThisBatch++;
@@ -557,18 +643,25 @@ public abstract class FlixelAssetManager implements FlixelManager {
     entry.load = null;
     Throwable error = task.error;
     if (error != null) {
-      log().error("Failed to load asset '{}'.", entry.path, error);
+      fail(entry, error);
       return;
     }
     Object data = task.data;
     if (data == null) {
+      fail(entry, new IllegalStateException("The loader returned no data for '" + entry.path + "'."));
       return;
     }
     try {
       finishContent(task, entry, data);
     } catch (Exception e) {
-      log().error("Failed to finish asset '{}'.", entry.path, e);
+      fail(entry, e);
     }
+  }
+
+  /// Marks `entry` as failed and logs why.
+  private void fail(@NotNull Entry entry, @NotNull Throwable cause) {
+    entry.error = new FlixelAssetError(entry.path, null, cause);
+    log().error("Failed to load asset '{}'.", entry.path, cause);
   }
 
   /// Calls the loader's typed `finish(...)` stage. The loader created the handle and produced the data, so their types
@@ -618,6 +711,14 @@ public abstract class FlixelAssetManager implements FlixelManager {
       throw new IllegalArgumentException("No asset loader registered for '" + path + "'.");
     }
     return loader;
+  }
+
+  /// Throws the stored failure of `entry`, if it has one.
+  private static void throwIfFailed(@NotNull Entry entry) {
+    FlixelAssetError error = entry.error;
+    if (error != null) {
+      throw new IllegalStateException("Asset '" + entry.path + "' failed to load.", error.cause());
+    }
   }
 
   @NotNull
@@ -695,6 +796,7 @@ public abstract class FlixelAssetManager implements FlixelManager {
     @Nullable
     private volatile Throwable error;
 
+    private volatile boolean started;
     private volatile boolean done;
 
     PendingLoad(@NotNull FlixelAssetManager owner, @NotNull Entry entry, @NotNull String sourcePath,
@@ -707,6 +809,7 @@ public abstract class FlixelAssetManager implements FlixelManager {
 
     /// Executes stage one of the load, capturing the result or the failure.
     public void run() {
+      started = true;
       FlixelAssetLoader<?, ?> loader = entry.loader;
       try {
         if (loader == null) {
@@ -767,6 +870,10 @@ public abstract class FlixelAssetManager implements FlixelManager {
 
     @Nullable
     PendingLoad load;
+
+    /// The reason the last load failed, or `null` when it has not failed.
+    @Nullable
+    FlixelAssetError error;
 
     Entry(@NotNull String path, @NotNull FlixelAsset<?> handle, @Nullable FlixelAssetLoader<?, ?> loader) {
       this.path = path;
