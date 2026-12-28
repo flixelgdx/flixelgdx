@@ -179,7 +179,7 @@ background, and only the final step (uploading a texture to the GPU) happens on 
 |-------------------------------------|--------------------------------------------------------------------|
 | `queue(path)`                       | Queue an asset for loading. Does not wait.                         |
 | `update()`                          | Make progress on the queue. Returns `true` when everything is ready. |
-| `update(millis)`                    | Make progress for at most `millis` milliseconds.                   |
+| `update(millis)`                    | Like `update()`, but finishes assets for at most `millis` ms.      |
 | `getProgress()`                     | From 0 to 1, weighted by file size, for a loading bar.             |
 | `isLoaded(path)`                    | Whether one asset is ready.                                        |
 | `finishLoading()`                   | Block until the whole queue is loaded.                             |
@@ -223,9 +223,16 @@ public class LoadingState extends FlixelState {
 ```
 
 `getProgress()` weighs each asset by its file size, so one long song moves the bar about as far as it takes to load,
-instead of counting the same as a tiny text file. Use `update(millis)` with a small budget so the loading screen
-itself stays smooth. Make the loading state your
-game's first state, and every later `loadGraphic(...)` finds its image already in memory.
+instead of counting the same as a tiny text file.
+
+The number you pass to `update(millis)` is a limit, not a delay. Files load on background workers at full speed
+either way; the budget only caps how long one frame spends on the main-thread part, such as uploading textures. With
+small assets, everything finishes well within the budget and `update(10)` behaves exactly like `update()`. With many
+large textures becoming ready at once, the budget spreads their uploads over several frames, so the loading screen
+keeps animating instead of freezing for a moment. A budget of `0` finishes exactly one asset per call, which is handy
+for watching the order things load in.
+
+Make the loading state your game's first state, and every later `loadGraphic(...)` finds its image already in memory.
 
 ### Loading a whole level at once with a group
 
