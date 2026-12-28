@@ -91,7 +91,9 @@ public class FlixelHtml5AssetManager extends FlixelAssetManager {
   /// A decoded image runs stage one inline and its slot goes to the next waiting image. Then the shared pipeline
   /// finishes every load that is done.
   ///
-  /// @param millis Maximum time to spend updating.
+  /// The budget limits only the finishing work, as in the shared pipeline; polling the decodes always happens.
+  ///
+  /// @param millis The most time to spend finishing assets in this call, in milliseconds.
   /// @return `true` when all queued loading, including image decodes, is finished.
   @Override
   public boolean update(int millis) {

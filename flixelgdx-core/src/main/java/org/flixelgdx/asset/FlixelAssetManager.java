@@ -382,19 +382,46 @@ public abstract class FlixelAssetManager implements FlixelManager {
     return "flixel://synthetic/" + (syntheticCounter++);
   }
 
-  /// Advances the loading pipeline: collects loads whose background work completed, queues the dependencies they
-  /// report, and finishes every asset whose dependencies are ready (uploading textures, caching decoded audio).
+  /// Advances the loading pipeline with no time limit: collects loads whose background work completed, queues the
+  /// dependencies they report, and finishes every asset whose dependencies are ready (uploading textures, caching
+  /// decoded audio).
   ///
-  /// Call it once per frame in a loading state.
+  /// This never waits for background work that is still running, so it is safe to call once per frame. When a lot of
+  /// assets can become ready at once, prefer [#update(int)] with a small budget so a single frame does not stall.
   ///
   /// @return `true` when all queued loading is finished.
   public boolean update() {
     return update(Integer.MAX_VALUE);
   }
 
-  /// Advances the loading pipeline for up to `millis` milliseconds.
+  /// Advances the loading pipeline like [#update()], but stops finishing assets once about `millis` milliseconds have
+  /// passed.
   ///
-  /// @param millis Maximum time to spend updating.
+  /// The budget is a limit, not a delay: it never makes loading slower than it needs to be. It only covers the work this
+  /// call does on the main thread, such as uploading textures. Reading and decoding files happens on background workers
+  /// (where the platform has them) at full speed, whatever budget you pass.
+  ///
+  /// Think of the workers as a dishwasher and this method as putting the clean dishes away. The budget says "put dishes
+  /// away for at most 8 ms, then get back to drawing the frame". With only a few small dishes, everything is put away
+  /// long before the time runs out, and the call behaves exactly like [#update()]. The budget only starts to matter when
+  /// many large assets become ready at once: it spreads their uploads over several frames, so a loading screen keeps
+  /// animating smoothly.
+  ///
+  /// ```java
+  /// // Inside a loading state's update(elapsed), after super.update(elapsed):
+  /// if (Flixel.assets.update(8)) {
+  ///   Flixel.switchState(PlayState::new);
+  /// }
+  /// ```
+  ///
+  /// The clock is checked after each finished asset, so:
+  ///
+  /// - Every call finishes at least one ready asset, even with a budget of `0`. Use that to step through loading one
+  ///   asset at a time.
+  /// - One asset that takes longer than the whole budget (a huge texture, for example) still finishes in one go.
+  ///
+  /// @param millis The most time to spend finishing assets in this call, in milliseconds. `0` finishes exactly one ready
+  ///          asset.
   /// @return `true` when all queued loading is finished.
   public boolean update(int millis) {
     step(null, System.currentTimeMillis() + millis);
