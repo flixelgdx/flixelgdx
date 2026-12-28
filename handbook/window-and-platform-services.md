@@ -204,11 +204,12 @@ if (Flixel.host.supportsFolderPicker()) {
 ```
 
 `list()` only returns what is directly inside the folder. Call it again on any child whose `isDirectory()` is `true`
-to go deeper. The folder picker works on desktop and Android. Elsewhere, `supportsFolderPicker()` returns `false`, so
-offer `pickFiles(...)` instead.
+to go deeper. The folder picker works on desktop, Android, and most browsers. Where `supportsFolderPicker()` returns
+`false`, offer `pickFiles(...)` instead.
 
-On Android, the chosen folder is read-only, and looking inside it can be slow, so call `list()` while loading rather than
-every frame.
+On Android and the web, the chosen folder is read-only. On Android, looking inside it can be slow, so call `list()` while
+loading rather than every frame. On the web, every file in the folder is read into memory before your listener runs, so
+only ask for small folders there. The browser also leaves out empty subfolders.
 
 ## Opening a web page
 
