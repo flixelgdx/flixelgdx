@@ -234,6 +234,42 @@ moment has passed. An `onReady` or `onFirstFrame` callback that is registered la
 The window and GPU do not exist yet during `beforeStart` and `afterStart`, so do not load textures there; do that in
 `onReady`, a state's `create()`, or a loading state.
 
+### When startup fails
+
+`Flixel.boot.onFailure(...)` tells you when the game could not start, whichever step failed. It covers problems the
+platform reports, such as a computer without a usable GPU, and exceptions in any code that runs before the first frame
+is on the screen:
+
+```java
+Flixel.boot.onFailure((stage, reason, cause) -> {
+  if (stage == FlixelBootStage.GPU) {
+    Flixel.alert.error("Graphics problem", "Please update your graphics driver.");
+    return true; // The player was told, so skip the framework's own message.
+  }
+  return false;
+});
+```
+
+`cause` is the exception, or `null` when there is none. The stages, in order:
+
+| Stage          | What is happening                                                                 |
+|----------------|-----------------------------------------------------------------------------------|
+| `LAUNCH`       | The launcher installs the platform's services.                                    |
+| `BEFORE_START` | The `beforeStart` callbacks run.                                                  |
+| `SETUP`        | The core managers, such as input and sound, are created.                          |
+| `AFTER_START`  | The `afterStart` callbacks run.                                                   |
+| `WINDOW`       | The window, canvas, or surface is opened.                                         |
+| `GPU`          | The GPU is opened.                                                                |
+| `PRELOAD`      | The assets are downloaded (web only).                                             |
+| `MANAGERS`     | The managers are created.                                                         |
+| `READY`        | The `onReady` callbacks run.                                                      |
+| `FIRST_STATE`  | The first state is created.                                                       |
+| `FIRST_FRAME`  | The first frame is updated and drawn, and the `onFirstFrame` callbacks run.       |
+| `RUNNING`      | Startup is over. From here on, an exception is a regular crash.                   |
+
+`Flixel.boot.getStage()` returns the current stage. A listener cannot rescue the startup, and the GPU and the managers
+may not exist, so keep it to alerts, logs, and reports.
+
 ## The crash handler
 
 `Flixel.start(...)` installs a handler for uncaught errors as its very first act. When something throws and nothing
@@ -241,6 +277,7 @@ catches it, the handler:
 
 1. Logs the error with its full stack trace.
 2. Shows a native error message box (`Flixel.alert.error(...)`) so players see what happened instead of a silent close.
+   During startup, an `onFailure` listener can replace this message with its own.
 3. Tries to destroy the game cleanly, so resources are released (and reports, without crashing again, if that fails).
 4. On desktop, closes the game.
 

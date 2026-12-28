@@ -42,6 +42,7 @@ Timing matters, because some pieces must be in place before anything uses them:
 | `Flixel.boot.afterStart(...)`               | Configuring core managers (input, sound, logging, debugger) before the window opens. |
 | `Flixel.boot.onReady(...)`                  | Global setup that needs the window or the GPU, before the first state is created. |
 | `Flixel.boot.onFirstFrame(...)`             | Work that waits until the player sees the game, such as closing a splash screen. |
+| `Flixel.boot.onFailure(...)`                | Telling the player, or a crash reporter, that the game could not start and in which step. |
 | Your game's or first state's `create()`     | Anything that needs the GPU or the window: loaders that upload textures, shaders. |
 
 If your extension needs to follow the game's lifecycle (update every frame, draw on top of a camera, save when the
