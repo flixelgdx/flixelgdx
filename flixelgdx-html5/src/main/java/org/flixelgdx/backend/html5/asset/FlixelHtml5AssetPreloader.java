@@ -148,7 +148,7 @@ public final class FlixelHtml5AssetPreloader {
             var paths = allPaths.filter(function(p) { return !flixelIsImage(p); });
             var total = paths.length; var done = 0;
             flixelProgress(0, total);
-            if (total === 0) { onComplete(); return; }
+            if (total === 0) { return; } // The next step calls onComplete().
             var dlIdx = 0;
             return new Promise(function(resolve, reject) {
               function startNext() {
