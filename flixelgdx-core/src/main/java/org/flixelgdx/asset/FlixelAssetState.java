@@ -33,8 +33,9 @@ package org.flixelgdx.asset;
 /// - [#IDLE]: a handle exists, but no load is running and its content is not loaded. This is the state of a handle from
 ///   [FlixelAssetManager#get(String)] before the asset is queued.
 /// - [#QUEUED]: the asset is queued, and stage one of its load has not started yet.
-/// - [#LOADING]: stage one of the load is running, or it finished and the asset is waiting for
-///   [FlixelAssetManager#update()] to finish it on the main thread.
+/// - [#LOADING]: stage one of the load is running, or it finished and has not been collected by
+///   [FlixelAssetManager#update()] yet.
+/// - [#WAITING]: stage one is done, and the asset is waiting for its dependencies to load before it can finish.
 /// - [#LOADED]: the content is loaded and ready to use without blocking.
 /// - [#FAILED]: the load failed, and [FlixelAssetManager#getError(String)] says why. The asset stays failed until it is
 ///   queued again with [FlixelAssetManager#queue(String)], which retries it.
@@ -43,6 +44,7 @@ public enum FlixelAssetState {
   IDLE,
   QUEUED,
   LOADING,
+  WAITING,
   LOADED,
   FAILED
 }

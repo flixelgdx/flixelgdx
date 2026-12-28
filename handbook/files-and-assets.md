@@ -15,12 +15,13 @@ reference counting decides when memory is freed.
 7. [The asset manager](#the-asset-manager)
 8. [Building a loading screen](#building-a-loading-screen)
 9. [When something fails to load](#when-something-fails-to-load)
-10. [Getting a loaded asset](#getting-a-loaded-asset)
-11. [Reference counting and unloading](#reference-counting-and-unloading)
-12. [What the asset manager loads by default](#what-the-asset-manager-loads-by-default)
-13. [Platform notes](#platform-notes)
-14. [Naming rules that save headaches](#naming-rules-that-save-headaches)
-15. [Check your understanding](#check-your-understanding)
+10. [Assets that need other assets](#assets-that-need-other-assets)
+11. [Getting a loaded asset](#getting-a-loaded-asset)
+12. [Reference counting and unloading](#reference-counting-and-unloading)
+13. [What the asset manager loads by default](#what-the-asset-manager-loads-by-default)
+14. [Platform notes](#platform-notes)
+15. [Naming rules that save headaches](#naming-rules-that-save-headaches)
+16. [Check your understanding](#check-your-understanding)
 
 ## Two layers: files and assets
 
@@ -246,6 +247,35 @@ if (Flixel.assets.update(10)) {
 A failed asset stays failed: asking its handle for content throws an `IllegalStateException` whose cause is the
 original error, instead of quietly trying (and stalling) again in the middle of gameplay. To try again, for example
 after the player picks "Retry", queue it once more with `Flixel.assets.queue(path)`.
+
+## Assets that need other assets
+
+Some files are useless on their own: a sprite atlas needs its image, and a level needs its tileset and music. The asset
+manager can track these **dependencies** so you never load them in the wrong order.
+
+There are two ways to declare one. A loader can report what a file needs while it reads it (see
+[Extending the Framework](extending-the-framework.md#custom-asset-types)), and you can add your own when you queue an
+asset:
+
+```java
+// forest.json is not finished until its tileset and music have loaded too.
+Flixel.assets.queue("levels/forest.json", "tiles/forest.png", "music/forest.ogg");
+```
+
+Either way, every file still reads in parallel. Only the last step of an asset (its `finish(...)`, such as a GPU
+upload) waits for its dependencies, a bit like starting to chop vegetables while the oven preheats. A few rules keep
+this predictable:
+
+- **Failures travel upward.** If `tiles/forest.png` is missing, `levels/forest.json` fails too, and its error's
+  `causePath()` names the image.
+- **Loops are caught.** If two assets end up needing each other, they fail with a `FlixelAssetCycleException` that
+  spells out the loop (`a.json -> b.xml -> a.json`). Adding a loop yourself with `queue(...)` throws it right away.
+- **Owners keep their dependencies alive.** An asset holds a reference to each of its dependencies. When you unload
+  it, dependencies that were only loaded because of it, and that nothing else uses, are unloaded too. Anything you
+  queued or asked for yourself stays until you unload it.
+
+`Flixel.assets.getDependencies(path, out)` lists what an asset needs, and `getState(path)` reports `WAITING` while an
+asset's own file is read but its dependencies are still loading.
 
 ## Getting a loaded asset
 

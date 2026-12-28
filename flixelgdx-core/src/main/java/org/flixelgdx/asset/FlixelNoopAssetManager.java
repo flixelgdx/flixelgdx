@@ -45,6 +45,9 @@ public final class FlixelNoopAssetManager extends FlixelAssetManager {
   @Override
   public void queue(@NotNull String path) {}
 
+  @Override
+  public void queue(@NotNull String path, @NotNull String... dependencies) {}
+
   @NotNull
   @Override
   @SuppressWarnings("unchecked")

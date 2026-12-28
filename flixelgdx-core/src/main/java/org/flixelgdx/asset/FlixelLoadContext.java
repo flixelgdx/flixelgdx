@@ -40,6 +40,39 @@ public interface FlixelLoadContext {
   @NotNull
   String getPath();
 
+  /// Reports another asset this one needs.
+  ///
+  /// The dependency is queued (if it is not loaded already), and this asset's `finish(...)` stage only runs once the
+  /// dependency has loaded. If it fails, this asset fails too. This asset also holds a reference to it until it is
+  /// unloaded. Reporting the same path twice has no extra effect. It is safe to call from a worker thread.
+  ///
+  /// @param path The dependency's asset path, relative to the assets root (see [#resolveSibling(String)] for paths
+  ///          relative to this asset).
+  /// @throws IllegalStateException if called outside the loader's `load(...)` stage.
+  void depend(@NotNull String path);
+
+  /// Returns the content of a dependency reported with [#depend(String)] or added by the caller.
+  ///
+  /// The dependency is always loaded by the time `finish(...)` runs, so this never blocks.
+  ///
+  /// @param path The dependency's asset path.
+  /// @param <T> The dependency's content type, such as `FlixelGraphic` or [String].
+  /// @return The dependency's content; never `null`.
+  /// @throws IllegalStateException if called outside the loader's `finish(...)` stage, or if `path` is not a dependency
+  ///           of this asset.
+  @NotNull
+  <T> T dependency(@NotNull String path);
+
+  /// Resolves a path written relative to this asset's folder, such as the image name inside an atlas file.
+  ///
+  /// For an asset at `"tiles/forest.xml"`, `"forest.png"` becomes `"tiles/forest.png"` and `"../ui/icons.png"` becomes
+  /// `"ui/icons.png"`. A path starting with `/` is taken from the assets root instead.
+  ///
+  /// @param relative The relative path.
+  /// @return The resolved, normalized asset path.
+  @NotNull
+  String resolveSibling(@NotNull String relative);
+
   /// Returns the normalized path of the file actually being read.
   ///
   /// This equals [#getPath()] unless the manager swapped in a compressed `.ktx2` sibling for a texture (see
