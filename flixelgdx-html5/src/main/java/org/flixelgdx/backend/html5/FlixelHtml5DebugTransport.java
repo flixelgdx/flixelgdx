@@ -66,13 +66,13 @@ import java.nio.ByteBuffer;
  * <p>Example:
  *
  * <pre>{@code
- * FlixelDebugManager.defaultTransport = new FlixelHtml5WebSocketTransport();
+ * FlixelDebugManager.defaultTransport = new FlixelHtml5DebugTransport();
  * FlixelDebugManager.defaultEndpoint = FlixelDebugEndpoint.parse("127.0.0.1:6510");
  * }</pre>
  *
  * @see FlixelDebugTransport
  */
-public class FlixelHtml5WebSocketTransport implements FlixelDebugTransport {
+public class FlixelHtml5DebugTransport implements FlixelDebugTransport {
 
   /** How many received messages wait for the game before new ones are dropped. */
   public static final int INBOUND_CAPACITY = 64;

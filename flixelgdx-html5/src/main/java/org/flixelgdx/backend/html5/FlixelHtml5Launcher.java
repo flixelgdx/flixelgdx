@@ -171,7 +171,7 @@ public final class FlixelHtml5Launcher {
       }
       endpoint = FlixelDebugEndpoint.DEFAULT;
     }
-    FlixelDebugManager.defaultTransport = new FlixelHtml5WebSocketTransport();
+    FlixelDebugManager.defaultTransport = new FlixelHtml5DebugTransport();
     FlixelDebugManager.defaultEndpoint = endpoint;
   }
 

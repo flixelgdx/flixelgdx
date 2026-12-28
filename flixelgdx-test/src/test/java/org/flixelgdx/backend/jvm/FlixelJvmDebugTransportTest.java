@@ -43,12 +43,12 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class FlixelSocketWebSocketTransportTest {
+class FlixelJvmDebugTransportTest {
 
   private static final long WAIT = 5000L;
 
   private TestWebSocketServer server;
-  private FlixelSocketWebSocketTransport transport;
+  private FlixelJvmDebugTransport transport;
 
   @BeforeEach
   void setUp() throws IOException {
@@ -56,7 +56,7 @@ class FlixelSocketWebSocketTransportTest {
     quiet.setConsoleSink(null);
     Flixel.log = quiet;
     server = new TestWebSocketServer(0);
-    transport = new FlixelSocketWebSocketTransport();
+    transport = new FlixelJvmDebugTransport();
     transport.setReconnectMillis(100);
   }
 
@@ -260,7 +260,7 @@ class FlixelSocketWebSocketTransportTest {
   @Test
   void aMessageOverTheLimitClosesTheConnectionWith1009() throws Exception {
     connect();
-    server.sendHugeHeader(FlixelSocketWebSocketTransport.MAX_MESSAGE_BYTES + 1L);
+    server.sendHugeHeader(FlixelJvmDebugTransport.MAX_MESSAGE_BYTES + 1L);
 
     assertEquals(1009, server.closeCodes.poll(WAIT, TimeUnit.MILLISECONDS));
     assertTrue(await(() -> server.connections >= 2), "it reconnects afterward");

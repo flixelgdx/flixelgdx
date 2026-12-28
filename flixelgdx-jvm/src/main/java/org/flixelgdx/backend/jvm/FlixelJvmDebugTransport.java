@@ -85,13 +85,13 @@ import java.util.Random;
  * <p>Example:
  *
  * <pre>{@code
- * FlixelDebugManager.defaultTransport = new FlixelSocketWebSocketTransport();
+ * FlixelDebugManager.defaultTransport = new FlixelJvmDebugTransport();
  * FlixelDebugManager.defaultEndpoint = FlixelDebugEndpoint.parse(System.getProperty("flixel.debugHost"));
  * }</pre>
  *
  * @see FlixelDebugTransport
  */
-public class FlixelSocketWebSocketTransport implements FlixelDebugTransport {
+public class FlixelJvmDebugTransport implements FlixelDebugTransport {
 
   /** The largest message in either direction, in bytes (16 MB). */
   public static final int MAX_MESSAGE_BYTES = 16 * 1024 * 1024;

@@ -50,7 +50,7 @@ public final class FlixelJvmDebugger {
   private FlixelJvmDebugger() {}
 
   /**
-   * Installs a {@link FlixelSocketWebSocketTransport} and the address of the debugger app into
+   * Installs a {@link FlixelJvmDebugTransport} and the address of the debugger app into
    * {@link FlixelDebugManager}.
    *
    * @param hostSpec The {@code host[:port]} text, or {@code null} for the default address. Text that cannot be read
@@ -65,7 +65,7 @@ public final class FlixelJvmDebugger {
       }
       endpoint = FlixelDebugEndpoint.DEFAULT;
     }
-    FlixelDebugManager.defaultTransport = new FlixelSocketWebSocketTransport();
+    FlixelDebugManager.defaultTransport = new FlixelJvmDebugTransport();
     FlixelDebugManager.defaultEndpoint = endpoint;
   }
 }
