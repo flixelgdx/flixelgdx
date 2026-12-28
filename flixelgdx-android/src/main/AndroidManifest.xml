@@ -14,5 +14,12 @@
             android:name="org.flixelgdx.backend.android.FlixelAndroidPickerActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <!-- Runs in its own process, because it opens the game again after the game's process has ended. -->
+        <activity
+            android:name="org.flixelgdx.backend.android.FlixelAndroidRestartActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:process=":flixel_restart"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
     </application>
 </manifest>
