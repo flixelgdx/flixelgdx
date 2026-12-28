@@ -24,6 +24,7 @@
 package org.flixelgdx.backend.html5;
 
 import org.flixelgdx.backend.html5.file.FlixelHtml5MemoryFile;
+import org.flixelgdx.backend.html5.file.FlixelHtml5MemoryFolder;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelList;
 import org.flixelgdx.file.FlixelFile;
@@ -254,6 +255,36 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
     showFilePicker(listener, extensions, true);
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the web, the browser only opens the picker from a user gesture, so call this from a click or
+   * key handler. Every file in the folder and its subfolders is read into memory before the listener is
+   * called, so ask for small folders: one with gigabytes of files can run the page out of memory. The
+   * browser may also ask the user to confirm that they want to share the folder's files.
+   *
+   * <p>The browser only reports files, so empty subfolders are missing and an empty folder looks the
+   * same as a cancel.
+   */
+  @Override
+  public void pickFolder(@NotNull FlixelFilePickListener listener) {
+    if (!folderInputSupported()) {
+      listener.onPick(FlixelFilePickerHelpers.NO_FILES);
+      return;
+    }
+    openFileInput("", true, true, (paths, data) -> {
+      int count = paths.getLength();
+      String[] names = new String[count];
+      byte[][] contents = new byte[count][];
+      for (int i = 0; i < count; i++) {
+        names[i] = paths.get(i).stringValue();
+        contents[i] = data.get(i).copyToJavaArray();
+      }
+      FlixelFile folder = FlixelHtml5MemoryFolder.fromFiles(names, contents);
+      listener.onPick(folder != null ? new FlixelFile[] { folder } : FlixelFilePickerHelpers.NO_FILES);
+    });
+  }
+
   @Override
   public void saveFile(
       byte @NotNull [] data,
@@ -284,6 +315,11 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
   @Override
   public boolean supportsFilePicker() {
     return true;
+  }
+
+  @Override
+  public boolean supportsFolderPicker() {
+    return folderInputSupported();
   }
 
   @Override
@@ -366,7 +402,7 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
       }
       accept.append('.').append(exts[i]);
     }
-    openFileInput(accept.toString(), many, (names, data) -> {
+    openFileInput(accept.toString(), many, false, (names, data) -> {
       int count = names.getLength();
       FlixelFile[] files = new FlixelFile[count];
       for (int i = 0; i < count; i++) {
@@ -444,11 +480,15 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
   @JSBody(params = "callback", script = "window.addEventListener('languagechange', function() { callback(); });")
   private static native void watchLanguages(LocaleCallback callback);
 
-  @JSBody(params = { "accept", "multiple", "callback" }, script = """
+  @JSBody(script = "return 'webkitdirectory' in document.createElement('input');")
+  private static native boolean folderInputSupported();
+
+  @JSBody(params = { "accept", "multiple", "folder", "callback" }, script = """
       var input = document.createElement('input');
       input.type = 'file';
       input.accept = accept;
       input.multiple = multiple;
+      if (folder) { input.webkitdirectory = true; }
       input.style.display = 'none';
       document.body.appendChild(input);
       var done = false;
@@ -464,7 +504,7 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
         if (!list || list.length === 0) { finish([], []); return; }
         Promise.all(Array.prototype.map.call(list, function(f) {
           return f.arrayBuffer()
-              .then(function(b) { return { n: f.name, d: new Int8Array(b) }; })
+              .then(function(b) { return { n: folder ? f.webkitRelativePath : f.name, d: new Int8Array(b) }; })
               .catch(function() { return null; });
         })).then(function(results) {
           var names = [];
@@ -477,7 +517,11 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
       });
       input.click();
       """)
-  private static native void openFileInput(String accept, boolean multiple, FilePickCallback callback);
+  private static native void openFileInput(
+      String accept,
+      boolean multiple,
+      boolean folder,
+      FilePickCallback callback);
 
   @JSBody(params = { "data", "name", "exts", "callback" }, script = """
       function download() {
