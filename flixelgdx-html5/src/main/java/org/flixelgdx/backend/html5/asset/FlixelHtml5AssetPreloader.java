@@ -69,10 +69,10 @@ public final class FlixelHtml5AssetPreloader {
    * @param manifestUrl The URL of the {@code assets.txt} manifest (for example {@code "assets/assets.txt"}).
    * @param assetRoot The URL prefix each manifest entry is resolved against (for example {@code "assets/"}).
    * @param onComplete Invoked once all non-image assets are cached.
-   * @param onError Invoked when the manifest is missing or a download fails.
+   * @param onError Invoked with the reason when the manifest is missing or a download fails.
    */
   public static void preload(String manifestUrl, String assetRoot, PreloadCallback onComplete,
-      PreloadCallback onError) {
+      PreloadErrorCallback onError) {
     preloadJs(manifestUrl, assetRoot, onComplete, onError);
   }
 
@@ -168,17 +168,30 @@ public final class FlixelHtml5AssetPreloader {
               for (var i = 0; i < slots; i++) { startNext(); }
             });
           }).then(function() { onComplete(); }).catch(function(e) {
-            console.error('[FlixelGDX] Asset preload failed:', e && e.message ? e.message : e);
-            onError();
+            var reason = String(e && e.message ? e.message : e);
+            console.error('[FlixelGDX] Asset preload failed:', reason);
+            onError(reason);
           });
           """)
   private static native void preloadJs(String manifestUrl, String assetRoot, PreloadCallback onComplete,
-      PreloadCallback onError);
+      PreloadErrorCallback onError);
 
-  /** A zero-argument callback the preloader invokes when it finishes or fails. */
+  /** A zero-argument callback the preloader invokes when it finishes. */
   @JSFunctor
   public interface PreloadCallback extends JSObject {
-    /** Invoked by the preloader when all assets have finished loading or an error occurred. */
+    /** Invoked by the preloader when all assets have finished loading. */
     void run();
+  }
+
+  /** A callback the preloader invokes when it fails. */
+  @JSFunctor
+  public interface PreloadErrorCallback extends JSObject {
+
+    /**
+     * Invoked by the preloader when it could not download the assets.
+     *
+     * @param reason What went wrong, in a technical sentence.
+     */
+    void run(String reason);
   }
 }

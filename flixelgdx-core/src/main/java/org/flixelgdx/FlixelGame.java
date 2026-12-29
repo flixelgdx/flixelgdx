@@ -23,6 +23,7 @@
  */
 package org.flixelgdx;
 
+import org.flixelgdx.boot.FlixelBootStage;
 import org.flixelgdx.functional.FlixelCreatable;
 import org.flixelgdx.functional.FlixelDestroyable;
 import org.flixelgdx.functional.FlixelDrawable;
@@ -240,9 +241,12 @@ public abstract class FlixelGame implements FlixelCreatable, FlixelUpdatable, Fl
   public void create() {
     stateLifecyclePauseDispatched = false;
     suspended = false;
+    Flixel.boot.enter(FlixelBootStage.MANAGERS);
     Flixel.managers.create();
     Flixel.boot.markReady();
+    Flixel.boot.enter(FlixelBootStage.FIRST_STATE);
     Flixel.switchState(initialStateFactory, true, true, true);
+    Flixel.boot.enter(FlixelBootStage.FIRST_FRAME);
   }
 
   /**

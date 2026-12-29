@@ -124,18 +124,50 @@ public final class FlixelAndroidLauncher {
   /**
    * Launches the game with the specified runtime mode.
    *
+   * <p>An exception during the startup is logged, reported to the {@code Flixel.boot.onFailure(...)} listeners, and
+   * shown to the player, but not thrown from here. Letting it reach Android would end the UI thread, which has to
+   * stay alive to show the message.
+   *
    * @param activity The host activity.
    * @param game The game instance to run.
    * @param runtimeMode The {@link FlixelRuntimeMode} for this session.
    */
   public static void launch(@NotNull Activity activity, @NotNull FlixelGame game,
       @NotNull FlixelRuntimeMode runtimeMode) {
+    FlixelAndroidRunner runner;
+    try {
+      runner = install(activity, runtimeMode);
+    } catch (RuntimeException | Error e) {
+      // The crash handler is only installed by Flixel.start(...), so report the failure from here.
+      Flixel.error("The game could not start.", e);
+      if (!Flixel.boot.fail(e)) {
+        Flixel.alert.error("The game could not start", e.toString());
+      }
+      return;
+    }
+    try {
+      Flixel.start(game, runner);
+    } catch (RuntimeException | Error e) {
+      if (Flixel.runtime instanceof FlixelAndroidRuntimeDevice device && device.getCrashHandler() != null) {
+        device.getCrashHandler().onCrash(Thread.currentThread(), e);
+        return;
+      }
+      throw e;
+    }
+    if (Flixel.runtime instanceof FlixelAndroidRuntimeDevice device) {
+      runner.setCrashHandler(device.getCrashHandler());
+    }
+  }
+
+  /** Fills every service in {@link Flixel} with its Android implementation and builds the main loop. */
+  private static FlixelAndroidRunner install(@NotNull Activity activity, @NotNull FlixelRuntimeMode runtimeMode) {
+    // Alerts come first, so any later problem can be shown to the player.
+    Flixel.alert = new FlixelAndroidAlerter(activity);
     JWebGpuJni.install();
 
     FlixelAndroidRuntimeDevice runtime = new FlixelAndroidRuntimeDevice(activity);
     runtime.setLaunchArgs(readLaunchArgs(activity.getIntent()));
     Flixel.runtime = runtime;
-    Flixel.alert = new FlixelAndroidAlerter(activity);
     Flixel.files = new FlixelAndroidFiles(activity);
     Flixel.assets = new FlixelJvmAssetManager();
     Flixel.host = new FlixelAndroidHostIntegration(activity);
@@ -223,9 +255,7 @@ public final class FlixelAndroidLauncher {
       gamepadProvider.start();
     });
 
-    Flixel.start(game, runner);
-
-    runner.setCrashHandler(runtime.getCrashHandler());
+    return runner;
   }
 
   /**

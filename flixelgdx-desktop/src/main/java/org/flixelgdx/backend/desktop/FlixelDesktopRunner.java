@@ -33,6 +33,7 @@ import org.flixelgdx.backend.desktop.input.FlixelSdlKeyMap;
 import org.flixelgdx.backend.desktop.input.FlixelSdlMouseIconManager;
 import org.flixelgdx.backend.gpu.FlixelGpuBootstrap;
 import org.flixelgdx.backend.gpu.FlixelGpuGraphics;
+import org.flixelgdx.boot.FlixelBootStage;
 import org.flixelgdx.boot.FlixelGameRunner;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.graphics.FlixelDisplayMode;
@@ -43,6 +44,7 @@ import org.flixelgdx.logging.FlixelLogger;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.PointerBuffer;
+import org.lwjgl.sdl.SDLError;
 import org.lwjgl.sdl.SDLEvents;
 import org.lwjgl.sdl.SDLInit;
 import org.lwjgl.sdl.SDLMouse;
@@ -171,7 +173,7 @@ public class FlixelDesktopRunner implements FlixelGameRunner {
     }
 
     if (!SDLInit.SDL_Init(SDLInit.SDL_INIT_VIDEO | SDLInit.SDL_INIT_EVENTS | SDLInit.SDL_INIT_GAMEPAD)) {
-      LOG.error("SDL_Init failed; cannot open a window.");
+      fail("SDL could not start, so no window can be opened: " + SDLError.SDL_GetError(), null);
       return;
     }
 
@@ -198,7 +200,7 @@ public class FlixelDesktopRunner implements FlixelGameRunner {
     }
     windowHandle = SDLVideo.SDL_CreateWindow(config.getTitle(), width, height, windowFlags);
     if (windowHandle == 0L) {
-      LOG.error("The SDL window could not be created.");
+      fail("The window could not be created: " + SDLError.SDL_GetError(), null);
       SDLInit.SDL_Quit();
       return;
     }
@@ -207,6 +209,7 @@ public class FlixelDesktopRunner implements FlixelGameRunner {
     input.setWindowHandle(windowHandle);
     applyWindowIcons(windowHandle);
 
+    Flixel.boot.enter(FlixelBootStage.GPU);
     if (!initGpu(windowHandle, transparentFramebuffer)) {
       shutdownGpu();
       SDLVideo.SDL_DestroyWindow(windowHandle);
@@ -393,13 +396,13 @@ public class FlixelDesktopRunner implements FlixelGameRunner {
     try {
       gpuInstance = JWebGpu.createInstance();
     } catch (RuntimeException e) {
-      LOG.error("WebGPU could not be started: {}", e.getMessage());
+      fail("WebGPU could not be started: " + e.getMessage(), e);
       return false;
     }
     gpuSurface = nativeHandle.createSurface(gpuInstance, sdlWindow);
     if (gpuSurface == null) {
-      LOG.error("The window system '{}' is not supported; no WebGPU surface could be created for the window.",
-          FlixelSdlNativeHandle.driver());
+      fail("The window system '" + FlixelSdlNativeHandle.driver()
+          + "' is not supported; no WebGPU surface could be created for the window.", null);
       return false;
     }
     FlixelGpuBootstrap bootstrap = new FlixelGpuBootstrap(gpuInstance, gpuSurface);
@@ -412,7 +415,7 @@ public class FlixelDesktopRunner implements FlixelGameRunner {
     }
     if (!bootstrap.isDone() || bootstrap.getDevice() == null || bootstrap.getAdapter() == null) {
       String error = bootstrap.getError();
-      LOG.error("{}", error != null ? error : "The GPU did not answer in time.");
+      fail(error != null ? error : "The GPU did not answer in time.", null);
       return false;
     }
     graphics.setVSync(vsync);
@@ -420,6 +423,14 @@ public class FlixelDesktopRunner implements FlixelGameRunner {
     graphics.initialize(bootstrap.getAdapter(), bootstrap.getDevice(), gpuSurface, width, height,
         transparentFramebuffer, FlixelStbImage::decode);
     return true;
+  }
+
+  /** Logs why the game cannot start and tells the player, unless the game shows its own message. */
+  private static void fail(@NotNull String reason, @Nullable Throwable cause) {
+    LOG.error("{}", reason);
+    if (!Flixel.boot.fail(reason, cause)) {
+      Flixel.alert.error("The game could not start", reason);
+    }
   }
 
   /**

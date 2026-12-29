@@ -45,6 +45,10 @@ import org.jetbrains.annotations.NotNull;
  * {@link FlixelBootManager#markFramePresented()} after each frame that reached the screen,
  * {@link FlixelGame#resize(int, int)} on size changes, and the focus/lifecycle hooks as its platform
  * reports them.
+ *
+ * <p>While it starts up, the runner names each step with {@link FlixelBootManager#enter(FlixelBootStage)}. When a step
+ * cannot be completed, it calls {@link FlixelBootManager#fail(String, Throwable)}, shows the player its own message if
+ * that returns {@code false}, and does not start the game.
  */
 @FunctionalInterface
 public interface FlixelGameRunner {

@@ -29,6 +29,7 @@ import org.flixelgdx.audio.FlixelDefaultSoundManager;
 import org.flixelgdx.audio.FlixelNoopSoundManager;
 import org.flixelgdx.audio.FlixelSoundManager;
 import org.flixelgdx.boot.FlixelBootManager;
+import org.flixelgdx.boot.FlixelBootStage;
 import org.flixelgdx.boot.FlixelGameRunner;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.debug.FlixelDebugManager;
@@ -1028,7 +1029,10 @@ public final class Flixel {
       String threadName = thread != null ? thread.getName() : "main";
       String msg = "There was an uncaught exception on thread \"" + threadName + "\"!\n" + logs;
       error("There was an uncaught exception on thread \"{}\"!", threadName, throwable);
-      alert.error("Uncaught Exception", msg);
+      // A game that failed to start may have its own message for the player.
+      if (!boot.fail(throwable)) {
+        alert.error("Uncaught Exception", msg);
+      }
       // It's possible that something in boot.beforeStart can throw an exception, so we add a
       // guard here before the game object is assigned, because who wants a crash handler
       // that crashes while trying to say it crashed?
@@ -1050,11 +1054,13 @@ public final class Flixel {
       }
     });
 
+    boot.enter(FlixelBootStage.BEFORE_START);
     FlixelArray<Runnable> beforeCallbacks = boot.getBeforeStart();
     for (int i = 0; i < beforeCallbacks.getSize(); i++) {
       beforeCallbacks.get(i).run();
     }
 
+    boot.enter(FlixelBootStage.SETUP);
     game = gameInstance;
 
     // Initialize the core systems.
@@ -1082,11 +1088,13 @@ public final class Flixel {
 
     boot.markInitialized();
 
+    boot.enter(FlixelBootStage.AFTER_START);
     FlixelArray<Runnable> afterCallbacks = boot.getAfterStart();
     for (int i = 0; i < afterCallbacks.getSize(); i++) {
       afterCallbacks.get(i).run();
     }
 
+    boot.enter(FlixelBootStage.WINDOW);
     runner.run(gameInstance);
   }
 

@@ -28,6 +28,7 @@ import org.flixelgdx.FlixelGame;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.runtime.FlixelRuntimeDevice;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
@@ -47,6 +48,8 @@ import java.util.Objects;
  * <p>Think of a theater. {@code beforeStart} is choosing the crew, {@code afterStart} is briefing them in an empty
  * building, and {@code onReady} is the moment the lights and the sound work but the curtain is still closed.
  * {@code onFirstFrame} is the curtain going up.
+ *
+ * <p>If any step fails, the {@link #onFailure(FlixelBootFailureListener)} listeners are told which one and why.
  *
  * <p>Register callbacks before the launcher runs. The constructor of your {@link FlixelGame} is a convenient place.
  *
@@ -74,10 +77,20 @@ public class FlixelBootManager {
   private final FlixelArray<Runnable> afterStart = new FlixelArray<>();
   private final FlixelArray<Runnable> onReady = new FlixelArray<>();
   private final FlixelArray<Runnable> onFirstFrame = new FlixelArray<>();
+  private final FlixelArray<FlixelBootFailureListener> onFailure = new FlixelArray<>();
+
+  @Nullable
+  private Throwable failureCause;
+
+  // A crash can be reported from any thread, so the thread that reports it must see the latest stage.
+  @NotNull
+  private volatile FlixelBootStage stage = FlixelBootStage.LAUNCH;
 
   private boolean initialized = false;
   private boolean ready = false;
   private boolean firstFramePresented = false;
+  private boolean failureHandled = false;
+  private volatile boolean failed = false;
 
   /**
    * Adds a new callback that runs <i>before</i> {@link Flixel#start} is executed.
@@ -139,6 +152,7 @@ public class FlixelBootManager {
       return;
     }
     ready = true;
+    enter(FlixelBootStage.READY);
     runAndClear(onReady);
   }
 
@@ -179,6 +193,96 @@ public class FlixelBootManager {
     }
     firstFramePresented = true;
     runAndClear(onFirstFrame);
+    enter(FlixelBootStage.RUNNING);
+  }
+
+  /**
+   * Adds a listener that is told when the game could not start, whichever step failed.
+   *
+   * <p>This covers both problems a platform reports, such as a computer without a usable GPU, and exceptions thrown
+   * by any code that runs before the first frame is on the screen: a boot callback, a manager, or the first state.
+   * Think of it as a pre-flight checklist: whichever item fails, the same person is told, together with the name of
+   * the item.
+   *
+   * <pre>{@code
+   * Flixel.boot.onFailure((stage, reason, cause) -> {
+   *   if (stage == FlixelBootStage.GPU) {
+   *     Flixel.alert.error("Graphics problem", "Please update your graphics driver.");
+   *     return true; // The player was told, so skip the framework's own message.
+   *   }
+   *   return false;
+   * });
+   * }</pre>
+   *
+   * <p>Every listener is told, in the order they were added, at most once per launch. The framework shows its own
+   * message unless at least one of them returned {@code true}. An exception in a listener is logged and does not stop
+   * the others. A listener cannot rescue the startup: the game still stops.
+   *
+   * <p>Exceptions thrown after startup are regular crashes, and are not reported here. A listener added after the
+   * failure is never told.
+   *
+   * @param listener The listener to add.
+   */
+  public void onFailure(@NotNull FlixelBootFailureListener listener) {
+    onFailure.add(Objects.requireNonNull(listener, "The listener cannot be null."));
+  }
+
+  /**
+   * Moves the boot sequence on to a stage. Called internally and by each platform's {@link FlixelGameRunner}.
+   *
+   * <p>Stages only ever move forward. Going back to an earlier one is ignored, so a platform that builds its GPU
+   * device again in the middle of the game does not appear to be starting up again. After a failure the stage no
+   * longer changes, so {@link #getStage()} keeps naming the step that failed.
+   *
+   * @param next The stage that is about to begin.
+   */
+  public void enter(@NotNull FlixelBootStage next) {
+    if (!failed && next.compareTo(stage) > 0) {
+      stage = next;
+    }
+  }
+
+  /**
+   * Reports that an exception stopped the startup. See {@link #fail(String, Throwable)}.
+   *
+   * @param cause The exception.
+   * @return {@code true} if a listener told the player, {@code false} if the caller should show its own message.
+   */
+  public boolean fail(@NotNull Throwable cause) {
+    return fail(cause.toString(), cause);
+  }
+
+  /**
+   * Reports that the current stage failed and tells every {@link #onFailure(FlixelBootFailureListener)} listener.
+   * Called by the launchers, the platform runners, and the framework's crash handler.
+   *
+   * <p>Once the game is running this does nothing and returns {@code false}, so a crash handler can call it for every
+   * exception. Only the first failure is reported to the listeners. Reporting the same exception again returns the
+   * same answer as the first time, because an exception can pass through more than one handler.
+   *
+   * @param reason What went wrong, in a technical sentence.
+   * @param cause The exception behind it, or {@code null} if there is none.
+   * @return {@code true} if a listener told the player, {@code false} if the caller should show its own message.
+   */
+  public synchronized boolean fail(@NotNull String reason, @Nullable Throwable cause) {
+    if (failed) {
+      return cause != null && cause == failureCause && failureHandled;
+    }
+    if (stage == FlixelBootStage.RUNNING) {
+      return false;
+    }
+    failed = true;
+    failureCause = cause;
+    boolean handled = false;
+    for (int i = 0; i < onFailure.getSize(); i++) {
+      try {
+        handled |= onFailure.get(i).onFailure(stage, reason, cause);
+      } catch (Throwable listenerError) {
+        Flixel.error("A boot failure listener threw an exception.", listenerError);
+      }
+    }
+    failureHandled = handled;
+    return handled;
   }
 
   /** Runs every callback in order, then lets go of them, since each one only ever runs once. */
@@ -246,6 +350,25 @@ public class FlixelBootManager {
    */
   public boolean isInitialized() {
     return initialized;
+  }
+
+  /**
+   * Returns the step the boot sequence is in, or the one it failed in when {@link #isFailed()} is {@code true}.
+   *
+   * @return The current stage; {@link FlixelBootStage#RUNNING} once startup is over.
+   */
+  @NotNull
+  public FlixelBootStage getStage() {
+    return stage;
+  }
+
+  /**
+   * Returns whether startup failed. {@link #getStage()} then names the step that did.
+   *
+   * @return {@code true} if the game could not start.
+   */
+  public boolean isFailed() {
+    return failed;
   }
 
   /**
