@@ -148,7 +148,7 @@ public final class FlixelHtml5AssetPreloader {
             var allPaths = text.split('\\n').map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });
             allPaths.forEach(function(p) { window.__flixelAssetPaths[p] = true; });
             var paths = allPaths.filter(function(p) { return !flixelIsImage(p); });
-            var total = paths.length; var done = 0;
+            var total = paths.length; var done = 0; var failed = false;
             flixelProgress(0, total);
             if (total === 0) { return; } // The next step calls onComplete().
             var dlIdx = 0;
@@ -160,11 +160,13 @@ public final class FlixelHtml5AssetPreloader {
                   if (!res.ok) { throw new Error('Failed to download "' + path + '" (HTTP ' + res.status + ')'); }
                   return res.arrayBuffer();
                 }).then(function(buffer) {
+                  // Other downloads may still finish after one failed. They must not replace the error message.
+                  if (failed) { return; }
                   window.__flixelAssets[path] = new Uint8Array(buffer);
                   done++;
                   flixelProgress(done, total);
                   if (done === total) { resolve(); } else { startNext(); }
-                }).catch(reject);
+                }).catch(function(e) { failed = true; reject(e); });
               }
               var slots = Math.min(6, total);
               for (var i = 0; i < slots; i++) { startNext(); }
