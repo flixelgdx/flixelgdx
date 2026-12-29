@@ -201,10 +201,12 @@ On Android, your `Activity` calls `FlixelAndroidLauncher.launch(this, new MyGame
 
 ## Hooking into startup: boot callbacks
 
-`Flixel.boot` lets your code run at certain moments of startup. Except for the download progress, each callback runs once:
+`Flixel.boot` lets your code run at certain moments of startup. Except for the stage
+changes and the download progress, each callback runs once:
 
 | Callback          | Runs                                                        | Good for                                      |
 |-------------------|-------------------------------------------------------------|-----------------------------------------------|
+| `onStageChanged(...)` | Every time startup moves on to its next [stage](#when-startup-fails). | Logging or measuring how startup progresses. |
 | `beforeStart(...)` | Before the core managers exist.                            | Replacing a platform service (`Flixel.files`, `FlixelSave.defaultHandler`) before anything uses it, or forcing a graphics API with `Flixel.graphics.setApi(...)`. |
 | `afterStart(...)`  | After the core managers exist, before the window opens.    | Configuring managers, registering debugger commands, adding log sinks, registering asset loaders. |
 | `onPreloadProgress(...)` | While the web downloads the assets, at the start and after every file. Never on other platforms. | Driving a custom loading bar. |
@@ -269,8 +271,11 @@ Flixel.boot.onFailure((stage, reason, cause) -> {
 | `FIRST_FRAME`  | The first frame is updated and drawn, and the `onFirstFrame` callbacks run.       |
 | `RUNNING`      | Startup is over. From here on, an exception is a regular crash.                   |
 
-`Flixel.boot.getStage()` returns the current stage. A listener cannot rescue the startup, and the GPU and the managers
-may not exist, so keep it to alerts, logs, and reports.
+`Flixel.boot.getStage()` returns the current stage, and `Flixel.boot.onStageChanged((previous, current) -> ...)` tells
+you when it changes. Stages a platform does not have are skipped.
+
+A failure listener cannot rescue the startup, and the GPU and the managers may not exist, so keep it to alerts, logs,
+and reports.
 
 ## The crash handler
 
