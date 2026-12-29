@@ -632,6 +632,9 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
       g.endFrame();
       boolean drawn = graphics.isFrameActive();
       graphics.endFrame();
+      if (drawn) {
+        Flixel.boot.markFramePresented();
+      }
       if (!drawn) {
         // The surface could not give a texture (it is being replaced); do not spin while waiting.
         LockSupport.parkNanos(IDLE_FRAME_NANOS);

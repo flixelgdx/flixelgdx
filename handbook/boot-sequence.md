@@ -150,6 +150,8 @@ Every frame, the runner:
 6. Calls `game.endFrame()` to finish the input state.
 7. Waits as needed to keep the target frame rate.
 
+After the first frame reached the screen, the `Flixel.boot.onFirstFrame(...)` callbacks run.
+
 The exact contents of update and draw are listed in [The Game Loop](game-loop.md).
 
 ## Shutting down
@@ -205,6 +207,7 @@ On Android, your `Activity` calls `FlixelAndroidLauncher.launch(this, new MyGame
 | `beforeStart(...)` | Before the core managers exist.                            | Replacing a platform service (`Flixel.files`, `FlixelSave.defaultHandler`) before anything uses it, or forcing a graphics API with `Flixel.graphics.setApi(...)`. |
 | `afterStart(...)`  | After the core managers exist, before the window opens.    | Configuring managers, registering debugger commands, adding log sinks, registering asset loaders. |
 | `onReady(...)`     | After the window, the GPU, and every manager exist, right before the first state is created. | Global setup that needs the GPU, such as a texture or shader every state shares. |
+| `onFirstFrame(...)` | After the first frame was sent to the screen.             | Closing a splash screen, measuring startup time. |
 
 Register them **before** the game starts. Since your game's constructor runs before the launcher, it is a convenient
 place:
@@ -226,7 +229,7 @@ public class MyGame extends FlixelGame {
 ```
 
 Registering a `beforeStart` or `afterStart` callback after the framework has started throws an exception, because the
-moment has passed. An `onReady` callback that is registered late runs immediately instead.
+moment has passed. An `onReady` or `onFirstFrame` callback that is registered late runs immediately instead.
 
 The window and GPU do not exist yet during `beforeStart` and `afterStart`, so do not load textures there; do that in
 `onReady`, a state's `create()`, or a loading state.

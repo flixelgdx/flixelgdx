@@ -309,7 +309,11 @@ public class FlixelHtml5Runner implements FlixelGameRunner {
       game.update(elapsed);
       game.draw(graphics.getBatch());
       game.endFrame();
+      boolean drawn = graphics.isFrameActive();
       graphics.endFrame();
+      if (drawn) {
+        Flixel.boot.markFramePresented();
+      }
     } catch (Throwable t) {
       if (crashHandler != null) {
         crashHandler.onCrash(null, t);
