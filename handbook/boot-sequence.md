@@ -121,6 +121,8 @@ lowest order to the highest, then switches to your first state. Creating the man
 4. Starts the debugger, in debug mode.
 5. Creates your own managers, if you registered any.
 
+Between the last manager and the first state, the `Flixel.boot.onReady(...)` callbacks run.
+
 You can override `create()` in your game class to do global setup, but call `super.create()` first; the services and
 cameras do not exist until it has run.
 
@@ -196,12 +198,13 @@ On Android, your `Activity` calls `FlixelAndroidLauncher.launch(this, new MyGame
 
 ## Hooking into startup: boot callbacks
 
-`Flixel.boot` lets advanced code run at two moments inside `Flixel.start(...)`:
+`Flixel.boot` lets your code run at certain moments of startup, once each:
 
 | Callback          | Runs                                                        | Good for                                      |
 |-------------------|-------------------------------------------------------------|-----------------------------------------------|
 | `beforeStart(...)` | Before the core managers exist.                            | Replacing a platform service (`Flixel.files`, `FlixelSave.defaultHandler`) before anything uses it, or forcing a graphics API with `Flixel.graphics.setApi(...)`. |
 | `afterStart(...)`  | After the core managers exist, before the window opens.    | Configuring managers, registering debugger commands, adding log sinks, registering asset loaders. |
+| `onReady(...)`     | After the window, the GPU, and every manager exist, right before the first state is created. | Global setup that needs the GPU, such as a texture or shader every state shares. |
 
 Register them **before** the game starts. Since your game's constructor runs before the launcher, it is a convenient
 place:
@@ -217,13 +220,16 @@ public class MyGame extends FlixelGame {
       Flixel.debug.console.register("unlockAll", args -> Progress.unlockAll());
       Flixel.gamepads.setGlobalDeadZone(0.15f);
     });
+    Flixel.boot.onReady(() -> SharedArt.load());
   }
 }
 ```
 
-Registering a callback after the framework has started throws an exception, because the moment has passed. Remember
-that the window and GPU do not exist yet during either callback, so do not load textures there; do that in
-`create()` or a loading state.
+Registering a `beforeStart` or `afterStart` callback after the framework has started throws an exception, because the
+moment has passed. An `onReady` callback that is registered late runs immediately instead.
+
+The window and GPU do not exist yet during `beforeStart` and `afterStart`, so do not load textures there; do that in
+`onReady`, a state's `create()`, or a loading state.
 
 ## The crash handler
 
@@ -242,8 +248,8 @@ On the web and mobile, it does not force the program closed, to respect those pl
 | Mistake                                                         | Result and fix                                                        |
 |-----------------------------------------------------------------|-----------------------------------------------------------------------|
 | Using `Flixel.keys` or `Flixel.sound` in the game constructor   | They are not installed yet. Move the code to a state's `create()`.     |
-| Loading textures in a static initializer or boot callback       | There is no GPU yet. Load in `create()` or a loading state.            |
-| Registering a boot callback from `create()`                     | Throws, because startup is over. Register before `launch(...)`.        |
+| Loading textures in a static initializer, `beforeStart`, or `afterStart` | There is no GPU yet. Load in `onReady`, `create()`, or a loading state. |
+| Registering `beforeStart` or `afterStart` from `create()`       | Throws, because the moment has passed. Register before `launch(...)`.  |
 | Overriding `FlixelGame.create()` without calling `super.create()` | No cameras, no input listeners, and no first state.                  |
 | Expecting the web game to start without WebGPU                  | The page shows a message instead. Test in a browser with WebGPU.       |
 

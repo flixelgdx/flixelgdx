@@ -363,14 +363,15 @@ public final class Flixel {
   /**
    * The centralized startup manager for the framework.
    *
-   * <p>Register callbacks that run before or after {@link #start} and configure the boot sequence
-   * through this object instead of directly modifying static fields. The callbacks stop being
-   * accepted once the game starts.
+   * <p>Register callbacks that run at certain moments of startup and configure the boot sequence
+   * through this object instead of directly modifying static fields. Register them before the game
+   * starts.
    *
    * <p>Example:
    * <pre>{@code
    * Flixel.boot.beforeStart(() -> FlixelDefaultSoundManager.defaultFactory = myFactory);
    * Flixel.boot.afterStart(() -> Flixel.debug.console.register("reload", args -> reload()));
+   * Flixel.boot.onReady(() -> loadSharedTextures());
    * }</pre>
    */
   @NotNull

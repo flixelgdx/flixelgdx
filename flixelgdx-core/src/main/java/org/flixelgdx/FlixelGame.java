@@ -226,7 +226,8 @@ public abstract class FlixelGame implements FlixelCreatable, FlixelUpdatable, Fl
   }
 
   /**
-   * Called when the game is created: creates every manager, then switches to the initial state.
+   * Called when the game is created: creates every manager, runs the {@code Flixel.boot.onReady(...)} callbacks, then
+   * switches to the initial state.
    *
    * <p>The managers are created in order (see {@link FlixelManager#getOrder()}): the assets
    * first, then the renderer, the cameras, input, the debugger, and the rest, so the initial state
@@ -240,6 +241,7 @@ public abstract class FlixelGame implements FlixelCreatable, FlixelUpdatable, Fl
     stateLifecyclePauseDispatched = false;
     suspended = false;
     Flixel.managers.create();
+    Flixel.boot.markReady();
     Flixel.switchState(initialStateFactory, true, true, true);
   }
 

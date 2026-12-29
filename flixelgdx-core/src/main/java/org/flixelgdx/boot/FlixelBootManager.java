@@ -24,20 +24,29 @@
 package org.flixelgdx.boot;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.FlixelGame;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.runtime.FlixelRuntimeDevice;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 
 /**
  * The centralized startup manager for FlixelGDX, accessible via {@link Flixel#boot}.
  *
  * <p>This is the central area that every platform uses to configure the boot sequence.
- * Register {@link Runnable} callbacks that execute before and after {@link Flixel#start}
- * finishes, or supply the {@link FlixelGameRunner} that owns the update/draw loop.
+ * Register callbacks that run once, at a certain moment on the way up:
  *
- * <p>Unless you are an advanced user who wishes to extend the framework in your game, you will
- * likely never interact with this class directly. Note that if you try to register callbacks after
- * the game has already started, this class will throw an exception.
+ * <ol>
+ *   <li>{@link #beforeStart(Runnable)}: before the core managers exist.</li>
+ *   <li>{@link #afterStart(Runnable)}: the core managers exist, but the window and the GPU do not.</li>
+ *   <li>{@link #onReady(Runnable)}: everything works, and the first state is about to be created.</li>
+ * </ol>
+ *
+ * <p>Think of a theater. {@code beforeStart} is choosing the crew, {@code afterStart} is briefing them in an empty
+ * building, and {@code onReady} is the moment the lights and the sound work but the curtain is still closed.
+ *
+ * <p>Register callbacks before the launcher runs. The constructor of your {@link FlixelGame} is a convenient place.
  *
  * <p>Example:
  * <pre>{@code
@@ -46,6 +55,9 @@ import org.jetbrains.annotations.NotNull;
  * });
  * Flixel.boot.afterStart(() -> {
  *   Flixel.debug.console.register("reload", args -> reloadLevel());
+ * });
+ * Flixel.boot.onReady(() -> {
+ *   logo = Flixel.graphics.createTexture(logoImage); // The GPU exists, so this is safe here.
  * });
  * }</pre>
  *
@@ -58,7 +70,10 @@ public class FlixelBootManager {
 
   private final FlixelArray<Runnable> beforeStart = new FlixelArray<>();
   private final FlixelArray<Runnable> afterStart = new FlixelArray<>();
+  private final FlixelArray<Runnable> onReady = new FlixelArray<>();
+
   private boolean initialized = false;
+  private boolean ready = false;
 
   /**
    * Adds a new callback that runs <i>before</i> {@link Flixel#start} is executed.
@@ -86,6 +101,49 @@ public class FlixelBootManager {
           "The game has already finished its boot sequence, this method can no longer be used.");
     }
     afterStart.add(runnable);
+  }
+
+  /**
+   * Adds a callback that runs once the whole framework works, right before the first state is created.
+   *
+   * <p>The window, the GPU device, and every manager exist at this point, so this is the place for global setup that
+   * needs them, such as creating a texture or a shader that every state shares. {@link Flixel#state} is still
+   * {@code null}.
+   *
+   * <p>Callbacks run in the order they were added, on the game's main thread. A callback added after this moment has
+   * passed runs immediately, on the calling thread, so code that may be set up late does not have to check
+   * {@link #isReady()} first.
+   *
+   * @param callback The callback to run.
+   */
+  public void onReady(@NotNull Runnable callback) {
+    Objects.requireNonNull(callback, "The callback cannot be null.");
+    if (ready) {
+      callback.run();
+      return;
+    }
+    onReady.add(callback);
+  }
+
+  /**
+   * Runs the {@link #onReady(Runnable)} callbacks. Called internally by {@link FlixelGame#create()}.
+   *
+   * <p>Only the first call does anything, so the callbacks never run twice.
+   */
+  public void markReady() {
+    if (ready) {
+      return;
+    }
+    ready = true;
+    runAndClear(onReady);
+  }
+
+  /** Runs every callback in order, then lets go of them, since each one only ever runs once. */
+  private static void runAndClear(FlixelArray<Runnable> callbacks) {
+    for (int i = 0; i < callbacks.getSize(); i++) {
+      callbacks.get(i).run();
+    }
+    callbacks.clear();
   }
 
   /**
@@ -145,5 +203,14 @@ public class FlixelBootManager {
    */
   public boolean isInitialized() {
     return initialized;
+  }
+
+  /**
+   * Returns whether the window, the GPU, and every manager exist.
+   *
+   * @return {@code true} from the moment the {@link #onReady(Runnable)} callbacks run.
+   */
+  public boolean isReady() {
+    return ready;
   }
 }
