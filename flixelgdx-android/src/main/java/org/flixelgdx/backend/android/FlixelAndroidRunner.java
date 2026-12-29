@@ -131,8 +131,9 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
   @Nullable
   private FlixelGame game;
 
+  // Written on the UI thread and read by whichever thread crashes.
   @Nullable
-  private FlixelCrashHandler crashHandler;
+  private volatile FlixelCrashHandler crashHandler;
 
   @Nullable
   private Thread thread;
@@ -168,8 +169,8 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
   private boolean focusLost;
   private boolean quit;
 
-  /** Set after a crash so the loop stops calling into a game that is in a broken state. */
-  private boolean crashed;
+  /** Set after a crash on any thread, so the loop stops calling into a game that is in a broken state. */
+  private volatile boolean crashed;
 
   /** Whether the GPU device exists. Only the render thread touches it. */
   private boolean deviceReady;
@@ -216,13 +217,18 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
   }
 
   /**
-   * Stores the crash handler so render thread exceptions can be forwarded. Called by the launcher after
-   * {@link Flixel#start} has wired the runtime.
+   * Stores the crash handler that uncaught exceptions go to, and makes a crash on any thread stop the game. Called by
+   * the launcher after {@link Flixel#start} has wired the runtime.
    *
-   * @param handler The handler installed by the framework.
+   * <p>The crash handler destroys the game, so the render thread must not keep updating and drawing it. That is easy
+   * for a crash on the render thread itself. For any other thread, this runner registers itself as the default
+   * uncaught exception handler and stops the loop before it passes the exception on.
+   *
+   * @param handler The handler installed by the framework, or {@code null} to stop handling crashes.
    */
   public void setCrashHandler(@Nullable FlixelCrashHandler handler) {
     this.crashHandler = handler;
+    Thread.setDefaultUncaughtExceptionHandler(handler == null ? null : this::dispatchCrash);
   }
 
   /**
@@ -740,8 +746,9 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
 
   private void dispatchCrash(Thread t, Throwable error) {
     crashed = true;
-    if (crashHandler != null) {
-      crashHandler.onCrash(t, error);
+    FlixelCrashHandler handler = crashHandler;
+    if (handler != null) {
+      handler.onCrash(t, error);
     } else {
       Thread.UncaughtExceptionHandler h = t.getUncaughtExceptionHandler();
       if (h != null) {
