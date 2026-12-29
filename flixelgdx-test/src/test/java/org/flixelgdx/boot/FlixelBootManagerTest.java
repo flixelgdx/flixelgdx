@@ -118,6 +118,16 @@ class FlixelBootManagerTest {
   }
 
   @Test
+  void preloadProgressReachesEveryListenerEachTime() {
+    boot.onPreloadProgress((loaded, total) -> log.append(loaded).append('/').append(total).append(' '));
+    boot.onPreloadProgress((loaded, total) -> log.append("b "));
+    boot.reportPreloadProgress(0, 2);
+    boot.reportPreloadProgress(2, 2);
+    assertEquals("0/2 b 2/2 b ", log.toString());
+    assertThrows(NullPointerException.class, () -> boot.onPreloadProgress(null));
+  }
+
+  @Test
   void stagesOnlyMoveForward() {
     assertEquals(FlixelBootStage.LAUNCH, boot.getStage());
     boot.enter(FlixelBootStage.GPU);
@@ -201,6 +211,88 @@ class FlixelBootManagerTest {
   @Test
   void aNullFailureListenerIsRejected() {
     assertThrows(NullPointerException.class, () -> boot.onFailure(null));
+  }
+
+  @Test
+  void stageListenersHearEveryMoveInOrder() {
+    boot.onStageChanged((previous, current) -> log.append(previous).append('>').append(current).append(' '));
+    boot.onStageChanged((previous, current) -> log.append(boot.getStage() == current).append(' '));
+    boot.enter(FlixelBootStage.BEFORE_START);
+    boot.enter(FlixelBootStage.GPU);
+    boot.enter(FlixelBootStage.GPU);
+    boot.enter(FlixelBootStage.WINDOW);
+    assertEquals("LAUNCH>BEFORE_START true BEFORE_START>GPU true ", log.toString());
+  }
+
+  @Test
+  void stageListenersRunBeforeTheCallbacksOfTheStage() {
+    boot.onReady(() -> log.append("ready "));
+    boot.onFirstFrame(() -> log.append("frame "));
+    boot.onStageChanged((previous, current) -> log.append(current).append(' '));
+    boot.markReady();
+    boot.enter(FlixelBootStage.FIRST_FRAME);
+    boot.markFramePresented();
+    assertEquals("READY ready FIRST_FRAME frame RUNNING ", log.toString());
+  }
+
+  @Test
+  void aLateStageListenerDoesNotHearEarlierStages() {
+    boot.enter(FlixelBootStage.GPU);
+    boot.onStageChanged((previous, current) -> log.append(previous).append('>').append(current));
+    assertEquals("", log.toString());
+    boot.enter(FlixelBootStage.MANAGERS);
+    assertEquals("GPU>MANAGERS", log.toString());
+  }
+
+  @Test
+  void stageListenersHearNothingAfterAFailure() {
+    boot.onStageChanged((previous, current) -> log.append(current));
+    boot.fail("No GPU", null);
+    boot.enter(FlixelBootStage.READY);
+    assertEquals("", log.toString());
+  }
+
+  @Test
+  void aBrokenStageListenerStopsNeitherTheOthersNorTheStartup() {
+    boot.onStageChanged((previous, current) -> {
+      throw new IllegalStateException("Broken listener");
+    });
+    boot.onStageChanged((previous, current) -> log.append(current));
+    boot.enter(FlixelBootStage.GPU);
+    assertEquals("GPU", log.toString());
+    assertEquals(FlixelBootStage.GPU, boot.getStage());
+    assertFalse(boot.isFailed());
+  }
+
+  @Test
+  void aNullStageListenerIsRejected() {
+    assertThrows(NullPointerException.class, () -> boot.onStageChanged(null));
+  }
+
+  @Test
+  void theGettersReturnWhatWasRegistered() {
+    Runnable ready = () -> log.append("ready ");
+    Runnable frame = () -> log.append("frame ");
+    FlixelBootFailureListener failure = (stage, reason, cause) -> true;
+    FlixelBootProgressListener progress = (loaded, total) -> log.append(loaded);
+    FlixelBootStageListener stage = (previous, current) -> log.append(current).append(' ');
+    boot.onReady(ready);
+    boot.onFirstFrame(frame);
+    boot.onFailure(failure);
+    boot.onPreloadProgress(progress);
+    boot.onStageChanged(stage);
+    assertSame(ready, boot.getOnReady().get(0));
+    assertSame(frame, boot.getOnFirstFrame().get(0));
+    assertSame(failure, boot.getOnFailure().get(0));
+    assertSame(progress, boot.getOnPreloadProgress().get(0));
+    assertSame(stage, boot.getOnStageChanged().get(0));
+
+    boot.markReady();
+    assertEquals(0, boot.getOnReady().getSize());
+    assertEquals(1, boot.getOnFirstFrame().getSize());
+    boot.markFramePresented();
+    assertEquals(0, boot.getOnFirstFrame().getSize());
+    assertEquals(1, boot.getOnStageChanged().getSize());
   }
 
   @Test

@@ -68,12 +68,13 @@ public final class FlixelHtml5AssetPreloader {
    *
    * @param manifestUrl The URL of the {@code assets.txt} manifest (for example {@code "assets/assets.txt"}).
    * @param assetRoot The URL prefix each manifest entry is resolved against (for example {@code "assets/"}).
+   * @param onProgress Invoked with the finished and total file counts, once at the start and after every file.
    * @param onComplete Invoked once all non-image assets are cached.
    * @param onError Invoked with the reason when the manifest is missing or a download fails.
    */
-  public static void preload(String manifestUrl, String assetRoot, PreloadCallback onComplete,
-      PreloadErrorCallback onError) {
-    preloadJs(manifestUrl, assetRoot, onComplete, onError);
+  public static void preload(String manifestUrl, String assetRoot, PreloadProgressCallback onProgress,
+      PreloadCallback onComplete, PreloadErrorCallback onError) {
+    preloadJs(manifestUrl, assetRoot, onProgress, onComplete, onError);
   }
 
   /**
@@ -123,7 +124,7 @@ public final class FlixelHtml5AssetPreloader {
       """)
   private static native void preloadFrameworkImagesJs(String assetRoot, PreloadCallback onComplete);
 
-  @JSBody(params = { "manifestUrl", "assetRoot", "onComplete", "onError" },
+  @JSBody(params = { "manifestUrl", "assetRoot", "onProgress", "onComplete", "onError" },
       script = """
           if (!window.__flixelAssets) { window.__flixelAssets = {}; }
           if (!window.__flixelAssetPaths) { window.__flixelAssetPaths = {}; }
@@ -137,6 +138,7 @@ public final class FlixelHtml5AssetPreloader {
           }
           function flixelProgress(done, total) {
             if (window.__flixelLoading) { window.__flixelLoading.set(total ? done / total : 1); }
+            onProgress(done, total);
           }
           fetch(manifestUrl).then(function(response) {
             if (!response.ok) { throw new Error('Manifest fetch failed (HTTP ' + response.status + ')'); }
@@ -173,14 +175,27 @@ public final class FlixelHtml5AssetPreloader {
             onError(reason);
           });
           """)
-  private static native void preloadJs(String manifestUrl, String assetRoot, PreloadCallback onComplete,
-      PreloadErrorCallback onError);
+  private static native void preloadJs(String manifestUrl, String assetRoot, PreloadProgressCallback onProgress,
+      PreloadCallback onComplete, PreloadErrorCallback onError);
 
   /** A zero-argument callback the preloader invokes when it finishes. */
   @JSFunctor
   public interface PreloadCallback extends JSObject {
     /** Invoked by the preloader when all assets have finished loading. */
     void run();
+  }
+
+  /** A callback the preloader invokes as files finish downloading. */
+  @JSFunctor
+  public interface PreloadProgressCallback extends JSObject {
+
+    /**
+     * Invoked by the preloader at the start and after every file.
+     *
+     * @param loaded How many files have been downloaded so far.
+     * @param total How many files there are.
+     */
+    void run(int loaded, int total);
   }
 
   /** A callback the preloader invokes when it fails. */
