@@ -53,6 +53,8 @@ import org.jetbrains.annotations.Nullable;
 
 import io.github.stringdotjar.jwebgpu.jni.JWebGpuJni;
 
+import java.lang.ref.WeakReference;
+
 import android.app.Activity;
 import android.app.Application;
 import android.content.Intent;
@@ -87,6 +89,13 @@ import android.view.Window;
  * @see FlixelRuntimeMode
  */
 public final class FlixelAndroidLauncher {
+
+  /** The runner of the game this process started, or {@code null} before the first launch. */
+  @Nullable
+  private static FlixelAndroidRunner launchedRunner;
+
+  /** Whether a game was already launched in this process, even if it failed to start. */
+  private static boolean launched;
 
   private FlixelAndroidLauncher() {}
 
@@ -128,15 +137,27 @@ public final class FlixelAndroidLauncher {
    * shown to the player, but not thrown from here. Letting it reach Android would end the UI thread, which has to
    * stay alive to show the message.
    *
+   * <p>A process runs one game, once. Android can create the activity again while the process of the closed game is
+   * still around, or replace a running one. The launcher then ends that process and opens the activity in a new one
+   * with the same intent, so the game starts clean. Other activities of the same app are closed by this too.
+   *
    * @param activity The host activity.
    * @param game The game instance to run.
    * @param runtimeMode The {@link FlixelRuntimeMode} for this session.
    */
   public static void launch(@NotNull Activity activity, @NotNull FlixelGame game,
       @NotNull FlixelRuntimeMode runtimeMode) {
+    if (launched) {
+      restart(activity);
+      return;
+    }
+    launched = true;
+    activity.getApplication()
+        .registerActivityLifecycleCallbacks(new RelaunchHandler(activity.getClass(), new WeakReference<>(activity)));
     FlixelAndroidRunner runner;
     try {
       runner = install(activity, runtimeMode);
+      launchedRunner = runner;
     } catch (RuntimeException | Error e) {
       // The crash handler is only installed by Flixel.start(...), so report the failure from here.
       Flixel.error("The game could not start.", e);
@@ -157,6 +178,16 @@ public final class FlixelAndroidLauncher {
     if (Flixel.runtime instanceof FlixelAndroidRuntimeDevice device) {
       runner.setCrashHandler(device.getCrashHandler());
     }
+  }
+
+  /** Lets the old game clean up, then opens the activity again in a new process. Never returns. */
+  private static void restart(@NotNull Activity activity) {
+    FlixelAndroidRunner runner = launchedRunner;
+    if (runner != null) {
+      runner.destroy();
+      runner.awaitEnd();
+    }
+    FlixelAndroidRestartActivity.restart(activity);
   }
 
   /** Fills every service in {@link Flixel} with its Android implementation and builds the main loop. */
@@ -333,6 +364,42 @@ public final class FlixelAndroidLauncher {
     Intent intent = activity.getIntent();
     String extra = intent == null ? null : intent.getStringExtra("flixel.mode");
     return FlixelRuntimeMode.parse(extra, fallback);
+  }
+
+  /**
+   * Restarts the process when Android creates the game's activity a second time.
+   *
+   * <p>Android calls this from {@code super.onCreate(...)}, which is before the activity can construct its game. That
+   * matters because the constructor usually registers boot callbacks, which throws once the old game has started.
+   */
+  private record RelaunchHandler(@NotNull Class<? extends Activity> type, @NotNull WeakReference<Activity> first)
+      implements Application.ActivityLifecycleCallbacks {
+
+    @Override
+    public void onActivityCreated(@NotNull Activity a, Bundle savedInstanceState) {
+      // A game that launches before super.onCreate(...) gets this call for its own first activity too.
+      if (a.getClass() == type && a != first.get()) {
+        restart(a);
+      }
+    }
+
+    @Override
+    public void onActivityStarted(@NotNull Activity a) {}
+
+    @Override
+    public void onActivityResumed(@NotNull Activity a) {}
+
+    @Override
+    public void onActivityPaused(@NotNull Activity a) {}
+
+    @Override
+    public void onActivityStopped(@NotNull Activity a) {}
+
+    @Override
+    public void onActivitySaveInstanceState(@NotNull Activity a, @NotNull Bundle outState) {}
+
+    @Override
+    public void onActivityDestroyed(@NotNull Activity a) {}
   }
 
   /**

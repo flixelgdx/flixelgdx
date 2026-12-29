@@ -97,6 +97,7 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
   private static final long BOOT_TIMEOUT_NANOS = 20_000_000_000L;
 
   private static final long DETACH_TIMEOUT_MILLIS = 3000L;
+  private static final long END_TIMEOUT_MILLIS = 2000L;
   private static final long IDLE_FRAME_NANOS = 4_000_000L;
   private static final long SPIN_MARGIN_NANOS = 500_000L;
   private static final FlixelLogger LOG = Flixel.log.tagged("Android");
@@ -332,6 +333,25 @@ public class FlixelAndroidRunner implements FlixelGameRunner, SurfaceHolder.Call
     synchronized (lock) {
       quit = true;
       lock.notifyAll();
+    }
+  }
+
+  /**
+   * Waits until the render thread has ended after {@link #destroy()}, so the game could save and clean up. The wait is
+   * bounded, so a stuck game cannot freeze the caller for good.
+   */
+  void awaitEnd() {
+    Thread t;
+    synchronized (lock) {
+      t = thread;
+    }
+    if (t == null) {
+      return;
+    }
+    try {
+      t.join(END_TIMEOUT_MILLIS);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
     }
   }
 

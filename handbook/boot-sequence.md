@@ -290,6 +290,13 @@ catches it, the handler:
 
 On the web and mobile, it does not force the program closed, to respect those platforms' rules.
 
+## Opening the game again on Android
+
+The boot sequence runs once per process. On Android, closing a game does not end its process, and the system can also
+create the game's activity again while the process is alive. When that happens, the launcher lets the old game clean up,
+ends the process, and opens the activity in a new one with the same intent. Your static fields therefore always start
+fresh. If your app has other activities besides the game, they are closed too.
+
 ## Common startup mistakes
 
 | Mistake                                                         | Result and fix                                                        |
