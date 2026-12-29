@@ -49,7 +49,8 @@ import java.util.Objects;
  * building, and {@code onReady} is the moment the lights and the sound work but the curtain is still closed.
  * {@code onFirstFrame} is the curtain going up.
  *
- * <p>If any step fails, the {@link #onFailure(FlixelBootFailureListener)} listeners are told which one and why.
+ * <p>To follow every step on the way instead of a certain one, use {@link #onStageChanged(FlixelBootStageListener)}.
+ * If any step fails, the {@link #onFailure(FlixelBootFailureListener)} listeners are told which one and why.
  *
  * <p>Register callbacks before the launcher runs. The constructor of your {@link FlixelGame} is a convenient place.
  *
@@ -79,6 +80,7 @@ public class FlixelBootManager {
   private final FlixelArray<Runnable> onFirstFrame = new FlixelArray<>();
   private final FlixelArray<FlixelBootFailureListener> onFailure = new FlixelArray<>();
   private final FlixelArray<FlixelBootProgressListener> onPreloadProgress = new FlixelArray<>();
+  private final FlixelArray<FlixelBootStageListener> onStageChanged = new FlixelArray<>();
 
   @Nullable
   private Throwable failureCause;
@@ -261,7 +263,33 @@ public class FlixelBootManager {
   }
 
   /**
-   * Moves the boot sequence on to a stage. Called internally and by each platform's {@link FlixelGameRunner}.
+   * Adds a listener that is told every time the startup moves on to its next stage, for example to log or measure it.
+   *
+   * <p>Think of the announcements on a train: each one names the station you just left and the one you are heading
+   * for.
+   *
+   * <pre>{@code
+   * Flixel.boot.onStageChanged((previous, current) -> Flixel.info("Startup: {} -> {}", previous, current));
+   * }</pre>
+   *
+   * <p>A listener added in the constructor of your {@link FlixelGame} hears every stage from
+   * {@link FlixelBootStage#BEFORE_START} to {@link FlixelBootStage#RUNNING}. Stages that a platform does not have,
+   * such as {@link FlixelBootStage#PRELOAD} on desktop, are skipped, and stages that began before the listener was
+   * added are not repeated. A failed startup does not move on, so it is reported to the
+   * {@link #onFailure(FlixelBootFailureListener)} listeners instead.
+   *
+   * <p>Listeners are called in the order they were added, on the thread that does the work of the new stage, and before
+   * the other callbacks of that stage run. An exception in a listener is logged and does not stop the startup.
+   *
+   * @param listener The listener to add.
+   */
+  public void onStageChanged(@NotNull FlixelBootStageListener listener) {
+    onStageChanged.add(Objects.requireNonNull(listener, "The listener cannot be null."));
+  }
+
+  /**
+   * Moves the boot sequence on to a stage and tells every {@link #onStageChanged(FlixelBootStageListener)} listener.
+   * Called internally and by each platform's {@link FlixelGameRunner}.
    *
    * <p>Stages only ever move forward. Going back to an earlier one is ignored, so a platform that builds its GPU
    * device again in the middle of the game does not appear to be starting up again. After a failure the stage no
@@ -270,8 +298,17 @@ public class FlixelBootManager {
    * @param next The stage that is about to begin.
    */
   public void enter(@NotNull FlixelBootStage next) {
-    if (!failed && next.compareTo(stage) > 0) {
-      stage = next;
+    FlixelBootStage previous = stage;
+    if (failed || next.compareTo(previous) <= 0) {
+      return;
+    }
+    stage = next;
+    for (int i = 0; i < onStageChanged.getSize(); i++) {
+      try {
+        onStageChanged.get(i).onStageChanged(previous, next);
+      } catch (Throwable listenerError) {
+        Flixel.error("A boot stage listener threw an exception.", listenerError);
+      }
     }
   }
 
@@ -344,6 +381,56 @@ public class FlixelBootManager {
   @NotNull
   public FlixelArray<Runnable> getAfterStart() {
     return afterStart;
+  }
+
+  /**
+   * Returns the {@link #onReady(Runnable)} callbacks that have not run yet.
+   *
+   * @return The live list of callbacks. It is empty once they have run.
+   */
+  @NotNull
+  public FlixelArray<Runnable> getOnReady() {
+    return onReady;
+  }
+
+  /**
+   * Returns the {@link #onFirstFrame(Runnable)} callbacks that have not run yet.
+   *
+   * @return The live list of callbacks. It is empty once they have run.
+   */
+  @NotNull
+  public FlixelArray<Runnable> getOnFirstFrame() {
+    return onFirstFrame;
+  }
+
+  /**
+   * Returns the listeners added with {@link #onFailure(FlixelBootFailureListener)}.
+   *
+   * @return The live list of listeners.
+   */
+  @NotNull
+  public FlixelArray<FlixelBootFailureListener> getOnFailure() {
+    return onFailure;
+  }
+
+  /**
+   * Returns the listeners added with {@link #onPreloadProgress(FlixelBootProgressListener)}.
+   *
+   * @return The live list of listeners.
+   */
+  @NotNull
+  public FlixelArray<FlixelBootProgressListener> getOnPreloadProgress() {
+    return onPreloadProgress;
+  }
+
+  /**
+   * Returns the listeners added with {@link #onStageChanged(FlixelBootStageListener)}.
+   *
+   * @return The live list of listeners.
+   */
+  @NotNull
+  public FlixelArray<FlixelBootStageListener> getOnStageChanged() {
+    return onStageChanged;
   }
 
   /** Marks the boot sequence as complete. Called internally by {@link Flixel#start}. */
