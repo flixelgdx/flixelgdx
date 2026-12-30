@@ -41,18 +41,19 @@ import java.nio.charset.StandardCharsets;
 public class FlixelHtml5MemoryFile implements FlixelFile {
 
   @NotNull
-  private final String name;
+  private final String path;
 
   private final byte @NotNull [] data;
 
   /**
    * Creates an in-memory file.
    *
-   * @param name The file name reported by the browser.
+   * @param path The file name reported by the browser, or its path when it came from a picked folder,
+   *     such as {@code "songs/intro.ogg"}.
    * @param data The file contents; the array is kept, not copied.
    */
-  public FlixelHtml5MemoryFile(@NotNull String name, byte @NotNull [] data) {
-    this.name = name;
+  public FlixelHtml5MemoryFile(@NotNull String path, byte @NotNull [] data) {
+    this.path = path;
     this.data = data;
   }
 
@@ -94,12 +95,12 @@ public class FlixelHtml5MemoryFile implements FlixelFile {
   @Override
   @NotNull
   public String getPath() {
-    return name;
+    return path;
   }
 
   @Override
   @NotNull
   public String getName() {
-    return name;
+    return path.substring(path.lastIndexOf('/') + 1);
   }
 }
