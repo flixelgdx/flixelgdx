@@ -188,6 +188,25 @@ Flixel.host.saveFile(levelJson, "my-level.json", saved -> Flixel.info("Saved: {}
 web, the browser only opens a file dialog in response to a click or key press, so call these from your button
 handling code. Check `supportsFilePicker()` first.
 
+To let the player choose a whole folder, such as a mod folder or a song library, use `pickFolder(...)`:
+
+```java
+if (Flixel.host.supportsFolderPicker()) {
+  Flixel.host.pickFolder(folders -> {
+    if (folders.length > 0) {
+      FlixelFile[] songs = folders[0].list(".ogg");
+      for (int i = 0; i < songs.length; i++) {
+        importSong(songs[i]);
+      }
+    }
+  });
+}
+```
+
+`list()` only returns what is directly inside the folder. Call it again on any child whose `isDirectory()` is `true`
+to go deeper. The folder picker works on desktop. Elsewhere, `supportsFolderPicker()` returns `false`, so offer
+`pickFiles(...)` instead.
+
 ## Opening a web page
 
 ```java

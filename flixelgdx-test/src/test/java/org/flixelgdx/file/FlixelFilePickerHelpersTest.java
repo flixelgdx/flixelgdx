@@ -94,6 +94,19 @@ class FlixelFilePickerHelpersTest {
   }
 
   @Test
+  void unsupportedHostDeliversNoFolderImmediately() {
+    FlixelHostIntegration host = FlixelNoopHostIntegration.INSTANCE;
+    assertFalse(host.supportsFolderPicker());
+
+    int[] calls = new int[1];
+    host.pickFolder(folders -> {
+      assertEquals(0, folders.length);
+      calls[0]++;
+    });
+    assertEquals(1, calls[0]);
+  }
+
+  @Test
   void withExtensionAddsFirstExtensionOnlyWhenMissing() {
     String[] exts = { "json", "txt" };
     assertEquals("level.json", FlixelFilePickerHelpers.withExtension("level", exts));

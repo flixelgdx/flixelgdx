@@ -26,7 +26,7 @@ package org.flixelgdx.file;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Receives the result of a system file picker dialog.
+ * Receives the result of a system file or folder picker dialog.
  *
  * <p>Think of it as the "call me back" slip you hand to a clerk: you ask for files, walk away, and
  * the clerk calls you when the user has made a choice. The listener is always invoked on the game's
@@ -49,7 +49,7 @@ public interface FlixelFilePickListener {
    * Called once when the picker closes.
    *
    * @param files The chosen files. Empty if the user canceled or the pick failed; never
-   *     {@code null}. A single-file pick holds at most one entry.
+   *     {@code null}. A single-file or folder pick holds at most one entry.
    */
   void onPick(@NotNull FlixelFile @NotNull [] files);
 }

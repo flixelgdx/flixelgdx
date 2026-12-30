@@ -177,6 +177,11 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
   }
 
   @Override
+  public void pickFolder(@NotNull FlixelFilePickListener listener) {
+    showFolderDialog(listener);
+  }
+
+  @Override
   public void saveFile(
       byte @NotNull [] data,
       @NotNull String name,
@@ -197,6 +202,11 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
 
   @Override
   public boolean supportsFilePicker() {
+    return true;
+  }
+
+  @Override
+  public boolean supportsFolderPicker() {
     return true;
   }
 
@@ -597,19 +607,7 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
     try {
       final SDL_DialogFileFilter.Buffer filters = createFilters(exts, strings);
       callback[0] = SDL_DialogFileCallback.create((userdata, fileList, filter) -> {
-        FlixelFile[] result = FlixelFilePickerHelpers.NO_FILES;
-        if (fileList != 0L) {
-          int count = 0;
-          while (MemoryUtil.memGetAddress(fileList + (long) count * Long.BYTES) != 0L) {
-            count++;
-          }
-          result = new FlixelFile[count];
-          for (int i = 0; i < count; i++) {
-            String path = MemoryUtil.memUTF8(MemoryUtil.memGetAddress(fileList + (long) i * Long.BYTES));
-            result[i] = Flixel.files.absolute(path);
-          }
-        }
-        FlixelFilePickerHelpers.deliver(listener, result);
+        FlixelFilePickerHelpers.deliver(listener, readPaths(fileList));
         Flixel.runtime.queueMainThread(() -> {
           callback[0].free();
           if (filters != null) {
@@ -624,6 +622,49 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
       log.error("Failed to open the file picker.", t);
       FlixelFilePickerHelpers.deliver(listener, FlixelFilePickerHelpers.NO_FILES);
     }
+  }
+
+  /**
+   * Shows SDL's asynchronous folder dialog and delivers the result on the main thread.
+   *
+   * <p>The callback follows the same rules as {@link #showFileDialog}: paths are read inside it, and
+   * its native memory is released from a queued task once it has returned.
+   */
+  private void showFolderDialog(FlixelFilePickListener listener) {
+    final SDL_DialogFileCallback[] callback = new SDL_DialogFileCallback[1];
+    try {
+      callback[0] = SDL_DialogFileCallback.create((userdata, fileList, filter) -> {
+        FlixelFilePickerHelpers.deliver(listener, readPaths(fileList));
+        Flixel.runtime.queueMainThread(() -> callback[0].free());
+      });
+      SDLDialog.SDL_ShowOpenFolderDialog(callback[0], 0L, 0L, (CharSequence) null, false);
+    } catch (Throwable t) {
+      log.error("Failed to open the folder picker.", t);
+      FlixelFilePickerHelpers.deliver(listener, FlixelFilePickerHelpers.NO_FILES);
+    }
+  }
+
+  /**
+   * Turns the null-terminated path list SDL passes to a dialog callback into file handles.
+   *
+   * @param fileList The address of the list, or {@code 0} if the dialog failed.
+   * @return The chosen files or folders; empty on cancel or failure.
+   */
+  @NotNull
+  private static FlixelFile[] readPaths(long fileList) {
+    if (fileList == 0L) {
+      return FlixelFilePickerHelpers.NO_FILES;
+    }
+    int count = 0;
+    while (MemoryUtil.memGetAddress(fileList + (long) count * Long.BYTES) != 0L) {
+      count++;
+    }
+    FlixelFile[] result = new FlixelFile[count];
+    for (int i = 0; i < count; i++) {
+      String path = MemoryUtil.memUTF8(MemoryUtil.memGetAddress(fileList + (long) i * Long.BYTES));
+      result[i] = Flixel.files.absolute(path);
+    }
+    return result;
   }
 
   /**
