@@ -24,6 +24,7 @@
 package org.flixelgdx.backend.android;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.backend.android.file.FlixelAndroidFolder;
 import org.flixelgdx.backend.android.file.FlixelAndroidUriFile;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelList;
@@ -72,7 +73,8 @@ import android.webkit.MimeTypeMap;
  * registers automatically. Extensions are converted to MIME types with {@link MimeTypeMap}; if any
  * extension has no known MIME type, the dialog shows every file and the result is filtered by name
  * afterward. Chosen files are {@link FlixelAndroidUriFile} instances that read through the
- * {@link ContentResolver}. Saving uses {@code ACTION_CREATE_DOCUMENT} through the same helper
+ * {@link ContentResolver}. A chosen folder ({@code ACTION_OPEN_DOCUMENT_TREE}) is a
+ * {@link FlixelAndroidFolder}. Saving uses {@code ACTION_CREATE_DOCUMENT} through the same helper
  * activity and writes the data through the {@link ContentResolver}. Only one picker or save dialog
  * can be open at a time; a second request while one is open receives an empty array (or
  * {@code false} for a save).
@@ -294,6 +296,40 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
     showPicker(listener, extensions, true);
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>Android does not let apps open some folders, such as the root of the internal storage or the
+   * Download folder. The system dialog tells the user to choose another one.
+   */
+  @Override
+  public void pickFolder(@NotNull FlixelFilePickListener listener) {
+    if (FlixelAndroidPickerActivity.isPending()) {
+      FlixelFilePickerHelpers.deliver(listener, FlixelFilePickerHelpers.NO_FILES);
+      return;
+    }
+    FlixelAndroidPickerActivity.setPending(uris -> {
+      FlixelFile[] result = FlixelFilePickerHelpers.NO_FILES;
+      if (uris.length > 0) {
+        try {
+          result = new FlixelFile[] { new FlixelAndroidFolder(activity.getContentResolver(), uris[0]) };
+        } catch (RuntimeException e) {
+          log.error("Failed to open the chosen folder.", e);
+        }
+      }
+      FlixelFilePickerHelpers.deliver(listener, result);
+    });
+    try {
+      Intent intent = new Intent(activity, FlixelAndroidPickerActivity.class);
+      intent.putExtra(FlixelAndroidPickerActivity.EXTRA_FOLDER, true);
+      activity.startActivity(intent);
+    } catch (RuntimeException e) {
+      log.error("Failed to open the folder picker.", e);
+      FlixelAndroidPickerActivity.setPending(null);
+      FlixelFilePickerHelpers.deliver(listener, FlixelFilePickerHelpers.NO_FILES);
+    }
+  }
+
   @Override
   public void saveFile(
       byte @NotNull [] data,
@@ -335,6 +371,11 @@ public class FlixelAndroidHostIntegration implements FlixelHostIntegration {
 
   @Override
   public boolean supportsFilePicker() {
+    return true;
+  }
+
+  @Override
+  public boolean supportsFolderPicker() {
     return true;
   }
 
