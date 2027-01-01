@@ -14,9 +14,10 @@ languages, the fallback chain, filling in values with `{0}` placeholders, plural
 6. [Plurals: "1 coin" versus "2 coins"](#plurals-1-coin-versus-2-coins)
 7. [The fallback chain](#the-fallback-chain)
 8. [Switching language while the game runs](#switching-language-while-the-game-runs)
-9. [Missing keys](#missing-keys)
-10. [Things to keep in mind](#things-to-keep-in-mind)
-11. [Check your understanding](#check-your-understanding)
+9. [The player's system language and clock](#the-players-system-language-and-clock)
+10. [Missing keys](#missing-keys)
+11. [Things to keep in mind](#things-to-keep-in-mind)
+12. [Check your understanding](#check-your-understanding)
 
 ## The phrasebook analogy
 
@@ -86,7 +87,8 @@ Flixel.locale.setLocale(Flixel.save.getString("language", "en"));
 On the very first launch there is no saved choice yet. To start in the language the player's system uses, ask the host:
 `Flixel.save.getString("language", Flixel.host.getSystemLocale())`. The fallback chain then turns `"pt-BR"` into `"pt"`
 if you only shipped Portuguese, and into your fallback language if you shipped neither. See
-[Window and platform services](window-and-platform-services.md) for the full list of preferred languages.
+[The player's system language and clock](#the-players-system-language-and-clock) for the full list of preferred
+languages.
 
 The first argument is a **language tag**: `en`, `es`, `pt-BR`, `zh-Hant-TW`, and so on. Underscores are treated as
 hyphens (`pt_BR` is the same as `pt-BR`), but letter case is kept, so pick one style and use it everywhere.
@@ -250,6 +252,44 @@ Often the simplest approach is to switch states (or restart the current one) aft
 every label is created again in the new language.
 
 Remove the listener when its state is destroyed, as with any global signal (see [Signals](signals.md)).
+
+## The player's system language and clock
+
+The host reports the languages the player prefers, most preferred first, as language tags such as `"en-US"` or
+`"pt-BR"`, and whether their clock shows 24-hour time:
+
+```java
+String language = Flixel.host.getSystemLocale();               // "en-US", or "und" when unknown.
+FlixelList<String> languages = Flixel.host.getPreferredLanguages();
+boolean clock24 = Flixel.host.uses24HourClock();               // 17:30 instead of 5:30 PM.
+```
+
+This is the player's system setting, not the language your game shows: that lives on `Flixel.locale`. When the player
+changes their language or clock style while the game runs, `Flixel.host.onLocaleChanged()` fires on the main thread,
+after the getters already return the new values. Do not mix it up with `Flixel.locale.onLocaleChanged` from the previous
+section, which fires when your *game* switches language:
+
+```java
+Flixel.host.onLocaleChanged().add(data -> Flixel.locale.setLocale(Flixel.host.getSystemLocale()));
+```
+
+Desktop, Android, and the web all report the languages. Android reads the player's own 24-hour setting; the desktop and
+the web use the usual clock style of the player's language.
+
+On Android, the signal only fires if your activity tells Android it can handle a language change itself. Add `locale`
+and `layoutDirection` to `android:configChanges` in your `AndroidManifest.xml`:
+
+```xml
+<activity
+    android:name=".AndroidLauncher"
+    android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|locale|layoutDirection"
+    ... >
+```
+
+Without them, Android closes the game's activity and starts a new one whenever the player changes their language, so the
+game restarts instead of receiving `onLocaleChanged()`. (`layoutDirection` covers switching to or from a right-to-left
+language such as Arabic.) A language the player picks for your app alone, in the app's settings on Android 13 and newer,
+does not fire the signal, because the system language did not change.
 
 ## Missing keys
 

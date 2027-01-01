@@ -17,8 +17,9 @@ react to the window and the platform.
 9. [Global hooks with managers](#global-hooks-with-managers)
 10. [Global hooks with signals](#global-hooks-with-signals)
 11. [Things that live across states](#things-that-live-across-states)
-12. [Quitting the game](#quitting-the-game)
-13. [Check your understanding](#check-your-understanding)
+12. [Handing work back from other threads](#handing-work-back-from-other-threads)
+13. [Quitting the game](#quitting-the-game)
+14. [Check your understanding](#check-your-understanding)
 
 ## Why games are loops
 
@@ -317,6 +318,26 @@ Flixel.overlay.setEnabled(true);
 ```
 
 The overlay is separate from the debugger and is drawn after global shaders, so shaders never affect it.
+
+## Handing work back from other threads
+
+All of your game code runs on one thread, the main thread, and the loop above is what runs there. Work that finishes on
+another thread (a network reply, your own background loading) must not touch sprites, text, or the GPU directly, because
+the game may be using them at that moment. Hand it to `Flixel.runtime.queueMainThread(...)` instead, and the framework
+runs it on the main thread at the start of the next frame:
+
+```java
+new Thread(() -> {
+  String scores = downloadHighScores(); // Slow, so it runs on its own thread.
+  Flixel.runtime.queueMainThread(() -> scoresText.setText(scores));
+}).start();
+```
+
+Think of a restaurant kitchen. A delivery driver does not walk in and start stirring the pots; they leave the
+ingredients at the door, and the cooks bring them in between two dishes.
+
+See [Architecture](architecture.md#threads) for which thread is the main thread on each platform. The browser has only
+one thread, so a web game cannot start others.
 
 ## Quitting the game
 
