@@ -1,8 +1,9 @@
 # Files and Assets: Loading, Caching, and Loading Screens
 
-This guide explains how your game finds and reads files on every platform, the five file roots, where your assets
-should live, how the asset manager loads and caches images, sounds, and data, how to build a loading screen, and how
-reference counting decides when memory is freed.
+This guide explains how your game finds and reads files on every platform, the five file roots, where your assets should
+live, how to let the player pick files, how the asset manager loads and caches images, sounds, and data, how to build a
+loading screen, and how reference counting decides when memory is freed. For your own file formats, files that depend on
+each other, and mods, continue with [Custom Assets](custom-assets.md).
 
 ## Table of contents
 
@@ -12,17 +13,18 @@ reference counting decides when memory is freed.
 4. [The five roots](#the-five-roots)
 5. [Reading and writing files](#reading-and-writing-files)
 6. [Listing a folder](#listing-a-folder)
-7. [The asset manager](#the-asset-manager)
-8. [Building a loading screen](#building-a-loading-screen)
-9. [When something fails to load](#when-something-fails-to-load)
-10. [Loading options](#loading-options)
-11. [Assets that need other assets](#assets-that-need-other-assets)
-12. [Getting a loaded asset](#getting-a-loaded-asset)
-13. [Reference counting and unloading](#reference-counting-and-unloading)
-14. [What the asset manager loads by default](#what-the-asset-manager-loads-by-default)
-15. [Platform notes](#platform-notes)
-16. [Naming rules that save headaches](#naming-rules-that-save-headaches)
-17. [Check your understanding](#check-your-understanding)
+7. [Opening zip archives](#opening-zip-archives)
+8. [Letting the player choose files](#letting-the-player-choose-files)
+9. [The asset manager](#the-asset-manager)
+10. [Building a loading screen](#building-a-loading-screen)
+11. [When something fails to load](#when-something-fails-to-load)
+12. [Loading options](#loading-options)
+13. [Getting a loaded asset](#getting-a-loaded-asset)
+14. [Reference counting and unloading](#reference-counting-and-unloading)
+15. [What the asset manager loads by default](#what-the-asset-manager-loads-by-default)
+16. [Platform notes](#platform-notes)
+17. [Naming rules that save headaches](#naming-rules-that-save-headaches)
+18. [Check your understanding](#check-your-understanding)
 
 ## Two layers: files and assets
 
@@ -164,6 +166,50 @@ A few things to know:
 - The files are read-only and keep working after the callback ends.
 - Files with unsafe names (such as `../../secrets.txt`) are skipped, so a mod cannot point outside its archive.
 - Everything is unpacked at once, so open archives on a loading screen, and be careful with huge ones.
+
+## Letting the player choose files
+
+The host can show the operating system's file dialogs, which is the right way to import and export player-made content
+(levels, replays, screenshots):
+
+```java
+// Let the player pick a level file.
+Flixel.host.pickFile(files -> {
+  if (files.length > 0) {
+    loadCustomLevel(files[0].readString());
+  }
+}, "json");
+
+// Let the player save an export.
+Flixel.host.saveFile(levelJson, "my-level.json", saved -> Flixel.info("Saved: {}", saved));
+```
+
+`pickFiles(...)` allows choosing several files. The extensions after the listener filter what the dialog shows. On the
+web, the browser only opens a file dialog in response to a click or key press, so call these from your button
+handling code. Check `supportsFilePicker()` first.
+
+To let the player choose a whole folder, such as a mod folder or a song library, use `pickFolder(...)`:
+
+```java
+if (Flixel.host.supportsFolderPicker()) {
+  Flixel.host.pickFolder(folders -> {
+    if (folders.length > 0) {
+      FlixelFile[] songs = folders[0].list(".ogg");
+      for (int i = 0; i < songs.length; i++) {
+        importSong(songs[i]);
+      }
+    }
+  });
+}
+```
+
+`list()` only returns what is directly inside the folder. Call it again on any child whose `isDirectory()` is `true`
+to go deeper. The folder picker works on desktop, Android, and most browsers. Where `supportsFolderPicker()` returns
+`false`, offer `pickFiles(...)` instead.
+
+On Android and the web, the chosen folder is read-only. On Android, looking inside it can be slow, so call `list()` while
+loading rather than every frame. On the web, every file in the folder is read into memory before your listener runs, so
+only ask for small folders there. The browser also leaves out empty subfolders.
 
 ## The asset manager
 
@@ -316,37 +362,12 @@ Flixel.assets.queue("music/credits.ogg", FlixelSoundParams.LAZY);
 An asset is loaded once, with one set of options. Queuing it again with the same options (or none) is fine, but
 different options throw while it is loaded or loading, because two parts of the game would otherwise expect two
 different versions of the same file. Unload it first if you really need to reload it differently. Custom loaders can
-define their own options by implementing `FlixelAssetParams`, preferably as a `record`, and reading
-`ctx.getParams()` (see [Extending the Framework](extending-the-framework.md#custom-asset-types)).
+define their own options by implementing `FlixelAssetParams`, preferably as a `record`, and reading `ctx.getParams()`
+(see [Custom Assets](custom-assets.md#giving-your-loader-options)).
 
-## Assets that need other assets
-
-Some files are useless on their own: a sprite atlas needs its image, and a level needs its tileset and music. The asset
-manager can track these **dependencies** so you never load them in the wrong order.
-
-There are two ways to declare one. A loader can report what a file needs while it reads it (see
-[Extending the Framework](extending-the-framework.md#custom-asset-types)), and you can add your own when you queue an
-asset:
-
-```java
-// forest.json is not finished until its tileset and music have loaded too.
-Flixel.assets.queue("levels/forest.json", "tiles/forest.png", "music/forest.ogg");
-```
-
-Either way, every file still reads in parallel. Only the last step of an asset (its `finish(...)`, such as a GPU
-upload) waits for its dependencies, a bit like starting to chop vegetables while the oven preheats. A few rules keep
-this predictable:
-
-- **Failures travel upward.** If `tiles/forest.png` is missing, `levels/forest.json` fails too, and its error's
-  `causePath()` names the image.
-- **Loops are caught.** If two assets end up needing each other, they fail with a `FlixelAssetCycleException` that
-  spells out the loop (`a.json -> b.xml -> a.json`). Adding a loop yourself with `queue(...)` throws it right away.
-- **Owners keep their dependencies alive.** An asset holds a reference to each of its dependencies. When you unload
-  it, dependencies that were only loaded because of it, and that nothing else uses, are unloaded too. Anything you
-  queued or asked for yourself stays until you unload it.
-
-`Flixel.assets.getDependencies(path, out)` lists what an asset needs, and `getState(path)` reports `WAITING` while an
-asset's own file is read but its dependencies are still loading.
+When one file needs others to be ready first, such as a level that needs its tileset, list them when you queue it:
+`Flixel.assets.queue("levels/forest.json", "tiles/forest.png")`. See
+[Assets that need other assets](custom-assets.md#assets-that-need-other-assets).
 
 ## Getting a loaded asset
 
@@ -397,8 +418,8 @@ unloads anyway, so anything still holding the old handle gets an `IllegalStateEx
 time it asks for the content, instead of the asset quietly loading again; that warning is a sign of a missing
 `release()`.
 
-Custom file formats (a level format, a dialog script) can be taught to the asset manager with
-`registerLoader(...)`. See [Extending the Framework](extending-the-framework.md).
+Custom file formats (a level format, a dialog script) can be taught to the asset manager with `registerLoader(...)`. See
+[Custom Assets](custom-assets.md).
 
 ## What the asset manager loads by default
 
@@ -438,4 +459,4 @@ Custom file formats (a level format, a dialog script) can be taught to the asset
 (Answers: the capitalization of the file name and path; something else, `Flixel.save`, because internal files are
 read-only; call `Flixel.assets.update(millis)` with a small budget every frame instead of `finishLoading()`.)
 
-**Next:** [Saving Progress](saving.md)
+**Next:** [Custom Assets](custom-assets.md)

@@ -173,8 +173,9 @@ expert claims still gets listed, with its path, content type, and reference coun
 
 ### Writing a viewer
 
-Say your game loads levels from `.level` files with its own loader (see [Files and Assets](files-and-assets.md) for
-loaders), and the loaded content is a `LevelData` object. A viewer for it implements `FlixelDebugAssetViewer`:
+Say your game loads levels from `.level` files with its own loader (see
+[Custom Assets](custom-assets.md#writing-a-loader)), and the loaded content is a `LevelData` object. A viewer for it
+implements `FlixelDebugAssetViewer`:
 
 ```java
 public final class LevelViewer implements FlixelDebugAssetViewer {
@@ -355,9 +356,9 @@ Flixel.debug.capture.request(1, 640);           // Ask for a picture of the next
 Injected input is queued and applied one change per frame, so a tap takes two frames. This makes the debugger a useful
 base for automated playtests.
 
-The input feed also lists every device in `Flixel.inputs`, with its button and axis names, so the app (and the AI
-agents that drive it) can press the buttons of a [custom device](input.md#your-own-devices) without knowing anything
-about it beyond its name.
+The input feed also lists every device in `Flixel.inputs`, with its button and axis names, so the app (and the AI agents
+that drive it) can press the buttons of a [custom device](custom-input-devices.md) without knowing anything about it
+beyond its name.
 
 ## Feeds: the debugger for programs
 
