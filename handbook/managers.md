@@ -231,6 +231,19 @@ endFrame()
 Every hook visits the managers from the lowest order to the highest. The full step-by-step order, including signals, is
 in [The Game Loop](game-loop.md#the-exact-order-of-one-frame).
 
+### Picking the right hook
+
+| You want to...                                           | Use                                    |
+|----------------------------------------------------------|----------------------------------------|
+| Reset per-frame data before anything else looks at it    | `beginFrame()` (runs even while paused) |
+| Run logic every frame before the state                   | `update(...)`                          |
+| React to where things ended up after the state           | `postUpdate(...)`                      |
+| Draw in the world, inside each camera                    | `drawCamera(camera, batch)` (batch already begun) |
+| Draw a HUD at fixed screen coordinates                   | Add it to `Flixel.overlay`             |
+| Draw on the finished window picture                      | `draw(batch)` or `postDraw(batch)`     |
+| Clear something that belonged to the old state           | `onStateSwitch(data)`                  |
+| Save before the platform may stop the game               | `onSuspended()`                        |
+
 ## Choosing an order
 
 Override `getOrder()` to decide where your manager runs. Managers with the same order run in the order they were
@@ -332,7 +345,9 @@ To swap one, assign the field (usually in an `afterStart(...)` callback); the ne
 Flixel.boot.afterStart(() -> Flixel.sound = new MySoundManager(FlixelDefaultSoundManager.defaultFactory));
 ```
 
-See [Extending the Framework](extending-the-framework.md#replacing-a-built-in-manager) for more on replacing services.
+To let others replace a manager of your own the same way, register it as a
+[source](#registering-a-source-instead-of-an-object). To replace a service that is not a manager, such as
+`Flixel.files`, see [Extending the Framework](extending-the-framework.md#replacing-a-platform-service).
 
 ## Managers, signals, or a `FlixelGame` subclass?
 

@@ -284,8 +284,15 @@ FlixelSave testSave = new FlixelSave(new MemorySaveHandler());
 testSave.bind("MyGame", "test");
 ```
 
-A save with its own handler skips the company-name check. To change the default handler for every new save object,
-set `FlixelSave.defaultHandler` before the game starts (see [Extending the Framework](extending-the-framework.md)).
+A save with its own handler skips the company-name check.
+
+To change where *every* new save object is stored, replace the default handler in a `beforeStart`
+[boot callback](boot-sequence.md#hooking-into-startup-boot-callbacks), before any save object is created with the old
+one:
+
+```java
+Flixel.boot.beforeStart(() -> FlixelSave.defaultHandler = new CloudSyncSaveHandler());
+```
 
 ## Editing saves while debugging
 

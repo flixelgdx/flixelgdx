@@ -16,11 +16,12 @@ per-state timers.
 7. [Ready-made tweens: numbers, colors, angles, shake, flicker](#ready-made-tweens-numbers-colors-angles-shake-flicker)
 8. [Motion paths](#motion-paths)
 9. [Controlling and canceling tweens](#controlling-and-canceling-tweens)
-10. [Timers](#timers)
-11. [Timers that belong to one state](#timers-that-belong-to-one-state)
-12. [Tweens, timers, time scale, and pausing](#tweens-timers-time-scale-and-pausing)
-13. [Memory: why tweens and timers are pooled](#memory-why-tweens-and-timers-are-pooled)
-14. [Check your understanding](#check-your-understanding)
+10. [Writing your own tween type](#writing-your-own-tween-type)
+11. [Timers](#timers)
+12. [Timers that belong to one state](#timers-that-belong-to-one-state)
+13. [Tweens, timers, time scale, and pausing](#tweens-timers-time-scale-and-pausing)
+14. [Memory: why tweens and timers are pooled](#memory-why-tweens-and-timers-are-pooled)
+15. [Check your understanding](#check-your-understanding)
 
 ## What a tween is
 
@@ -103,11 +104,18 @@ All eases live in `FlixelEase`. Each family comes in three variants:
 | `elastic`                        | Springs past the target and wobbles. Cartoony.         |
 | `bounce`                         | Bounces off the target like a dropped ball.            |
 
-So `FlixelEase::quadOut`, `FlixelEase::backInOut`, `FlixelEase::bounceOut`, and so on. An ease is just a function
-from time (0 to 1) to progress, so you can write your own:
+So `FlixelEase::quadOut`, `FlixelEase::backInOut`, `FlixelEase::bounceOut`, and so on. An ease is just a function from
+time (0 to 1) to progress, so you can write your own and pass it to `setEase(...)`:
 
 ```java
 FlixelEaseFunction stepped = t -> (float) Math.floor(t * 4f) / 4f; // Four jumpy steps.
+
+// Wobbles on the way, and settles down as it arrives.
+FlixelEaseFunction wobble = t -> t + (float) Math.sin(t * Math.PI * 6) * 0.05f * (1f - t);
+FlixelTween.tween(sprite, new FlixelTweenSettings()
+    .addGoal(sprite::getX, 300f, sprite::setX)
+    .setDuration(1f)
+    .setEase(wobble));
 ```
 
 ## Tween types: once, loop, ping-pong, backward, persist
@@ -231,6 +239,16 @@ as a button that bounces when hovered. Otherwise two tweens fight over the same 
 **Do not keep a reference to a finished or canceled tween.** Tweens are recycled (see below), so a reference to a
 finished tween may soon point at a completely different tween. `PERSIST` and `BACKWARD` tweens are the exception;
 they stay yours until you cancel them.
+
+## Writing your own tween type
+
+The ready-made tweens and `addGoal(...)` cover almost everything, because a goal can change any value that has a getter
+and a setter. For a completely new kind of tween, subclass `FlixelTween`, implement `updateTweenValues()`, and register
+a factory so the tween pool can create and reuse it:
+
+```java
+FlixelTween.registerTweenType(MyTween.class, () -> new MyTween(null));
+```
 
 ## Timers
 

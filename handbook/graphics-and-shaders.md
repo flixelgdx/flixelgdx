@@ -22,8 +22,9 @@ shaders on sprites, cameras, and the whole screen.
 14. [Animated shaders](#animated-shaders)
 15. [Checking shaders at build time](#checking-shaders-at-build-time)
 16. [Which GPU API is running?](#which-gpu-api-is-running)
-17. [Render statistics](#render-statistics)
-18. [Check your understanding](#check-your-understanding)
+17. [Recording your own GPU passes](#recording-your-own-gpu-passes)
+18. [Render statistics](#render-statistics)
+19. [Check your understanding](#check-your-understanding)
 
 ## How a frame is drawn
 
@@ -391,6 +392,25 @@ shaders all work the same. Your own WGSL shaders must follow the rules too. The 
   it.
 
 Breaking a rule logs a WebGPU validation error rather than drawing something wrong silently.
+
+## Recording your own GPU passes
+
+This is an advanced topic: you need to know WebGPU, and most games never need it. Some rendering does not fit the sprite
+batch: a custom post-processing step, a video frame conversion, or anything that needs its own pipeline or a depth
+buffer. `FlixelGpuGraphics` lets your code borrow the frame's WebGPU command encoder, record its own render passes into
+it, and hand it back, all in the same frame and in draw order:
+
+```java
+FlixelGpuGraphics gpu = (FlixelGpuGraphics) Flixel.graphics;
+GpuCommandEncoder encoder = gpu.beginExternalPass(); // Flushes the batch and closes the renderer's pass.
+// Record your passes with your own attachments, for example into target.getGpuTexture().getView().
+gpu.endExternalPass(); // The renderer's next draw reopens its pass with a load, keeping what was drawn.
+```
+
+Call it while a frame is recorded: from a manager's `draw(batch)` ordered before `FlixelManager.ORDER_RENDER` (so
+cameras can sample the result in the same frame), or from an object's `draw(batch)` inside a camera. Between the two
+calls, do not draw through the batch, and end every pass you began. The `beginExternalPass()` Javadoc lists the full
+rules.
 
 ## Render statistics
 

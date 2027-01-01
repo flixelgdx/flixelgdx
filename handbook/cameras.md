@@ -20,8 +20,9 @@ positions.
 11. [Fitting any window: viewports and scaling](#fitting-any-window-viewports-and-scaling)
 12. [Converting between world and screen positions](#converting-between-world-and-screen-positions)
 13. [Camera tint, rotation, and shaders](#camera-tint-rotation-and-shaders)
-14. [Cameras and state switches](#cameras-and-state-switches)
-15. [Check your understanding](#check-your-understanding)
+14. [Managing the camera list](#managing-the-camera-list)
+15. [Cameras and state switches](#cameras-and-state-switches)
+16. [Check your understanding](#check-your-understanding)
 
 ## What a camera is
 
@@ -230,8 +231,8 @@ onto the real window with a scaling policy:
 | `EXTEND`  | Scales uniformly, then shows *more world* to fill the window. No bars, but players with wider screens see more. |
 | `STRETCH` | Stretches to fill the window. Distorts the picture.                                        |
 
-To change the policy for every camera the framework creates, replace the factory early (for example in your first
-state, or a boot callback):
+To change the policy for every camera the framework creates, including the default camera after each state switch,
+replace the factory early (for example in your first state, or a boot callback):
 
 ```java
 FlixelCamera.viewportFactory = (w, h) -> new FlixelViewport(w, h, FlixelViewport.Scaling.EXTEND);

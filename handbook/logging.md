@@ -185,8 +185,16 @@ A `FlixelLogEntry` carries `getLevel()`, `getTag()`, `getMessage()`, `getThrowab
 file, line, class, and method of the call). **The entry object is reused for every message**, so copy what you need
 inside `write(...)` (for example `entry.getMessage().toString()`) instead of keeping the entry.
 
-You can also replace the console sink (`setConsoleSink(...)`) or the file sink (`setFileSink(...)`) entirely. See
-[Extending the Framework](extending-the-framework.md).
+To catch messages from the very start of the game, add your sink in an `afterStart`
+[boot callback](boot-sequence.md#hooking-into-startup-boot-callbacks). You can also replace the console sink
+(`setConsoleSink(...)`) or the file sink (`setFileSink(...)`) entirely:
+
+```java
+Flixel.boot.afterStart(() -> {
+  Flixel.log.addSink(new CrashReporterSink());       // In addition to the console.
+  // Flixel.log.setConsoleSink(new MyConsoleSink()); // Instead of the platform's console output.
+});
+```
 
 ## Logs in the debugger
 
