@@ -181,7 +181,7 @@ it can only use letters, digits, `_` and `-`.
 > [!NOTE]
 > Registering a platform only tells the build about its module. The module still needs its own launcher and a
 > FlixelGDX backend for the device, which you write yourself. See
-> [Writing a new backend](../../handbook/extending-the-framework.md#writing-a-new-backend).
+> [Writing a new backend](../../handbook/internals/extending-the-framework.md#writing-a-new-backend).
 
 | Setting                       | Default                       | Does                                                                  |
 |-------------------------------|-------------------------------|-----------------------------------------------------------------------|

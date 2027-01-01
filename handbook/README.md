@@ -32,20 +32,20 @@ working code examples, and short quizzes, ordered from what you need on day one 
 
 ## Suggested reading paths
 
-**Brand new to FlixelGDX (or to game development):** read Part 1 in order, then [Groups and Recycling](groups-and-recycling.md),
-[Physics and Collisions](physics-and-collisions.md), and [Input](input.md). You can then build a complete small game.
+**Brand new to FlixelGDX (or to game development):** read Part 1 in order, then [Groups and Recycling](gameplay/groups-and-recycling.md),
+[Physics and Collisions](gameplay/physics-and-collisions.md), and [Input](input/input.md). You can then build a complete small game.
 Dip into everything else as you need it.
 
-**Coming from HaxeFlixel:** skim the [Introduction](introduction.md) and [The Flixel Class](the-flixel-class.md), then
-read [Managers](managers.md), [Optimization](optimization.md), and [Collections and Pooling](collections-and-pooling.md),
+**Coming from HaxeFlixel:** skim the [Introduction](foundations/introduction.md) and [The Flixel Class](foundations/the-flixel-class.md), then
+read [Managers](foundations/managers.md), [Optimization](debugging/optimization.md), and [Collections and Pooling](data/collections-and-pooling.md),
 which cover the biggest differences: FlixelGDX runs every whole-game system as a manager, is designed to create no
 garbage per frame, and uses no reflection.
 
-**Experienced and in a hurry:** the [Cookbook](cookbook.md), then [Managers](managers.md),
-[Architecture](architecture.md), and [The Boot Sequence](boot-sequence.md) for how the pieces fit together.
+**Experienced and in a hurry:** the [Cookbook](cookbook.md), then [Managers](foundations/managers.md),
+[Architecture](internals/architecture.md), and [The Boot Sequence](internals/boot-sequence.md) for how the pieces fit together.
 
-**Preparing a release:** [Platform Guide](platforms.md), [Building and Shipping](building-and-shipping.md), and
-[Optimization](optimization.md).
+**Preparing a release:** [Platform Guide](shipping/platforms.md), [Building and Shipping](shipping/building-and-shipping.md), and
+[Optimization](debugging/optimization.md).
 
 ## Part 1: Foundations
 
@@ -54,13 +54,13 @@ these first, in order.
 
 | # | Guide | What you will learn |
 |---|----------------------------------------------------------------|---------------------------------------------------------------------------------------------|
-| 1 | [What FlixelGDX Is: The Mental Model](introduction.md) | The theater analogy, the two halves (states and managers), the big ideas, and the house rules. |
-| 2 | [Getting Started: Your First Project and Your First Game](getting-started.md) | Tools, creating a project, the project layout, launchers, and a first game in two classes. |
-| 3 | [The Game Loop: Create, Update, Draw, and Destroy](game-loop.md) | What `elapsed` is, the exact order of a frame, time scale, pausing, and platform events. |
-| 4 | [States and Substates: Organizing Your Game into Screens](states-and-substates.md) | Switching and restarting states, passing data, pause menus, and transitions. |
-| 5 | [Managers: The Systems That Run the Whole Game](managers.md) | The other half of every game: built-in managers, writing your own, orders, pausing, and switch hooks. |
-| 6 | [Basics, Objects, and Sprites: The Building Blocks](sprites-and-objects.md) | Lifecycle flags, kill versus destroy, graphics, scaling, tinting, hitboxes, and draw order. |
-| 7 | [The Flixel Class: Your Toolbox of Global Services](the-flixel-class.md) | Every global service, screen-size and time helpers, and global signals. |
+| 1 | [What FlixelGDX Is: The Mental Model](foundations/introduction.md) | The theater analogy, the two halves (states and managers), the big ideas, and the house rules. |
+| 2 | [Getting Started: Your First Project and Your First Game](foundations/getting-started.md) | Tools, creating a project, the project layout, launchers, and a first game in two classes. |
+| 3 | [The Game Loop: Create, Update, Draw, and Destroy](foundations/game-loop.md) | What `elapsed` is, the exact order of a frame, time scale, pausing, and platform events. |
+| 4 | [States and Substates: Organizing Your Game into Screens](foundations/states-and-substates.md) | Switching and restarting states, passing data, pause menus, and transitions. |
+| 5 | [Managers: The Systems That Run the Whole Game](foundations/managers.md) | The other half of every game: built-in managers, writing your own, orders, pausing, and switch hooks. |
+| 6 | [Basics, Objects, and Sprites: The Building Blocks](foundations/sprites-and-objects.md) | Lifecycle flags, kill versus destroy, graphics, scaling, tinting, hitboxes, and draw order. |
+| 7 | [The Flixel Class: Your Toolbox of Global Services](foundations/the-flixel-class.md) | Every global service, screen-size and time helpers, and global signals. |
 
 ## Part 2: Building gameplay
 
@@ -68,19 +68,19 @@ Everything that turns a scene into a game.
 
 | # | Guide | What you will learn |
 |----|--------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
-| 8 | [Groups and Recycling: Managing Many Objects at Once](groups-and-recycling.md) | Group types, garbage-free iteration, recycling, sprite groups, and sorting. |
-| 9 | [Movement, Physics, and Collisions](physics-and-collisions.md) | Velocity, acceleration, drag, platformer and top-down movement, overlap and collide. |
-| 10 | [Input: Keyboard, Mouse, Touch, and Gamepads](input.md) | Polling, the three questions, screen versus world space, gamepads, and typed text. |
-| 11 | [Input Actions: Rebindable Controls for Every Device](input-actions.md) | Digital and analog actions, bindings, menu repeat, and rebinding screens. |
-| 12 | [Custom Input Devices: Drum Pads, Arcade Boards, and Unusual Gamepads](custom-input-devices.md) | Writing a device, hardware on other threads, gamepad mappings, and custom bindings. |
-| 13 | [Animation: Spritesheets, Atlases, Rigs, and State Machines](animation.md) | Grid sheets, Sparrow atlases, offsets, frame events, Adobe Animate rigs, and state machines. |
-| 14 | [Cameras: Following, Effects, HUDs, and Split Screens](cameras.md) | Following, bounds, zoom, shake, flash, fade, parallax, HUD cameras, and viewports. |
-| 15 | [Text, HUDs, and Bars](text-and-ui.md) | Text, fonts, borders, wrapping, garbage-free text, bars, and simple buttons. |
-| 16 | [Audio: Sounds, Music, and Groups](audio.md) | Sounds, music, fades, volume sliders, groups, persistence across states, and platform notes. |
-| 17 | [Audio Effects: Filters, Reverb, Sends, and Visualizers](audio-effects.md) | Effect chains, filters, echoes, reverb, shared effect buses, recipes, and reading the audio. |
-| 18 | [Tweens and Timers: Smooth Changes and Delayed Actions](tweens-and-timers.md) | Goals, eases, tween types, chaining, motion paths, and global and per-state timers. |
-| 19 | [Signals: Events Without Tangled Code](signals.md) | Creating and dispatching signals, global signals, leaks, and garbage. |
-| 20 | [Particles: Sparks, Smoke, Rain, and Explosions](particles.md) | Emitters, bursts and streams, ranges, shapes, custom particles, and recipes. |
+| 8 | [Groups and Recycling: Managing Many Objects at Once](gameplay/groups-and-recycling.md) | Group types, garbage-free iteration, recycling, sprite groups, and sorting. |
+| 9 | [Movement, Physics, and Collisions](gameplay/physics-and-collisions.md) | Velocity, acceleration, drag, platformer and top-down movement, overlap and collide. |
+| 10 | [Input: Keyboard, Mouse, Touch, and Gamepads](input/input.md) | Polling, the three questions, screen versus world space, gamepads, and typed text. |
+| 11 | [Input Actions: Rebindable Controls for Every Device](input/input-actions.md) | Digital and analog actions, bindings, menu repeat, and rebinding screens. |
+| 12 | [Custom Input Devices: Drum Pads, Arcade Boards, and Unusual Gamepads](input/input-devices.md) | Writing a device, hardware on other threads, gamepad mappings, and custom bindings. |
+| 13 | [Animation: Spritesheets, Atlases, Rigs, and State Machines](graphics/animation.md) | Grid sheets, Sparrow atlases, offsets, frame events, Adobe Animate rigs, and state machines. |
+| 14 | [Cameras: Following, Effects, HUDs, and Split Screens](graphics/cameras.md) | Following, bounds, zoom, shake, flash, fade, parallax, HUD cameras, and viewports. |
+| 15 | [Text, HUDs, and Bars](graphics/text-and-ui.md) | Text, fonts, borders, wrapping, garbage-free text, bars, and simple buttons. |
+| 16 | [Audio: Sounds, Music, and Groups](audio/audio.md) | Sounds, music, fades, volume sliders, groups, persistence across states, and platform notes. |
+| 17 | [Audio Effects: Filters, Reverb, Sends, and Visualizers](audio/audio-effects.md) | Effect chains, filters, echoes, reverb, shared effect buses, recipes, and reading the audio. |
+| 18 | [Tweens and Timers: Smooth Changes and Delayed Actions](gameplay/tweens-and-timers.md) | Goals, eases, tween types, chaining, motion paths, and global and per-state timers. |
+| 19 | [Signals: Events Without Tangled Code](gameplay/signals.md) | Creating and dispatching signals, global signals, leaks, and garbage. |
+| 20 | [Particles: Sparks, Smoke, Rain, and Explosions](graphics/particles.md) | Emitters, bursts and streams, ranges, shapes, custom particles, and recipes. |
 
 ## Part 3: Data and resources
 
@@ -88,13 +88,13 @@ Loading files, saving progress, and working with data.
 
 | # | Guide | What you will learn |
 |----|---------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
-| 21 | [Files and Assets: Loading, Caching, and Loading Screens](files-and-assets.md) | File roots, reading and writing, file dialogs, the asset manager, loading screens, and reference counting. |
-| 22 | [Custom Assets: Your Own File Formats, Dependencies, and Mods](custom-assets.md) | Writing a loader, loader options, assets that need other assets, and mod folders. |
-| 23 | [Saving Progress: Persistent Game Data](saving.md) | Bind, write, flush, slots, defaults, saving safely on phones and browsers, and custom storage. |
-| 24 | [JSON and XML: Load, Parse, and Handle Data Formats](data-serialization.md) | Reading and writing JSON, `@JsonSerializable` code generation, XML, and data recipes. |
-| 25 | [Localization: Translating Your Game's Text](localization.md) | String files, loading, the fallback chain, `{0}` placeholders, plurals, switching language, and the system language. |
-| 26 | [Collections and Pooling: Garbage-Free Lists, Maps, and Pools](collections-and-pooling.md) | `FlixelArray`, `FlixelMap`, primitive collections, snapshot iteration, and object pools. |
-| 27 | [Math, Randomness, Colors, and Utilities](math-and-utilities.md) | `FlixelMath`, random numbers and seeds, vectors, bounds and ranges, and colors. |
+| 21 | [Files and Assets: Loading, Caching, and Loading Screens](data/files.md) | File roots, reading and writing, file dialogs, the asset manager, loading screens, and reference counting. |
+| 22 | [Custom Assets: Your Own File Formats, Dependencies, and Mods](data/assets.md) | Writing a loader, loader options, assets that need other assets, and mod folders. |
+| 23 | [Saving Progress: Persistent Game Data](data/saving.md) | Bind, write, flush, slots, defaults, saving safely on phones and browsers, and custom storage. |
+| 24 | [JSON and XML: Load, Parse, and Handle Data Formats](data/data-serialization.md) | Reading and writing JSON, `@JsonSerializable` code generation, XML, and data recipes. |
+| 25 | [Localization: Translating Your Game's Text](data/localization.md) | String files, loading, the fallback chain, `{0}` placeholders, plurals, switching language, and the system language. |
+| 26 | [Collections and Pooling: Garbage-Free Lists, Maps, and Pools](data/collections-and-pooling.md) | `FlixelArray`, `FlixelMap`, primitive collections, snapshot iteration, and object pools. |
+| 27 | [Math, Randomness, Colors, and Utilities](data/math-and-utilities.md) | `FlixelMath`, random numbers and seeds, vectors, bounds and ranges, and colors. |
 
 ## Part 4: Graphics and the platform
 
@@ -102,9 +102,9 @@ How things are drawn, and how the game talks to the world around it.
 
 | # | Guide | What you will learn |
 |----|-----------------------------------------|----------------------------------------------------------------------------------------------------------|
-| 28 | [Graphics, Rendering, and Shaders](graphics-and-shaders.md) | Batching, design size versus render resolution and scale, blend modes, render targets, WGSL shaders, and your own GPU passes. |
-| 29 | [Window and Platform Services](window-and-platform-services.md) | The window, fullscreen, monitors, clipboard, notifications, vibration, and message boxes. |
-| 30 | [Device and Runtime: Platform, Memory, Battery, and Launch Options](device-and-runtime.md) | Platform checks, launch options, a single running copy, the Java heap, memory, battery, and heat. |
+| 28 | [Graphics, Rendering, and Shaders](graphics/graphics-and-shaders.md) | Batching, design size versus render resolution and scale, blend modes, render targets, WGSL shaders, and your own GPU passes. |
+| 29 | [Window and Platform Services](platform/window.md) | The window, fullscreen, monitors, clipboard, notifications, vibration, and message boxes. |
+| 30 | [Device and Runtime: Platform, Memory, Battery, and Launch Options](platform/device-and-runtime.md) | Platform checks, launch options, a single running copy, the Java heap, memory, battery, and heat. |
 
 ## Part 5: Debugging and performance
 
@@ -112,11 +112,11 @@ Finding out what your game is doing, and making it fast.
 
 | # | Guide | What you will learn |
 |----|----------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
-| 31 | [Logging: Messages, Levels, Tags, and Sinks](logging.md) | Log levels, placeholders, tagged loggers, log files, and custom sinks. |
-| 32 | [Debugging and the Debugger App](debugging.md) | Debug mode, hotkeys, the debugger app and its panels, phones, browsers, and AI agents. |
-| 33 | [Extending the Debugger: Watches, Commands, Properties, Trackers, and Assets](debugger-extending.md) | Live values, console commands, properties sections, trackers, asset viewers, and feeds. |
-| 34 | [Custom Debugger Panels: The Widget Toolkit](debugger-panels.md) | Building panels, widgets, tables, graphs, events, and replacing built-in panels. |
-| 35 | [Optimization: Writing Fast, Garbage-Free Games](optimization.md) | Why garbage stutters, measuring, the seven habits, drawing, collisions, and memory. |
+| 31 | [Logging: Messages, Levels, Tags, and Sinks](debugging/logging.md) | Log levels, placeholders, tagged loggers, log files, and custom sinks. |
+| 32 | [Debugging and the Debugger App](debugging/debugging.md) | Debug mode, hotkeys, the debugger app and its panels, phones, browsers, and AI agents. |
+| 33 | [Extending the Debugger: Watches, Commands, Properties, Trackers, and Assets](debugging/debugger-extending.md) | Live values, console commands, properties sections, trackers, asset viewers, and feeds. |
+| 34 | [Custom Debugger Panels: The Widget Toolkit](debugging/debugger-panels.md) | Building panels, widgets, tables, graphs, events, and replacing built-in panels. |
+| 35 | [Optimization: Writing Fast, Garbage-Free Games](debugging/optimization.md) | Why garbage stutters, measuring, the seven habits, drawing, collisions, and memory. |
 
 ## Part 6: Shipping and under the hood
 
@@ -124,11 +124,11 @@ Getting the game to players, and how the framework works inside.
 
 | # | Guide | What you will learn |
 |----|------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
-| 36 | [Platform Guide: Desktop, Web, and Android](platforms.md) | Requirements, feature differences, and the gotchas of each platform. |
-| 37 | [Building and Shipping: Packaging for Desktop, Web, and Android](building-and-shipping.md) | The packagr, HTML5, shader, assets, project, and Basis Universal plugins, versioning, every `flixel.` setting, and a release checklist. |
-| 38 | [Architecture: Core, Backends, and the Seams Between Them](architecture.md) | Modules, seams, no-op defaults, the shared WebGPU renderer, threads, and the package map. |
-| 39 | [The Boot Sequence: How a Game Starts Up](boot-sequence.md) | Every step from `main` to the first frame, shutdown, web and Android startup, and boot callbacks. |
-| 40 | [Extending the Framework: Replacing Services and Writing Backends](extending-the-framework.md) | A map of every extension point, replacing services, headless runs, and new backends. |
+| 36 | [Platform Guide: Desktop, Web, and Android](shipping/platforms.md) | Requirements, feature differences, and the gotchas of each platform. |
+| 37 | [Building and Shipping: Packaging for Desktop, Web, and Android](shipping/building-and-shipping.md) | The packagr, HTML5, shader, assets, project, and Basis Universal plugins, versioning, every `flixel.` setting, and a release checklist. |
+| 38 | [Architecture: Core, Backends, and the Seams Between Them](internals/architecture.md) | Modules, seams, no-op defaults, the shared WebGPU renderer, threads, and the package map. |
+| 39 | [The Boot Sequence: How a Game Starts Up](internals/boot-sequence.md) | Every step from `main` to the first frame, shutdown, web and Android startup, and boot callbacks. |
+| 40 | [Extending the Framework: Replacing Services and Writing Backends](internals/extending-the-framework.md) | A map of every extension point, replacing services, headless runs, and new backends. |
 
 ## Appendices
 
