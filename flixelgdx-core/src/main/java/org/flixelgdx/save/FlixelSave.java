@@ -143,11 +143,11 @@ public class FlixelSave implements FlixelDestroyable {
    *
    * <p>This object's handler (see {@link #getHandler()}) decides where the save lives. With the
    * platform's default handler on desktop, save files are written to the OS-specific application
-   * data directory, in a folder named after the company name set in {@link FlixelConfig}:
+   * data directory, determined by the company name set in {@link FlixelConfig}:
    * <ul>
-   *   <li><b>Windows</b>: {@code %APPDATA%\Company\}</li>
-   *   <li><b>macOS</b>: {@code ~/Library/Application Support/Company/}</li>
-   *   <li><b>Linux</b>: {@code $XDG_DATA_HOME/Company/}</li>
+   *   <li><b>Windows</b>: {@code %APPDATA%\Company\saves\}</li>
+   *   <li><b>macOS</b>: {@code ~/Library/Application Support/Company/saves/}</li>
+   *   <li><b>Linux</b>: {@code $XDG_DATA_HOME/Company/saves/}</li>
    * </ul>
    *
    * <p>On desktop, every game from the same company shares that folder, so use a name that is unique

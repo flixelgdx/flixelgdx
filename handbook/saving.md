@@ -191,18 +191,15 @@ each platform installs:
 
 | Platform | Location                                                       |
 |----------|----------------------------------------------------------------|
-| Windows  | `%APPDATA%\Company\`                                           |
-| macOS    | `~/Library/Application Support/Company/`                       |
-| Linux    | `$XDG_DATA_HOME/Company/`                                      |
+| Windows  | `%APPDATA%\Company\saves\`                                     |
+| macOS    | `~/Library/Application Support/Company/saves/`                 |
+| Linux    | `$XDG_DATA_HOME/Company/saves/`                                |
 | Android  | The app's private storage, under `Company/Title/saves/`        |
 | Web      | The browser's `localStorage`, under keys starting with `flixel:Company:Title:` |
 
-On desktop, `bind("MyGame", null)` is stored as `Company/MyGame.json` and `bind("MyGame", "slot1")` as
-`Company/MyGame.slot1.json`. All of your games share the company folder, so always bind with a name that is unique to
+On desktop, `bind("MyGame", null)` is stored as `Company/saves/MyGame.json` and `bind("MyGame", "slot1")` as
+`Company/saves/MyGame.slot1.json`. All of your games share this folder, so always bind with a name that is unique to
 each game. Two games that both bind `"save"` would overwrite each other.
-
-Older versions kept desktop saves in `Company/Title/saves/`. Those saves still load, and the next `flush()` writes them
-to the new location. This lookup uses the current game title, so keep the title the same until players have moved over.
 
 `Company` and `Title` come from your `FlixelConfig`. Because saves are JSON text, you can open a desktop save in any
 text editor while developing.

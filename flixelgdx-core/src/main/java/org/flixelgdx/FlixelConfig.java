@@ -53,10 +53,10 @@ import java.util.Objects;
  *   <li>{@code title} - the text shown in the game window's title bar. Required; pass it to the
  *       {@link Builder} constructor.</li>
  *   <li>{@code company} - the studio or organization name. Strongly recommended whenever the game
- *       uses {@link FlixelSave}. On desktop, the save system keeps save files in a folder with this
- *       name inside the OS-specific data directory ({@code %APPDATA%\Company\} on Windows,
- *       {@code ~/Library/Application Support/Company/} on macOS,
- *       {@code $XDG_DATA_HOME/Company/} on Linux). Calling
+ *       uses {@link FlixelSave}. On desktop, the save system uses it to build the OS-specific
+ *       data directory ({@code %APPDATA%\Company\saves\} on Windows,
+ *       {@code ~/Library/Application Support/Company/saves/} on macOS,
+ *       {@code $XDG_DATA_HOME/Company/saves/} on Linux). Calling
  *       {@link FlixelSave#bind(String, String)} without a company name is an error.</li>
  * </ul>
  *
