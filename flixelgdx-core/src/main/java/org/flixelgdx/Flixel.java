@@ -164,7 +164,7 @@ import java.util.function.Supplier;
 ///
 /// // Load an asset.
 /// Flixel.assets.queue("player.png");
-/// 
+///
 /// // Use the global signal system.
 /// Flixel.Signals.preStateSwitch.add(data -> {
 ///   Flixel.info("Now switching to state: {}", data.state());
