@@ -48,7 +48,7 @@ FlixelPlatform platform = Flixel.host.getPlatform();
 quitButton.visible = platform == FlixelPlatform.DESKTOP;
 ```
 
-The values are `DESKTOP`, `HTML`, `ANDROID`, `IOS`, and `UNKNOWN`. `FlixelPlatform` is an open type, so a custom
+The values are `DESKTOP`, `HTML5`, `ANDROID`, `IOS`, and `UNKNOWN`. `FlixelPlatform` is an open type, so a custom
 backend can define its own. Prefer the `supports...()` checks when they exist: they keep working if a platform gains a
 feature later.
 

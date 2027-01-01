@@ -1,71 +1,113 @@
-# Window and Platform Services
+# The Window: Size, Fullscreen, Position, and Effects
 
-Beyond drawing and input, games talk to the world around them: the window, the clipboard, notifications, phone
-vibration, and message boxes. This guide covers `Flixel.window`, `Flixel.haptics`, `Flixel.alert`, and the actions of
-`Flixel.host`, and how to write code that degrades gracefully when a platform cannot do something.
-
-Some neighbors have guides of their own: [Device and Runtime](device-and-runtime.md) answers questions about the machine
-and the running program, and the system's open and save dialogs are in
-[Files and Assets](../data/files.md#letting-the-player-choose-files).
+This guide is about the frame around your game: its title, its size, fullscreen, where it sits on the desktop, and a few
+fun effects such as shaking or see-through windows. Everything here goes through `Flixel.window`. Talking to the rest
+of the system (clipboard, notifications, vibration) is covered in [Platform Services](platform-services.md).
 
 ## Table of contents
 
-1. [Asking before you use: the supports pattern](#asking-before-you-use-the-supports-pattern)
-2. [The window](#the-window)
-3. [Fullscreen and resolution options](#fullscreen-and-resolution-options)
-4. [Catching the close button](#catching-the-close-button)
-5. [Transparent and borderless windows](#transparent-and-borderless-windows)
-6. [Monitors](#monitors)
-7. [Clipboard](#clipboard)
-8. [Notifications and getting attention](#notifications-and-getting-attention)
-9. [Keeping the screen awake](#keeping-the-screen-awake)
-10. [Opening a web page](#opening-a-web-page)
-11. [Phone vibration](#phone-vibration)
-12. [Message boxes](#message-boxes)
-13. [Check your understanding](#check-your-understanding)
+1. [What the window is on each platform](#what-the-window-is-on-each-platform)
+2. [Setting up the window before the game starts](#setting-up-the-window-before-the-game-starts)
+3. [Title, size, and position](#title-size-and-position)
+4. [Fullscreen and resolution options](#fullscreen-and-resolution-options)
+5. [What happens to the picture when the size changes](#what-happens-to-the-picture-when-the-size-changes)
+6. [Knowing when the player leaves](#knowing-when-the-player-leaves)
+7. [Catching the close button](#catching-the-close-button)
+8. [Borders, opacity, and staying on top](#borders-opacity-and-staying-on-top)
+9. [Transparent windows](#transparent-windows)
+10. [Shaking the window](#shaking-the-window)
+11. [Common mistakes](#common-mistakes)
+12. [Check your understanding](#check-your-understanding)
 
-## Asking before you use: the supports pattern
+## What the window is on each platform
 
-Platforms differ. A browser cannot move its window; a phone has no window title; a desktop computer cannot vibrate.
-Instead of crashing, unsupported calls simply do nothing, and each service has `supports...()` methods so your game
-can hide options that would not work:
+Desktop games have a real window. On the web, "the window" is the page's canvas plus the browser tab, and on a phone it is
+the whole screen. `Flixel.window` is one remote control for all three: every button exists, but some buttons do nothing
+on some devices. A call that a platform cannot do is ignored instead of crashing.
+
+| Feature                                          | Desktop | Web                              | Android                     |
+|--------------------------------------------------|---------|----------------------------------|-----------------------------|
+| Title                                            | Yes     | The tab title                    | Not shown                   |
+| Changing the size                                | Yes     | No, the canvas follows the page  | No, always the whole screen |
+| Fullscreen                                       | Yes     | Yes, after a click or key press  | Always on                   |
+| Position, opacity, borders, always on top        | Yes     | No                               | No                          |
+| Bringing the window to the front                 | Yes     | No                               | No                          |
+| Catching the close button                        | Yes     | [A "Leave site?" prompt instead](platform-services.md#asking-before-the-page-closes) | No |
+
+Ask before you show an option that may not work, so players never see a switch that does nothing:
 
 ```java
 fullscreenToggle.visible = Flixel.window.supportsFullscreen();
-copyButton.visible = Flixel.host.supportsClipboard();
-rumbleOption.visible = Flixel.haptics.isSupported();
+opacitySlider.visible = Flixel.window.supportsOpacity();
 ```
 
-Think of a universal remote control: every button exists on the remote, but some TVs ignore some buttons. Checking
-`supports...()` is like greying out the buttons your TV does not have.
+There is a matching method for most optional features: `supportsFullscreen()`, `supportsOpacity()`,
+`supportsDecorated()`, `supportsFloating()`, `supportsBringToForeground()`, and `supportsAbsorbCloseRequests()`.
 
-## The window
+## Setting up the window before the game starts
 
-`Flixel.window` controls the game's window (on the web, the canvas and the browser tab):
+The window's first size, title, and mode come from your [`project.toml`](../foundations/project-tools.md#projecttoml-your-game-in-one-file):
+
+```toml
+[window]
+width      = 640
+height     = 360
+framerate  = 60
+vsync      = true
+fullscreen = false
+```
+
+Without a `project.toml`, set the same values on the config in your game class:
+
+```java
+new FlixelConfig.Builder("My Game")
+    .size(640, 360)
+    .renderResolution(1280, 720) // Open a 1280 by 720 window for a 640 by 360 game.
+    .fullscreen(false)
+    .build();
+```
+
+Everything after that, while the game runs, goes through `Flixel.window`. Use it in `create()` or later, when the window
+exists.
+
+## Title, size, and position
 
 ```java
 Flixel.window.setTitle("My Game - Level 3");
 Flixel.window.setSize(1280, 720);
 Flixel.window.setPosition(100, 100);
-Flixel.window.setResizable(false);
-Flixel.window.setDecorated(false);       // No title bar or border.
-Flixel.window.setFloating(true);         // Always on top.
-Flixel.window.setOpacity(0.9f);
-Flixel.window.bringToForeground();
+Flixel.window.changeX(20);               // Move it 20 pixels to the right of where it is.
+Flixel.window.setResizable(false);       // The player cannot drag the edges.
 
 int w = Flixel.window.getWidth();
-boolean focused = Flixel.window.isFocused();
+int h = Flixel.window.getHeight();
 ```
 
-| Feature                     | Desktop | Web                         | Android |
-|-----------------------------|---------|-----------------------------|---------|
-| Title                       | Yes     | The tab title               | No      |
-| Size                        | Yes     | The canvas follows the page | No      |
-| Position, opacity, decorations, floating | Yes | No                  | No      |
-| Fullscreen                  | Yes     | Yes (after a click or key press) | Always fullscreen |
+Positions are measured on the desktop, from its top-left corner. With several monitors, each one has its own place on
+that shared desktop, so this centers the window on the main monitor:
 
-Window size and render resolution are related: see
-[Graphics and Shaders](../graphics/graphics-and-shaders.md#three-sizes-design-render-resolution-render-scale).
+```java
+FlixelMonitor monitor = Flixel.host.getPrimaryMonitor();
+Flixel.window.setPosition(
+    monitor.getVirtualX() + (monitor.getWidth() - Flixel.window.getWidth()) / 2,
+    monitor.getVirtualY() + (monitor.getHeight() - Flixel.window.getHeight()) / 2);
+```
+
+See [Monitors](platform-services.md#monitors) for the rest of what a monitor can tell you.
+
+### Two kinds of pixels
+
+On a high-density screen, such as a Retina display, the system pretends the screen has fewer, larger pixels so that text
+stays readable. That gives a window two sizes:
+
+| Method                                           | Measures                                     | Use it for                             |
+|--------------------------------------------------|----------------------------------------------|----------------------------------------|
+| `getWidth()`, `getHeight()`                      | The size as the operating system counts it   | Sizing and placing the window          |
+| `getBackBufferWidth()`, `getBackBufferHeight()`  | The real pixels the graphics card draws      | Anything that works with raw pixels    |
+
+On Android only the second pair is filled in; the first returns `0`. To place things inside your game, use neither. Use
+`Flixel.getDesignWidth()` or `Flixel.getVisibleWidth()` instead (see
+[Screen size helpers](../foundations/the-flixel-class.md#screen-size-helpers)).
 
 ## Fullscreen and resolution options
 
@@ -76,6 +118,9 @@ Flixel.window.setWindowed(1280, 720);
 boolean full = Flixel.window.isFullscreen();
 ```
 
+`setFullscreen(true)` fills the monitor at its own resolution. Leaving fullscreen brings the window back at your render
+resolution, or at the design size when there is none. Use `setWindowed(...)` to pick another size.
+
 A typical options menu combines fullscreen with a resolution list from `Flixel.graphics.getDisplayModes()` and
 `Flixel.graphics.setRenderResolution(w, h)`. Save the player's choice with [`Flixel.save`](../data/saving.md) and apply it in
 your first state.
@@ -83,26 +128,96 @@ your first state.
 On the web, browsers only allow fullscreen in response to a click, tap, or key press. If you ask at another moment, the
 framework waits and enters fullscreen on the player's next input.
 
-## Catching the close button
-
-Sometimes you want to ask "Save before quitting?" when the player clicks the window's close button. Absorbing close
-requests stops the window from closing by itself:
+A keyboard shortcut is a nice touch for desktop players:
 
 ```java
-Flixel.window.setAbsorbCloseRequests(true);
-
-// Later, when the player confirms:
-Flixel.quit();
+if (Flixel.keys.justPressed(FlixelKey.F11)) {
+  Flixel.window.toggleFullscreen();
+}
 ```
 
-Use this carefully. Players expect the close button to quit, so always provide an obvious way out, and do not trap
-them in the game. Check `supportsAbsorbCloseRequests()` first. On the web, `Flixel.host.setExitConfirmation(message)`
-asks the browser to show its own "Leave site?" prompt instead.
+## What happens to the picture when the size changes
 
-## Transparent and borderless windows
+Resizing the window does not change your game's coordinates. Your design size stays the same, and the framework fits the
+picture into the new shape, like a projector showing the same film on a different wall. Three settings decide how:
+
+- **How the picture fits the shape** (black bars, more of the world, or stretched) is the camera's viewport policy. See
+  [Fitting any window](../graphics/cameras.md#fitting-any-window-viewports-and-scaling).
+- **How large the picture is drawn** is the render resolution, and **how sharp** is the render scale. See
+  [Three sizes](../graphics/graphics-and-shaders.md#three-sizes-design-render-resolution-render-scale).
+- **How wide and tall the visible area is** comes from `Flixel.getVisibleWidth()` and `getVisibleHeight()`. Use them to pin
+  a score or a health bar to the real edges.
+
+Override `resize(...)` in your state when something has to move after a resize:
+
+```java
+@Override
+public void resize(int width, int height) {
+  super.resize(width, height);
+  score.setX(Flixel.getVisibleWidth() - score.getWidth() - 8);
+}
+```
+
+## Knowing when the player leaves
+
+`Flixel.window.isFocused()` tells you whether the game is the window the player is using right now. To react at the moment
+it changes, listen for the signals:
+
+```java
+Flixel.Signals.windowUnfocused.add(data -> Flixel.info("The player switched to another window."));
+Flixel.Signals.windowFocused.add(data -> Flixel.info("Welcome back!"));
+Flixel.Signals.windowMinimized.add(data -> Flixel.info("Minimized (desktop only)."));
+```
+
+By default the game pauses itself while it is out of focus. [The Game Loop](../foundations/game-loop.md#focus-minimize-suspend-and-close)
+explains that and the matching state methods.
+
+`Flixel.window.bringToForeground()` asks the system to put your window in front again. It interrupts whatever the player is
+doing, so keep it for things they asked to be told about. [`requestAttention()`](platform-services.md#notifications-and-getting-attention)
+is the polite version.
+
+## Catching the close button
+
+Sometimes the game must not close right now, for example while it uploads a level over several seconds. Absorbing close
+requests stops the window's close button from ending the game:
+
+```java
+private void startUpload() {
+  Flixel.window.setAbsorbCloseRequests(true);
+  uploadingText.visible = true; // Tell the player why the window stays open.
+}
+
+private void onUploadDone() {
+  Flixel.window.setAbsorbCloseRequests(false);
+  uploadingText.visible = false;
+}
+```
+
+`Flixel.quit()` still closes the game while this is on, so your own "Quit" button keeps working.
+
+Use this carefully. The click is simply ignored, and the framework does not tell your game that it happened, so a player
+who clicks the button sees nothing. Players expect the close button to quit: keep it off most of the time, and always
+offer another obvious way out. Check `supportsAbsorbCloseRequests()` first.
+
+To make sure progress is saved when the game closes, you do not need this at all. Listen to
+`Flixel.Signals.gameSuspended`, as shown in
+[Saving Progress](../data/saving.md).
+
+## Borders, opacity, and staying on top
+
+```java
+Flixel.window.setDecorated(false);       // No title bar or border.
+Flixel.window.setOpacity(0.9f);          // 0 is invisible, 1 is solid.
+Flixel.window.setFloating(true);         // Stay above every other window.
+```
+
+A window without a title bar cannot be dragged or closed the usual way, so give the player another way to do both. A
+window that stays on top can cover things the player needs, so make it a setting they turn on themselves.
+
+## Transparent windows
 
 Desktop pets, overlays, and widget-style games can draw with a see-through background. Request a transparent
-framebuffer in the config, then turn transparency on at runtime:
+framebuffer (a picture that can have see-through parts) in the config, then turn transparency on at runtime:
 
 ```java
 new FlixelConfig.Builder("Desktop Pet").transparentFramebuffer(true).build();
@@ -112,101 +227,38 @@ Flixel.window.setDecorated(false);
 Flixel.window.setTransparencyActive(true); // Empty areas show the desktop behind the window.
 ```
 
-Transparent framebuffers cost a little performance on low-end machines, so only request one when you use it.
+With a `project.toml`, set `transparent = true` in its `[render]` table instead of using the builder.
 
-## Monitors
+Call `setTransparencyActive(false)` to bring back the background colors you had before. Transparent framebuffers cost a little performance on low-end machines, so only request one when you use it.
 
-```java
-FlixelList<FlixelMonitor> monitors = Flixel.host.getMonitors();
-FlixelMonitor primary = Flixel.host.getPrimaryMonitor();
-if (primary != null) {
-  Flixel.info("{}: {}x{} at {} Hz", primary.getName(), primary.getWidth(), primary.getHeight(),
-      primary.getRefreshRate());
-}
-```
+## Shaking the window
 
-Each monitor also lists its own display modes. Browsers may need permission to see more than one screen; ask with
-`Flixel.host.requestMonitorPermission()`.
-
-## Clipboard
-
-Copying is immediate. Pasting is **asynchronous** (the result arrives later, especially in browsers), so listen to the
-`onTextPasted()` signal first, then ask:
+The window itself can be shaken, just like a sprite. It is a fun surprise for a boss's entrance:
 
 ```java
-Flixel.host.copyToClipboard(levelCode);
-
-// Once:
-Flixel.host.onTextPasted().add(text -> levelCodeInput.setText(text));
-
-// When the player presses "Paste":
-Flixel.host.pasteFromClipboard();
+FlixelTween.shake(Flixel.window, FlixelAxes.XY, 0.01f, new FlixelTweenSettings().setDuration(0.4f));
 ```
 
-If the clipboard is empty or holds no text, the signal is not fired.
+It only moves a real desktop window, so nothing happens on the web or on phones. For an effect that every
+player sees, [shake the camera](../graphics/cameras.md#screen-effects-shake-flash-and-fade) instead.
 
-## Notifications and getting attention
+## Common mistakes
 
-```java
-Flixel.host.requestNotificationPermission();    // Needed on the web and some systems.
-Flixel.host.sendNotification("Match found!", "Your game is ready.");
-
-Flixel.host.requestAttention();                 // Flash the taskbar entry, bounce the dock icon, or flash the tab title.
-```
-
-Check `supportsNotifications()` before relying on them.
-
-## Keeping the screen awake
-
-Phones and some browsers dim and lock the screen when nobody touches it. During a cutscene or a long video, keep it
-on, and remember to turn it off afterward:
-
-```java
-Flixel.host.keepScreenAwake(true);
-// ... cutscene ...
-Flixel.host.keepScreenAwake(false);
-```
-
-## Opening a web page
-
-```java
-Flixel.host.openUrl("https://example.com/my-game/credits");
-```
-
-## Phone vibration
-
-`Flixel.haptics` vibrates the device itself (for controller rumble, see [Input](../input/input.md#rumble)):
-
-```java
-if (Flixel.haptics.isSupported()) {
-  Flixel.haptics.vibrate(30);                            // 30 milliseconds: a light tap.
-  Flixel.haptics.vibrate(new long[] {0, 50, 50, 50}, -1); // A pattern of waits and buzzes; -1 = do not repeat.
-  Flixel.haptics.cancel();
-}
-```
-
-Keep vibrations short and offer an option to turn them off.
-
-## Message boxes
-
-`Flixel.alert` shows a native message box. It is meant for rare, important messages, such as a startup error, not for
-in-game dialog:
-
-```java
-Flixel.alert.info("Welcome", "Thanks for playing the demo!");
-Flixel.alert.warn("Warning", "Your save file is from a newer version of the game.");
-Flixel.alert.error("Save Failed", "Could not write to disk. Check your permissions.");
-```
-
-The framework's crash handler also uses it to show uncaught errors to the player.
+- **Changing the window too early.** In your game's constructor there is no window yet. Use `create()` or later.
+- **Using the window size to place sprites.** The window can be any size, but your world is measured in design pixels.
+  Use `Flixel.getDesignWidth()` or `Flixel.getVisibleWidth()`.
+- **Forgetting to save the setting.** Fullscreen and size go back to the config's values on the next start unless you
+  store the player's choice with [`Flixel.save`](../data/saving.md).
+- **Offering window options everywhere.** Hide them where `supports...()` returns `false`.
 
 ## Check your understanding
 
-1. Your "Paste level code" button never fills in the text box, but there are no errors. What is missing?
-2. Why does `Flixel.window.setFullscreen(true)` sometimes wait until the next click in the browser?
-3. Your options menu shows a "Vibration" switch on desktop, where it does nothing. How do you hide it?
+1. Why does `Flixel.window.setFullscreen(true)` sometimes wait until the next click in the browser?
+2. You center a sprite with `Flixel.window.getWidth() / 2` and it ends up in the wrong place. What should you use?
+3. You want to save the game when the player clicks the close button. Do you need to absorb close requests?
 
-(Answers: a listener on `Flixel.host.onTextPasted()` registered before calling `pasteFromClipboard()`; browsers only
-allow fullscreen in response to player input; show it only when `Flixel.haptics.isSupported()` returns `true`.)
+(Answers: browsers only allow fullscreen in response to player input; the design size, `Flixel.getDesignWidth()`, or
+`sprite.screenCenter()`, because your world is not measured in window pixels; no, listen to
+`Flixel.Signals.gameSuspended`, which also works on phones and in the browser.)
 
-**Next:** [Device and Runtime](device-and-runtime.md)
+**Next:** [Platform Services](platform-services.md)
