@@ -107,10 +107,6 @@ two benefits:
 
 - `Flixel.graphics`, `Flixel.window`, and friends are never `null`, so early code and missing platform features never
   crash. A backend that does not support haptics simply leaves the no-op in place.
-- The core managers work the same way until `Flixel.start(...)` creates fresh ones: `Flixel.keys`, `Flixel.mouse`,
-  `Flixel.touches`, and `Flixel.gamepads` start as real input devices that nothing feeds yet, `Flixel.sound` starts
-  as `FlixelNoopSoundManager`, and `Flixel.save` starts as a save that uses `FlixelNoopSaveHandler`. `Flixel.debug` is
-  created right away and simply stays idle until the game runs in debug mode.
 - Unit tests can run the framework headless (`FlixelGameRunner.NOOP`), with no window or GPU.
 
 The core managers work the same way until `Flixel.start(...)` creates the real ones:
@@ -258,7 +254,7 @@ A few systems use helper threads internally, and always hand results back to the
 - The debugger's network connection runs on its own thread and passes messages through queues.
 
 If your own code uses threads (networking, heavy generation), hand results back with
-`Flixel.runtime.queueMainThread(...)`.
+`Flixel.runtime.queueMainThread(...)`. See [The Game Loop](game-loop.md#handing-work-back-from-other-threads).
 
 ## Inside core: the package map
 

@@ -227,11 +227,11 @@ A HUD camera with `defaultDrawTarget = false`, or `setScrollFactor(0f, 0f)` for 
 
 **...muffle the music, for a pause menu or underwater?**
 `Flixel.sound.getMusicGroup().addEffect(new FlixelLowPassEffect(600f));`, then `setEnabled(...)` to switch it.
-([Audio](audio.md#recipes))
+([Audio Effects](audio-effects.md#recipes))
 
 **...put several groups in the same echoing room?**
 One reverb on its own group, and `addSend(reverbBus, amount)` from each group.
-([Audio](audio.md#sends-sharing-one-effect-between-groups))
+([Audio Effects](audio-effects.md#sends-sharing-one-effect-between-groups))
 
 **...play a sound many times per second?**
 `create(...)` it once and call `play()` each time. ([Audio](audio.md#reusing-sounds-you-play-often))
@@ -329,13 +329,14 @@ Annotate it with `@JsonSerializable` and use the generated `...JsonSerializer.to
 
 **...let the player choose a folder?**
 `Flixel.host.pickFolder(folders -> ...);`
-([Window and Platform Services](window-and-platform-services.md#opening-and-saving-files-with-the-system-dialog))
+([Files and Assets](files-and-assets.md#letting-the-player-choose-files))
 
 **...vibrate a phone?**
 `Flixel.haptics.vibrate(30);`
 
 **...know which platform I am on?**
 `Flixel.host.getPlatform()`, but prefer the `supports...()` checks.
+([Device and Runtime](device-and-runtime.md#which-platform-am-i-on))
 
 **...handle the Android back button?**
 `Flixel.keys.justPressed(FlixelKey.BACK)` ([Platform Guide](platforms.md#touch-and-the-back-button))

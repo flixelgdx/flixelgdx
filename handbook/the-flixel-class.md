@@ -51,7 +51,7 @@ and ask for what you need. The front desk always knows where everything is.
 | `Flixel.host`       | `FlixelHostIntegration`      | The operating system: clipboard, notifications, file pickers, monitors. | [Window and Platform Services](window-and-platform-services.md) |
 | `Flixel.haptics`    | `FlixelHaptics`              | Phone vibration.                                                       | [Window and Platform Services](window-and-platform-services.md) |
 | `Flixel.alert`      | `FlixelAlerter`              | Native message boxes (info, warning, error).                           | [Window and Platform Services](window-and-platform-services.md) |
-| `Flixel.runtime`    | `FlixelRuntimeDevice`        | Facts about the running program: memory, mode, environment.            | [Window and Platform Services](window-and-platform-services.md) |
+| `Flixel.runtime`    | `FlixelRuntimeDevice`        | Facts about the running program: memory, mode, environment.            | [Device and Runtime](device-and-runtime.md) |
 | `Flixel.random`     | `FlixelRandom`               | Random numbers, booleans, and picks.                                   | [Math and Utilities](math-and-utilities.md) |
 | `Flixel.log`        | `FlixelLogger`               | The logger and its settings.                                           | [Logging](logging.md) |
 | `Flixel.debug`      | `FlixelDebugManager`         | Watches, console commands, the properties feed, and debugger panels.         | [Debugging](debugging.md) |
@@ -187,14 +187,14 @@ Listeners on global signals stay registered across state switches until you remo
 
 1. **They are ready once your first state is created.** Use them from `create()`, `update(...)`, and later. Do not use
    them in a static initializer or in your `FlixelGame` constructor, because the platform has not installed them yet.
-   Before then, every service is a safe "no-op" stand-in that is never `null`: the keyboard, mouse, touches and
-   gamepads report no input, sounds stay silent, and the save stores nothing. Early calls are silently lost rather
-   than crashing. `Flixel.debug` is the one exception: it is the real debugger from the start, so console commands,
-   watches and panels you register early are kept. `Flixel.debug` is the exception: it is the real debugger from the start, so console commands,
-   watches and panels you register early are kept.
-2. **Use them from the main thread.** Unless a method's documentation says otherwise, call framework APIs from your
-   game code (your states and managers), not from your own background threads. If you must hand work back to the game
-   thread, queue it with `Flixel.runtime.queueMainThread(() -> ...)`.
+   Before then, every service is a safe "no-op" stand-in that is never `null`: the keyboard, mouse, touches and gamepads
+   report no input, sounds stay silent, and the save stores nothing. Early calls are silently lost rather than crashing.
+   `Flixel.debug` is the one exception: it is the real debugger from the start, so console commands, watches and panels
+   you register early are kept.
+2. **Use them from the main thread.** Unless a method's documentation says otherwise, call framework APIs from your game
+   code (your states and managers), not from your own background threads. If you must hand work back to the game thread,
+   queue it with `Flixel.runtime.queueMainThread(() -> ...)` (see
+   [The Game Loop](game-loop.md#handing-work-back-from-other-threads)).
 3. **Do not cache what can change.** `Flixel.state` changes on every switch, and `Flixel.cameras.first()` is a new
    camera after every switch. Read them when you need them instead of storing them in a long-lived field.
 
