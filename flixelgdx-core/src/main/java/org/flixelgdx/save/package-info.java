@@ -62,13 +62,17 @@
  * handler on {@link org.flixelgdx.save.FlixelSave#defaultHandler FlixelSave.defaultHandler} before the game starts:
  *
  * <ul>
- *   <li><b>Windows</b>: {@code %APPDATA%\Company\Title\saves\}</li>
- *   <li><b>macOS</b>: {@code ~/Library/Application Support/Company/Title/saves/}</li>
- *   <li><b>Linux</b>: {@code $XDG_DATA_HOME/Company/Title/saves/}</li>
+ *   <li><b>Windows</b>: {@code %APPDATA%\Company\saves\}</li>
+ *   <li><b>macOS</b>: {@code ~/Library/Application Support/Company/saves/}</li>
+ *   <li><b>Linux</b>: {@code $XDG_DATA_HOME/Company/saves/}</li>
  *   <li><b>Android</b>: the app's private storage, under {@code Company/Title/saves/}</li>
  *   <li><b>Web</b>: the browser's {@code localStorage}, under keys starting with
  *     {@code flixel:Company:Title:}</li>
  * </ul>
+ *
+ * <p>On desktop, {@code bind("AwesomeGame", "slot1")} is stored as
+ * {@code Company/saves/AwesomeGame.slot1.json}. Every game from the same company shares that folder, so
+ * always bind with a name that is unique to your game.
  *
  * <p>The company name set in {@link org.flixelgdx.FlixelConfig FlixelConfig} is required so
  * the framework can find the correct location. When a save object uses the default handler, the
