@@ -105,11 +105,11 @@ height = 360
 
 The same file also holds the build number (`build`, raised with `./gradlew bumpBuild` before each release), your own
 constants in a `[defines]` table, and profiles that change a few values for one build. See
-[Building and Shipping](../shipping/building-and-shipping.md#project-info-the-project-plugin) for those, and the
+[Project Tools](project-tools.md#projecttoml-your-game-in-one-file) for those, and the
 [project plugin README](../../flixelgdx-plugins/flixelgdx-project-plugin/README.md) for every key.
 
 A larger game can also register modules of its own, such as a level editor or a custom platform. See
-[Your own platforms and modules](../shipping/building-and-shipping.md#your-own-platforms-and-modules).
+[Your own platforms and modules](project-tools.md#your-own-platforms-and-modules).
 
 ### Dependencies
 
@@ -119,7 +119,7 @@ it (`core` for game code, or a platform name such as `desktop`):
 
 ```toml
 [libraries]
-flixelgdx-core = { module = "org.flixelgdx:flixelgdx", version = "0.7.2" }
+flixelgdx-core = { module = "org.flixelgdx:flixelgdx-core", version = "0.7.2" }
 flixelgdx-ui = { module = "org.flixelgdx:flixelgdx-ui", version = "0.7.2" }
 
 [bundles]
@@ -183,10 +183,11 @@ Open a terminal in the project folder (or use the Gradle window in your editor) 
 ```
 
 Use `:desktop:debug` or `:html5:debug` instead to start in debug mode. In IntelliJ IDEA, the run configurations the
-plugin created do the same thing from the green Run button. On Windows, use `gradlew.bat`
-instead of `./gradlew`. The first build takes a little longer because Gradle downloads
-the JDK and the framework. After that you should see an empty game window, which means everything is wired
-correctly. The web task builds the game, starts a small local server, and opens your browser.
+plugin created do the same thing from the green Run button. On Windows, use `gradlew.bat` instead of `./gradlew`. The
+first build takes a little longer because Gradle downloads the JDK and the framework. After that you should see an empty
+game window, which means everything is wired correctly. Every other task is listed in
+[Project Tools](project-tools.md#the-tasks-you-will-use). The web task builds the game, starts a small local server, and
+opens your browser.
 
 ## Your first game in two classes
 
@@ -335,8 +336,8 @@ top-left corner, not its center. Use `getMidpointX()` and `getMidpointY()` when 
 
 ## Runtime modes: release, debug, and test
 
-A game runs in one of three modes. Release is the default and what players get. Debug turns on extra checks and
-connects the game to the [debugger app](../debugging/debugging.md). Test is for automated tests. You pick the mode without
+A game runs in one of three modes. Release is the default and what players get. Debug turns on extra checks and connects
+the game to the [debugger app](../debugging/debugging.md). Test is for automated tests. You pick the mode without
 rebuilding:
 
 | Platform | How to pick debug mode                                                              |
@@ -370,7 +371,7 @@ dependencies {
 The web module also needs the TeaVM and FlixelGDX HTML5 Gradle plugins, and the Android module needs the Android
 Gradle plugin. Copying these from a project made with the IntelliJ plugin is far easier than writing them by hand, which
 is why the plugin is the recommended path. The plugin's menu actions only work in projects that have a `project.toml`.
-See [Building and Shipping](../shipping/building-and-shipping.md) for the plugins.
+See [Project Tools](project-tools.md#the-gradle-plugins) for the plugins.
 
 ## Common first-day problems
 
@@ -383,12 +384,14 @@ See [Building and Shipping](../shipping/building-and-shipping.md) for the plugin
 | Saving does nothing and logs an error.            | Set `company` in `project.toml` (or `.company(...)` in your `FlixelConfig.Builder`).                   |
 | The game is faster on one computer than another.  | You moved things by a fixed amount per frame. Multiply speeds by `elapsed`.                            |
 | Desktop warns about native access.                | Start the JVM with `--enable-native-access=ALL-UNNAMED`. The project's run tasks and packaged games already do. |
-| The project does not build and the error is unclear. | Run `./gradlew doctor`. It checks your JDK, Android SDK, module folders, and `project.toml`, and says how to fix each problem. |
+| The project does not build and the error is unclear. | Run `./gradlew doctor` ([details](project-tools.md#checking-your-setup-with-doctor)). It checks your JDK, Android SDK, module folders, and `project.toml`, and says how to fix each problem. |
 
 ## Where to go next
 
+- [Project Tools](project-tools.md) shows every command your project comes with, and how profiles and `doctor` save
+  time.
 - [The Game Loop](game-loop.md) explains what `elapsed` is and when each method runs.
 - [States and Substates](states-and-substates.md) shows how to build menus, levels, and pause screens.
 - [Basics, Objects, and Sprites](sprites-and-objects.md) covers everything a sprite can do.
 
-**Next:** [The Game Loop](game-loop.md)
+**Next:** [Project Tools](project-tools.md)
