@@ -162,7 +162,7 @@ Signals show up wherever something can "happen":
 | `sprite.animation.onAnimationFinished`  | A non-looping clip ends.                           |
 | `Flixel.gamepads.getDeviceConnected()`  | A controller is plugged in. See [Input](../input/input.md). |
 | `Flixel.gamepads.getDeviceDisconnected()` | A controller is unplugged.                         |
-| `Flixel.host.onTextPasted()`            | Text arrives from the clipboard. See [Window and Platform Services](../platform/window.md). |
+| `Flixel.host.onTextPasted()`            | Text arrives from the clipboard. See [Platform Services](../platform/platform-services.md#clipboard). |
 
 ## Avoiding leaks
 
@@ -242,4 +242,4 @@ Because these signals live forever, the same leak rules as the global signals ap
 state's `destroy()`; the framework reuses that one object every frame, so its values change after the callback
 returns.)
 
-**Next:** [Particles](../graphics/particles.md)
+**Next:** [Animation](../graphics/animation.md)

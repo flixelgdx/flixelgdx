@@ -60,16 +60,16 @@ The second starts the game in debug mode (it passes `-Dflixel.mode=debug`).
 ### JVM settings
 
 - **Native access.** The renderer, SDL, and the audio engine use Java's foreign function API, so the JVM must start with
-  `--enable-native-access=ALL-UNNAMED`. Generated run tasks, the game jar's manifest, and packaged games set it for
-  you; if you launch the game another way and see a warning about restricted methods, add the flag.
+  `--enable-native-access=ALL-UNNAMED`. Generated run tasks, the game jar's manifest, and packaged games set it for you;
+  if you launch the game another way and see a warning about restricted methods, add the flag.
 - **Memory.** A run task may limit the heap with `-Xmx`, and that limit only applies to that task. Give packaged games
   their own limit in the packaging plugin (`jvmArg('-Xmx1G')`).
 - **Graphics API.** WebGPU picks Vulkan, Metal, or Direct3D 12 by itself. For troubleshooting a driver problem, force
   one with `-Dflixel.render.backend=vulkan` (also `metal`, `direct3d11`, `direct3d12`, `opengl`, `opengles`, `noop`).
   Games can also force one from code with `Flixel.graphics.setApi(...)` in a boot callback (see
-  [Graphics and Shaders](../graphics/graphics-and-shaders.md#which-gpu-api-is-running)); the system property wins over it.
-  On Windows, use `direct3d11` as the fallback: the bundled WebGPU library has no OpenGL support there, so `opengl` and
-  `opengles` end with "No compatible GPU adapter was found".
+  [Graphics and Shaders](../graphics/graphics-and-shaders.md#which-gpu-api-is-running)); the system property wins over
+  it. On Windows, use `direct3d11` as the fallback: the bundled WebGPU library has no OpenGL support there, so `opengl`
+  and `opengles` end with "No compatible GPU adapter was found".
 
 ### Window icons
 
@@ -193,9 +193,10 @@ if (Flixel.keys.justPressed(FlixelKey.BACK)) {
 
 ### Performance and textures
 
-Phones are slower and throttle when hot, so leave headroom. The Basis Universal plugin compresses PNGs at build time
-and keeps textures compressed in GPU memory, which can cut texture memory several times over; your code keeps asking
-for `.png` files. Lower `Flixel.graphics.setRenderScale(...)` for weaker devices. See [Optimization](../debugging/optimization.md).
+Phones are slower and throttle when hot, so leave headroom. The Basis Universal plugin compresses PNGs at build time and
+keeps textures compressed in GPU memory, which can cut texture memory several times over; your code keeps asking for
+`.png` files. Lower `Flixel.graphics.setRenderScale(...)` for weaker devices. See
+[Optimization](../debugging/optimization.md).
 
 ### Java APIs on Android
 
@@ -219,14 +220,15 @@ An iOS backend is planned but not supported yet. The module currently fails fast
 
 1. **Use the framework's services**, never platform APIs, in shared code.
 2. **Ask before using optional features:** `Flixel.window.supportsFullscreen()`, `Flixel.host.supportsClipboard()`,
-   `Flixel.haptics.isSupported()`. See [Window and Platform Services](../platform/window.md).
+   `Flixel.haptics.isSupported()`. See
+   [Platform Services](../platform/platform-services.md#asking-before-you-use-the-supports-pattern).
 3. **Save early and often**, because the web and phones rarely shut down cleanly.
 4. **Keep asset names lowercase**, with forward slashes.
 5. **Avoid reflection, threads, and `java.net`** in shared code, so the web build works.
 6. **Avoid Java library APIs newer than Java 17**, so the Android build works.
 7. **Design for different screen shapes:** use the visible size for edge-anchored UI.
-8. **Offer every input method your platforms have**: keyboard, gamepad, and touch. [Input Actions](../input/input-actions.md)
-   make that easy.
+8. **Offer every input method your platforms have**: keyboard, gamepad, and touch.
+   [Input Actions](../input/input-actions.md) make that easy.
 
 ## Testing on every platform
 

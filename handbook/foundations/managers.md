@@ -169,8 +169,8 @@ public class MyGame extends FlixelGame {
 }
 ```
 
-Any state can now read `MyGame.playTime.getSeconds()`. See [The Boot Sequence](../internals/boot-sequence.md) for exactly when boot
-callbacks run.
+Any state can now read `MyGame.playTime.getSeconds()`. See [The Boot Sequence](../internals/boot-sequence.md) for
+exactly when boot callbacks run.
 
 You can also add or remove a manager while the game is running. A manager added to a running game is created right
 away, and one removed from a running game is destroyed right away. Doing either from inside another manager's hook is

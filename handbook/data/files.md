@@ -31,8 +31,8 @@ There are two layers, and it helps to know which one you are talking to.
   Think of a librarian who fetches the book, keeps it on the front desk, and lends it to everyone who asks, keeping
   count of who still has it.
 
-Most of the time you do not touch either directly: `sprite.loadGraphic(Flixel.files.internal("images/player.png"))`
-and `Flixel.sound.play(...)` go through the asset manager for you. Here is how to choose when you do:
+Most of the time you do not touch either directly: `sprite.loadGraphic(Flixel.files.internal("images/player.png"))` and
+`Flixel.sound.play(...)` go through the asset manager for you. Here is how to choose when you do:
 
 | You want to                                                  | Use                                          |
 |--------------------------------------------------------------|----------------------------------------------|
@@ -64,14 +64,14 @@ assets/
 
 Paths are always relative to `assets/` and always use forward slashes: `"images/player.png"`.
 
-Tired of typing paths as strings? The assets plugin (`org.flixelgdx.assets`) generates an `Assets` class with a
-constant for every file, so `"images/player.png"` becomes `Assets.Images.PLAYER_PNG` and a typo becomes a compile
-error. See [Project Tools](../foundations/project-tools.md#asset-paths-the-assets-plugin).
+Tired of typing paths as strings? The assets plugin (`org.flixelgdx.assets`) generates an `Assets` class with a constant
+for every file, so `"images/player.png"` becomes `Assets.Images.PLAYER_PNG` and a typo becomes a compile error. See
+[Project Tools](../foundations/project-tools.md#asset-paths-the-assets-plugin).
 
 ## File handles
 
-`Flixel.files` hands out `FlixelFile` handles. A handle is just an address: creating one is cheap and does not touch
-the disk until you ask it something. Like an address written on an envelope, it can also point at a house that does not
+`Flixel.files` hands out `FlixelFile` handles. A handle is just an address: creating one is cheap and does not touch the
+disk until you ask it something. Like an address written on an envelope, it can also point at a house that does not
 exist, which is why `exists()` is there.
 
 ```java
@@ -139,8 +139,8 @@ Parsing JSON and XML is covered in [JSON and XML](data-serialization.md).
 
 ### A missing file is empty, not an error
 
-Reading a file that is not there does not throw. You get an empty string or an empty array, so a typo in a path shows
-up later as a confusing parsing error. Check `exists()` when a file might be missing, and say so clearly:
+Reading a file that is not there does not throw. You get an empty string or an empty array, so a typo in a path shows up
+later as a confusing parsing error. Check `exists()` when a file might be missing, and say so clearly:
 
 ```java
 FlixelFile file = Flixel.files.internal("data/level1.json");
@@ -376,10 +376,10 @@ crashes, but every file looks missing, so read files in `create()` or later.
 - **Desktop:** internal files come from the `assets` folder (or from the jar in a packaged game), with the classpath as
   a fallback.
 - **Web:** the build plugin writes a list of every asset (`assets/assets.txt`), and the browser downloads all of them
-  before the game starts. File reads in game code are then instant memory lookups, never network requests. On the
-  web, `readBytes()` on an image returns the encoded PNG or JPEG bytes, not decoded pixels; go through the asset
-  [asset manager](assets.md) (or `loadGraphic`) for images, so the browser's decoder runs. Use the HTML5 plugin's `excludes` option to keep
-  files that only matter on other platforms out of the download.
+  before the game starts. File reads in game code are then instant memory lookups, never network requests. On the web,
+  `readBytes()` on an image returns the encoded PNG or JPEG bytes, not decoded pixels; go through the asset
+  [asset manager](assets.md) (or `loadGraphic`) for images, so the browser's decoder runs. Use the HTML5 plugin's
+  `excludes` option to keep files that only matter on other platforms out of the download.
 - **Android:** with the Basis Universal plugin, PNGs are compressed at build time and loaded as `.ktx2` automatically;
   your code still asks for `.png`. See
   [Building and Shipping](../shipping/building-and-shipping.md#compressed-textures-with-basis-universal).

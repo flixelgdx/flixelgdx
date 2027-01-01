@@ -136,7 +136,7 @@ Flixel.window.toggleFullscreen();
 Flixel.window.setWindowed(1280, 720);
 ```
 
-See [Window and Platform Services](../platform/window.md) for everything the window can do.
+See [The Window](../platform/window.md) for everything the window can do.
 
 ## Blend modes
 
@@ -327,7 +327,7 @@ A library you depend on can bring its own preamble (its own set of predefined na
 written for it in a folder with the preamble's name, such as `src/main/shaders/<name>/`, and the plugin checks them
 against that preamble instead. The library's documentation tells you the name. Every other folder works as before.
 
-See [Building and Shipping](../shipping/building-and-shipping.md).
+See [Project Tools](../foundations/project-tools.md#shaders-the-shader-plugin).
 
 ## Which GPU API is running?
 
@@ -355,9 +355,9 @@ public MyGame() {
 `getApi()` reports the requested API until the graphics context exists, and the API that is really running after that.
 
 The boot callback matters. The platform creates the graphics context right after the boot callbacks run (see
-[The Boot Sequence](../internals/boot-sequence.md)), and the API cannot be changed once that context exists. Calling it later, such
-as from `create()` or a state, does nothing except log a warning. A saved setting therefore takes effect on the next
-launch, like in most commercial games.
+[The Boot Sequence](../internals/boot-sequence.md)), and the API cannot be changed once that context exists. Calling it
+later, such as from `create()` or a state, does nothing except log a warning. A saved setting therefore takes effect on
+the next launch, like in most commercial games.
 
 | Platform | APIs you can force                                                              |
 |----------|----------------------------------------------------------------------------------|
@@ -414,10 +414,10 @@ rules.
 
 ## Render statistics
 
-`Flixel.graphics.getStats()` reports what the last frame cost: `draws` (draw calls), `triangles`, `vertices`,
-`passes`, `submits`, `textureBytes` (GPU memory used by textures), `cpuMs`, and `presentMs`. The debugger's stats and
-performance panels show these live (see [Debugging](../debugging/debugging.md)). If `draws` is much higher than you expect, look
-for texture, blend mode, or shader changes between sprites.
+`Flixel.graphics.getStats()` reports what the last frame cost: `draws` (draw calls), `triangles`, `vertices`, `passes`,
+`submits`, `textureBytes` (GPU memory used by textures), `cpuMs`, and `presentMs`. The debugger's stats and performance
+panels show these live (see [Debugging](../debugging/debugging.md)). If `draws` is much higher than you expect, look for
+texture, blend mode, or shader changes between sprites.
 
 ## Check your understanding
 
@@ -429,4 +429,4 @@ for texture, blend mode, or shader changes between sprites.
 off; a global shader, since the overlay is drawn after the global chain; the shader is not added to the state, so its
 `update(...)` never runs, or `applyUniforms()` is not uploading the time.)
 
-**Next:** [Window and Platform Services](../platform/window.md)
+**Next:** [Input](../input/input.md)

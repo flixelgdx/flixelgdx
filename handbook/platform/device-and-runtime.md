@@ -36,7 +36,7 @@ Not every platform can answer every question. An unknown fact comes back as a cl
 `null`, or `UNKNOWN`) instead of an exception, so check for it before you rely on the answer.
 
 For things the platform can *do*, such as showing a file dialog or sending a notification, see
-[Window and Platform Services](window.md).
+[Platform Services](platform-services.md).
 
 ## Which platform am I on?
 
@@ -77,8 +77,8 @@ boolean packaged = Flixel.runtime.isRunningFromJar();
 boolean inIde = Flixel.runtime.isRunningInIDE();
 ```
 
-See [Getting Started](../foundations/getting-started.md#runtime-modes-release-debug-and-test) for what each mode does. For more detail
-than "jar or IDE," ask for the environment:
+See [Getting Started](../foundations/getting-started.md#runtime-modes-release-debug-and-test) for what each mode does.
+For more detail than "jar or IDE," ask for the environment:
 
 ```java
 FlixelRuntimeEnvironment env = Flixel.runtime.getEnvironment();
@@ -202,8 +202,8 @@ collection took, use `getLastGcTimeMillis()`. If several collections finish betw
 its numbers about once per second), it reports their average.
 
 If `getGcCount()` climbs quickly during gameplay, something is creating short-lived objects every frame;
-[Optimization](../debugging/optimization.md) shows how to find and fix it. Desktop and Android report all of these; the web has no
-access to its heap and reports `0` or `-1`.
+[Optimization](../debugging/optimization.md) shows how to find and fix it. Desktop and Android report all of these; the
+web has no access to its heap and reports `0` or `-1`.
 
 ### Before the heap runs out
 

@@ -272,4 +272,4 @@ So action values are always ready inside `update(...)`, and they never lag a fra
 slot name, such as `jump.addBinding("kb2", FlixelDigitalBinding.key(FlixelKey.UP))`; the set registers itself
 globally and would keep updating after the state is gone.)
 
-**Next:** [Custom Input Devices](input-devices.md)
+**Next:** [Input Devices](input-devices.md)

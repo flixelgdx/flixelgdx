@@ -215,18 +215,19 @@ These are the habits the whole framework is designed around. Each one has a guid
    version. Forgetting `super.update(elapsed)` is the number one reason sprites "stop moving."
 2. **Multiply speeds by `elapsed`.** Write "200 pixels per second," not "3 pixels per frame," so the game runs at the
    same speed on every computer.
-3. **Kill and revive instead of creating and destroying.** Bullets, enemies, and coins come and go constantly.
-   Reusing them avoids garbage. See [Groups and Recycling](../gameplay/groups-and-recycling.md).
-4. **Do not create objects inside `update(...)`.** Make them fields and reuse them. See [Optimization](../debugging/optimization.md).
+3. **Kill and revive instead of creating and destroying.** Bullets, enemies, and coins come and go constantly. Reusing
+   them avoids garbage. See [Groups and Recycling](../gameplay/groups-and-recycling.md).
+4. **Do not create objects inside `update(...)`.** Make them fields and reuse them. See
+   [Optimization](../debugging/optimization.md).
 5. **Use the framework's collections.** `FlixelArray` and `FlixelMap` instead of `ArrayList` and `HashMap`. See
    [Collections and Pooling](../data/collections-and-pooling.md).
-6. **Use services after the game starts.** `Flixel.keys`, `Flixel.sound`, and friends are ready from your first
-   state's `create()` onward, not in static initializers or in your game's constructor.
+6. **Use services after the game starts.** `Flixel.keys`, `Flixel.sound`, and friends are ready from your first state's
+   `create()` onward, not in static initializers or in your game's constructor.
 7. **Stay on the main thread.** Call framework APIs from your states and managers, not from your own threads.
 8. **One screen goes in a state; every screen goes in a manager.** Do not copy the same code into every state, and do
    not subclass `FlixelGame` to hook into the loop. See [Managers](managers.md).
-9. **The origin is the top-left.** X grows to the right and Y grows **downward**. "Up" means a smaller Y, and gravity
-   is a positive Y acceleration.
+9. **The origin is the top-left.** X grows to the right and Y grows **downward**. "Up" means a smaller Y, and gravity is
+   a positive Y acceleration.
 
 ## What runs where: platforms and modules
 
@@ -276,12 +277,13 @@ The handbook is ordered from "you need this today" to "good to know later." The 
 of contents. A good path for a newcomer is:
 
 1. [Getting Started](getting-started.md): make a project and move a square around.
-2. [The Game Loop](game-loop.md), [States and Substates](states-and-substates.md), and [Managers](managers.md): the
-   two halves of every game, and where code goes.
-3. [Basics, Objects, and Sprites](sprites-and-objects.md): putting things on screen.
-4. [Input](../input/input.md), [Physics and Collisions](../gameplay/physics-and-collisions.md), and [Groups and Recycling](../gameplay/groups-and-recycling.md):
-   making it a game.
-5. Everything else as you need it. The [Cookbook](../cookbook.md) answers quick "how do I...?" questions.
+2. [Project Tools](project-tools.md): the commands that run, check, and package your game.
+3. [The Game Loop](game-loop.md), [States and Substates](states-and-substates.md), and [Managers](managers.md): the two
+   halves of every game, and where code goes.
+4. [Basics, Objects, and Sprites](sprites-and-objects.md): putting things on screen.
+5. [Input](../input/input.md), [Physics and Collisions](../gameplay/physics-and-collisions.md), and
+   [Groups and Recycling](../gameplay/groups-and-recycling.md): making it a game.
+6. Everything else as you need it. The [Cookbook](../cookbook.md) answers quick "how do I...?" questions.
 
 ## Check your understanding
 

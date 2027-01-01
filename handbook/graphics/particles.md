@@ -301,4 +301,4 @@ explosion.start(true); // Identical every run.
 (Answers: `alpha`, with the four-value form such as `set(1f, 1f, 0f, 0f)`; `0`, then `stop()`; the emitter's capacity
 is too small, so the oldest particles are being recycled early; raise the capacity.)
 
-**Next:** [Files and Assets](../data/files.md)
+**Next:** [Graphics, Rendering, and Shaders](graphics-and-shaders.md)

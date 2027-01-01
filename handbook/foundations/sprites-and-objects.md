@@ -297,7 +297,7 @@ FlixelSpriteUtil.setBrightness(sprite, 0.5f);
 When ten sprites load `images/coin.png`, the image is loaded and uploaded to the GPU only once. All ten sprites share
 one `FlixelGraphic`, which counts how many sprites use it. When the last user is destroyed, the texture is freed. You
 get this for free with `loadGraphic(...)`; you only manage it yourself when you work with the asset manager directly
-(see [Files and Assets](../data/files.md)).
+(see [Files](../data/files.md)).
 
 ## Check your understanding
 

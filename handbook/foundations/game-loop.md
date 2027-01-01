@@ -336,8 +336,8 @@ new Thread(() -> {
 Think of a restaurant kitchen. A delivery driver does not walk in and start stirring the pots; they leave the
 ingredients at the door, and the cooks bring them in between two dishes.
 
-See [Architecture](../internals/architecture.md#threads) for which thread is the main thread on each platform. The browser has only
-one thread, so a web game cannot start others.
+See [Architecture](../internals/architecture.md#threads) for which thread is the main thread on each platform. The
+browser has only one thread, so a web game cannot start others.
 
 ## Quitting the game
 

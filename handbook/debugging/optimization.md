@@ -107,7 +107,8 @@ For short calculations, borrow pooled math objects with `FlixelVector.get()` and
 
 Things that come and go (bullets, enemies, coins, damage numbers) should be reused, not created and destroyed:
 
-- Game objects: `kill()` them and get them back with a group's `recycle()`. See [Groups and Recycling](../gameplay/groups-and-recycling.md).
+- Game objects: `kill()` them and get them back with a group's `recycle()`. See
+  [Groups and Recycling](../gameplay/groups-and-recycling.md).
 - Particles: use a `FlixelEmitter`, which never allocates after construction. See [Particles](../graphics/particles.md).
 - Plain objects: use a `FlixelPool`.
 - Sounds you play constantly: create once and replay. See [Audio](../audio/audio.md#reusing-sounds-you-play-often).
@@ -221,7 +222,7 @@ Neither path creates garbage, as long as the callbacks live in fields. You can s
 ## Assets and memory
 
 - **Preload on a loading screen.** Loading a large file the first time it is needed causes a hitch mid-game. See
-  [Files and Assets](../data/files.md#building-a-loading-screen).
+  [Assets](../data/assets.md#building-a-loading-screen).
 - **Unload what you are done with.** Assets stay in memory until `Flixel.assets.unload(path)`. Free big level art when
   the level is behind you.
 - **Watch for duplicates.** The debugger's textures panel marks textures loaded twice under different paths.
@@ -297,7 +298,7 @@ public void update(float elapsed) {
 | Images share atlases; blend modes and shaders are grouped.          | [Graphics and Shaders](../graphics/graphics-and-shaders.md) |
 | Off-screen and idle objects are inactive or killed.                 | [Basics, Objects, and Sprites](../foundations/sprites-and-objects.md) |
 | Collision checks only include groups that can interact.             | [Physics and Collisions](../gameplay/physics-and-collisions.md) |
-| Big assets are preloaded, and unused ones are unloaded.             | [Files and Assets](../data/files.md) |
+| Big assets are preloaded, and unused ones are unloaded.             | [Assets](../data/assets.md) |
 | Global signal listeners are removed in `destroy()`.                 | [Signals](../gameplay/signals.md) |
 | The memory graph in the debugger is flat during gameplay.           | [Debugging](debugging.md) |
 

@@ -143,8 +143,8 @@ to that over a lifetime."
 | `FlixelPointRangeBounds`     | The same, for points.                                                          |
 | `FlixelColorBounds`, `FlixelColorRange`, `FlixelColorRangeBounds` | The color versions, in the `util` package. |
 
-Particle emitters are the main user (see [Particles](../graphics/particles.md)), but they work anywhere you want controlled
-randomness:
+Particle emitters are the main user (see [Particles](../graphics/particles.md)), but they work anywhere you want
+controlled randomness:
 
 ```java
 FlixelBounds enemySpeed = new FlixelBounds(80f, 120f);
@@ -231,4 +231,4 @@ hpText.setText(buffer);
 
 (Answers: `nextInt(1, 6)`, since both ends are included; you changed the shared preset instead of a copy; the seed.)
 
-**Next:** [Graphics and Shaders](../graphics/graphics-and-shaders.md)
+**Next:** [The Window](../platform/window.md)

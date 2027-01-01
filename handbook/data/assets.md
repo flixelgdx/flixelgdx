@@ -1,9 +1,9 @@
 # Assets: Loading, Sharing, and Making Your Own
 
-An **asset** is a file the game loads into memory once and then shares, such as an image, a sound, or a level. This guide
-covers the asset manager behind `Flixel.assets`: loading everything behind a loading screen, what to do when something
-fails, and when memory is freed. The second half teaches it your own file formats, files that belong together, and mods.
-For plain reading and writing, see [Files](files.md).
+An **asset** is a file the game loads into memory once and then shares, such as an image, a sound, or a level. This
+guide covers the asset manager behind `Flixel.assets`: loading everything behind a loading screen, what to do when
+something fails, and when memory is freed. The second half teaches it your own file formats, files that belong together,
+and mods. For plain reading and writing, see [Files](files.md).
 
 ## Table of contents
 
@@ -387,9 +387,8 @@ Flixel.assets.setFileResolver(path -> {
 
 Because every load goes through the resolver, sprites, sounds, and data all pick up mods without other code changes.
 
-If your mods come as `.zip` archives, unpack them with
-[`Flixel.files.zip(...)`](files.md#opening-zip-archives). To let the player pick a mod folder, use the
-[folder picker](files.md#choosing-a-folder).
+If your mods come as `.zip` archives, unpack them with [`Flixel.files.zip(...)`](files.md#opening-zip-archives). To let
+the player pick a mod folder, use the [folder picker](files.md#choosing-a-folder).
 
 ## Showing your assets in the debugger
 

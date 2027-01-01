@@ -300,8 +300,8 @@ off with `Flixel.locale.setWarnMissing(false)`.
 ## Things to keep in mind
 
 - **Load early, look up anywhere.** Loading and `setLocale(...)` allocate; `get(...)` and `format(...)` do not.
-- **Fonts need the right glyphs.** A Latin-only font shows empty boxes for Japanese, Korean, Chinese, Arabic, and
-  other scripts. Register a font that covers the languages you ship (see [Text, HUDs, and Bars](../graphics/text-and-ui.md)).
+- **Fonts need the right glyphs.** A Latin-only font shows empty boxes for Japanese, Korean, Chinese, Arabic, and other
+  scripts. Register a font that covers the languages you ship (see [Text, HUDs, and Bars](../graphics/text-and-ui.md)).
 - **Leave room.** Translations are often longer than English. German and French text can easily be a third longer.
 - **Main thread only.** `FlixelLocalization` is not thread-safe.
 

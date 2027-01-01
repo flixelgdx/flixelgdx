@@ -1,8 +1,8 @@
 # The Window: Size, Fullscreen, Position, and Effects
 
 This guide is about the frame around your game: its title, its size, fullscreen, where it sits on the desktop, and a few
-fun effects such as shaking or see-through windows. Everything here goes through `Flixel.window`. Talking to the rest
-of the system (clipboard, notifications, vibration) is covered in [Platform Services](platform-services.md).
+fun effects such as shaking or see-through windows. Everything here goes through `Flixel.window`. Talking to the rest of
+the system (clipboard, notifications, vibration) is covered in [Platform Services](platform-services.md).
 
 ## Table of contents
 
@@ -21,9 +21,9 @@ of the system (clipboard, notifications, vibration) is covered in [Platform Serv
 
 ## What the window is on each platform
 
-Desktop games have a real window. On the web, "the window" is the page's canvas plus the browser tab, and on a phone it is
-the whole screen. `Flixel.window` is one remote control for all three: every button exists, but some buttons do nothing
-on some devices. A call that a platform cannot do is ignored instead of crashing.
+Desktop games have a real window. On the web, "the window" is the page's canvas plus the browser tab, and on a phone it
+is the whole screen. `Flixel.window` is one remote control for all three: every button exists, but some buttons do
+nothing on some devices. A call that a platform cannot do is ignored instead of crashing.
 
 | Feature                                          | Desktop | Web                              | Android                     |
 |--------------------------------------------------|---------|----------------------------------|-----------------------------|
@@ -46,7 +46,8 @@ There is a matching method for most optional features: `supportsFullscreen()`, `
 
 ## Setting up the window before the game starts
 
-The window's first size, title, and mode come from your [`project.toml`](../foundations/project-tools.md#projecttoml-your-game-in-one-file):
+The window's first size, title, and mode come from your
+[`project.toml`](../foundations/project-tools.md#projecttoml-your-game-in-one-file):
 
 ```toml
 [window]
@@ -122,8 +123,8 @@ boolean full = Flixel.window.isFullscreen();
 resolution, or at the design size when there is none. Use `setWindowed(...)` to pick another size.
 
 A typical options menu combines fullscreen with a resolution list from `Flixel.graphics.getDisplayModes()` and
-`Flixel.graphics.setRenderResolution(w, h)`. Save the player's choice with [`Flixel.save`](../data/saving.md) and apply it in
-your first state.
+`Flixel.graphics.setRenderResolution(w, h)`. Save the player's choice with [`Flixel.save`](../data/saving.md) and apply
+it in your first state.
 
 On the web, browsers only allow fullscreen in response to a click, tap, or key press. If you ask at another moment, the
 framework waits and enters fullscreen on the player's next input.
@@ -145,8 +146,8 @@ picture into the new shape, like a projector showing the same film on a differen
   [Fitting any window](../graphics/cameras.md#fitting-any-window-viewports-and-scaling).
 - **How large the picture is drawn** is the render resolution, and **how sharp** is the render scale. See
   [Three sizes](../graphics/graphics-and-shaders.md#three-sizes-design-render-resolution-render-scale).
-- **How wide and tall the visible area is** comes from `Flixel.getVisibleWidth()` and `getVisibleHeight()`. Use them to pin
-  a score or a health bar to the real edges.
+- **How wide and tall the visible area is** comes from `Flixel.getVisibleWidth()` and `getVisibleHeight()`. Use them to
+  pin a score or a health bar to the real edges.
 
 Override `resize(...)` in your state when something has to move after a resize:
 
@@ -160,8 +161,8 @@ public void resize(int width, int height) {
 
 ## Knowing when the player leaves
 
-`Flixel.window.isFocused()` tells you whether the game is the window the player is using right now. To react at the moment
-it changes, listen for the signals:
+`Flixel.window.isFocused()` tells you whether the game is the window the player is using right now. To react at the
+moment it changes, listen for the signals:
 
 ```java
 Flixel.Signals.windowUnfocused.add(data -> Flixel.info("The player switched to another window."));
@@ -169,12 +170,13 @@ Flixel.Signals.windowFocused.add(data -> Flixel.info("Welcome back!"));
 Flixel.Signals.windowMinimized.add(data -> Flixel.info("Minimized (desktop only)."));
 ```
 
-By default the game pauses itself while it is out of focus. [The Game Loop](../foundations/game-loop.md#focus-minimize-suspend-and-close)
-explains that and the matching state methods.
+By default the game pauses itself while it is out of focus.
+[The Game Loop](../foundations/game-loop.md#focus-minimize-suspend-and-close) explains that and the matching state
+methods.
 
-`Flixel.window.bringToForeground()` asks the system to put your window in front again. It interrupts whatever the player is
-doing, so keep it for things they asked to be told about. [`requestAttention()`](platform-services.md#notifications-and-getting-attention)
-is the polite version.
+`Flixel.window.bringToForeground()` asks the system to put your window in front again. It interrupts whatever the player
+is doing, so keep it for things they asked to be told about.
+[`requestAttention()`](platform-services.md#notifications-and-getting-attention) is the polite version.
 
 ## Catching the close button
 
@@ -200,8 +202,7 @@ who clicks the button sees nothing. Players expect the close button to quit: kee
 offer another obvious way out. Check `supportsAbsorbCloseRequests()` first.
 
 To make sure progress is saved when the game closes, you do not need this at all. Listen to
-`Flixel.Signals.gameSuspended`, as shown in
-[Saving Progress](../data/saving.md).
+`Flixel.Signals.gameSuspended`, as shown in [Saving Progress](../data/saving.md).
 
 ## Borders, opacity, and staying on top
 
@@ -216,8 +217,8 @@ window that stays on top can cover things the player needs, so make it a setting
 
 ## Transparent windows
 
-Desktop pets, overlays, and widget-style games can draw with a see-through background. Request a transparent
-framebuffer (a picture that can have see-through parts) in the config, then turn transparency on at runtime:
+Desktop pets, overlays, and widget-style games can draw with a see-through background. Request a transparent framebuffer
+(a picture that can have see-through parts) in the config, then turn transparency on at runtime:
 
 ```java
 new FlixelConfig.Builder("Desktop Pet").transparentFramebuffer(true).build();
@@ -229,7 +230,8 @@ Flixel.window.setTransparencyActive(true); // Empty areas show the desktop behin
 
 With a `project.toml`, set `transparent = true` in its `[render]` table instead of using the builder.
 
-Call `setTransparencyActive(false)` to bring back the background colors you had before. Transparent framebuffers cost a little performance on low-end machines, so only request one when you use it.
+Call `setTransparencyActive(false)` to bring back the background colors you had before. Transparent framebuffers cost a
+little performance on low-end machines, so only request one when you use it.
 
 ## Shaking the window
 
@@ -239,8 +241,8 @@ The window itself can be shaken, just like a sprite. It is a fun surprise for a 
 FlixelTween.shake(Flixel.window, FlixelAxes.XY, 0.01f, new FlixelTweenSettings().setDuration(0.4f));
 ```
 
-It only moves a real desktop window, so nothing happens on the web or on phones. For an effect that every
-player sees, [shake the camera](../graphics/cameras.md#screen-effects-shake-flash-and-fade) instead.
+It only moves a real desktop window, so nothing happens on the web or on phones. For an effect that every player sees,
+[shake the camera](../graphics/cameras.md#screen-effects-shake-flash-and-fade) instead.
 
 ## Common mistakes
 

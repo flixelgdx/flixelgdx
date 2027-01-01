@@ -168,8 +168,9 @@ object, moves it, and clears its velocity in one call. For your own fields, over
 subclass and reset them there.
 
 A state can recycle too: override `createMemberForRecycle()` in your state and call `recycle()` on it. Particles have
-their own, even faster recycling built in; see [Particles](../graphics/particles.md). For objects that are not game objects
-(path nodes, events, messages), use a `FlixelPool`; see [Collections and Pooling](../data/collections-and-pooling.md).
+their own, even faster recycling built in; see [Particles](../graphics/particles.md). For objects that are not game
+objects (path nodes, events, messages), use a `FlixelPool`; see
+[Collections and Pooling](../data/collections-and-pooling.md).
 
 ## Size limits
 

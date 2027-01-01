@@ -324,7 +324,7 @@ Flixel.assets.queue("sounds/explosion.ogg");
 // ... call Flixel.assets.update() each frame until it returns true ...
 ```
 
-See [Files and Assets](../data/files.md) for loading screens.
+See [Assets](../data/assets.md#building-a-loading-screen) for loading screens.
 
 ## File formats and platforms
 

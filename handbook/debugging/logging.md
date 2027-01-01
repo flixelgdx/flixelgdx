@@ -186,8 +186,8 @@ file, line, class, and method of the call). **The entry object is reused for eve
 inside `write(...)` (for example `entry.getMessage().toString()`) instead of keeping the entry.
 
 To catch messages from the very start of the game, add your sink in an `afterStart`
-[boot callback](../internals/boot-sequence.md#hooking-into-startup-boot-callbacks). You can also replace the console sink
-(`setConsoleSink(...)`) or the file sink (`setFileSink(...)`) entirely:
+[boot callback](../internals/boot-sequence.md#hooking-into-startup-boot-callbacks). You can also replace the console
+sink (`setConsoleSink(...)`) or the file sink (`setFileSink(...)`) entirely:
 
 ```java
 Flixel.boot.afterStart(() -> {

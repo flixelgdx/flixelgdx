@@ -311,4 +311,4 @@ For the mouse there is also `Flixel.mouse.overlap(object)`, covered in [Input](.
 immovable and set `setAllowCollisions(FlixelDirectionFlags.UP)`; an inline lambda in a per-frame method can be a new
 object every frame, which makes garbage.)
 
-**Next:** [Input](../input/input.md)
+**Next:** [Tweens and Timers](tweens-and-timers.md)

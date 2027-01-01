@@ -174,7 +174,7 @@ expert claims still gets listed, with its path, content type, and reference coun
 ### Writing a viewer
 
 Say your game loads levels from `.level` files with its own loader (see
-[Custom Assets](../data/assets.md#writing-a-loader)), and the loaded content is a `LevelData` object. A viewer for it
+[Assets](../data/assets.md#writing-a-loader)), and the loaded content is a `LevelData` object. A viewer for it
 implements `FlixelDebugAssetViewer`:
 
 ```java

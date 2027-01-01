@@ -1,12 +1,12 @@
 # Platform Services: The Host, Vibration, and Message Boxes
 
 Games sometimes need a favor from the system they run on: copy some text, show a notification, buzz the phone, or open a
-web page. This guide covers those favors, which go through `Flixel.host`, `Flixel.haptics`, and `Flixel.alert`, and shows
-how to write code that still behaves well when a platform says no.
+web page. This guide covers those favors, which go through `Flixel.host`, `Flixel.haptics`, and `Flixel.alert`, and
+shows how to write code that still behaves well when a platform says no.
 
 Three neighbors have guides of their own: [The Window](window.md) covers the window itself,
-[Device and Runtime](device-and-runtime.md) answers questions about the machine and the running program, and the system's
-open and save dialogs are in [Files](../data/files.md#letting-the-player-choose-files).
+[Device and Runtime](device-and-runtime.md) answers questions about the machine and the running program, and the
+system's open and save dialogs are in [Files](../data/files.md#letting-the-player-choose-files).
 
 ## Table of contents
 
@@ -38,9 +38,9 @@ Android), but you always ask the same way.
 
 ## Asking before you use: the supports pattern
 
-Platforms differ: a desktop computer cannot vibrate, and a browser asks the player before it shows a notification. Instead
-of crashing, a favor the platform cannot do is simply ignored, and `supports...()` methods let your game hide options that
-would not work:
+Platforms differ: a desktop computer cannot vibrate, and a browser asks the player before it shows a notification.
+Instead of crashing, a favor the platform cannot do is simply ignored, and `supports...()` methods let your game hide
+options that would not work:
 
 ```java
 copyButton.visible = Flixel.host.supportsClipboard();
@@ -89,9 +89,9 @@ Flixel.host.pasteFromClipboard();
 Add the listener once, for example in `create()`, not every time the button is pressed. Otherwise the text arrives once
 per listener.
 
-The text can be anything the player copied last, so check it before you use it. When the clipboard holds no text, you get
-either an empty string or no answer at all, depending on the platform. On the web, the browser may ask the player for
-permission to read the clipboard, so paste in response to a click or key press.
+The text can be anything the player copied last, so check it before you use it. When the clipboard holds no text, you
+get either an empty string or no answer at all, depending on the platform. On the web, the browser may ask the player
+for permission to read the clipboard, so paste in response to a click or key press.
 
 ## Notifications and getting attention
 
@@ -178,9 +178,9 @@ if (Flixel.haptics.isSupported()) {
 
 Keep vibrations short and offer an option to turn them off.
 
-Read a pattern in pairs: wait, buzz, wait, buzz. In the example, the phone waits 0 ms, buzzes for 50 ms, waits 50 ms, and
-buzzes for 50 ms again: a double tap. Instead of `-1`, pass a position in the pattern to start over from, and the phone
-keeps going until you call `cancel()`.
+Read a pattern in pairs: wait, buzz, wait, buzz. In the example, the phone waits 0 ms, buzzes for 50 ms, waits 50 ms,
+and buzzes for 50 ms again: a double tap. Instead of `-1`, pass a position in the pattern to start over from, and the
+phone keeps going until you call `cancel()`.
 
 Create the pattern array once and keep it in a field, since a new array for every hit is garbage.
 

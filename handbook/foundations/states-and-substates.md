@@ -283,7 +283,8 @@ openSubState(new MapSubState());
 ```
 
 Global tweens and timers are not tied to a state, so they keep running while a pause menu is open. If something must
-freeze with the level, give the state its own `FlixelTimerManager` (see [Tweens and Timers](../gameplay/tweens-and-timers.md)).
+freeze with the level, give the state its own `FlixelTimerManager` (see
+[Tweens and Timers](../gameplay/tweens-and-timers.md)).
 
 ## Stacking substates
 

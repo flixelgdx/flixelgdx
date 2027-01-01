@@ -1,4 +1,4 @@
-# Custom Input Devices: Drum Pads, Arcade Boards, and Unusual Gamepads
+# Input Devices: Drum Pads, Arcade Boards, and Unusual Gamepads
 
 Keyboards, mice, touch screens, and gamepads are not the only things a player can hold. This guide shows how to teach
 FlixelGDX about hardware it does not know, so the rest of your game can read it like any other device. For the built-in
@@ -145,4 +145,4 @@ See [Every kind of binding](input-actions.md#every-kind-of-binding) for the buil
 `Flixel.gamepads`; not if you report both changes with `setButton(...)`, because a button pressed and released inside
 one frame still counts as just pressed and just released.)
 
-**Next:** [Animation](../graphics/animation.md)
+**Next:** [Audio](../audio/audio.md)

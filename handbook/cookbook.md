@@ -297,7 +297,7 @@ Flush when progress changes, and `Flixel.Signals.gameSuspended.add(_ -> Flixel.s
 
 **...open a zip archive, such as a mod?**
 `Flixel.files.zip(Flixel.files.internal("mods/my_mod.zip"), (contents, error) -> { ... });`
-([Files and Assets](data/files.md#opening-zip-archives))
+([Files](data/files.md#opening-zip-archives))
 
 **...turn my own class into JSON?**
 Annotate it with `@JsonSerializable` and use the generated `...JsonSerializer.toJson(...)` and `fromJson(...)`.
@@ -314,25 +314,25 @@ Annotate it with `@JsonSerializable` and use the generated `...JsonSerializer.to
 
 **...preload assets with a loading bar?**
 `Flixel.assets.queue(...)` in `create()`, `Flixel.assets.update(10)` each frame, and a `FlixelBar` tracking
-`Flixel.assets::getProgress`. ([Files and Assets](data/files.md#building-a-loading-screen))
+`Flixel.assets::getProgress`. ([Assets](data/assets.md#building-a-loading-screen))
 
 ## Window and platform
 
 **...toggle fullscreen?**
-`Flixel.window.toggleFullscreen();` ([Window and Platform Services](platform/window.md))
+`Flixel.window.toggleFullscreen();` ([The Window](platform/window.md#fullscreen-and-resolution-options))
 
 **...copy text to the clipboard?**
-`Flixel.host.copyToClipboard(text);`
+`Flixel.host.copyToClipboard(text);` ([Platform Services](platform/platform-services.md#clipboard))
 
 **...let the player choose a file?**
 `Flixel.host.pickFile(files -> ..., "json");`
 
 **...let the player choose a folder?**
 `Flixel.host.pickFolder(folders -> ...);`
-([Files and Assets](data/files.md#letting-the-player-choose-files))
+([Files](data/files.md#choosing-a-folder))
 
 **...vibrate a phone?**
-`Flixel.haptics.vibrate(30);`
+`Flixel.haptics.vibrate(30);` ([Platform Services](platform/platform-services.md#phone-vibration))
 
 **...know which platform I am on?**
 `Flixel.host.getPlatform()`, but prefer the `supports...()` checks.
@@ -361,6 +361,16 @@ F3 to pause, then the step button or the `step` console command.
 **...find out why the game stutters?**
 Watch the memory graph in the debugger's performance panel; a sawtooth means garbage.
 ([Optimization](debugging/optimization.md))
+
+**...find out why my project does not build?**
+`./gradlew doctor` ([Project Tools](foundations/project-tools.md#checking-your-setup-with-doctor))
+
+**...make a demo version, or a build with cheats for myself?**
+Add a `[profile.<name>]` table to `project.toml` and run `:desktop:<name>`.
+([Project Tools](foundations/project-tools.md#profiles))
+
+**...raise the version before a release?**
+`./gradlew bumpBuild` ([Project Tools](foundations/project-tools.md#raising-the-version-with-bumpbuild))
 
 **...ship the game?**
 packagr for desktop, `:html5:package` for the web, and a signed release build for Android.

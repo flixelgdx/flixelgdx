@@ -159,12 +159,12 @@ runner calls the same few methods on your game (`beginFrame()`, `update(...)`, `
 call into a fixed series of steps.
 
 This split between one state and many managers is the backbone of the whole framework (see
-[Managers](../foundations/managers.md) for the user-facing guide). Think of a theater. The **state** is the play on stage, and it is
-the only thing `FlixelGame` runs itself: it updates
-the state chain, draws it when asked, switches it with `Flixel.switchState(...)`, and pauses it. Everything else is
-the **crew**: input, sound, the cameras, the renderer, the debugger. Each crew member is a **manager**, an object that
-implements `FlixelManager` and sits in the registry `Flixel.managers`. At every step of the lifecycle, the game
-calls the matching hook on every manager, next to the matching [signal](../gameplay/signals.md):
+[Managers](../foundations/managers.md) for the user-facing guide). Think of a theater. The **state** is the play on
+stage, and it is the only thing `FlixelGame` runs itself: it updates the state chain, draws it when asked, switches it
+with `Flixel.switchState(...)`, and pauses it. Everything else is the **crew**: input, sound, the cameras, the renderer,
+the debugger. Each crew member is a **manager**, an object that implements `FlixelManager` and sits in the registry
+`Flixel.managers`. At every step of the lifecycle, the game calls the matching hook on every manager, next to the
+matching [signal](../gameplay/signals.md):
 
 ```
 FlixelGame.beginFrame()
@@ -210,8 +210,8 @@ reverse, so a manager is always destroyed before the managers it depends on.
 | `ORDER_SOUND`    | -200  | `Flixel.sound`                            | Advances sounds; pauses them with the game and the window. |
 | `ORDER_DEFAULT`  | 0     | Your managers, unless they choose an order | Run after every built-in manager.                       |
 
-The orders are spaced apart so a manager can slip in between two built-in ones. See [Managers](../foundations/managers.md) for how
-to write and order your own.
+The orders are spaced apart so a manager can slip in between two built-in ones. See
+[Managers](../foundations/managers.md) for how to write and order your own.
 
 ### Pausing
 
@@ -254,7 +254,8 @@ A few systems use helper threads internally, and always hand results back to the
 - The debugger's network connection runs on its own thread and passes messages through queues.
 
 If your own code uses threads (networking, heavy generation), hand results back with
-`Flixel.runtime.queueMainThread(...)`. See [The Game Loop](../foundations/game-loop.md#handing-work-back-from-other-threads).
+`Flixel.runtime.queueMainThread(...)`. See
+[The Game Loop](../foundations/game-loop.md#handing-work-back-from-other-threads).
 
 ## Inside core: the package map
 

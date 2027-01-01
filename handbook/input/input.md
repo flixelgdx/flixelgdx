@@ -3,7 +3,7 @@
 This guide covers every way a player can talk to your game: the keyboard, the mouse, touch screens, and gamepads. It
 explains polling, the three questions every device answers, screen versus world coordinates, typed text, and the raw
 input layer underneath. For rebindable controls that work across devices, see [Input Actions](input-actions.md). For
-hardware the framework does not know, such as a MIDI pad, see [Custom Input Devices](input-devices.md).
+hardware the framework does not know, such as a MIDI pad, see [Input Devices](input-devices.md).
 
 ## Table of contents
 
@@ -372,7 +372,7 @@ Flixel.gamepads.setEnabled(false);
 ### Unusual controllers
 
 The framework knows common controllers out of the box. To support one it does not recognize, add a mapping resolver; see
-[Custom Input Devices](input-devices.md#mapping-an-unusual-gamepad).
+[Input Devices](input-devices.md#mapping-an-unusual-gamepad).
 
 ## Typed text and the raw input layer
 

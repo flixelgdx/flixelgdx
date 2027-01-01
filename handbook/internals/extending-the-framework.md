@@ -32,13 +32,13 @@ about it:
 |-------------------------------------------------------|----------------------------------------------------|-------|
 | Run a system for the whole game                       | `FlixelManager`                                    | [Managers](../foundations/managers.md#writing-your-first-manager) |
 | Replace a built-in system, such as sound              | Assign its field, such as `Flixel.sound`           | [Managers](../foundations/managers.md#replacing-a-built-in-manager) |
-| Load your own file format                             | `FlixelAssetLoader`                                | [Custom Assets](../data/assets.md#writing-a-loader) |
-| Let players mod your game                             | `Flixel.assets.setFileResolver(...)`               | [Custom Assets](../data/assets.md#mod-support-redirecting-asset-paths) |
+| Load your own file format                             | `FlixelAssetLoader`                                | [Assets](../data/assets.md#writing-a-loader) |
+| Let players mod your game                             | `Flixel.assets.setFileResolver(...)`               | [Assets](../data/assets.md#mod-support-redirecting-asset-paths) |
 | Store saves somewhere else                            | `FlixelSaveHandler`                                | [Saving Progress](../data/saving.md#custom-storage-cloud-saves-and-tests) |
 | Send logs somewhere else                              | `FlixelLogSink`                                    | [Logging](../debugging/logging.md#custom-sinks-sending-logs-anywhere) |
-| Support new input hardware                            | `FlixelInputDevice`                                | [Custom Input Devices](../input/input-devices.md#writing-a-device) |
-| Fix the buttons of an unusual gamepad                 | `Flixel.gamepads.addMappingResolver(...)`          | [Custom Input Devices](../input/input-devices.md#mapping-an-unusual-gamepad) |
-| Bind an action to something unusual                   | `FlixelDigitalBinding`, `FlixelAnalogBinding`      | [Custom Input Devices](../input/input-devices.md#custom-bindings-for-input-actions) |
+| Support new input hardware                            | `FlixelInputDevice`                                | [Input Devices](../input/input-devices.md#writing-a-device) |
+| Fix the buttons of an unusual gamepad                 | `Flixel.gamepads.addMappingResolver(...)`          | [Input Devices](../input/input-devices.md#mapping-an-unusual-gamepad) |
+| Bind an action to something unusual                   | `FlixelDigitalBinding`, `FlixelAnalogBinding`      | [Input Devices](../input/input-devices.md#custom-bindings-for-input-actions) |
 | Change how every camera fits the window               | `FlixelCamera.viewportFactory`                     | [Cameras](../graphics/cameras.md#fitting-any-window-viewports-and-scaling) |
 | Add an ease or a kind of tween                        | `FlixelEaseFunction`, `FlixelTween`                | [Tweens and Timers](../gameplay/tweens-and-timers.md#writing-your-own-tween-type) |
 | Draw with WebGPU directly                             | `FlixelGpuGraphics`                                | [Graphics and Shaders](../graphics/graphics-and-shaders.md#recording-your-own-gpu-passes) |
@@ -127,7 +127,7 @@ examples, and the `org.flixelgdx.debug.remote` package documentation for the deb
 
 To build the launcher as part of a game, register its module as a platform in the settings file and list it in
 `project.toml`. See
-[Your own platforms and modules](../shipping/building-and-shipping.md#your-own-platforms-and-modules).
+[Your own platforms and modules](../foundations/project-tools.md#your-own-platforms-and-modules).
 
 ## Contributing to FlixelGDX itself
 

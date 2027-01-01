@@ -287,8 +287,8 @@ testSave.bind("MyGame", "test");
 A save with its own handler skips the company-name check.
 
 To change where *every* new save object is stored, replace the default handler in a `beforeStart`
-[boot callback](../internals/boot-sequence.md#hooking-into-startup-boot-callbacks), before any save object is created with the old
-one:
+[boot callback](../internals/boot-sequence.md#hooking-into-startup-boot-callbacks), before any save object is created
+with the old one:
 
 ```java
 Flixel.boot.beforeStart(() -> FlixelSave.defaultHandler = new CloudSyncSaveHandler());

@@ -41,16 +41,16 @@ and ask for what you need. The front desk always knows where everything is.
 | `Flixel.gamepads`   | `FlixelGamepadInputManager`  | Controllers, sticks, triggers, and rumble.                             | [Input](../input/input.md) |
 | `Flixel.inputs`     | `FlixelInputs`               | The raw platform input layer, for listeners and low-level polling.     | [Input](../input/input.md) |
 | `Flixel.sound`      | `FlixelSoundManager`         | Sound effects, music, master volume.                                   | [Audio](../audio/audio.md) |
-| `Flixel.files`      | `FlixelFiles`                | Open files from the assets folder and other locations.                 | [Files and Assets](../data/files.md) |
-| `Flixel.assets`     | `FlixelAssetManager`         | Preload and cache images, sounds, and data.                            | [Files and Assets](../data/files.md) |
+| `Flixel.files`      | `FlixelFiles`                | Open files from the assets folder and other locations.                 | [Files](../data/files.md) |
+| `Flixel.assets`     | `FlixelAssetManager`         | Preload and cache images, sounds, and data.                            | [Assets](../data/assets.md) |
 | `Flixel.save`       | `FlixelSave`                 | A ready-to-use save file.                                              | [Saving](../data/saving.md) |
 | `Flixel.locale`     | `FlixelLocalization`         | Translated text for the player's language.                             | [Localization](../data/localization.md) |
 | `Flixel.cameras`    | `FlixelCamera.Manager`       | The list of active cameras. `Flixel.cameras.first()` is the main one.  | [Cameras](../graphics/cameras.md) |
 | `Flixel.graphics`   | `FlixelGraphicsManager`      | The GPU: textures, shaders, render resolution, display modes, FPS.     | [Graphics and Shaders](../graphics/graphics-and-shaders.md) |
-| `Flixel.window`     | `FlixelWindow`               | The window: title, size, fullscreen, position, opacity.                | [Window and Platform Services](../platform/window.md) |
-| `Flixel.host`       | `FlixelHostIntegration`      | The operating system: clipboard, notifications, file pickers, monitors. | [Window and Platform Services](../platform/window.md) |
-| `Flixel.haptics`    | `FlixelHaptics`              | Phone vibration.                                                       | [Window and Platform Services](../platform/window.md) |
-| `Flixel.alert`      | `FlixelAlerter`              | Native message boxes (info, warning, error).                           | [Window and Platform Services](../platform/window.md) |
+| `Flixel.window`     | `FlixelWindow`               | The window: title, size, fullscreen, position, opacity.                | [The Window](../platform/window.md) |
+| `Flixel.host`       | `FlixelHostIntegration`      | The operating system: clipboard, notifications, file pickers, monitors. | [Platform Services](../platform/platform-services.md) |
+| `Flixel.haptics`    | `FlixelHaptics`              | Phone vibration.                                                       | [Platform Services](../platform/platform-services.md) |
+| `Flixel.alert`      | `FlixelAlerter`              | Native message boxes (info, warning, error).                           | [Platform Services](../platform/platform-services.md) |
 | `Flixel.runtime`    | `FlixelRuntimeDevice`        | Facts about the running program: memory, mode, environment.            | [Device and Runtime](../platform/device-and-runtime.md) |
 | `Flixel.random`     | `FlixelRandom`               | Random numbers, booleans, and picks.                                   | [Math and Utilities](../data/math-and-utilities.md) |
 | `Flixel.log`        | `FlixelLogger`               | The logger and its settings.                                           | [Logging](../debugging/logging.md) |
@@ -181,7 +181,8 @@ Flixel.Signals.postStateSwitch.add(data -> Flixel.info("Now in {}", data.state()
 Flixel.Signals.gameSuspended.add(data -> Flixel.save.flush());
 ```
 
-Listeners on global signals stay registered across state switches until you remove them. See [Signals](../gameplay/signals.md).
+Listeners on global signals stay registered across state switches until you remove them. See
+[Signals](../gameplay/signals.md).
 
 ## Three rules for using services
 

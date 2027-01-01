@@ -20,7 +20,7 @@ guide that covers it.
 [Graphics and Shaders](graphics/graphics-and-shaders.md)
 
 **Asset.** A file the game loads into memory and shares: an image, sound, font, or data file.
-[Files and Assets](data/files.md)
+[Assets](data/assets.md)
 
 **Asset viewer.** A class that shows one kind of loaded asset in the debugger's Assets panel, such as pictures, sounds,
 or your own level files. [Extending the Debugger](debugging/debugger-extending.md#your-assets-in-the-assets-panel)
@@ -46,7 +46,8 @@ created. [The Boot Sequence](internals/boot-sequence.md)
 
 ## C
 
-**Camera.** Decides which part of the world is visible and where on the window it is drawn. [Cameras](graphics/cameras.md)
+**Camera.** Decides which part of the world is visible and where on the window it is drawn.
+[Cameras](graphics/cameras.md)
 
 **Clip.** A named sequence of animation frames, such as "walk." [Animation](graphics/animation.md)
 
@@ -56,13 +57,16 @@ created. [The Boot Sequence](internals/boot-sequence.md)
 **Config.** The `FlixelConfig` built in your game class: title, company, version, size, frame rate, and render
 settings. [Getting Started](foundations/getting-started.md)
 
-**Core.** `flixelgdx-core`, the platform-neutral framework your game depends on. [Architecture](internals/architecture.md)
+**Core.** `flixelgdx-core`, the platform-neutral framework your game depends on.
+[Architecture](internals/architecture.md)
 
 ## D
 
-**Dead zone (camera).** A box in which the camera's target can move without the camera following. [Cameras](graphics/cameras.md)
+**Dead zone (camera).** A box in which the camera's target can move without the camera following.
+[Cameras](graphics/cameras.md)
 
-**Dead zone (gamepad).** Small stick values that are ignored, so a stick at rest does not cause drift. [Input](input/input.md)
+**Dead zone (gamepad).** Small stick values that are ignored, so a stick at rest does not cause drift.
+[Input](input/input.md)
 
 **Debug mode.** A runtime mode with extra checks that connects to the debugger app. [Debugging](debugging/debugging.md)
 
@@ -72,15 +76,18 @@ size. [Graphics and Shaders](graphics/graphics-and-shaders.md#three-sizes-design
 **Destroy.** Free an object for good. Never use it afterward. Compare *kill*.
 [Basics, Objects, and Sprites](foundations/sprites-and-objects.md)
 
-**Drag.** Slowing an object that has no acceleration on that axis, like friction. [Physics and Collisions](gameplay/physics-and-collisions.md)
+**Drag.** Slowing an object that has no acceleration on that axis, like friction.
+[Physics and Collisions](gameplay/physics-and-collisions.md)
 
 **Draw call.** One command to the GPU to draw a batch.
 
 ## E
 
-**Ease.** A function that shapes a tween's motion, such as `quadOut` or `bounceOut`. [Tweens and Timers](gameplay/tweens-and-timers.md)
+**Ease.** A function that shapes a tween's motion, such as `quadOut` or `bounceOut`.
+[Tweens and Timers](gameplay/tweens-and-timers.md)
 
-**Elapsed.** The seconds since the previous frame, passed to `update(elapsed)`. [The Game Loop](foundations/game-loop.md)
+**Elapsed.** The seconds since the previous frame, passed to `update(elapsed)`.
+[The Game Loop](foundations/game-loop.md)
 
 **Emitter.** An object that launches and manages many particles. [Particles](graphics/particles.md)
 
@@ -93,14 +100,19 @@ size. [Graphics and Shaders](graphics/graphics-and-shaders.md#three-sizes-design
 
 **Frame.** One pass through the game loop (update, then draw). Also one image of an animation.
 
-**Free camera.** A debug camera you can fly around while the game is paused or running. [Debugging](debugging/debugging.md)
+**Free camera.** A debug camera you can fly around while the game is paused or running.
+[Debugging](debugging/debugging.md)
 
 ## G
 
 **Garbage.** Objects no longer used, which Java must eventually clean up, sometimes causing stutter.
 [Optimization](debugging/optimization.md#why-garbage-causes-stutter)
 
-**Global overlay.** A group drawn on top of every camera that survives state switches. [The Game Loop](foundations/game-loop.md)
+**Global overlay.** A group drawn on top of every camera that survives state switches.
+[The Game Loop](foundations/game-loop.md)
+
+**Gradle.** The program that builds your game. You run its tasks with `./gradlew`.
+[Project Tools](foundations/project-tools.md#gradle-in-five-minutes)
 
 **Group.** A container of objects that is itself an object. [Groups and Recycling](gameplay/groups-and-recycling.md)
 
@@ -114,9 +126,11 @@ size. [Graphics and Shaders](graphics/graphics-and-shaders.md#three-sizes-design
 
 ## I
 
-**Immovable.** An object that collisions never push, such as a floor. [Physics and Collisions](gameplay/physics-and-collisions.md)
+**Immovable.** An object that collisions never push, such as a floor.
+[Physics and Collisions](gameplay/physics-and-collisions.md)
 
-**Properties.** The debugger panel that shows and edits the selected object's properties. [Debugging](debugging/debugging.md)
+**Properties.** The debugger panel that shows and edits the selected object's properties.
+[Debugging](debugging/debugging.md)
 
 ## J
 
@@ -134,7 +148,8 @@ size. [Graphics and Shaders](graphics/graphics-and-shaders.md#three-sizes-design
 **Launcher.** The one-line platform entry point that installs the backend and starts your game.
 [The Boot Sequence](internals/boot-sequence.md)
 
-**Lerp.** Linear interpolation: a value part of the way between two others. [Math and Utilities](data/math-and-utilities.md)
+**Lerp.** Linear interpolation: a value part of the way between two others.
+[Math and Utilities](data/math-and-utilities.md)
 
 **Localization.** Showing the game's text in the player's language, by looking strings up by key.
 [Localization](data/localization.md)
@@ -158,15 +173,18 @@ reverse. [Managers](foundations/managers.md#choosing-an-order)
 
 ## O
 
-**Offset.** How far a sprite's picture is shifted from its hitbox. [Basics, Objects, and Sprites](foundations/sprites-and-objects.md)
+**Offset.** How far a sprite's picture is shifted from its hitbox.
+[Basics, Objects, and Sprites](foundations/sprites-and-objects.md)
 
 **Overlap.** Check whether objects touch, without moving them. Compare *collide*.
 
 ## P
 
-**Panel.** A tab in the debugger app, built by the game from widgets. [Custom Debugger Panels](debugging/debugger-panels.md)
+**Panel.** A tab in the debugger app, built by the game from widgets.
+[Custom Debugger Panels](debugging/debugger-panels.md)
 
-**Parallax.** Layers that scroll at different speeds to suggest depth. [Cameras](graphics/cameras.md#parallax-with-scroll-factors)
+**Parallax.** Layers that scroll at different speeds to suggest depth.
+[Cameras](graphics/cameras.md#parallax-with-scroll-factors)
 
 **Plural rule.** A small function that picks which plural form ("one", "few", "other", and so on) a language uses
 for a count. [Localization](data/localization.md#plurals-1-coin-versus-2-coins)
@@ -175,6 +193,12 @@ for a count. [Localization](data/localization.md#plurals-1-coin-versus-2-coins)
 
 **Pool.** A store of reusable objects handed out and returned instead of created and destroyed.
 [Collections and Pooling](data/collections-and-pooling.md#object-pools)
+
+**Profile.** A named set of changes to `project.toml` for one build, such as a demo.
+[Project Tools](foundations/project-tools.md#profiles)
+
+**project.toml.** The file that describes your game once: title, version, window, and platforms.
+[Project Tools](foundations/project-tools.md#projecttoml-your-game-in-one-file)
 
 ## R
 
@@ -188,13 +212,19 @@ for a count. [Localization](data/localization.md#plurals-1-coin-versus-2-coins)
 
 **Render scale.** How many pixels are drawn relative to the displayed size; a quality and performance knob.
 
-**Render target.** An off-screen canvas the batch can draw into. [Graphics and Shaders](graphics/graphics-and-shaders.md#render-targets-drawing-off-screen)
+**Render target.** An off-screen canvas the batch can draw into.
+[Graphics and Shaders](graphics/graphics-and-shaders.md#render-targets-drawing-off-screen)
 
-**Runner.** The platform's main loop, which creates the window and drives each frame. [The Boot Sequence](internals/boot-sequence.md)
+**Root.** The place a file path starts from, such as `internal` for your assets or `local` for the game's folder.
+[Files](data/files.md#the-five-roots)
+
+**Runner.** The platform's main loop, which creates the window and drives each frame.
+[The Boot Sequence](internals/boot-sequence.md)
 
 ## S
 
-**Scroll factor.** How much an object moves when the camera scrolls. `0` pins it to the screen. [Cameras](graphics/cameras.md)
+**Scroll factor.** How much an object moves when the camera scrolls. `0` pins it to the screen.
+[Cameras](graphics/cameras.md)
 
 **Seam.** An interface in core that each backend implements, such as `FlixelFiles` or `FlixelWindow`.
 [Architecture](internals/architecture.md#seams-the-interfaces-backends-fill-in)
@@ -211,7 +241,8 @@ WGSL. [Graphics and Shaders](graphics/graphics-and-shaders.md)
 
 **Slot (save).** A name that keeps several independent saves for one game. [Saving Progress](data/saving.md)
 
-**Sprite.** An object with a picture. The class you use most. [Basics, Objects, and Sprites](foundations/sprites-and-objects.md)
+**Sprite.** An object with a picture. The class you use most.
+[Basics, Objects, and Sprites](foundations/sprites-and-objects.md)
 
 **State.** One screen of your game, such as a menu or a level. Compare *manager*.
 [States and Substates](foundations/states-and-substates.md)
@@ -222,6 +253,9 @@ WGSL. [Graphics and Shaders](graphics/graphics-and-shaders.md)
 
 **Tag.** A label stamped on log messages from one logger. [Logging](debugging/logging.md#tagged-loggers)
 
+**Task.** One command Gradle can run, such as `:desktop:run`. Written as the module, then the task.
+[Project Tools](foundations/project-tools.md#the-tasks-you-will-use)
+
 **TeaVM.** The compiler that turns the game's Java bytecode into JavaScript or WebAssembly for the web.
 [Platform Guide](shipping/platforms.md#web)
 
@@ -231,7 +265,8 @@ WGSL. [Graphics and Shaders](graphics/graphics-and-shaders.md)
 
 ## U
 
-**Uniform.** A setting passed from Java to a shader, such as a time or a color. [Graphics and Shaders](graphics/graphics-and-shaders.md)
+**Uniform.** A setting passed from Java to a shader, such as a time or a color.
+[Graphics and Shaders](graphics/graphics-and-shaders.md)
 
 ## V
 
@@ -242,9 +277,11 @@ WGSL. [Graphics and Shaders](graphics/graphics-and-shaders.md)
 
 ## W
 
-**Watch.** A named value the debugger shows live. [Extending the Debugger](debugging/debugger-extending.md#watches-live-values)
+**Watch.** A named value the debugger shows live.
+[Extending the Debugger](debugging/debugger-extending.md#watches-live-values)
 
-**WebGPU.** The modern graphics API FlixelGDX draws with on every platform. [Graphics and Shaders](graphics/graphics-and-shaders.md)
+**WebGPU.** The modern graphics API FlixelGDX draws with on every platform.
+[Graphics and Shaders](graphics/graphics-and-shaders.md)
 
 **WGSL.** The WebGPU Shading Language, used for every FlixelGDX shader.
 
