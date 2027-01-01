@@ -173,7 +173,7 @@ Gamepad sticks already report down as positive on every platform, so their value
 | `touch(pointer)`                               | That finger is down.                                                   |
 | `touchRegion(x, y, w, h)`                      | A finger is inside an area given as fractions of the screen (0 to 1). Ideal for on-screen buttons that adapt to any resolution. |
 | `touchRegionWorld(x, y, w, h)`                 | A finger is inside an area in world coordinates.                       |
-| `button(device, code)`                         | That button is held on any device, including [your own](input.md#your-own-devices). |
+| `button(device, code)`                         | That button is held on any device, including [your own](custom-input-devices.md). |
 
 **Analog bindings** (`FlixelAnalogBinding`):
 
@@ -272,4 +272,4 @@ So action values are always ready inside `update(...)`, and they never lag a fra
 slot name, such as `jump.addBinding("kb2", FlixelDigitalBinding.key(FlixelKey.UP))`; the set registers itself
 globally and would keep updating after the state is gone.)
 
-**Next:** [Animation](animation.md)
+**Next:** [Custom Input Devices](custom-input-devices.md)
