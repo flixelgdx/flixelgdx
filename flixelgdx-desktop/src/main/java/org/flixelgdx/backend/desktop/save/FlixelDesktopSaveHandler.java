@@ -34,6 +34,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Locale;
@@ -42,14 +43,24 @@ import java.util.Objects;
 /**
  * The desktop save storage: one JSON file per save inside a folder on disk.
  *
- * <p>By default the folder is the OS-specific application data directory for the company name and
- * game title set in {@link FlixelConfig}, plus a {@code saves} sub-folder:
+ * <p>By default the folder is named after the company name set in {@link FlixelConfig}, inside the
+ * OS-specific application data directory:
  * <ul>
- *   <li><b>Windows</b>: {@code %APPDATA%\Company\Title\saves\}</li>
- *   <li><b>macOS</b>: {@code ~/Library/Application Support/Company/Title/saves/}</li>
- *   <li><b>Linux / Unix</b>: {@code $XDG_DATA_HOME/Company/Title/saves/} (defaults to
+ *   <li><b>Windows</b>: {@code %APPDATA%\Company\}</li>
+ *   <li><b>macOS</b>: {@code ~/Library/Application Support/Company/}</li>
+ *   <li><b>Linux / Unix</b>: {@code $XDG_DATA_HOME/Company/} (defaults to
  *       {@code ~/.local/share} when {@code XDG_DATA_HOME} is not set)</li>
  * </ul>
+ *
+ * <p>For example, {@code Flixel.save.bind("MyGame", null)} is stored in {@code Company/MyGame.json},
+ * and {@code Flixel.save.bind("MyGame", "slot1")} in {@code Company/MyGame.slot1.json}. Every game
+ * from the same company shares this folder, like housemates sharing one fridge, so each game must
+ * put its own name on its saves. Two games that both bind {@code "save"} would overwrite each
+ * other.
+ *
+ * <p>Older versions kept default saves in {@code Company/Title/saves/}. A save that only exists
+ * there is still found and loaded, and the next write stores it in the new folder. The old file is
+ * left alone until the save is deleted.
  *
  * <p>The default folder is worked out each time it is needed, so it always follows the current
  * {@link Flixel#config}. Pass a folder to {@link #FlixelDesktopSaveHandler(Path)} to keep saves
@@ -88,15 +99,13 @@ public class FlixelDesktopSaveHandler implements FlixelSaveHandler {
   }
 
   /**
-   * Returns the default save folder for an organization and application name, as described in the
-   * class documentation.
+   * Returns the default save folder for an organization, as described in the class documentation.
    *
    * @param org The organization or company name (for example {@code "My Studio"}).
-   * @param app The application name (for example {@code "My Game"}).
    * @return The default save folder; it may not exist yet.
    */
   @NotNull
-  public static Path defaultDirectory(@NotNull String org, @NotNull String app) {
+  public static Path defaultDirectory(@NotNull String org) {
     String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
     String home = System.getProperty("user.home", ".");
     Path root;
@@ -110,7 +119,7 @@ public class FlixelDesktopSaveHandler implements FlixelSaveHandler {
       String xdgDataHome = System.getenv("XDG_DATA_HOME");
       root = xdgDataHome == null || xdgDataHome.isEmpty() ? Path.of(home, ".local", "share") : Path.of(xdgDataHome);
     }
-    return root.resolve(org).resolve(app).resolve("saves");
+    return root.resolve(org);
   }
 
   @Override
@@ -118,7 +127,10 @@ public class FlixelDesktopSaveHandler implements FlixelSaveHandler {
   public String read(@NotNull String name) {
     Path file = fileFor(name);
     if (!Files.isRegularFile(file)) {
-      return null;
+      file = oldFileFor(name);
+      if (file == null || !Files.isRegularFile(file)) {
+        return null;
+      }
     }
     try {
       return Files.readString(file, StandardCharsets.UTF_8);
@@ -154,6 +166,11 @@ public class FlixelDesktopSaveHandler implements FlixelSaveHandler {
   public boolean delete(@NotNull String name) {
     try {
       Files.deleteIfExists(fileFor(name));
+      // The old file has to go too, or the next read would bring the deleted save back.
+      Path oldFile = oldFileFor(name);
+      if (oldFile != null) {
+        Files.deleteIfExists(oldFile);
+      }
       return true;
     } catch (IOException | RuntimeException e) {
       LOG.error("Could not delete save file for '{}'.", name, e);
@@ -163,7 +180,11 @@ public class FlixelDesktopSaveHandler implements FlixelSaveHandler {
 
   @Override
   public boolean exists(@NotNull String name) {
-    return Files.isRegularFile(fileFor(name));
+    if (Files.isRegularFile(fileFor(name))) {
+      return true;
+    }
+    Path oldFile = oldFileFor(name);
+    return oldFile != null && Files.isRegularFile(oldFile);
   }
 
   /**
@@ -178,6 +199,25 @@ public class FlixelDesktopSaveHandler implements FlixelSaveHandler {
   }
 
   /**
+   * Returns the file older versions stored a save name in.
+   *
+   * @param name The save name.
+   * @return The old file, or {@code null} when this handler uses a custom folder or the game title
+   *     cannot be used as a folder name on this system.
+   */
+  @Nullable
+  private Path oldFileFor(@NotNull String name) {
+    if (directory != null) {
+      return null;
+    }
+    try {
+      return getDirectory().resolve(Flixel.config.getTitle()).resolve("saves").resolve(name + ".json");
+    } catch (InvalidPathException e) {
+      return null;
+    }
+  }
+
+  /**
    * Returns the folder saves are kept in: the folder given to the constructor, or the default app
    * data folder for the current {@link Flixel#config}.
    *
@@ -188,7 +228,6 @@ public class FlixelDesktopSaveHandler implements FlixelSaveHandler {
     if (directory != null) {
       return directory;
     }
-    FlixelConfig config = Flixel.config;
-    return defaultDirectory(config.getCompany(), config.getTitle());
+    return defaultDirectory(Flixel.config.getCompany());
   }
 }
