@@ -89,9 +89,9 @@ Flixel.host.pasteFromClipboard();
 Add the listener once, for example in `create()`, not every time the button is pressed. Otherwise the text arrives once
 per listener.
 
-The text can be anything the player copied last, so check it before you use it. When the clipboard holds no text, you
-get either an empty string or no answer at all, depending on the platform. On the web, the browser may ask the player
-for permission to read the clipboard, so paste in response to a click or key press.
+The text can be anything the player copied last, so check it before you use it. When the clipboard holds no text, your
+listener is not called at all. On the web, the browser may ask the player for permission to read the clipboard, so
+paste in response to a click or key press.
 
 ## Notifications and getting attention
 
