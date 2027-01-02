@@ -190,9 +190,14 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
     showSaveDialog(data, name, listener, extensions);
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this is {@code true} on macOS and Linux. Windows notifications are not implemented yet.
+   */
   @Override
   public boolean supportsNotifications() {
-    return true;
+    return isMac() || isLinux();
   }
 
   @Override
