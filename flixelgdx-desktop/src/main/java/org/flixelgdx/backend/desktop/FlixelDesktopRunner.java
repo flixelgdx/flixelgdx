@@ -207,6 +207,7 @@ public class FlixelDesktopRunner implements FlixelGameRunner {
     SDLVideo.SDL_SetWindowPosition(windowHandle, SDLVideo.SDL_WINDOWPOS_CENTERED, SDLVideo.SDL_WINDOWPOS_CENTERED);
     window.bind(windowHandle);
     input.setWindowHandle(windowHandle);
+    host.setWindowHandle(windowHandle);
     applyWindowIcons(windowHandle);
 
     Flixel.boot.enter(FlixelBootStage.GPU);
@@ -254,6 +255,7 @@ public class FlixelDesktopRunner implements FlixelGameRunner {
     gamepads.dispose();
     iconManager.dispose();
     shutdownGpu();
+    host.setWindowHandle(0L);
     SDLVideo.SDL_DestroyWindow(windowHandle);
     SDLInit.SDL_Quit();
   }
