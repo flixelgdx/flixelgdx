@@ -60,7 +60,7 @@ it without a change.
 |----------------------------------------|--------------------------|---------------------------------------|---------|
 | Clipboard                              | Yes                      | Yes                                   | Not yet |
 | Notifications                          | macOS and Linux          | After the player allows it            | Not yet |
-| Getting attention                      | Not yet                  | Flashes the tab title                 | Not yet |
+| Getting attention                      | Flashes the taskbar entry | Flashes the tab title                 | Not yet |
 | Keeping the screen awake               | Not yet                  | Where the browser supports it         | Not yet |
 | Opening a web page                     | Yes                      | Yes                                   | Yes     |
 | Asking before the page closes          | No                       | Yes                                   | No      |
