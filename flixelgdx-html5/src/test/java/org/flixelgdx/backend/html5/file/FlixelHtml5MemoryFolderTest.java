@@ -31,8 +31,10 @@ import java.nio.charset.StandardCharsets;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FlixelHtml5MemoryFolderTest {
@@ -61,6 +63,24 @@ class FlixelHtml5MemoryFolderTest {
     assertFalse(file.isDirectory());
     assertEquals("intro.ogg", file.getName());
     assertEquals("songs/rock/intro.ogg", file.readString());
+  }
+
+  @Test
+  void filesFindTheirNeighborsInThePickedFolder() {
+    FlixelFile root = folder("mod/art/hero.xml", "mod/art/hero.png", "mod/icon.png");
+    FlixelFile atlas = root.child("art/hero.xml");
+
+    assertTrue(atlas.exists());
+    assertSame(root.list()[0].list()[1], atlas.sibling("hero.png"));
+    assertSame(root.list()[1], atlas.sibling("../icon.png"));
+    assertSame(root.list()[1], root.list()[0].sibling("icon.png"));
+    assertFalse(atlas.sibling("none.png").exists());
+  }
+
+  @Test
+  void filesFromTwoPicksNeverShareAKey() {
+    assertNotEquals(folder("mod/a.png").child("a.png").getKey(), folder("mod/a.png").child("a.png").getKey());
+    assertFalse(new FlixelHtml5MemoryFile("a.png", new byte[0]).sibling("b.png").exists());
   }
 
   @Test

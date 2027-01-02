@@ -24,6 +24,7 @@
 package org.flixelgdx.backend.android.file;
 
 import org.flixelgdx.file.FlixelFile;
+import org.flixelgdx.file.FlixelFilePickerHelpers;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -72,6 +73,10 @@ public class FlixelAndroidFolder implements FlixelFile {
   @NotNull
   private final String path;
 
+  /** The folder the user picked, which is this one for the topmost folder. */
+  @NotNull
+  private final FlixelAndroidFolder root;
+
   /**
    * Creates a handle for the folder the user chose.
    *
@@ -86,6 +91,7 @@ public class FlixelAndroidFolder implements FlixelFile {
     String found = queryName(resolver, uri);
     this.name = found != null ? found : id;
     this.path = name;
+    this.root = this;
   }
 
   private FlixelAndroidFolder(FlixelAndroidFolder parent, String id, String name) {
@@ -95,6 +101,13 @@ public class FlixelAndroidFolder implements FlixelFile {
     this.uri = DocumentsContract.buildDocumentUriUsingTree(tree, id);
     this.name = name;
     this.path = parent.path + '/' + name;
+    this.root = parent.root;
+  }
+
+  @Override
+  @NotNull
+  public FlixelFile withPath(@NotNull String other) {
+    return FlixelFilePickerHelpers.find(root, other);
   }
 
   @Override
@@ -120,7 +133,7 @@ public class FlixelAndroidFolder implements FlixelFile {
         } else {
           long size = cursor.isNull(3) ? -1L : cursor.getLong(3);
           Uri child = DocumentsContract.buildDocumentUriUsingTree(tree, childId);
-          out[count++] = new FlixelAndroidUriFile(resolver, child, childName, path + '/' + childName, size);
+          out[count++] = new FlixelAndroidUriFile(resolver, child, childName, path + '/' + childName, size, root);
         }
       }
       if (count == out.length) {

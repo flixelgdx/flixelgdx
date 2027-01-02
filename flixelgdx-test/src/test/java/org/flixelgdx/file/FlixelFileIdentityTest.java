@@ -24,6 +24,7 @@
 package org.flixelgdx.file;
 
 import org.flixelgdx.Flixel;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -74,6 +75,27 @@ class FlixelFileIdentityTest {
     assertEquals("local:mods/icons.png", file.sibling("../icons.png").getKey());
     assertEquals("local:readme.txt", file.sibling("/readme.txt").getKey());
     assertEquals("local:other.txt", file.withPath("other.txt").getKey());
+  }
+
+  @Test
+  void aChildIsInsideTheFolder() {
+    assertEquals("mods/forest/a/b.png", Flixel.files.local("mods/forest").child("a/b.png").getPath());
+    assertEquals("mods/forest/b.png", Flixel.files.local("mods/forest/").child("/b.png").getPath());
+    assertEquals("b.png", Flixel.files.local("").child("b.png").getPath());
+    assertEquals("/mods/b.png", Flixel.files.absolute("/mods").child("b.png").getPath());
+  }
+
+  @Test
+  void aPickedFolderIsSearchedByName() {
+    FlixelFile image = new FlixelMemoryFile("mod/art/hero.png", new byte[0]);
+    FlixelFile art = new PickedFolder("mod/art", image);
+    FlixelFile mod = new PickedFolder("mod", art);
+
+    assertSame(mod, FlixelFilePickerHelpers.find(mod, "mod"));
+    assertSame(art, FlixelFilePickerHelpers.find(mod, "mod/art"));
+    assertSame(image, FlixelFilePickerHelpers.find(mod, "mod//art/hero.png"));
+    assertFalse(FlixelFilePickerHelpers.find(mod, "mod/art/none.png").exists());
+    assertFalse(FlixelFilePickerHelpers.find(mod, "other/art/hero.png").exists());
   }
 
   @Test
@@ -133,6 +155,32 @@ class FlixelFileIdentityTest {
 
     assertSame(second, archive.get("a.txt"));
     assertTrue(second.exists());
+  }
+
+  private record PickedFolder(String path, FlixelFile... children) implements FlixelFile {
+
+    @NotNull
+    @Override
+    public String getPath() {
+      return path;
+    }
+
+    @NotNull
+    @Override
+    public String getName() {
+      return path.substring(path.lastIndexOf('/') + 1);
+    }
+
+    @Override
+    public boolean exists() {
+      return true;
+    }
+
+    @NotNull
+    @Override
+    public FlixelFile[] list() {
+      return children;
+    }
   }
 
   private static String sibling(String base, String relative) {

@@ -112,6 +112,29 @@ public interface FlixelFile {
     return withPath(FlixelFilePaths.sibling(getPath(), relative, getRoot() == FlixelFileRoot.ABSOLUTE));
   }
 
+  /// Opens a file inside this folder, at any depth.
+  ///
+  /// ```java
+  /// FlixelFile mod = Flixel.files.local("mods/forest");
+  /// mod.child("images/hero.png"); // mods/forest/images/hero.png
+  /// ```
+  ///
+  /// @param relative The path inside this folder. A leading `/` makes no difference.
+  /// @return The file, with the same rules as [#withPath(String)].
+  @NotNull
+  default FlixelFile child(@NotNull String relative) {
+    String folder = getPath();
+    int start = 0;
+    while (start < relative.length() && (relative.charAt(start) == '/' || relative.charAt(start) == '\\')) {
+      start++;
+    }
+    String inside = relative.substring(start);
+    if (folder.isEmpty()) {
+      return withPath(inside);
+    }
+    return withPath(FlixelFilePaths.sibling(folder + "/.", inside, getRoot() == FlixelFileRoot.ABSOLUTE));
+  }
+
   /**
    * Returns the absolute file system path for this handle.
    *
