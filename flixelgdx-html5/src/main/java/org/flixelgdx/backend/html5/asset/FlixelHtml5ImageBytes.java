@@ -37,7 +37,8 @@ import org.teavm.jso.JSBody;
  * <p>The decoder installed here asks the browser to decode the file with no premultiplication and no color
  * conversion, copies the result into a texture of a small WebGPU device of its own, and reads the texture back, so
  * every byte arrives unchanged. Any browser that can run the game has WebGPU. If the copy fails anyway (for example
- * an image larger than the GPU's texture limit), it falls back to the canvas route.
+ * an image larger than the GPU's texture limit), it falls back to the canvas route. If the device is lost, such as
+ * when the graphics driver resets, the next image gets a new one.
  *
  * <p>After {@link #install()}, JavaScript calls {@code window.__flixelDecodeImage(arrayBuffer, mimeType)}, which
  * returns a promise of the pixels in the FLXI layout the web graphics backend unpacks: the bytes {@code FLXI}, the
@@ -55,6 +56,11 @@ public final class FlixelHtml5ImageBytes {
         if (!gpu) {
           gpu = (navigator.gpu ? navigator.gpu.requestAdapter() : Promise.resolve(null))
             .then(function(adapter) { return adapter ? adapter.requestDevice() : null; })
+            .then(function(dev) {
+              // A device dies when the graphics driver resets. The next image then asks for a new one.
+              if (dev) { dev.lost.then(function() { gpu = null; }); }
+              return dev;
+            })
             .catch(function() { return null; });
         }
         return gpu;
@@ -81,8 +87,14 @@ public final class FlixelHtml5ImageBytes {
         if (w > max || h > max) { return Promise.resolve(viaCanvas(bitmap)); }
         var texture = dev.createTexture({ size: [w, h], format: 'rgba8unorm',
           usage: GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC | GPUTextureUsage.RENDER_ATTACHMENT });
-        dev.queue.copyExternalImageToTexture({ source: bitmap }, { texture: texture, premultipliedAlpha: false },
-          [w, h]);
+        try {
+          dev.queue.copyExternalImageToTexture({ source: bitmap }, { texture: texture, premultipliedAlpha: false },
+            [w, h]);
+        } catch (e) {
+          // The browser reports some failed copies by throwing right here instead of through a promise.
+          texture.destroy();
+          return Promise.reject(e);
+        }
         // Buffer copies need rows aligned to 256 bytes; the padding is dropped when the rows are packed below.
         var stride = Math.ceil(w * 4 / 256) * 256;
         var buffer = dev.createBuffer({ size: stride * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
