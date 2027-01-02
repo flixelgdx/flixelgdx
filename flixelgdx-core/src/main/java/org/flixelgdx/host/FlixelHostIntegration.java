@@ -137,7 +137,9 @@ public interface FlixelHostIntegration {
   /**
    * Asks the window manager to highlight this app (taskbar entry flash, dock bounce, and similar).
    *
-   * <p>On the web backend, this flashes the browser tab title while the tab is in the background.
+   * <p>On desktop, the highlight lasts until the player focuses the window, and nothing happens if the
+   * window already has focus. On the web backend, this flashes the browser tab title while the tab is
+   * in the background. On Android, it does nothing.
    */
   default void requestAttention() {}
 
