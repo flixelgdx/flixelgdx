@@ -146,10 +146,10 @@ public interface FlixelHostIntegration {
   /**
    * Prevents the display from sleeping while the game is running.
    *
-   * <p>Pass {@code true} to acquire a wake lock and {@code false} to release it. On desktop this
-   * uses platform-specific inhibit commands ({@code caffeinate} on macOS,
-   * {@code systemd-inhibit} or {@code xdg-screensaver} on Linux). On the web backend this uses the
-   * Screen Wake Lock API. Has no effect on platforms where {@link #supportsWakeLock()} returns
+   * <p>Pass {@code true} to keep the screen on and {@code false} to let it sleep again. On desktop the
+   * screen already stays on while the game runs, so there you only need this method to allow sleeping,
+   * for example on a pause screen. On the web backend this uses the Screen Wake Lock API, and the screen
+   * may sleep until you ask for it. Has no effect on platforms where {@link #supportsWakeLock()} returns
    * {@code false}.
    *
    * @param awake {@code true} to keep the screen on, {@code false} to release the lock.
