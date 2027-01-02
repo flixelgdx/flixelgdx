@@ -26,31 +26,32 @@ package org.flixelgdx.asset;
 import org.flixelgdx.file.FlixelFile;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Turns an asset path into the {@link FlixelFile} it should be read from.
- *
- * <p>Example:
- *
- * <pre>{@code
- * Flixel.assets.setFileResolver(path -> {
- *   FlixelFile onDisk = Flixel.files.internal(path);
- *   return onDisk.exists() ? onDisk : Flixel.files.classpath(path);
- * });
- * }</pre>
- *
- * <p>Writing the helper once is slightly more work than passing raw strings around, but it is
- * safer: every asset read in the framework flows through the same decision, so a path that
- * works in development keeps working in the packaged build.
- */
+/// Decides which file is really read when an asset is asked for, so mods can replace the game's own files.
+///
+/// Think of it as mail forwarding: letters are still addressed to the old house, and the post office delivers them to
+/// the new one. The game keeps asking for its own file, and the asset keeps that identity, but the content comes from
+/// the file returned here.
+///
+/// ```java
+/// Flixel.assets.setFileResolver(file -> {
+///   if (file.getRoot() != FlixelFileRoot.INTERNAL) {
+///     return file; // Only the game's own files can be replaced.
+///   }
+///   FlixelFile modded = Flixel.files.local("mods/forest/" + file.getPath());
+///   return modded.exists() ? modded : file;
+/// });
+/// ```
 @FunctionalInterface
 public interface FlixelAssetFileResolver {
 
-  /**
-   * Resolves an asset path to a readable file.
-   *
-   * @param path Normalized asset path (e.g. {@code "images/player.png"}).
-   * @return The file to read; never {@code null}, though it may not exist.
-   */
+  /// Picks the file to read for a request.
+  ///
+  /// This can run on a worker thread, and more than once for the same asset, so keep it quick and only read data that
+  /// is safe to share between threads.
+  ///
+  /// @param file The requested file, from any root.
+  /// @return The file to read instead, or `file` itself to leave the request alone; never `null`. It should hold the
+  ///         same kind of asset, such as an image for an image.
   @NotNull
-  FlixelFile resolve(@NotNull String path);
+  FlixelFile resolve(@NotNull FlixelFile file);
 }

@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.asset;
 
+import org.flixelgdx.file.FlixelFile;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -34,12 +35,21 @@ public interface FlixelLoadContext {
 
   /// Returns the normalized path the asset was requested with, such as `"images/player.png"`.
   ///
-  /// This is the key the handle is stored under. It can differ from [#getSourcePath()] when a compressed sibling is
-  /// loaded in its place.
+  /// It does not include the root, so use [#getFile()] to tell files from different places apart.
   ///
   /// @return The requested asset path; never `null`.
   @NotNull
-  String getPath();
+  default String getPath() {
+    return FlixelAssetPaths.normalizeAssetPath(getFile().getPath());
+  }
+
+  /// Returns the file the asset was requested with.
+  ///
+  /// It can differ from [#getSourceFile()], which is the one being read.
+  ///
+  /// @return The requested file; never `null`.
+  @NotNull
+  FlixelFile getFile();
 
   /// Returns the options this asset was queued with.
   ///
@@ -57,53 +67,62 @@ public interface FlixelLoadContext {
   ///
   /// The dependency is queued (if it is not loaded already), and this asset's `finish(...)` stage only runs once the
   /// dependency has loaded. If it fails, this asset fails too. This asset also holds a reference to it until it is
-  /// unloaded. Reporting the same path twice has no extra effect. It is safe to call from a worker thread.
+  /// unloaded. Reporting the same file twice has no extra effect. It is safe to call from a worker thread.
   ///
-  /// @param path The dependency's asset path, relative to the assets root (see [#resolveSibling(String)] for paths
-  ///          relative to this asset).
+  /// @param file The dependency's file (see [#resolveSibling(String)] for names written relative to this asset).
   /// @throws IllegalStateException if called outside the loader's `load(...)` stage.
-  void depend(@NotNull String path);
+  void depend(@NotNull FlixelFile file);
 
   /// Reports another asset this one needs, loaded with the given options.
   ///
-  /// This works like [#depend(String)]. If the dependency is already loaded or loading with different options, this
+  /// This works like [#depend(FlixelFile)]. If the dependency is already loaded or loading with different options, this
   /// asset fails instead of loading it twice.
   ///
-  /// @param path The dependency's asset path.
+  /// @param file The dependency's file.
   /// @param params The options to load it with, or `null` for none.
   /// @throws IllegalStateException if called outside the loader's `load(...)` stage.
-  void depend(@NotNull String path, @Nullable FlixelAssetParams params);
+  void depend(@NotNull FlixelFile file, @Nullable FlixelAssetParams params);
 
-  /// Returns the content of a dependency reported with [#depend(String)] or added by the caller.
+  /// Returns the content of a dependency reported with [#depend(FlixelFile)] or added by the caller.
   ///
   /// The dependency is always loaded by the time `finish(...)` runs, so this never blocks.
   ///
-  /// @param path The dependency's asset path.
+  /// @param file The dependency's file.
   /// @param <T> The dependency's content type, such as `FlixelGraphic` or [String].
   /// @return The dependency's content; never `null`.
-  /// @throws IllegalStateException if called outside the loader's `finish(...)` stage, or if `path` is not a dependency
+  /// @throws IllegalStateException if called outside the loader's `finish(...)` stage, or if `file` is not a dependency
   ///           of this asset.
   @NotNull
-  <T> T dependency(@NotNull String path);
+  <T> T dependency(@NotNull FlixelFile file);
 
-  /// Resolves a path written relative to this asset's folder, such as the image name inside an atlas file.
+  /// Finds the file for a path written relative to this asset's folder, such as the image name inside an atlas file.
   ///
   /// For an asset at `"tiles/forest.xml"`, `"forest.png"` becomes `"tiles/forest.png"` and `"../ui/icons.png"` becomes
-  /// `"ui/icons.png"`. A path starting with `/` is taken from the assets root instead.
+  /// `"ui/icons.png"`. A path starting with `/` is taken from the root instead.
+  ///
+  /// The file is looked up in the same place this asset came from, so an atlas inside a mod finds the mod's own image:
+  ///
+  /// - When a mod replaced this asset (see [FlixelAssetManager#setFileResolver(FlixelAssetFileResolver)]), the file
+  ///   next to the replacement is used if it exists, and the file next to the original otherwise.
+  /// - When this asset is not one of the bundled ones and its own root has no such file, the same path in the bundled
+  ///   assets is used if that exists. Files from absolute paths are not looked up there.
+  ///
+  /// This may check whether files exist, so call it from `load(...)` rather than every frame. The answer is the same
+  /// for `finish(...)`, as long as the files do not change in between.
   ///
   /// @param relative The relative path.
-  /// @return The resolved, normalized asset path.
+  /// @return The file, ready for [#depend(FlixelFile)]. It may not exist when nothing was found.
   @NotNull
-  String resolveSibling(@NotNull String relative);
+  FlixelFile resolveSibling(@NotNull String relative);
 
-  /// Returns the normalized path of the file actually being read.
+  /// Returns the file actually being read.
   ///
-  /// This equals [#getPath()] unless the manager swapped in a compressed `.ktx2` sibling for a texture (see
-  /// [FlixelAssetManager#resolveTexturePath(String)]).
+  /// This is [#getFile()] unless the manager's file resolver replaced it, or a compressed `.ktx2` file was found for a
+  /// texture (see [FlixelAssetManager#resolveTextureFile(FlixelFile)]).
   ///
-  /// @return The path of the file being read; never `null`.
+  /// @return The file being read; never `null`.
   @NotNull
-  String getSourcePath();
+  FlixelFile getSourceFile();
 
   /// Returns the asset manager running this load.
   ///

@@ -298,7 +298,7 @@ public class FlixelDebugAssets {
       entry.content = content;
       entry.viewer = viewer;
       entry.id = ids.idOf(asset);
-      entry.path = asset.getPath();
+      entry.path = asset.getKey();
       entry.kind = viewer.getKind();
       entry.bytes = viewer.getBytes(asset, content);
       entry.refs = asset.getRefCount();

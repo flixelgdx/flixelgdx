@@ -25,6 +25,7 @@ package org.flixelgdx.backend.jvm.file;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.file.FlixelFile;
+import org.flixelgdx.file.FlixelFileRoot;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -57,19 +58,36 @@ public class FlixelJvmFile implements FlixelFile {
   @Nullable
   private final File file;
 
+  @NotNull
+  private final FlixelFileRoot root;
+
   private final boolean classpath;
 
   /**
-   * Creates a file handle.
+   * Creates a file handle that does not belong to one of the standard roots, unless it is on the classpath.
    *
    * @param path The path the handle was requested with, relative to its root.
    * @param file The backing file on disk, or {@code null} for a classpath resource.
    * @param classpath {@code true} when the handle reads from the classpath instead of disk.
    */
   public FlixelJvmFile(@NotNull String path, @Nullable File file, boolean classpath) {
+    this(path, file, classpath, classpath ? FlixelFileRoot.CLASSPATH : FlixelFileRoot.OTHER);
+  }
+
+  /**
+   * Creates a file handle for the given root.
+   *
+   * @param path The path the handle was requested with, relative to its root.
+   * @param file The backing file on disk, or {@code null} for a classpath resource.
+   * @param classpath {@code true} when the handle reads from the classpath instead of disk.
+   * @param root The root the handle was requested from. It can differ from where the file was found, since bundled
+   *     assets may live on the classpath.
+   */
+  public FlixelJvmFile(@NotNull String path, @Nullable File file, boolean classpath, @NotNull FlixelFileRoot root) {
     this.path = path;
     this.file = file;
     this.classpath = classpath;
+    this.root = root;
   }
 
   /**
@@ -120,6 +138,12 @@ public class FlixelJvmFile implements FlixelFile {
 
   @NotNull
   @Override
+  public FlixelFileRoot getRoot() {
+    return root;
+  }
+
+  @NotNull
+  @Override
   public String getAbsolutePath() {
     return file != null ? file.getAbsolutePath() : path;
   }
@@ -157,7 +181,7 @@ public class FlixelJvmFile implements FlixelFile {
     }
     FlixelFile[] out = new FlixelFile[children.length];
     for (int i = 0; i < children.length; i++) {
-      out[i] = new FlixelJvmFile(childPath(children[i].getName()), children[i], false);
+      out[i] = new FlixelJvmFile(childPath(children[i].getName()), children[i], false, root);
     }
     return out;
   }
@@ -179,7 +203,7 @@ public class FlixelJvmFile implements FlixelFile {
     int idx = 0;
     for (File child : children) {
       if (child.getName().endsWith(suffix)) {
-        out[idx++] = new FlixelJvmFile(childPath(child.getName()), child, false);
+        out[idx++] = new FlixelJvmFile(childPath(child.getName()), child, false, root);
       }
     }
     return out;

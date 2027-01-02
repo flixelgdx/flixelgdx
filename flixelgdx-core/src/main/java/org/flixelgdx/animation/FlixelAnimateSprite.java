@@ -192,19 +192,18 @@ public class FlixelAnimateSprite extends FlixelSprite {
     Objects.requireNonNull(defaultSpritemapFileName, "defaultSpritemapName cannot be null.");
     Objects.requireNonNull(defaultAnimationFileName, "defaultAnimationName cannot be null.");
     String basePath = path.getPath();
-    String pngPath = basePath + "/" + defaultSpritemapFileName + ".png";
-    String spritemapJsonPath = basePath + "/" + defaultSpritemapFileName + ".json";
-    String animationJsonPath = basePath + "/" + defaultAnimationFileName + ".json";
+    FlixelFile png = path.withPath(basePath + "/" + defaultSpritemapFileName + ".png");
+    FlixelFile spritemapJson = path.withPath(basePath + "/" + defaultSpritemapFileName + ".json");
+    FlixelFile animationJson = path.withPath(basePath + "/" + defaultAnimationFileName + ".json");
     // Resolve a .ktx2 sibling before checking existence, since compressed builds delete the
     // plain PNG once its .ktx2 replacement exists.
-    String resolvedPngPath = Flixel.assets.resolveTexturePath(pngPath);
-    if (!Flixel.files.internal(resolvedPngPath).exists()
-        || !Flixel.files.internal(spritemapJsonPath).exists()
-        || !Flixel.files.internal(animationJsonPath).exists()) {
+    if (!Flixel.assets.resolveTextureFile(png).exists()
+        || !Flixel.assets.resolveFile(spritemapJson).exists()
+        || !Flixel.assets.resolveFile(animationJson).exists()) {
       throw new IllegalArgumentException(
           "The provided path is either not a real folder, one of the required files is missing, or doesn't exist.");
     }
-    return addSpritemapAndAnimationInternal(pngPath, spritemapJsonPath, animationJsonPath, null);
+    return addSpritemapAndAnimation(png, spritemapJson, animationJson, null);
   }
 
   /**
@@ -247,36 +246,12 @@ public class FlixelAnimateSprite extends FlixelSprite {
       @NotNull FlixelFile spritemapJsonFile,
       @NotNull FlixelFile animationJsonFile,
       @Nullable String anchorClipName) {
-    return addSpritemapAndAnimationInternal(
-        textureFile.getPath(),
-        spritemapJsonFile.getPath(),
-        animationJsonFile.getPath(),
-        anchorClipName);
-  }
-
-  /**
-   * Core implementation shared by all {@code addSpritemapAndAnimation} overloads. Delegates to
-   * {@link FlixelAnimateRigLoader#load} on the first call and {@link FlixelAnimateRigLoader#append}
-   * on subsequent calls.
-   *
-   * @param textureKey Asset key of the spritemap PNG.
-   * @param spritemapJsonPath Path to the spritemap JSON.
-   * @param animationJsonPath Path to the animation JSON.
-   * @param anchorClipName Anchor clip for the initial load only; ignored when appending.
-   * @return {@code this} sprite, for chaining.
-   */
-  @NotNull
-  private FlixelAnimateSprite addSpritemapAndAnimationInternal(
-      @NotNull String textureKey,
-      @NotNull String spritemapJsonPath,
-      @NotNull String animationJsonPath,
-      @Nullable String anchorClipName) {
     FlixelAnimationController controller = ensureAnimation();
     if (rig == null) {
       FlixelAnimateRigLoader.load(
-          this, controller, textureKey, spritemapJsonPath, animationJsonPath, anchorClipName);
+          this, controller, textureFile, spritemapJsonFile, animationJsonFile, anchorClipName);
     } else {
-      FlixelAnimateRigLoader.append(this, controller, textureKey, spritemapJsonPath, animationJsonPath);
+      FlixelAnimateRigLoader.append(this, controller, textureFile, spritemapJsonFile, animationJsonFile);
     }
     return this;
   }

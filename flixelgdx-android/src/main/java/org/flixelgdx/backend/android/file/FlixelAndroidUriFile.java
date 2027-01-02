@@ -24,6 +24,8 @@
 package org.flixelgdx.backend.android.file;
 
 import org.flixelgdx.file.FlixelFile;
+import org.flixelgdx.file.FlixelFilePickerHelpers;
+import org.flixelgdx.file.FlixelNoopFile;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -60,6 +62,10 @@ public class FlixelAndroidUriFile implements FlixelFile {
   @NotNull
   private final String path;
 
+  /** The folder the user picked, or {@code null} for a file picked on its own. */
+  @Nullable
+  private final FlixelFile folder;
+
   /**
    * Creates a file handle for a picked URI.
    *
@@ -69,7 +75,7 @@ public class FlixelAndroidUriFile implements FlixelFile {
    * @param size The size in bytes, or {@code -1} if the provider did not report one.
    */
   public FlixelAndroidUriFile(@NotNull ContentResolver resolver, @NotNull Uri uri, @NotNull String name, long size) {
-    this(resolver, uri, name, name, size);
+    this(resolver, uri, name, name, size, null);
   }
 
   /**
@@ -80,18 +86,27 @@ public class FlixelAndroidUriFile implements FlixelFile {
    * @param name The display name reported by the provider.
    * @param path The path to report from {@link #getPath()}, such as {@code "songs/intro.ogg"}.
    * @param size The size in bytes, or {@code -1} if the provider did not report one.
+   * @param folder The folder the user picked, so the file can find the others next to it, or {@code null}.
    */
   public FlixelAndroidUriFile(
       @NotNull ContentResolver resolver,
       @NotNull Uri uri,
       @NotNull String name,
       @NotNull String path,
-      long size) {
+      long size,
+      @Nullable FlixelFile folder) {
     this.resolver = resolver;
     this.uri = uri;
     this.name = name;
     this.path = path;
     this.size = size;
+    this.folder = folder;
+  }
+
+  @Override
+  @NotNull
+  public FlixelFile withPath(@NotNull String other) {
+    return folder != null ? FlixelFilePickerHelpers.find(folder, other) : FlixelNoopFile.INSTANCE;
   }
 
   @Override

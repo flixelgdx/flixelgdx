@@ -25,8 +25,6 @@ package org.flixelgdx.backend.html5.input;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.backend.html5.file.FlixelHtml5File;
-import org.flixelgdx.backend.html5.file.FlixelHtml5File.Kind;
-import org.flixelgdx.backend.html5.file.FlixelHtml5Files;
 import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.input.mouse.FlixelMouseCursor;
 import org.flixelgdx.input.mouse.FlixelMouseIconManager;
@@ -134,8 +132,8 @@ public class FlixelHtml5MouseIconManager implements FlixelMouseIconManager {
    * <p>Bundled asset handles (from {@code Flixel.files.internal(...)} or {@code classpath(...)}) point
    * at the published {@code assets/} folder, and {@code Flixel.files.absolute(...)} handles are used
    * as the URL they already are. Handles stored in {@code localStorage} (from {@code external(...)}
-   * or {@code local(...)}) have no URL the browser can load, so they are ignored with a warning, as
-   * is {@link FlixelMouseCursor#NONE}.
+   * or {@code local(...)}) or in memory (such as files from a zip archive) have no URL the browser
+   * can load, so they are ignored with a warning, as is {@link FlixelMouseCursor#NONE}.
    *
    * @param cursor The preset to give an image; {@link FlixelMouseCursor#NONE} is ignored.
    * @param file The image file to show, such as a PNG.
@@ -149,9 +147,9 @@ public class FlixelHtml5MouseIconManager implements FlixelMouseIconManager {
       Flixel.warn("FlixelMouseCursor.NONE hides the cursor, so it cannot have a custom image.");
       return;
     }
-    String url = urlOf(file);
+    String url = file instanceof FlixelHtml5File web ? web.getUrl() : null;
     if (url == null) {
-      Flixel.warn("Cannot use '{}' as a web cursor because it is stored in localStorage. Use a bundled image asset.",
+      Flixel.warn("Cannot use '{}' as a web cursor because the browser has no URL for it. Use a bundled image asset.",
           file.getPath());
       return;
     }
@@ -189,33 +187,6 @@ public class FlixelHtml5MouseIconManager implements FlixelMouseIconManager {
     }
     canvas.getStyle().setProperty("cursor", style);
     applied = style;
-  }
-
-  /**
-   * Returns the URL the browser should download a cursor image from.
-   *
-   * <p>Paths with a scheme (such as {@code https:} or {@code data:}) or a leading slash are already
-   * URLs and are used as they are. Every other path is a bundled asset, so it is placed under the
-   * published {@code assets/} folder.
-   *
-   * @param file The image file handle.
-   * @return The URL, or {@code null} if the handle lives in {@code localStorage} and has no URL.
-   */
-  @Nullable
-  private static String urlOf(@NotNull FlixelFile file) {
-    String path;
-    if (file instanceof FlixelHtml5File web) {
-      if (web.getKind() == Kind.STORAGE) {
-        return null;
-      }
-      path = web.getAbsolutePath();
-    } else {
-      path = file.getPath();
-    }
-    if (path.startsWith("/") || path.indexOf(':') >= 0) {
-      return path;
-    }
-    return FlixelHtml5Files.ASSET_ROOT + path;
   }
 
   /**

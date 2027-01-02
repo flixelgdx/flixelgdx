@@ -37,7 +37,7 @@ import org.jetbrains.annotations.NotNull;
 /// 1. [#finish(FlixelLoadContext, FlixelAsset, Object)] runs on the main thread and turns that data into the
 ///    finished content of the handle, for example by uploading pixels into a GPU texture.
 ///
-/// The handle itself comes from [#createHandle(FlixelAssetManager, String)]. It is created before anything is
+/// The handle itself comes from [#createHandle(FlixelAssetManager, FlixelFile)]. It is created before anything is
 /// loaded, so game code can hold on to it right away, and it keeps the finished content once [#finish] fills it in.
 /// When the asset is unloaded, [#unload(FlixelAsset)] frees that content again.
 ///
@@ -46,8 +46,8 @@ import org.jetbrains.annotations.NotNull;
 /// ```java
 /// Flixel.assets.registerLoader(".cfg", new FlixelAssetLoader<FlixelDefaultAsset<String>, String>() {
 ///   @Override
-///   public FlixelDefaultAsset<String> createHandle(FlixelAssetManager assets, String path) {
-///     return new FlixelDefaultAsset<>(assets, path);
+///   public FlixelDefaultAsset<String> createHandle(FlixelAssetManager assets, FlixelFile file) {
+///     return new FlixelDefaultAsset<>(assets, file);
 ///   }
 ///   @Override
 ///   public String load(FlixelLoadContext ctx, FlixelFile file) {
@@ -64,20 +64,20 @@ import org.jetbrains.annotations.NotNull;
 /// `.wav`, `.flac`), and text (`.txt`, `.xml`, `.json`) by default. Platforms that support compressed textures
 /// (Android) also register one for `.ktx2`.
 ///
-/// @param <H> The handle type game code receives from [FlixelAssetManager#get(String)], such as `FlixelGraphic`.
+/// @param <H> The handle type game code receives from [FlixelAssetManager#get(FlixelFile)], such as `FlixelGraphic`.
 /// @param <D> The data [#load] produces and [#finish] consumes, such as decoded pixels.
 public interface FlixelAssetLoader<H extends FlixelAsset<?>, D> {
 
-  /// Creates the empty handle for `path`.
+  /// Creates the empty handle for `file`.
   ///
-  /// Handles are created once per path and cached by the manager. A new handle holds no content yet; [#finish]
+  /// Handles are created once per file and cached by the manager. A new handle holds no content yet; [#finish]
   /// fills it in once the asset has loaded.
   ///
   /// @param assets The owning asset manager.
-  /// @param path Normalized asset path.
+  /// @param file The requested file. A custom handle should return it from [FlixelAsset#getFile()].
   /// @return A new handle; never `null`.
   @NotNull
-  H createHandle(@NotNull FlixelAssetManager assets, @NotNull String path);
+  H createHandle(@NotNull FlixelAssetManager assets, @NotNull FlixelFile file);
 
   /// Stage one: reads and parses the file into plain data.
   ///
@@ -85,7 +85,7 @@ public interface FlixelAssetLoader<H extends FlixelAsset<?>, D> {
   /// here; decode into CPU-side data (byte arrays, strings, decoded images) and let [#finish] do main-thread work.
   ///
   /// @param ctx Describes the asset being loaded.
-  /// @param file The resolved file to read.
+  /// @param file The file to read, which is [FlixelLoadContext#getSourceFile()].
   /// @return The parsed data; never `null`.
   /// @throws Exception If reading or parsing fails. The asset is then left without content.
   @NotNull

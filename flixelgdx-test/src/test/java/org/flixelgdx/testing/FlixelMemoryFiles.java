@@ -26,6 +26,7 @@ package org.flixelgdx.testing;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelMap;
 import org.flixelgdx.file.FlixelFile;
+import org.flixelgdx.file.FlixelFileRoot;
 import org.flixelgdx.file.FlixelFiles;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -42,31 +43,36 @@ public final class FlixelMemoryFiles implements FlixelFiles {
   @NotNull
   @Override
   public FlixelFile internal(@NotNull String path) {
-    return new ResourceFile(path);
+    return asset(path);
   }
 
   @NotNull
   @Override
   public FlixelFile classpath(@NotNull String path) {
-    return new ResourceFile(path);
+    return new ResourceFile(FlixelFileRoot.CLASSPATH, path);
   }
 
   @NotNull
   @Override
   public FlixelFile external(@NotNull String path) {
-    return new MemoryFile("external", path);
+    return new MemoryFile(FlixelFileRoot.EXTERNAL, path);
   }
 
   @NotNull
   @Override
   public FlixelFile local(@NotNull String path) {
-    return new MemoryFile("local", path);
+    return new MemoryFile(FlixelFileRoot.LOCAL, path);
   }
 
   @NotNull
   @Override
   public FlixelFile absolute(@NotNull String path) {
-    return new MemoryFile("absolute", path);
+    return new MemoryFile(FlixelFileRoot.ABSOLUTE, path);
+  }
+
+  @NotNull
+  public static FlixelFile asset(@NotNull String path) {
+    return new ResourceFile(FlixelFileRoot.INTERNAL, path);
   }
 
   public void clear() {
@@ -98,20 +104,26 @@ public final class FlixelMemoryFiles implements FlixelFiles {
 
   private final class MemoryFile implements FlixelFile {
 
-    private final String root;
+    private final FlixelFileRoot root;
     private final String path;
     private final String key;
 
-    private MemoryFile(@NotNull String root, @NotNull String path) {
+    private MemoryFile(@NotNull FlixelFileRoot root, @NotNull String path) {
       this.root = root;
       this.path = normalize(path);
-      this.key = root + ':' + this.path;
+      this.key = root.name() + ':' + this.path;
     }
 
     @NotNull
     @Override
     public String getPath() {
       return path;
+    }
+
+    @NotNull
+    @Override
+    public FlixelFileRoot getRoot() {
+      return root;
     }
 
     @NotNull
@@ -208,9 +220,11 @@ public final class FlixelMemoryFiles implements FlixelFiles {
 
   private static final class ResourceFile implements FlixelFile {
 
+    private final FlixelFileRoot root;
     private final String path;
 
-    private ResourceFile(@NotNull String path) {
+    private ResourceFile(@NotNull FlixelFileRoot root, @NotNull String path) {
+      this.root = root;
       this.path = normalize(path);
     }
 
@@ -218,6 +232,12 @@ public final class FlixelMemoryFiles implements FlixelFiles {
     @Override
     public String getPath() {
       return path;
+    }
+
+    @NotNull
+    @Override
+    public FlixelFileRoot getRoot() {
+      return root;
     }
 
     @NotNull

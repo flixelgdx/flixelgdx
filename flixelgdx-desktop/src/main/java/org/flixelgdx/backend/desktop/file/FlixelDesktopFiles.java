@@ -26,6 +26,7 @@ package org.flixelgdx.backend.desktop.file;
 import org.flixelgdx.backend.jvm.file.FlixelJvmFile;
 import org.flixelgdx.backend.jvm.file.FlixelJvmFiles;
 import org.flixelgdx.file.FlixelFile;
+import org.flixelgdx.file.FlixelFileRoot;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
@@ -59,13 +60,13 @@ public class FlixelDesktopFiles extends FlixelJvmFiles {
   public FlixelFile internal(@NotNull String path) {
     File onDisk = new File(getLocalRoot(), "assets/" + path);
     if (onDisk.exists()) {
-      return new FlixelJvmFile(path, onDisk, false);
+      return new FlixelJvmFile(path, onDisk, false, FlixelFileRoot.INTERNAL);
     }
     File direct = new File(getLocalRoot(), path);
     if (direct.exists()) {
-      return new FlixelJvmFile(path, direct, false);
+      return new FlixelJvmFile(path, direct, false, FlixelFileRoot.INTERNAL);
     }
     // Fall back to the classpath so packaged games still resolve their assets.
-    return classpath(path);
+    return new FlixelJvmFile(path, null, true, FlixelFileRoot.INTERNAL);
   }
 }

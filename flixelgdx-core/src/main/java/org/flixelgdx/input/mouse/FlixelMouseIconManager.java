@@ -123,7 +123,7 @@ public interface FlixelMouseIconManager {
    * Gives a cursor preset a custom image from a loaded graphic.
    *
    * <p>The cursor is built from the image file the graphic was loaded from, found through
-   * {@link FlixelAssetManager#resolveFile(String)}, so this behaves exactly like
+   * {@link FlixelAssetManager#resolveFile(FlixelFile)}, so this behaves exactly like
    * {@link #setCustomCursor(FlixelMouseCursor, FlixelFile, int, int)}. Graphics created at runtime
    * (such as those made with {@code makeGraphic(...)}) have no image file, so they are ignored with a
    * warning.
@@ -135,12 +135,13 @@ public interface FlixelMouseIconManager {
    */
   default void setCustomCursor(@NotNull FlixelMouseCursor cursor, @NotNull FlixelGraphic image, int hotspotX,
       int hotspotY) {
-    if (image.isOwned()) {
+    FlixelFile file = image.getFile();
+    if (file == null) {
       Flixel.warn("Cannot use runtime-created graphic '{}' as a cursor. Use a graphic loaded from an image file.",
           image.getPath());
       return;
     }
-    setCustomCursor(cursor, Flixel.assets.resolveFile(image.getPath()), hotspotX, hotspotY);
+    setCustomCursor(cursor, Flixel.assets.resolveFile(file), hotspotX, hotspotY);
   }
 
   /**

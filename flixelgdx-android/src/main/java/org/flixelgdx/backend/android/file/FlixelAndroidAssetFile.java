@@ -26,6 +26,7 @@ package org.flixelgdx.backend.android.file;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.backend.jvm.file.FlixelJvmFile;
 import org.flixelgdx.file.FlixelFile;
+import org.flixelgdx.file.FlixelFileRoot;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -74,6 +75,12 @@ public class FlixelAndroidAssetFile implements FlixelFile {
   @Override
   public String getPath() {
     return path;
+  }
+
+  @NotNull
+  @Override
+  public FlixelFileRoot getRoot() {
+    return FlixelFileRoot.INTERNAL;
   }
 
   @NotNull

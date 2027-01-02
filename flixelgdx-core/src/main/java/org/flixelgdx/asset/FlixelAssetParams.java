@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.asset;
 
-/// Options that change how one asset is loaded, passed with [FlixelAssetManager#queue(String, FlixelAssetParams)].
+/// Options that change how one asset is loaded, passed with [FlixelAssetManager#queue(FlixelFile, FlixelAssetParams)].
 ///
 /// Each loader decides which options it understands, and reads them in its stages through
 /// [FlixelLoadContext#getParams()]. The built-in sound loader, for example, understands `FlixelSoundParams`.
@@ -36,7 +36,7 @@ package org.flixelgdx.asset;
 /// public record LevelParams(boolean includeSecrets) implements FlixelAssetParams {
 ///   public static final LevelParams FULL = new LevelParams(true);
 /// }
-/// Flixel.assets.queue("levels/forest.level", LevelParams.FULL);
+/// Flixel.assets.queue(Flixel.files.internal("levels/forest.level"), LevelParams.FULL);
 /// ```
 public interface FlixelAssetParams {
 }

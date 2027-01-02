@@ -93,9 +93,13 @@ if (levelFile.exists()) {
 | `writeString(...)` / `writeBytes(...)` | `true` when the contents were written. Only some roots allow it.     |
 | `delete()`                             | `true` when the file was removed. Only some roots allow it.          |
 | `list()` / `list(suffix)`              | The files and folders directly inside a folder.                      |
+| `child(path)`                          | A file inside this folder, such as `child("images/hero.png")`.       |
+| `sibling(path)`                        | A file by a path relative to this file's folder, such as `sibling("../icon.png")`. |
+| `getRoot()`                            | Which root it came from, such as `INTERNAL` or `LOCAL`.              |
+| `getKey()`                             | Text that identifies the file, root included, such as `local:mods/hero.png`. |
 
 Use `getPath()` and `getName()` for your own logic, and keep `getAbsolutePath()` for messages. On the web and for some
-Android files it is not a path on a disk at all.
+Android files it is not a path on a disk at all. To tell whether two handles mean the same file, compare `getKey()`.
 
 ## The five roots
 
@@ -298,7 +302,9 @@ A few things to know:
 - Folders are not listed on their own. They are part of each file's `getPath()`.
 - The files are read-only and keep working after the callback ends.
 - Files with unsafe names (such as `../../secrets.txt`) are skipped, so a mod cannot point outside its archive.
-- To find one file, compare `getPath()` with the path you want, such as `"mod.json"`.
+- Every file can find the others: `contents[0].withPath("mod.json")` opens a file by its path in the archive, and
+  `sibling(...)` opens one next to it. Because of that, keeping one file keeps the whole unpacked archive in memory.
+- The files can be [loaded as assets](assets.md#loading-assets-from-other-places).
 - Everything is unpacked at once, so open archives on a loading screen, and be careful with huge ones.
 
 ## Letting the player choose files
@@ -353,6 +359,9 @@ to go deeper. The folder picker works on desktop, Android, and most browsers. Wh
 On Android and the web, the chosen folder is read-only. On Android, looking inside it can be slow, so call `list()` while
 loading rather than every frame. On the web, every file in the folder is read into memory before your listener runs, so
 only ask for small folders there. The browser also leaves out empty subfolders.
+
+Files from a picked folder can be [loaded as assets](assets.md#loading-assets-from-other-places), and `child(...)` and
+`sibling(...)` work inside it on every platform.
 
 ## Files that only exist in memory
 

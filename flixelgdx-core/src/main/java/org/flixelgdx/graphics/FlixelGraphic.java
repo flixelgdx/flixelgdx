@@ -25,6 +25,8 @@ package org.flixelgdx.graphics;
 
 import org.flixelgdx.asset.FlixelAsset;
 import org.flixelgdx.asset.FlixelAssetManager;
+import org.flixelgdx.asset.FlixelAssetPaths;
+import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.functional.FlixelDestroyable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -36,18 +38,19 @@ import java.util.Objects;
 /// A graphic wraps an opaque [FlixelTexture] owned by the active graphics backend. It implements
 /// `FlixelAsset<FlixelGraphic>`, so the graphic is its own handle and [#get()] returns itself.
 ///
-/// Graphics are shared: multiple sprites loading the same path get the same `FlixelGraphic` instance from
-/// [FlixelAssetManager#get(String)]. Each user should call [#retain()] on the handle and [#release()] when done, so the
-/// manager can warn if the asset is unloaded while still in use.
+/// Graphics are shared: multiple sprites loading the same file get the same `FlixelGraphic` instance from
+/// [FlixelAssetManager#get(FlixelFile)]. Each user should call [#retain()] on the handle and [#release()] when done, so
+/// the manager can warn if the asset is unloaded while still in use.
 ///
 /// Use [#getTexture()] to access the underlying [FlixelTexture]. If the texture is not loaded yet it is loaded
-/// synchronously; queue the asset with [FlixelAssetManager#queue(String)] in a loading state to avoid mid-frame stalls.
+/// synchronously; queue the asset with [FlixelAssetManager#queue(FlixelFile)] in a loading state to avoid mid-frame
+/// stalls.
 ///
-/// ## Owned and path-keyed graphics
+/// ## Owned and file-based graphics
 ///
-/// - **Path-keyed**: created for a file path (for example, `"images/player.png"`). The graphic starts empty, the image
-///   loader gives it its texture through [#setTexture(FlixelTexture)], and the texture stays until
-///   [FlixelAssetManager#unload(String)] is called explicitly.
+/// - **File-based**: created for a file (for example, `Flixel.files.internal("images/player.png")`). The graphic starts
+///   empty, the image loader gives it its texture through [#setTexture(FlixelTexture)], and the texture stays until
+///   [FlixelAssetManager#unload(FlixelFile)] is called explicitly.
 /// - **Owned**: created with a dedicated [FlixelTexture], such as one built from a [FlixelImage] by
 ///   `FlixelSprite.makeGraphic(...)`. [#isOwned()] is `true`, and the texture is destroyed directly when the graphic
 ///   is unloaded.
@@ -56,8 +59,15 @@ public class FlixelGraphic implements FlixelAsset<FlixelGraphic>, FlixelDestroya
   @NotNull
   private final FlixelAssetManager assets;
 
+  /// The file this handle is for, or `null` when its content was made in code.
+  @Nullable
+  private final FlixelFile file;
+
   @NotNull
   private final String path;
+
+  @NotNull
+  private final String key;
 
   @Nullable
   private FlixelTexture texture;
@@ -71,32 +81,36 @@ public class FlixelGraphic implements FlixelAsset<FlixelGraphic>, FlixelDestroya
   private final boolean owned;
   private boolean destroyed;
 
-  /// Creates an empty path-keyed graphic.
+  /// Creates an empty graphic for an image file.
   ///
   /// Its texture is loaded through the asset manager, either ahead of time by the image loader or on the first
   /// [#getTexture()] call.
   ///
   /// @param assets The owning asset manager.
-  /// @param path Normalized asset path.
-  public FlixelGraphic(@NotNull FlixelAssetManager assets, @NotNull String path) {
-    this(assets, path, null);
+  /// @param file The image file.
+  public FlixelGraphic(@NotNull FlixelAssetManager assets, @NotNull FlixelFile file) {
+    this.assets = Objects.requireNonNull(assets, "assets cannot be null.");
+    this.file = Objects.requireNonNull(file, "file cannot be null.");
+    this.path = FlixelAssetPaths.normalizeAssetPath(file.getPath());
+    this.key = file.getKey();
+    this.owned = false;
   }
 
   /// Creates an owned graphic wrapping a dedicated texture (for example, one built from a [FlixelImage]).
   ///
-  /// Pass `null` for `ownedTexture` to create an empty path-keyed graphic instead.
-  ///
   /// @param assets The owning asset manager.
-  /// @param path Asset path or synthetic key.
-  /// @param ownedTexture The dedicated texture, or `null` for path-keyed loading.
+  /// @param key A unique key, such as one from [FlixelAssetManager#allocateSyntheticKey()].
+  /// @param ownedTexture The dedicated texture.
   public FlixelGraphic(
       @NotNull FlixelAssetManager assets,
-      @NotNull String path,
-      @Nullable FlixelTexture ownedTexture) {
+      @NotNull String key,
+      @NotNull FlixelTexture ownedTexture) {
     this.assets = Objects.requireNonNull(assets, "assets cannot be null.");
-    this.path = Objects.requireNonNull(path, "path cannot be null.");
-    this.texture = ownedTexture;
-    this.owned = (ownedTexture != null);
+    this.file = null;
+    this.path = Objects.requireNonNull(key, "key cannot be null.");
+    this.key = key;
+    this.texture = Objects.requireNonNull(ownedTexture, "ownedTexture cannot be null.");
+    this.owned = true;
   }
 
   /// Returns `this`, since the graphic is its own handle.
@@ -132,13 +146,13 @@ public class FlixelGraphic implements FlixelAsset<FlixelGraphic>, FlixelDestroya
   public FlixelTexture getTexture() {
     FlixelTexture current = texture;
     if (current == null) {
-      if (destroyed) {
-        throw new IllegalStateException("Graphic '" + path + "' was unloaded.");
+      if (destroyed || file == null) {
+        throw new IllegalStateException("Graphic '" + key + "' was unloaded.");
       }
-      assets.finishLoadingAsset(path);
+      assets.finishLoadingAsset(file);
       current = texture;
       if (current == null) {
-        throw new IllegalStateException("Graphic '" + path + "' could not be loaded.");
+        throw new IllegalStateException("Graphic '" + key + "' could not be loaded.");
       }
     }
     return current;
@@ -182,16 +196,27 @@ public class FlixelGraphic implements FlixelAsset<FlixelGraphic>, FlixelDestroya
     destroyed = true;
   }
 
-  /// Returns the path actually used to load the underlying texture, resolved on demand through
-  /// [FlixelAssetManager#resolveTexturePath(String)].
+  /// Returns the file the texture was really read from (see [FlixelAssetManager#getSourceFile(FlixelFile)]).
   ///
-  /// This equals [#getPath()] unless a `.ktx2` sibling was found for this graphic, in which case that sibling's path is
-  /// returned instead.
+  /// This is [#getFile()] unless a `.ktx2` file was found next to the image, or the asset manager's file resolver
+  /// replaced it, with a mod's version for example.
   ///
-  /// @return The resolved texture path.
+  /// @return The file, or `null` for an owned graphic, which was not read from a file.
+  @Nullable
+  public FlixelFile getSourceFile() {
+    return file == null ? null : assets.getSourceFile(file);
+  }
+
+  @Nullable
+  @Override
+  public FlixelFile getFile() {
+    return file;
+  }
+
   @NotNull
-  public String getResolvedPath() {
-    return owned ? path : assets.resolveTexturePath(path);
+  @Override
+  public String getKey() {
+    return key;
   }
 
   @NotNull
@@ -217,7 +242,7 @@ public class FlixelGraphic implements FlixelAsset<FlixelGraphic>, FlixelDestroya
     return refCount;
   }
 
-  /// Returns the dedicated texture of an owned graphic, or `null` for path-keyed ones.
+  /// Returns the dedicated texture of an owned graphic, or `null` for file-based ones.
   ///
   /// @return The owned texture, or `null`.
   @Nullable

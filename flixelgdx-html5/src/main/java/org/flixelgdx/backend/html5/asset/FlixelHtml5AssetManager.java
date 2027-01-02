@@ -27,11 +27,13 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.asset.FlixelAssetLoader;
 import org.flixelgdx.asset.FlixelAssetManager;
 import org.flixelgdx.asset.FlixelLoadContext;
+import org.flixelgdx.backend.html5.file.FlixelHtml5File;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.graphics.FlixelGraphic;
 import org.flixelgdx.graphics.FlixelImage;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.typedarrays.Int8Array;
 
@@ -43,9 +45,10 @@ import java.nio.ByteOrder;
 /// Browsers cannot decode images synchronously: `createImageBitmap` is always asynchronous, and there is no way to block
 /// the JS main thread while a Promise resolves. So on web, an image load has one extra step before the usual two stages:
 ///
-/// 1. When an image load is submitted, it either starts a `fetch` plus decode Promise right away (if a decode slot is
-///    free) or waits in a queue. At most {@value #MAX_CONCURRENT_DECODES} fetch-and-decode operations run at the same
-///    time, keeping peak memory proportional to the slot count rather than to the number of images queued at once.
+/// 1. When an image load is submitted, it either starts a decode Promise right away (if a decode slot is free), after a
+///    `fetch` for files that are not in memory yet, or waits in a queue. At most {@value #MAX_CONCURRENT_DECODES}
+///    fetch-and-decode operations run at the same time, keeping peak memory proportional to the slot count rather than
+///    to the number of images queued at once.
 /// 1. Each [#update(int)] polls the active decodes. When the browser signals that an image's Promise resolved (by
 ///    populating `window.__flixelDecodedImages`), stage one runs inline and reads the decoded pixels, the freed slot
 ///    goes to the next waiting image, and the shared pipeline finishes the image as usual. A failed fetch or decode ends
@@ -55,9 +58,9 @@ import java.nio.ByteOrder;
 /// platform.
 ///
 /// **Restriction: images cannot be waited for on web.** Blocking calls such as [#finishLoading()] and
-/// [#finishLoadingAsset(String)] throw [UnsupportedOperationException] while images are still being decoded, because
-/// blocking the JS thread prevents the decode Promises from ever resolving. Use [#update()] in a loading-state game loop
-/// instead, and always preload images through [#queue(String)] and [#update()].
+/// [#finishLoadingAsset(FlixelFile)] throw [UnsupportedOperationException] while images are still being decoded,
+/// because blocking the JS thread prevents the decode Promises from ever resolving. Use [#update()] in a loading-state
+/// game loop instead, and always preload images through [#queue(FlixelFile)] and [#update()].
 ///
 /// The decoded pixels are stored behind a `FLXI` header in `window.__flixelDecodedImages`, the same compact format the
 /// web graphics backend unpacks through `Flixel.graphics.decodeImage(...)`. This keeps the pixel extraction path in one
@@ -100,11 +103,11 @@ public class FlixelHtml5AssetManager extends FlixelAssetManager {
     int i = 0;
     while (i < activeDecodes.getSize()) {
       PendingLoad task = activeDecodes.get(i);
-      String path = task.getSourcePath();
-      if (isImageDecodeReady(path)) {
+      String key = task.getSourceFile().getKey();
+      if (isImageDecodeReady(key)) {
         activeDecodes.removeIndex(i);
         task.run();
-      } else if (isImageDecodeFailed(path)) {
+      } else if (isImageDecodeFailed(key)) {
         activeDecodes.removeIndex(i);
         failDecode(task);
       } else {
@@ -120,7 +123,7 @@ public class FlixelHtml5AssetManager extends FlixelAssetManager {
   /// @param task The queued load to execute.
   @Override
   protected void submitLoad(@NotNull PendingLoad task) {
-    if (!isImageExtension(task.getSourcePath())) {
+    if (!isImageExtension(task.getSourceFile().getPath())) {
       super.submitLoad(task);
       return;
     }
@@ -148,7 +151,7 @@ public class FlixelHtml5AssetManager extends FlixelAssetManager {
   @Override
   protected void cancelLoad(@NotNull PendingLoad task) {
     if (activeDecodes.removeValue(task, true) || waitingDecodes.removeValue(task, true)) {
-      freeDecodedImageJs(task.getSourcePath());
+      freeDecodedImageJs(task.getSourceFile().getKey());
       fillDecodeSlots();
     }
   }
@@ -158,15 +161,15 @@ public class FlixelHtml5AssetManager extends FlixelAssetManager {
     while (activeDecodes.getSize() < MAX_CONCURRENT_DECODES && !waitingDecodes.isEmpty()) {
       PendingLoad next = waitingDecodes.removeIndex(0);
       activeDecodes.add(next);
-      startImageDecode(next.getSourcePath());
+      startImageDecode(next.getSourceFile());
     }
   }
 
   /// Ends an image load whose fetch or decode failed in the browser.
   private static void failDecode(@NotNull PendingLoad task) {
-    String path = task.getSourcePath();
-    freeDecodedImageJs(path);
-    task.fail(new IllegalStateException("Image '" + path + "' could not be fetched or decoded."));
+    String key = task.getSourceFile().getKey();
+    freeDecodedImageJs(key);
+    task.fail(new IllegalStateException("Image '" + key + "' could not be loaded or decoded."));
   }
 
   private static boolean isImageExtension(@NotNull String path) {
@@ -183,84 +186,93 @@ public class FlixelHtml5AssetManager extends FlixelAssetManager {
     return false;
   }
 
-  /// Fetches and asynchronously decodes the image at `path` directly from the server.
+  /// Starts decoding an image in the browser.
   ///
-  /// Because image files are not preloaded into `window.__flixelAssets` (to avoid enormous up-front memory consumption),
-  /// this fetches the image bytes on demand from `"assets/" + path`, decodes them with the exact decoder of
-  /// [FlixelHtml5ImageBytes] (with the correct MIME type, so the server's `Content-Type` header does not matter), and
-  /// stores the decoded RGBA pixels as a compact FLXI-encoded `Uint8Array` in `window.__flixelDecodedImages[path]`.
+  /// Files the browser has a URL for (bundled assets and absolute URLs) are downloaded first. They are not preloaded
+  /// into `window.__flixelAssets`, to avoid enormous up-front memory consumption. Every other file, such as one inside
+  /// a zip archive or in browser storage, already has its bytes in memory, so those are decoded directly.
+  ///
+  /// Either way the exact decoder of [FlixelHtml5ImageBytes] is used, with the MIME type taken from the file extension
+  /// (so the server's `Content-Type` header does not matter). The decoded RGBA pixels are stored as a compact
+  /// FLXI-encoded `Uint8Array` in `window.__flixelDecodedImages`, under the file's key.
   ///
   /// [#isImageDecodeReady(String)] polls that map, and [WebImageLoader] reads the encoded result from it once the
   /// Promise has resolved.
   ///
-  /// @param path Normalized asset path of the image to fetch and decode.
-  private static void startImageDecode(String path) {
+  /// @param file The image file to decode.
+  private static void startImageDecode(@NotNull FlixelFile file) {
     FlixelHtml5ImageBytes.install();
-    startImageDecodeJs(path);
+    String url = file instanceof FlixelHtml5File web ? web.getUrl() : null;
+    Int8Array bytes = url == null ? Int8Array.copyFromJavaArray(file.readBytes()) : null;
+    startImageDecodeJs(file.getKey(), file.getPath(), url, bytes);
   }
 
-  @JSBody(params = "path", script = """
+  @JSBody(params = { "key", "path", "url", "bytes" }, script = """
       if (!window.__flixelDecodedImages) { window.__flixelDecodedImages = {}; }
       var exts = { 'png': 'image/png', 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg',
                    'bmp': 'image/bmp', 'tga': 'image/x-tga' };
       var ext = path.split('.').pop().toLowerCase();
       var mime = exts[ext] || 'image/png';
-      fetch('assets/' + path)
-        .then(function(res) {
-          if (!res.ok) { throw new Error('HTTP ' + res.status); }
-          return res.arrayBuffer();
-        })
-        .then(function(buffer) {
-          return window.__flixelDecodeImage(buffer, mime);
+      var source = url == null
+        ? Promise.resolve(bytes)
+        : fetch(url).then(function(res) {
+            if (!res.ok) { throw new Error('HTTP ' + res.status); }
+            return res.arrayBuffer();
+          });
+      source
+        .then(function(data) {
+          if (!data.byteLength) { throw new Error('The file is missing or empty'); }
+          return window.__flixelDecodeImage(data, mime);
         })
         .then(function(out) {
-          window.__flixelDecodedImages[path] = out;
+          window.__flixelDecodedImages[key] = out;
         })
         .catch(function(e) {
-          console.error('[FlixelGDX] Failed to fetch or decode image "' + path + '":', e && e.message ? e.message : e);
-          window.__flixelDecodedImages[path] = null;
+          console.error('[FlixelGDX] Failed to load or decode image "' + key + '":', e && e.message ? e.message : e);
+          window.__flixelDecodedImages[key] = null;
         });
       """)
-  private static native void startImageDecodeJs(String path);
+  private static native void startImageDecodeJs(String key, String path, @Nullable String url,
+      @Nullable Int8Array bytes);
 
-  /// Returns whether the browser has finished decoding the image at `path`.
+  /// Returns whether the browser has finished decoding the image at `key`.
   ///
-  /// @param path Normalized asset path to check.
+  /// @param key The key of the image file to check.
   /// @return `true` if the FLXI-encoded pixels are ready in `window.__flixelDecodedImages`.
-  @JSBody(params = "path", script = """
-      return !!(window.__flixelDecodedImages && window.__flixelDecodedImages[path]);
+  @JSBody(params = "key", script = """
+      return !!(window.__flixelDecodedImages && window.__flixelDecodedImages[key]);
       """)
-  private static native boolean isImageDecodeReady(String path);
+  private static native boolean isImageDecodeReady(String key);
 
-  /// Returns whether the decode attempt for `path` has failed.
+  /// Returns whether the decode attempt for `key` has failed.
   ///
-  /// A `null` sentinel is written to `window.__flixelDecodedImages[path]` by the `startImageDecodeJs` catch block when a
+  /// A `null` sentinel is written to `window.__flixelDecodedImages[key]` by the `startImageDecodeJs` catch block when a
   /// fetch or bitmap decode error occurs. This distinguishes a failed decode (key present, value `null`) from a decode
   /// still in flight (key absent).
   ///
-  /// @param path Normalized asset path to check.
-  /// @return `true` if the decode failed and the path should be skipped.
-  @JSBody(params = "path", script = """
-      return !!(window.__flixelDecodedImages && window.__flixelDecodedImages[path] === null);
+  /// @param key The key of the image file to check.
+  /// @return `true` if the decode failed and the image should be skipped.
+  @JSBody(params = "key", script = """
+      return !!(window.__flixelDecodedImages && window.__flixelDecodedImages[key] === null);
       """)
-  private static native boolean isImageDecodeFailed(String path);
+  private static native boolean isImageDecodeFailed(String key);
 
   /// Returns the FLXI-encoded pixel bytes for a decoded image.
   ///
-  /// @param path Normalized asset path of the image.
+  /// @param key The key of the image file.
   /// @return The FLXI bytes, or `null` if the decode has not completed.
-  @JSBody(params = "path", script = """
-      var d = window.__flixelDecodedImages && window.__flixelDecodedImages[path];
+  @JSBody(params = "key", script = """
+      var d = window.__flixelDecodedImages && window.__flixelDecodedImages[key];
       return d ? new Int8Array(d.buffer, d.byteOffset, d.byteLength) : null;
       """)
-  private static native Int8Array getDecodedImageBytes(String path);
+  private static native Int8Array getDecodedImageBytes(String key);
 
-  /// Removes the FLXI-encoded pixel bytes for the image at `path` from the browser's decode cache, releasing the
+  /// Removes the FLXI-encoded pixel bytes for the image at `key` from the browser's decode cache, releasing the
   /// CPU-side memory. Call this after the pixels have been uploaded to the GPU.
   ///
-  /// @param path Normalized asset path of the image to free.
-  @JSBody(params = "path", script = "if (window.__flixelDecodedImages) { delete window.__flixelDecodedImages[path]; }")
-  private static native void freeDecodedImageJs(String path);
+  /// @param key The key of the image file to free.
+  @JSBody(params = "key", script = "if (window.__flixelDecodedImages) { delete window.__flixelDecodedImages[key]; }")
+  private static native void freeDecodedImageJs(String key);
 
   /// Returns the number of image decodes currently running in the browser.
   ///
@@ -285,25 +297,25 @@ public class FlixelHtml5AssetManager extends FlixelAssetManager {
 
     @NotNull
     @Override
-    public FlixelGraphic createHandle(@NotNull FlixelAssetManager assets, @NotNull String path) {
-      return new FlixelGraphic(assets, path);
+    public FlixelGraphic createHandle(@NotNull FlixelAssetManager assets, @NotNull FlixelFile file) {
+      return new FlixelGraphic(assets, file);
     }
 
     @NotNull
     @Override
     public FlixelImage load(@NotNull FlixelLoadContext ctx, @NotNull FlixelFile file) {
-      String path = ctx.getSourcePath();
-      Int8Array flxiBytes = getDecodedImageBytes(path);
+      String key = file.getKey();
+      Int8Array flxiBytes = getDecodedImageBytes(key);
       if (flxiBytes == null) {
         throw new UnsupportedOperationException(
-            "Image '" + path + "' has not been decoded yet. On web, images must be loaded through "
+            "Image '" + key + "' has not been decoded yet. On web, images must be loaded through "
                 + "Flixel.assets.queue() and Flixel.assets.update(), not through blocking load calls.");
       }
       byte[] bytes = flxiBytes.copyToJavaArray();
       ByteBuffer encoded = ByteBuffer.wrap(bytes).order(ByteOrder.nativeOrder());
       FlixelImage image = Flixel.graphics.decodeImage(encoded);
       if (image == null) {
-        throw new IllegalStateException("Failed to unpack decoded image: '" + path + "'.");
+        throw new IllegalStateException("Failed to unpack decoded image: '" + key + "'.");
       }
       return image;
     }
@@ -312,7 +324,7 @@ public class FlixelHtml5AssetManager extends FlixelAssetManager {
     public void finish(@NotNull FlixelLoadContext ctx, @NotNull FlixelGraphic handle, @NotNull FlixelImage data) {
       handle.setTexture(Flixel.graphics.createTexture(data));
       // The pixels are now on the GPU, so the CPU-side FLXI bytes are no longer needed.
-      freeDecodedImageJs(ctx.getSourcePath());
+      freeDecodedImageJs(ctx.getSourceFile().getKey());
     }
   }
 }

@@ -1005,9 +1005,9 @@
 ///   @Override
 ///   public void create() {
 ///     super.create();
-///     Flixel.assets.queue("images/player.png");
-///     Flixel.assets.queue("images/tiles.png");
-///     Flixel.assets.queue("music/theme.ogg");
+///     Flixel.assets.queue(Flixel.files.internal("images/player.png"));
+///     Flixel.assets.queue(Flixel.files.internal("images/tiles.png"));
+///     Flixel.assets.queue(Flixel.files.internal("music/theme.ogg"));
 ///   }
 ///
 ///   @Override
@@ -1022,7 +1022,7 @@
 /// }
 /// ```
 ///
-/// Loaded assets stay in memory until you call `Flixel.assets.unload(path)`. Nothing is
+/// Loaded assets stay in memory until you call `Flixel.assets.unload(file)`. Nothing is
 /// thrown away automatically when you switch states, so you stay in control of when memory is
 /// freed. See the [asset][org.flixelgdx.asset] package for reference counting and custom asset
 /// types.

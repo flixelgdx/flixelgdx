@@ -26,6 +26,7 @@ package org.flixelgdx.backend.html5.file;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelMap;
 import org.flixelgdx.file.FlixelFile;
+import org.flixelgdx.file.FlixelFilePickerHelpers;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,8 +48,13 @@ public class FlixelHtml5MemoryFolder implements FlixelFile {
   @NotNull
   private final FlixelArray<FlixelFile> children = new FlixelArray<>(FlixelFile[]::new);
 
-  private FlixelHtml5MemoryFolder(String path) {
+  /** The folder the user picked, which is this one for the topmost folder. */
+  @NotNull
+  private final FlixelHtml5MemoryFolder root;
+
+  private FlixelHtml5MemoryFolder(String path, @Nullable FlixelHtml5MemoryFolder root) {
     this.path = path;
+    this.root = root != null ? root : this;
   }
 
   /**
@@ -69,7 +75,8 @@ public class FlixelHtml5MemoryFolder implements FlixelFile {
       if (slash <= 0) {
         continue;
       }
-      folderAt(path.substring(0, slash), folders).children.add(new FlixelHtml5MemoryFile(path, data[i]));
+      FlixelHtml5MemoryFolder folder = folderAt(path.substring(0, slash), folders);
+      folder.children.add(new FlixelHtml5MemoryFile(path, data[i], folder.root));
       if (root == null) {
         root = folders.get(path.substring(0, path.indexOf('/')));
       }
@@ -81,14 +88,21 @@ public class FlixelHtml5MemoryFolder implements FlixelFile {
   private static FlixelHtml5MemoryFolder folderAt(String path, FlixelMap<String, FlixelHtml5MemoryFolder> folders) {
     FlixelHtml5MemoryFolder folder = folders.get(path);
     if (folder == null) {
-      folder = new FlixelHtml5MemoryFolder(path);
-      folders.put(path, folder);
       int slash = path.lastIndexOf('/');
-      if (slash > 0) {
-        folderAt(path.substring(0, slash), folders).children.add(folder);
+      FlixelHtml5MemoryFolder parent = slash > 0 ? folderAt(path.substring(0, slash), folders) : null;
+      folder = new FlixelHtml5MemoryFolder(path, parent != null ? parent.root : null);
+      folders.put(path, folder);
+      if (parent != null) {
+        parent.children.add(folder);
       }
     }
     return folder;
+  }
+
+  @Override
+  @NotNull
+  public FlixelFile withPath(@NotNull String other) {
+    return FlixelFilePickerHelpers.find(root, other);
   }
 
   @Override

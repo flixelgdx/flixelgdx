@@ -33,7 +33,7 @@ about it:
 | Run a system for the whole game                       | `FlixelManager`                                    | [Managers](../foundations/managers.md#writing-your-first-manager) |
 | Replace a built-in system, such as sound              | Assign its field, such as `Flixel.sound`           | [Managers](../foundations/managers.md#replacing-a-built-in-manager) |
 | Load your own file format                             | `FlixelAssetLoader`                                | [Assets](../data/assets.md#writing-a-loader) |
-| Let players mod your game                             | `Flixel.assets.setFileResolver(...)`               | [Assets](../data/assets.md#mod-support-redirecting-asset-paths) |
+| Let players mod your game                             | `Flixel.assets.setFileResolver(...)`               | [Assets](../data/assets.md#mod-support-redirecting-assets) |
 | Store saves somewhere else                            | `FlixelSaveHandler`                                | [Saving Progress](../data/saving.md#custom-storage-cloud-saves-and-tests) |
 | Send logs somewhere else                              | `FlixelLogSink`                                    | [Logging](../debugging/logging.md#custom-sinks-sending-logs-anywhere) |
 | Support new input hardware                            | `FlixelInputDevice`                                | [Input Devices](../input/input-devices.md#writing-a-device) |

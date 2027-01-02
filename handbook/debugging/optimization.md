@@ -223,7 +223,7 @@ Neither path creates garbage, as long as the callbacks live in fields. You can s
 
 - **Preload on a loading screen.** Loading a large file the first time it is needed causes a hitch mid-game. See
   [Assets](../data/assets.md#building-a-loading-screen).
-- **Unload what you are done with.** Assets stay in memory until `Flixel.assets.unload(path)`. Free big level art when
+- **Unload what you are done with.** Assets stay in memory until `Flixel.assets.unload(file)`. Free big level art when
   the level is behind you.
 - **Watch for duplicates.** The debugger's textures panel marks textures loaded twice under different paths.
 - **Compress textures on Android.** The Basis Universal plugin keeps textures compressed in GPU memory. See

@@ -24,6 +24,7 @@
 package org.flixelgdx.file;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.asset.FlixelAssetPaths;
 import org.flixelgdx.host.FlixelHostIntegration;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -137,6 +138,45 @@ public final class FlixelFilePickerHelpers {
       return name;
     }
     return name + '.' + extensions[0];
+  }
+
+  /**
+   * Finds a file inside a picked folder by walking down through {@link FlixelFile#list()}.
+   *
+   * <p>Backends whose picked folders have no real paths use this for {@link FlixelFile#withPath(String)}. It
+   * lists one folder for every step of the path, which can be slow on Android.
+   *
+   * @param folder The folder the player picked.
+   * @param path The path to find, starting with the picked folder's own path, such as
+   *     {@code "songs/rock/intro.ogg"}.
+   * @return The file or folder, or {@link FlixelNoopFile#INSTANCE} if there is none.
+   */
+  @NotNull
+  public static FlixelFile find(@NotNull FlixelFile folder, @NotNull String path) {
+    String wanted = FlixelAssetPaths.normalizeAssetPath(path);
+    String start = folder.getPath();
+    if (wanted.equals(start)) {
+      return folder;
+    }
+    if (!wanted.startsWith(start + "/")) {
+      return FlixelNoopFile.INSTANCE;
+    }
+    FlixelFile current = folder;
+    String[] names = wanted.substring(start.length() + 1).split("/");
+    for (String name : names) {
+      FlixelFile next = null;
+      for (FlixelFile child : current.list()) {
+        if (child.getName().equals(name)) {
+          next = child;
+          break;
+        }
+      }
+      if (next == null) {
+        return FlixelNoopFile.INSTANCE;
+      }
+      current = next;
+    }
+    return current;
   }
 
   /**

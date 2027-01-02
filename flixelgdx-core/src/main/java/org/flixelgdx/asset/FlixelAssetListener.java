@@ -42,8 +42,8 @@ public interface FlixelAssetListener {
 
   /// Called when an asset finished loading and its content is ready.
   ///
-  /// @param path The asset's normalized path.
-  default void onLoaded(@NotNull String path) {}
+  /// @param asset The asset's handle.
+  default void onLoaded(@NotNull FlixelAsset<?> asset) {}
 
   /// Called when an asset failed to load, including when it failed because one of its dependencies did.
   ///
@@ -52,6 +52,6 @@ public interface FlixelAssetListener {
 
   /// Called when an asset was unloaded, including dependencies that were unloaded along with it.
   ///
-  /// @param path The asset's normalized path.
-  default void onUnloaded(@NotNull String path) {}
+  /// @param asset The asset's handle. Its content is already gone, so only use it to see which asset it was.
+  default void onUnloaded(@NotNull FlixelAsset<?> asset) {}
 }

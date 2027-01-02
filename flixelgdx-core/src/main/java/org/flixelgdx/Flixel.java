@@ -163,7 +163,7 @@ import java.util.function.Supplier;
 /// LOG.info("Spawned {} enemies.", count);
 ///
 /// // Load an asset.
-/// Flixel.assets.queue("player.png");
+/// Flixel.assets.queue(Flixel.files.internal("player.png"));
 ///
 /// // Use the global signal system.
 /// Flixel.Signals.preStateSwitch.add(data -> {
@@ -493,17 +493,17 @@ public final class Flixel {
   ///
   /// Use this manager to load, cache, and retrieve any external resource your game needs: textures, audio clips, fonts,
   /// JSON data files, and more. The manager tracks which assets have been loaded so the same file is never loaded twice.
-  /// Assets stay in memory until explicitly freed with [FlixelAssetManager#unload(String)].
+  /// Assets stay in memory until explicitly freed with [FlixelAssetManager#unload(FlixelFile)].
   ///
   /// Example:
   ///
   /// ```java
   /// // Load a texture and retrieve it.
-  /// Flixel.assets.queue("player.png");
-  /// FlixelAsset<FlixelGraphic> handle = Flixel.assets.get("player.png");
+  /// Flixel.assets.queue(Flixel.files.internal("player.png"));
+  /// FlixelAsset<FlixelGraphic> handle = Flixel.assets.get(Flixel.files.internal("player.png"));
   /// FlixelGraphic tex = handle.get();
   /// // Free the asset when it is no longer needed.
-  /// Flixel.assets.unload("player.png");
+  /// Flixel.assets.unload(Flixel.files.internal("player.png"));
   /// ```
   ///
   @NotNull

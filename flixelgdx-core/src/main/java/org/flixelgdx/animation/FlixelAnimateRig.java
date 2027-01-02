@@ -26,6 +26,7 @@ package org.flixelgdx.animation;
 import org.flixelgdx.FlixelSprite;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelMap;
+import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.graphics.FlixelFrame;
 import org.flixelgdx.math.FlixelAffine;
 import org.jetbrains.annotations.NotNull;
@@ -65,7 +66,7 @@ import java.util.Objects;
  *
  * <h2>Merging multiple atlases</h2>
  * A rig can grow at runtime by merging additional Adobe Animate exports through
- * {@link FlixelAnimateRigLoader#append(FlixelAnimateSprite, FlixelAnimationController, String, String, String)}.
+ * {@link FlixelAnimateRigLoader#append(FlixelAnimateSprite, FlixelAnimationController, FlixelFile, FlixelFile, FlixelFile)}.
  * Appended atlases share the original rig's anchor space (preserved on the rig as
  * {@link #anchorMinX} / {@link #anchorMinY} / {@link #anchorHeight}), so a character's body stays
  * visually pinned to the same world position when game code switches between, say, an "idle" atlas
@@ -105,7 +106,7 @@ public final class FlixelAnimateRig {
   /**
    * Minimum X of the anchor clip's bounding box in <strong>Flash Y-down world space</strong>. Stored
    * so that subsequent atlases merged through
-   * {@link FlixelAnimateRigLoader#append(FlixelAnimateSprite, FlixelAnimationController, String, String, String)}
+   * {@link FlixelAnimateRigLoader#append(FlixelAnimateSprite, FlixelAnimationController, FlixelFile, FlixelFile, FlixelFile)}
    * can bake their parts into the same anchor-local coordinate system as the first load. Internal
    * use only; game code should not depend on this value.
    */

@@ -29,7 +29,7 @@ import org.flixelgdx.asset.FlixelAssetParams;
 ///
 /// ```java
 /// // A long track that is rarely played: skip decoding it ahead of time.
-/// Flixel.assets.queue("music/credits.ogg", FlixelSoundParams.LAZY);
+/// Flixel.assets.queue(Flixel.files.internal("music/credits.ogg"), FlixelSoundParams.LAZY);
 /// ```
 ///
 /// @param prewarm Whether to decode the sound ahead of time, so its first play starts with no decode lag. Decoding ahead

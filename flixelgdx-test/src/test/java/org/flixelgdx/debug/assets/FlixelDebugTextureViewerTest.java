@@ -51,6 +51,7 @@ import java.util.Map;
 import static org.flixelgdx.debug.assets.AssetTestSupport.find;
 import static org.flixelgdx.debug.assets.AssetTestSupport.rows;
 import static org.flixelgdx.debug.assets.AssetTestSupport.text;
+import static org.flixelgdx.testing.FlixelMemoryFiles.asset;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -109,7 +110,7 @@ class FlixelDebugTextureViewerTest {
 
   @Test
   void aGraphicWithoutATextureHasAnUnknownSizeAndSaysSo() {
-    FlixelGraphic missing = new FlixelGraphic(assets, "missing.png");
+    FlixelGraphic missing = new FlixelGraphic(assets, asset("missing.png"));
     assertEquals(-1L, viewer.getBytes(missing, missing));
     viewer.show(missing, missing);
     assertEquals("This picture has no texture right now.", text(find(tree(), "status")));

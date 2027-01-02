@@ -42,14 +42,14 @@ public final class FlixelSoundSourceLoader implements FlixelAssetLoader<FlixelSo
 
   @NotNull
   @Override
-  public FlixelSoundSource createHandle(@NotNull FlixelAssetManager assets, @NotNull String path) {
-    return new FlixelSoundSource(assets, path);
+  public FlixelSoundSource createHandle(@NotNull FlixelAssetManager assets, @NotNull FlixelFile file) {
+    return new FlixelSoundSource(assets, file);
   }
 
   @NotNull
   @Override
   public FlixelSoundBuffer load(@NotNull FlixelLoadContext ctx, @NotNull FlixelFile file) {
-    FlixelSoundBuffer buffer = FlixelSoundBuffer.read(ctx.getSourcePath(), file);
+    FlixelSoundBuffer buffer = FlixelSoundBuffer.read(file.getKey(), file);
     if (!(ctx.getParams() instanceof FlixelSoundParams params) || params.prewarm()) {
       Flixel.sound.getFactory().prewarm(buffer);
     }

@@ -24,6 +24,9 @@
 package org.flixelgdx.backend.html5.file;
 
 import org.flixelgdx.file.FlixelFile;
+import org.flixelgdx.file.FlixelFilePickerHelpers;
+import org.flixelgdx.file.FlixelMemoryFile;
+import org.flixelgdx.file.FlixelNoopFile;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -43,6 +46,13 @@ public class FlixelHtml5MemoryFile implements FlixelFile {
   @NotNull
   private final String path;
 
+  @NotNull
+  private final String key;
+
+  /** The folder the user picked, or {@code null} for a file picked on its own. */
+  @Nullable
+  private final FlixelFile folder;
+
   private final byte @NotNull [] data;
 
   /**
@@ -53,8 +63,33 @@ public class FlixelHtml5MemoryFile implements FlixelFile {
    * @param data The file contents; the array is kept, not copied.
    */
   public FlixelHtml5MemoryFile(@NotNull String path, byte @NotNull [] data) {
+    this(path, data, null);
+  }
+
+  /**
+   * Creates an in-memory file that came from a picked folder.
+   *
+   * @param path The file's path, starting with the folder's name.
+   * @param data The file contents; the array is kept, not copied.
+   * @param folder The folder the user picked, so the file can find the others next to it, or {@code null}.
+   */
+  public FlixelHtml5MemoryFile(@NotNull String path, byte @NotNull [] data, @Nullable FlixelFile folder) {
     this.path = path;
+    this.key = FlixelMemoryFile.allocateKey(path);
     this.data = data;
+    this.folder = folder;
+  }
+
+  @Override
+  @NotNull
+  public String getKey() {
+    return key;
+  }
+
+  @Override
+  @NotNull
+  public FlixelFile withPath(@NotNull String other) {
+    return folder != null ? FlixelFilePickerHelpers.find(folder, other) : FlixelNoopFile.INSTANCE;
   }
 
   @Override
