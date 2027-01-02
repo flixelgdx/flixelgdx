@@ -125,10 +125,12 @@ public final class FlixelHtml5MonitorHelper {
    * Sends a browser request to the user for permission to interact with their monitors.
    *
    * <p>This is primarily used by {@link FlixelHtml5HostIntegration#requestMonitorPermission()}
-   * and inside {@link FlixelHtml5Runner} during the boot sequence (aka during startup). It is
-   * incredibly important to note that this method should be called only <b>once</b>, as it registers
-   * a {@code 'screenschange'} callback on the JavaScript side, which automatically updates the
-   * monitors list that {@link FlixelHtml5HostIntegration} uses.
+   * and inside {@link FlixelHtml5Runner} during the boot sequence (aka during startup). The
+   * {@code 'screenschange'} handler set here keeps the monitor list that
+   * {@link FlixelHtml5HostIntegration} uses up to date.
+   *
+   * <p>Calling this again is safe. The browser returns the same screen details object for the whole
+   * page, so a later request replaces the handler instead of adding a second one.
    *
    * @param callback The {@link MonitorUpdateCallback} that will be used when JavaScript
    *     triggers a {@code 'screenschange'} event.
@@ -140,7 +142,7 @@ public final class FlixelHtml5MonitorHelper {
       }
       window.getScreenDetails().then(details => {
         callback(details.screens);
-        details.addEventListener('screenschange', () => callback(details.screens));
+        details.onscreenschange = () => callback(details.screens);
       }).catch(err => {
         callback(null);
       });""")
