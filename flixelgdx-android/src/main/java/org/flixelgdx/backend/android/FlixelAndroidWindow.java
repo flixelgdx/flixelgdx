@@ -122,6 +122,28 @@ public class FlixelAndroidWindow implements FlixelWindow {
     activity.setTitle(title);
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>Android measures windows and touches in physical pixels, so this is the same as
+   * {@link #getBackBufferWidth()}.
+   */
+  @Override
+  public int getWidth() {
+    return backBufferWidth;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>Android measures windows and touches in physical pixels, so this is the same as
+   * {@link #getBackBufferHeight()}.
+   */
+  @Override
+  public int getHeight() {
+    return backBufferHeight;
+  }
+
   @Override
   public int getBackBufferWidth() {
     return backBufferWidth;

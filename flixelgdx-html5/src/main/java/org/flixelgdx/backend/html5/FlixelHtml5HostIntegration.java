@@ -202,10 +202,9 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
 
   @Override
   public void requestMonitorPermission() {
-    // Since requestScreenDetails(...) registers a 'screenschange' callback on the
-    // JavaScript side, we have a guard here to ensure the same callback doesn't get
-    // added twice and cause issues.
-    if (!FlixelHtml5MonitorHelper.isWindowManagementSupported()) {
+    // The runner already asks at startup, but the browser may ignore that because it did not come from a click.
+    // Asking again replaces the 'screenschange' handler, so it never runs twice.
+    if (FlixelHtml5MonitorHelper.isWindowManagementSupported()) {
       FlixelHtml5MonitorHelper.requestScreenDetails(this::updateMonitors);
     }
   }
@@ -239,7 +238,8 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
   @Override
   public void pasteFromClipboard() {
     readClipboard(text -> {
-      if (text != null) {
+      // Browsers return an empty string when the clipboard is empty or holds no text.
+      if (text != null && !text.isEmpty()) {
         textPasted.dispatch(text);
       }
     });

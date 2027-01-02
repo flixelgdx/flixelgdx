@@ -137,17 +137,19 @@ public interface FlixelHostIntegration {
   /**
    * Asks the window manager to highlight this app (taskbar entry flash, dock bounce, and similar).
    *
-   * <p>On the web backend, this flashes the browser tab title while the tab is in the background.
+   * <p>On desktop, the highlight lasts until the player focuses the window, and nothing happens if the
+   * window already has focus. On the web backend, this flashes the browser tab title while the tab is
+   * in the background. On Android, it does nothing.
    */
   default void requestAttention() {}
 
   /**
    * Prevents the display from sleeping while the game is running.
    *
-   * <p>Pass {@code true} to acquire a wake lock and {@code false} to release it. On desktop this
-   * uses platform-specific inhibit commands ({@code caffeinate} on macOS,
-   * {@code systemd-inhibit} or {@code xdg-screensaver} on Linux). On the web backend this uses the
-   * Screen Wake Lock API. Has no effect on platforms where {@link #supportsWakeLock()} returns
+   * <p>Pass {@code true} to keep the screen on and {@code false} to let it sleep again. On desktop the
+   * screen already stays on while the game runs, so there you only need this method to allow sleeping,
+   * for example on a pause screen. On the web backend this uses the Screen Wake Lock API, and the screen
+   * may sleep until you ask for it. Has no effect on platforms where {@link #supportsWakeLock()} returns
    * {@code false}.
    *
    * @param awake {@code true} to keep the screen on, {@code false} to release the lock.
@@ -165,8 +167,11 @@ public interface FlixelHostIntegration {
   default void setExitConfirmation(@Nullable String message) {}
 
   /**
-   * Shows a non-blocking desktop notification using the platform provider (Action Center on
-   * Windows, Notification Center on macOS, D-Bus or libnotify on Linux, browser toasts on web).
+   * Shows a non-blocking notification using the platform provider (Notification Center on macOS,
+   * {@code notify-send} or {@code zenity} on Linux, browser toasts on web).
+   *
+   * <p>Has no effect on platforms where {@link #supportsNotifications()} returns {@code false}, which
+   * currently includes Windows and Android.
    *
    * <p>On the web backend, notifications require prior permission. Call
    * {@link #requestNotificationPermission()} first and confirm {@link #supportsNotifications()}

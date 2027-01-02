@@ -60,8 +60,8 @@ it without a change.
 |----------------------------------------|--------------------------|---------------------------------------|---------|
 | Clipboard                              | Yes                      | Yes                                   | Not yet |
 | Notifications                          | macOS and Linux          | After the player allows it            | Not yet |
-| Getting attention                      | Not yet                  | Flashes the tab title                 | Not yet |
-| Keeping the screen awake               | Not yet                  | Where the browser supports it         | Not yet |
+| Getting attention                      | Flashes the taskbar entry | Flashes the tab title                 | Not yet |
+| Keeping the screen awake               | Yes, from the start      | Where the browser supports it         | Not yet |
 | Opening a web page                     | Yes                      | Yes                                   | Yes     |
 | Asking before the page closes          | No                       | Yes                                   | No      |
 | Listing monitors                       | Yes                      | Some browsers, after the player allows it | No  |
@@ -89,9 +89,9 @@ Flixel.host.pasteFromClipboard();
 Add the listener once, for example in `create()`, not every time the button is pressed. Otherwise the text arrives once
 per listener.
 
-The text can be anything the player copied last, so check it before you use it. When the clipboard holds no text, you
-get either an empty string or no answer at all, depending on the platform. On the web, the browser may ask the player
-for permission to read the clipboard, so paste in response to a click or key press.
+The text can be anything the player copied last, so check it before you use it. When the clipboard holds no text, your
+listener is not called at all. On the web, the browser may ask the player for permission to read the clipboard, so
+paste in response to a click or key press.
 
 ## Notifications and getting attention
 
@@ -105,8 +105,8 @@ Flixel.host.requestAttention();                 // Flash the taskbar entry, boun
 Browsers only show the permission question in response to a click or key press, so ask from a button such as "Notify me
 when my turn starts". On the web, `supportsNotifications()` stays `false` until the player agrees.
 
-On desktop it returns `true` on every system, but Windows does not show notifications yet. Never rely on a notification
-for something the player must know; show it inside the game too.
+On desktop it returns `true` on macOS and Linux, but `false` on Windows, which does not show notifications yet. Never
+rely on a notification for something the player must know; show it inside the game too.
 
 ## Keeping the screen awake
 
@@ -120,6 +120,9 @@ Flixel.host.keepScreenAwake(false);
 ```
 
 Check `Flixel.host.supportsWakeLock()` to find out whether it works on this device.
+
+On desktop the screen stays awake from the start, so controller players are not interrupted. There, the last line lets
+the screen sleep again, so leave it out if the rest of your game should keep the screen on.
 
 ## Opening a web page
 

@@ -46,9 +46,11 @@ import org.lwjgl.PointerBuffer;
 import org.lwjgl.sdl.SDLCPUInfo;
 import org.lwjgl.sdl.SDLClipboard;
 import org.lwjgl.sdl.SDLDialog;
+import org.lwjgl.sdl.SDLHints;
 import org.lwjgl.sdl.SDLLocale;
 import org.lwjgl.sdl.SDLPower;
 import org.lwjgl.sdl.SDLStdinc;
+import org.lwjgl.sdl.SDLVideo;
 import org.lwjgl.sdl.SDL_DialogFileCallback;
 import org.lwjgl.sdl.SDL_DialogFileFilter;
 import org.lwjgl.sdl.SDL_Locale;
@@ -72,8 +74,7 @@ import java.util.Objects;
  * The desktop host integration.
  *
  * <p>Reports the {@link FlixelPlatform#DESKTOP Desktop} platform and provides SDL-backed clipboard
- * access. Toast notifications and taskbar attention are platform-specific and left as no-ops for
- * now; they can be layered on per OS later.
+ * access and taskbar attention. Notifications are shown on macOS and Linux, but not on Windows yet.
  */
 public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
 
@@ -101,6 +102,9 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
   private long totalMemory = -1L;
   private long availableMemory;
   private long powerCheckedAt;
+
+  /** The SDL window handle, or {@code 0} before the runner creates one. */
+  private long windowHandle;
 
   final FlixelArray<FlixelMonitor> monitors = new FlixelArray<>(FlixelMonitor[]::new);
 
@@ -160,7 +164,10 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
   public void pasteFromClipboard() {
     try {
       String text = SDLClipboard.SDL_GetClipboardText();
-      onTextPasted.dispatch(text != null ? text : "");
+      // SDL returns an empty string when the clipboard is empty or holds no text.
+      if (text != null && !text.isEmpty()) {
+        onTextPasted.dispatch(text);
+      }
     } catch (Throwable ignored) {
       // Clipboard access is best-effort.
     }
@@ -190,8 +197,18 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
     showSaveDialog(data, name, listener, extensions);
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this is {@code true} on macOS and Linux. Windows notifications are not implemented yet.
+   */
   @Override
   public boolean supportsNotifications() {
+    return isMac() || isLinux();
+  }
+
+  @Override
+  public boolean supportsWakeLock() {
     return true;
   }
 
@@ -207,6 +224,11 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
 
   @Override
   public boolean supportsFolderPicker() {
+    return true;
+  }
+
+  @Override
+  public boolean supportsMonitors() {
     return true;
   }
 
@@ -320,6 +342,23 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
     return FlixelNoopMonitor.INSTANCE;
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this goes through SDL and lasts until the player focuses the window. Before the
+   * window exists, it does nothing.
+   */
+  @Override
+  public void requestAttention() {
+    long handle = windowHandle;
+    // Some window managers only clear the request when the window gains focus, so a window that already has
+    // it would stay highlighted.
+    if (handle == 0L || (SDLVideo.SDL_GetWindowFlags(handle) & SDLVideo.SDL_WINDOW_INPUT_FOCUS) != 0L) {
+      return;
+    }
+    SDLVideo.SDL_FlashWindow(handle, SDLVideo.SDL_FLASH_UNTIL_FOCUSED);
+  }
+
   @Override
   public void openUrl(@NotNull String url) {
     try {
@@ -337,6 +376,23 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
       pb.start();
     } catch (Exception e) {
       log.error("Failed to open URL.", e);
+    }
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this goes through SDL, which keeps the screen awake from the start.
+   */
+  @Override
+  public void keepScreenAwake(boolean awake) {
+    // SDL reads the hint when it starts, so a call made before the window exists still counts. Once SDL is
+    // running, only the calls below have an effect.
+    SDLHints.SDL_SetHint(SDLHints.SDL_HINT_VIDEO_ALLOW_SCREENSAVER, awake ? "0" : "1");
+    if (awake) {
+      SDLVideo.SDL_DisableScreenSaver();
+    } else {
+      SDLVideo.SDL_EnableScreenSaver();
     }
   }
 
@@ -569,6 +625,20 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
 
   public FlixelLogger getLogger() {
     return log;
+  }
+
+  public long getWindowHandle() {
+    return windowHandle;
+  }
+
+  /**
+   * Binds the native SDL window that {@link #requestAttention()} highlights. The
+   * {@link FlixelDesktopRunner runner} calls this once the window exists.
+   *
+   * @param windowHandle The native SDL_Window pointer, or {@code 0} for none.
+   */
+  public void setWindowHandle(long windowHandle) {
+    this.windowHandle = windowHandle;
   }
 
   private static boolean tryStartProcess(ProcessBuilder pb) {
