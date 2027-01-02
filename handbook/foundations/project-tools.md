@@ -253,7 +253,8 @@ platforms    = ["desktop", "html5"]
 ```
 
 ```bash
-./gradlew :desktop:playtest
+./gradlew :desktop:dev
+./gradlew :desktop:demo
 ./gradlew :desktop:demoPackage
 ```
 
