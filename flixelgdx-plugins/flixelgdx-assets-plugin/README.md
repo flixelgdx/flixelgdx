@@ -38,12 +38,11 @@ the game can write:
 ```java
 import com.mygame.Assets;
 
-Flixel.assets.queue(Assets.Shared.Sprites.PLAYER_PNG);              // "shared/sprites/player.png"
+Flixel.assets.queue(Flixel.files.internal(Assets.Shared.Sprites.PLAYER_PNG)); // "shared/sprites/player.png"
 Flixel.sound.play(Flixel.files.internal(Assets.Music.THEME_OGG)); // "music/theme.ogg"
 ```
 
-Every constant holds the file's path relative to `assets/`, which is exactly what `Flixel.assets` and
-`Flixel.files.internal(...)` expect.
+Every constant holds the file's path relative to `assets/`, which is exactly what `Flixel.files.internal(...)` expects.
 
 ## Naming rules
 
