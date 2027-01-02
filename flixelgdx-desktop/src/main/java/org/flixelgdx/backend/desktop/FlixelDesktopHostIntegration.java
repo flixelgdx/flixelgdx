@@ -46,6 +46,7 @@ import org.lwjgl.PointerBuffer;
 import org.lwjgl.sdl.SDLCPUInfo;
 import org.lwjgl.sdl.SDLClipboard;
 import org.lwjgl.sdl.SDLDialog;
+import org.lwjgl.sdl.SDLHints;
 import org.lwjgl.sdl.SDLLocale;
 import org.lwjgl.sdl.SDLPower;
 import org.lwjgl.sdl.SDLStdinc;
@@ -195,6 +196,11 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
 
   @Override
   public boolean supportsNotifications() {
+    return true;
+  }
+
+  @Override
+  public boolean supportsWakeLock() {
     return true;
   }
 
@@ -357,6 +363,23 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
       pb.start();
     } catch (Exception e) {
       log.error("Failed to open URL.", e);
+    }
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>On the desktop this goes through SDL, which keeps the screen awake from the start.
+   */
+  @Override
+  public void keepScreenAwake(boolean awake) {
+    // SDL reads the hint when it starts, so a call made before the window exists still counts. Once SDL is
+    // running, only the calls below have an effect.
+    SDLHints.SDL_SetHint(SDLHints.SDL_HINT_VIDEO_ALLOW_SCREENSAVER, awake ? "0" : "1");
+    if (awake) {
+      SDLVideo.SDL_DisableScreenSaver();
+    } else {
+      SDLVideo.SDL_EnableScreenSaver();
     }
   }
 
