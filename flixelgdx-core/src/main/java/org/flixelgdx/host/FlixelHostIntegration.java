@@ -165,8 +165,11 @@ public interface FlixelHostIntegration {
   default void setExitConfirmation(@Nullable String message) {}
 
   /**
-   * Shows a non-blocking desktop notification using the platform provider (Action Center on
-   * Windows, Notification Center on macOS, D-Bus or libnotify on Linux, browser toasts on web).
+   * Shows a non-blocking notification using the platform provider (Notification Center on macOS,
+   * {@code notify-send} or {@code zenity} on Linux, browser toasts on web).
+   *
+   * <p>Has no effect on platforms where {@link #supportsNotifications()} returns {@code false}, which
+   * currently includes Windows and Android.
    *
    * <p>On the web backend, notifications require prior permission. Call
    * {@link #requestNotificationPermission()} first and confirm {@link #supportsNotifications()}
