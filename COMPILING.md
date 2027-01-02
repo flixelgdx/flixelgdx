@@ -221,7 +221,7 @@ You need a separate test project that depends on FlixelGDX.
 Use the [FlixelGDX plugin for IntelliJ IDEA](https://plugins.jetbrains.com/plugin/36566-flixelgdx) to create a test
 project. Install it from **Settings > Plugins > Marketplace** by searching `flixelgdx`, then use its
 **File > New > Project > FlixelGDX** wizard, which writes a fully wired, ready-to-run Gradle multi-module project. The
-full steps are in the handbook's [Getting Started](handbook/getting-started.md#installing-the-plugin) guide.
+full steps are in the handbook's [Getting Started](handbook/foundations/getting-started.md#installing-the-plugin) guide.
 
 > [!TIP]
 > To skip the manual setup below, open **Advanced** in the wizard and pick the Maven local repository

@@ -7,7 +7,7 @@
   [![JitPack](https://jitpack.io/v/flixelgdx/flixelgdx.svg)](https://jitpack.io/#flixelgdx/flixelgdx)
   [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
   [![Java 25+](https://img.shields.io/badge/Java-25%2B-orange)](https://adoptium.net/temurin/releases?version=25&os=any&arch=any)
-  [![Platforms](https://img.shields.io/badge/platforms-Desktop%20%7C%20Web%20%7C%20Android-brightgreen)](handbook/platforms.md)
+  [![Platforms](https://img.shields.io/badge/platforms-Desktop%20%7C%20Web%20%7C%20Android-brightgreen)](handbook/shipping/platforms.md)
 
   FlixelGDX is a feature-packed game framework for the Java ecosystem, with heavy inspiration from 
   [HaxeFlixel](https://haxeflixel.com/). It's designed to bring the classic style of its Haxe-based cousin, with heavy 
@@ -31,7 +31,7 @@ already got you covered. You can get started right way with the following links:
 - [📚 Official Handbook](handbook/README.md), with 30+ comprehensible and detailed guides for how to use the engine's API.
 - [🧩 IntelliJ IDEA plugin](https://plugins.jetbrains.com/plugin/36566-flixelgdx) on the JetBrains Marketplace, the recommended way to start. It adds a project wizard
   (New Project > FlixelGDX), a one-click debugger installer, platform module and framework upgrade actions,
-  framework-aware inspections, and WGSL shader templates. See [Getting Started](handbook/getting-started.md) for the full steps.
+  framework-aware inspections, and WGSL shader templates. See [Getting Started](handbook/foundations/getting-started.md) for the full steps.
 
 ---
 
@@ -238,7 +238,8 @@ Not a problem at all. FlixelGDX is perfect for people of all experience levels.
 The framework contains many first-party plugins and extensions to automate all the tedious grunt work — allowing you to 
 focus on what's important: making a game. For example, one `project.toml` file names your game, sets its build number,
 holds your own constants and build profiles, and `./gradlew doctor` checks your whole setup in one go. See
-[Building and Shipping](handbook/building-and-shipping.md) for every plugin and setting.
+[Project Tools](handbook/foundations/project-tools.md) for every command and plugin, and
+[Building and Shipping](handbook/shipping/building-and-shipping.md) for releasing your game.
 
 ---
 
