@@ -61,7 +61,7 @@ it without a change.
 | Clipboard                              | Yes                      | Yes                                   | Not yet |
 | Notifications                          | macOS and Linux          | After the player allows it            | Not yet |
 | Getting attention                      | Flashes the taskbar entry | Flashes the tab title                 | Not yet |
-| Keeping the screen awake               | Not yet                  | Where the browser supports it         | Not yet |
+| Keeping the screen awake               | Yes, from the start      | Where the browser supports it         | Not yet |
 | Opening a web page                     | Yes                      | Yes                                   | Yes     |
 | Asking before the page closes          | No                       | Yes                                   | No      |
 | Listing monitors                       | Yes                      | Some browsers, after the player allows it | No  |
@@ -120,6 +120,9 @@ Flixel.host.keepScreenAwake(false);
 ```
 
 Check `Flixel.host.supportsWakeLock()` to find out whether it works on this device.
+
+On desktop the screen stays awake from the start, so controller players are not interrupted. There, the last line lets
+the screen sleep again, so leave it out if the rest of your game should keep the screen on.
 
 ## Opening a web page
 
