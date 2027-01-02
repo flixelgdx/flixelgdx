@@ -81,8 +81,14 @@ public final class FlixelHtml5ImageBytes {
         if (w > max || h > max) { return Promise.resolve(viaCanvas(bitmap)); }
         var texture = dev.createTexture({ size: [w, h], format: 'rgba8unorm',
           usage: GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC | GPUTextureUsage.RENDER_ATTACHMENT });
-        dev.queue.copyExternalImageToTexture({ source: bitmap }, { texture: texture, premultipliedAlpha: false },
-          [w, h]);
+        try {
+          dev.queue.copyExternalImageToTexture({ source: bitmap }, { texture: texture, premultipliedAlpha: false },
+            [w, h]);
+        } catch (e) {
+          // The browser reports some failed copies by throwing right here instead of through a promise.
+          texture.destroy();
+          return Promise.reject(e);
+        }
         // Buffer copies need rows aligned to 256 bytes; the padding is dropped when the rows are packed below.
         var stride = Math.ceil(w * 4 / 256) * 256;
         var buffer = dev.createBuffer({ size: stride * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
