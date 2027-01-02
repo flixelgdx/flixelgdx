@@ -106,7 +106,7 @@ stays readable. That gives a window two sizes:
 | `getWidth()`, `getHeight()`                      | The size as the operating system counts it   | Sizing and placing the window          |
 | `getBackBufferWidth()`, `getBackBufferHeight()`  | The real pixels the graphics card draws      | Anything that works with raw pixels    |
 
-On Android only the second pair is filled in; the first returns `0`. To place things inside your game, use neither. Use
+On Android both pairs are the same, because Android counts in real pixels too. To place things inside your game, use neither. Use
 `Flixel.getDesignWidth()` or `Flixel.getVisibleWidth()` instead (see
 [Screen size helpers](../foundations/the-flixel-class.md#screen-size-helpers)).
 

@@ -350,8 +350,9 @@ public interface FlixelWindow extends FlixelShakeable {
    * <p><b>Do not confuse this with {@link #getBackBufferWidth()}.</b> This is the logical size of
    * the window as the operating system reports it, which is what you use for placing and sizing the
    * window. On a high-DPI display (Retina and similar), one logical unit covers several physical
-   * pixels, so this value is smaller than the back buffer width. For anything that touches actual
-   * pixels on the GPU, use {@link #getBackBufferWidth()} instead.
+   * pixels, so this value is smaller than the back buffer width. Android measures windows in physical
+   * pixels, so there both values are equal. For anything that touches actual pixels on the GPU, use
+   * {@link #getBackBufferWidth()} instead.
    *
    * @return Logical window width, or {@code 0} when unknown.
    */
