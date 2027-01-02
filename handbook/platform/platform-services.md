@@ -105,8 +105,8 @@ Flixel.host.requestAttention();                 // Flash the taskbar entry, boun
 Browsers only show the permission question in response to a click or key press, so ask from a button such as "Notify me
 when my turn starts". On the web, `supportsNotifications()` stays `false` until the player agrees.
 
-On desktop it returns `true` on every system, but Windows does not show notifications yet. Never rely on a notification
-for something the player must know; show it inside the game too.
+On desktop it returns `true` on macOS and Linux, but `false` on Windows, which does not show notifications yet. Never
+rely on a notification for something the player must know; show it inside the game too.
 
 ## Keeping the screen awake
 
