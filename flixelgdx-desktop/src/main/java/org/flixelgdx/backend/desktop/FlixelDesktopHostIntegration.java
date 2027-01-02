@@ -160,7 +160,10 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
   public void pasteFromClipboard() {
     try {
       String text = SDLClipboard.SDL_GetClipboardText();
-      onTextPasted.dispatch(text != null ? text : "");
+      // SDL returns an empty string when the clipboard is empty or holds no text.
+      if (text != null && !text.isEmpty()) {
+        onTextPasted.dispatch(text);
+      }
     } catch (Throwable ignored) {
       // Clipboard access is best-effort.
     }
