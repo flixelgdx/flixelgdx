@@ -46,6 +46,7 @@ import static org.flixelgdx.debug.assets.AssetTestSupport.text;
 import static org.flixelgdx.debug.ui.UiTestSupport.event;
 import static org.flixelgdx.debug.ui.UiTestSupport.opened;
 import static org.flixelgdx.debug.ui.UiTestSupport.tree;
+import static org.flixelgdx.testing.FlixelMemoryFiles.asset;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -184,7 +185,7 @@ class FlixelDebugAssetsPanelTest {
     frame();
     event(panel, panel.find("kind"), FlixelDebugProtocol.EVENT_CHANGE, 1);
     frame();
-    files.unload("cave.level");
+    files.unload(asset("cave.level"));
     rebuild();
     Node kind = find(tree(panel), "kind");
     assertEquals(List.of(FlixelDebugAssetsPanel.ALL_KINDS, "Text"), kind.props().get(FlixelDebugProtocol.PROP_ITEMS));
@@ -319,7 +320,7 @@ class FlixelDebugAssetsPanelTest {
     add("a.level", new int[0]);
     frame();
     select("a.level");
-    files.unload("a.level");
+    files.unload(asset("a.level"));
     rebuild();
     assertEquals(List.of("show a.level", "hide"), levels.calls);
     assertNotNull(find(tree(panel), "empty"));

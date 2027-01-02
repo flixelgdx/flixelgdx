@@ -51,6 +51,7 @@ import java.util.Map;
 import static org.flixelgdx.debug.assets.AssetTestSupport.find;
 import static org.flixelgdx.debug.assets.AssetTestSupport.rows;
 import static org.flixelgdx.debug.assets.AssetTestSupport.text;
+import static org.flixelgdx.testing.FlixelMemoryFiles.asset;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -74,15 +75,15 @@ class FlixelDebugSoundViewerTest {
     Flixel.log = log;
     FlixelAssetManager assets = new FlixelAssetManager() {
     };
-    assets.setFileResolver(path -> Flixel.files.absolute("/sounds/" + path));
+    assets.setFileResolver(file -> Flixel.files.absolute("/sounds/" + file.getPath()));
     Flixel.assets = assets;
     factory = new TestFactory();
     sound = new FlixelDefaultSoundManager(factory);
     Flixel.sound = sound;
     Flixel.files.absolute("/sounds/beep.wav").writeBytes(new byte[] { 1, 2, 3, 4, 5 });
-    assets.queue("beep.wav");
+    assets.queue(asset("beep.wav"));
     assets.finishLoading();
-    beep = assets.get("beep.wav");
+    beep = assets.get(asset("beep.wav"));
     viewer = new FlixelDebugSoundViewer();
     FlixelDebugWidget<?> view = viewer.createView();
     panel = new FlixelDebugPanel("test", "Test", view);

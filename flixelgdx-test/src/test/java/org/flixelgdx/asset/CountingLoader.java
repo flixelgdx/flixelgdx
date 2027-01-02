@@ -46,8 +46,8 @@ class CountingLoader implements FlixelAssetLoader<FlixelDefaultAsset<TestContent
 
   @NotNull
   @Override
-  public FlixelDefaultAsset<TestContent> createHandle(@NotNull FlixelAssetManager assets, @NotNull String path) {
-    return new FlixelDefaultAsset<>(assets, path);
+  public FlixelDefaultAsset<TestContent> createHandle(@NotNull FlixelAssetManager assets, @NotNull FlixelFile file) {
+    return new FlixelDefaultAsset<>(assets, file);
   }
 
   @NotNull
@@ -56,7 +56,7 @@ class CountingLoader implements FlixelAssetLoader<FlixelDefaultAsset<TestContent
     loads++;
     lastAssets = ctx.getAssets();
     lastPath = ctx.getPath();
-    lastSource = ctx.getSourcePath();
+    lastSource = ctx.getSourceFile().getPath();
     lastParams = ctx.getParams();
     if (failures > 0) {
       failures--;

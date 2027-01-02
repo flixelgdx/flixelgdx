@@ -37,6 +37,7 @@ import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.flixelgdx.testing.FlixelMemoryFiles.asset;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -275,7 +276,7 @@ class FlixelDebugAssetsTest {
   void unloadingTheSelectedAssetClearsTheSelectionAndReleasesItsId() {
     TestAsset<String> asset = add("a.txt", "a");
     assertTrue(assets.select("a.txt"));
-    manager.unload("a.txt");
+    manager.unload(asset("a.txt"));
     assets.refresh();
     assertEquals(0, assets.getCount());
     assertEquals(-1, assets.getSelectedId());

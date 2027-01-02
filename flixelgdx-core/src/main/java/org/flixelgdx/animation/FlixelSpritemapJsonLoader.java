@@ -25,10 +25,10 @@ package org.flixelgdx.animation;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelSprite;
-import org.flixelgdx.asset.FlixelAssetPaths;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelObjectIntMap;
 import org.flixelgdx.file.FlixelFile;
+import org.flixelgdx.file.FlixelFileRoot;
 import org.flixelgdx.graphics.FlixelFrame;
 import org.flixelgdx.graphics.FlixelGraphic;
 import org.flixelgdx.graphics.FlixelTexture;
@@ -63,30 +63,23 @@ public final class FlixelSpritemapJsonLoader {
   private FlixelSpritemapJsonLoader() {}
 
   /**
-   * Resolves an asset path the same way the rest of FlixelGDX does: first
-   * {@code Flixel.files.internal}, then {@code Flixel.files.classpath}. The first hit that exists
-   * and is not a directory is returned.
+   * Reads a text asset with {@link #readUtf8Text(FlixelFile)}, letting the asset manager's file resolver replace it
+   * first. Falls back to a classpath file with the same path when a bundled file is missing.
    *
-   * @param path The path to resolve. Must not be {@code null} or empty.
-   * @return The resolved {@link FlixelFile}. Never {@code null}.
-   * @throws IllegalArgumentException If the path resolves to nothing readable.
+   * @param file The file to read. Must not be {@code null}.
+   * @return The text content; never {@code null}.
+   * @throws IllegalArgumentException If there is no readable file.
    */
   @NotNull
-  public static FlixelFile resolveAssetPath(@NotNull String path) {
-    Objects.requireNonNull(path, "path cannot be null.");
-    if (path.isEmpty()) {
-      throw new IllegalArgumentException("path cannot be empty.");
+  public static String readAsset(@NotNull FlixelFile file) {
+    FlixelFile source = Flixel.assets.resolveFile(Objects.requireNonNull(file, "file cannot be null."));
+    if (source.getRoot() == FlixelFileRoot.INTERNAL && !source.exists()) {
+      source = Flixel.files.classpath(source.getPath());
     }
-    path = FlixelAssetPaths.normalizeAssetPath(path);
-    FlixelFile f = Flixel.files.internal(path);
-    if (f.exists() && !f.isDirectory()) {
-      return f;
+    if (!source.exists() || source.isDirectory()) {
+      throw new IllegalArgumentException("No readable file for: " + file.getKey());
     }
-    f = Flixel.files.classpath(path);
-    if (f != null && f.exists() && !f.isDirectory()) {
-      return f;
-    }
-    throw new IllegalArgumentException("No readable file for path: " + path);
+    return readUtf8Text(source);
   }
 
   /**
@@ -166,25 +159,25 @@ public final class FlixelSpritemapJsonLoader {
    *
    * @param controller The animation controller whose owning sprite should receive the loaded clips.
    * Must not be {@code null}.
-   * @param textureKey The asset key of the backing PNG. Must not be {@code null}.
-   * @param spritemapJsonPath The path to the spritemap JSON. Must not be {@code null}.
-   * @param animationJsonPath The path to the animation JSON. Must not be {@code null}.
+   * @param textureFile The backing PNG. Must not be {@code null}.
+   * @param spritemapJson The spritemap JSON. Must not be {@code null}.
+   * @param animationJson The animation JSON. Must not be {@code null}.
    * @throws IllegalArgumentException If either file is malformed, or if an Adobe Animate JSON is being
    * loaded onto a sprite that is not a {@link FlixelAnimateSprite}.
    */
   public static void load(
       @NotNull FlixelAnimationController controller,
-      @NotNull String textureKey,
-      @NotNull String spritemapJsonPath,
-      @NotNull String animationJsonPath) {
-    String animText = readUtf8Text(resolveAssetPath(animationJsonPath));
+      @NotNull FlixelFile textureFile,
+      @NotNull FlixelFile spritemapJson,
+      @NotNull FlixelFile animationJson) {
+    String animText = readAsset(animationJson);
     FlixelJsonValue animRoot = FlixelJson.parse(animText);
 
     // Adobe Animate exports always expose an AN block. Route those through the rig loader, which also
     // handles the spritemap parsing itself (it needs the name-to-index map that stays local to the rig).
     if (animRoot.get("AN") != null) {
       if (controller.getOwner() instanceof FlixelAnimateSprite animateSprite) {
-        FlixelAnimateRigLoader.load(animateSprite, controller, textureKey, spritemapJsonPath, animationJsonPath);
+        FlixelAnimateRigLoader.load(animateSprite, controller, textureFile, spritemapJson, animationJson);
         return;
       }
       throw new IllegalArgumentException(
@@ -195,10 +188,10 @@ public final class FlixelSpritemapJsonLoader {
 
     // Simple-format animation JSON. Parse the spritemap, apply it on the sprite, then register clips
     // declared in the "animations" block.
-    String smText = readUtf8Text(resolveAssetPath(spritemapJsonPath));
+    String smText = readAsset(spritemapJson);
     FlixelJsonValue spritemapRoot = FlixelJson.parse(smText);
 
-    FlixelGraphic g = Flixel.assets.<FlixelGraphic>get(textureKey).retain().get();
+    FlixelGraphic g = Flixel.assets.<FlixelGraphic>get(textureFile).retain().get();
     FlixelTexture texture = g.getTexture();
 
     FlixelArray<FlixelFrame> frames = buildSimpleFrames(spritemapRoot, texture);

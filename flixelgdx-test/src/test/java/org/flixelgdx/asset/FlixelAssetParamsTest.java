@@ -37,6 +37,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
+import static org.flixelgdx.testing.FlixelMemoryFiles.asset;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -53,11 +54,11 @@ class FlixelAssetParamsTest {
     DeferredAssets assets = new DeferredAssets();
     CountingLoader loader = assets.install(0);
 
-    assets.queue("a.cfg", FULL);
+    assets.queue(asset("a.cfg"), FULL);
     assets.finishLoading();
 
     assertSame(FULL, loader.lastParams);
-    assertSame(FULL, assets.getParams("a.cfg"));
+    assertSame(FULL, assets.getParams(asset("a.cfg")));
   }
 
   @Test
@@ -65,50 +66,50 @@ class FlixelAssetParamsTest {
     DeferredAssets assets = new DeferredAssets();
     CountingLoader loader = assets.install(0);
 
-    assets.queue("a.cfg");
+    assets.queue(asset("a.cfg"));
     assets.finishLoading();
 
     assertNull(loader.lastParams);
-    assertNull(assets.getParams("a.cfg"));
-    assertNull(assets.getParams("unknown.cfg"));
+    assertNull(assets.getParams(asset("a.cfg")));
+    assertNull(assets.getParams(asset("unknown.cfg")));
   }
 
   @Test
   void equalOptionsOrNoOptionsAreAcceptedAgain() {
     DeferredAssets assets = new DeferredAssets();
     CountingLoader loader = assets.install(0);
-    assets.queue("a.cfg", FULL);
+    assets.queue(asset("a.cfg"), FULL);
     assets.finishLoading();
 
-    assets.queue("a.cfg", new Level(true));
-    assets.queue("a.cfg");
-    assets.queue("a.cfg", (FlixelAssetParams) null);
+    assets.queue(asset("a.cfg"), new Level(true));
+    assets.queue(asset("a.cfg"));
+    assets.queue(asset("a.cfg"), (FlixelAssetParams) null);
 
     assertEquals(1, loader.loads);
-    assertSame(FULL, assets.getParams("a.cfg"));
+    assertSame(FULL, assets.getParams(asset("a.cfg")));
   }
 
   @Test
   void differentOptionsAreRejectedWhileLoadedOrLoading() {
     DeferredAssets assets = new DeferredAssets();
     assets.install(0);
-    assets.queue("a.cfg", FULL);
+    assets.queue(asset("a.cfg"), FULL);
 
-    assertThrows(IllegalStateException.class, () -> assets.queue("a.cfg", PLAIN));
+    assertThrows(IllegalStateException.class, () -> assets.queue(asset("a.cfg"), PLAIN));
 
     assets.finishLoading();
-    assertThrows(IllegalStateException.class, () -> assets.queue("a.cfg", PLAIN));
+    assertThrows(IllegalStateException.class, () -> assets.queue(asset("a.cfg"), PLAIN));
   }
 
   @Test
   void differentOptionsAreAcceptedAfterAnUnload() {
     DeferredAssets assets = new DeferredAssets();
     CountingLoader loader = assets.install(0);
-    assets.queue("a.cfg", FULL);
+    assets.queue(asset("a.cfg"), FULL);
     assets.finishLoading();
-    assets.unload("a.cfg");
+    assets.unload(asset("a.cfg"));
 
-    assets.queue("a.cfg", PLAIN);
+    assets.queue(asset("a.cfg"), PLAIN);
     assets.finishLoading();
 
     assertSame(PLAIN, loader.lastParams);
@@ -118,9 +119,9 @@ class FlixelAssetParamsTest {
   void anIdleAssetTakesTheNewOptions() {
     DeferredAssets assets = new DeferredAssets();
     CountingLoader loader = assets.install(0);
-    assets.get("a.cfg");
+    assets.get(asset("a.cfg"));
 
-    assets.queue("a.cfg", PLAIN);
+    assets.queue(asset("a.cfg"), PLAIN);
     assets.finishLoading();
 
     assertSame(PLAIN, loader.lastParams);
@@ -134,37 +135,37 @@ class FlixelAssetParamsTest {
       @NotNull
       @Override
       public String load(@NotNull FlixelLoadContext ctx, @NotNull FlixelFile file) {
-        ctx.depend("tiles.cfg", FULL);
+        ctx.depend(asset("tiles.cfg"), FULL);
         return ctx.getPath();
       }
     });
 
-    assets.queue("a.map");
+    assets.queue(asset("a.map"));
     assets.finishLoading();
 
     assertSame(FULL, leaves.lastParams);
-    assertEquals(FlixelAssetState.LOADED, assets.getState("a.map"));
+    assertEquals(FlixelAssetState.LOADED, assets.getState(asset("a.map")));
   }
 
   @Test
   void aReportedDependencyWithConflictingOptionsFailsTheAsset() {
     DeferredAssets assets = new DeferredAssets();
     assets.install(0);
-    assets.queue("tiles.cfg", PLAIN);
+    assets.queue(asset("tiles.cfg"), PLAIN);
     assets.finishLoading();
     assets.registerLoader(".map", new DependingLoader(new FlixelArray<>()) {
       @NotNull
       @Override
       public String load(@NotNull FlixelLoadContext ctx, @NotNull FlixelFile file) {
-        ctx.depend("tiles.cfg", FULL);
+        ctx.depend(asset("tiles.cfg"), FULL);
         return ctx.getPath();
       }
     });
 
-    assets.queue("a.map");
+    assets.queue(asset("a.map"));
     assets.finishLoading();
 
-    FlixelAssetError error = assets.getError("a.map");
+    FlixelAssetError error = assets.getError(asset("a.map"));
     assertEquals("tiles.cfg", error.causePath());
     assertTrue(error.cause().getMessage().contains("different parameters"));
   }
@@ -173,7 +174,7 @@ class FlixelAssetParamsTest {
   void aGroupMemberCanHaveOptions() {
     DeferredAssets assets = new DeferredAssets();
     CountingLoader loader = assets.install(0);
-    FlixelAssetGroup group = new FlixelAssetGroup().add("a.cfg", FULL).add("a.cfg", PLAIN);
+    FlixelAssetGroup group = new FlixelAssetGroup().add(asset("a.cfg"), FULL).add(asset("a.cfg"), PLAIN);
 
     assets.queue(group);
     assets.finishLoading();
@@ -187,19 +188,19 @@ class FlixelAssetParamsTest {
   void aLazySoundIsNotDecodedAhead() {
     RecordingFactory factory = new RecordingFactory();
     DeferredAssets assets = new DeferredAssets();
-    assets.setFileResolver(path -> Flixel.files.absolute("/params/" + path));
+    assets.setFileResolver(file -> Flixel.files.absolute("/params/" + file.getPath()));
     Flixel.assets = assets;
     Flixel.sound = new FlixelDefaultSoundManager(factory);
     Flixel.files.absolute("/params/lazy.wav").writeBytes(new byte[] { 1, 2, 3 });
     Flixel.files.absolute("/params/eager.wav").writeBytes(new byte[] { 4, 5, 6 });
 
-    assets.queue("lazy.wav", FlixelSoundParams.LAZY);
-    assets.queue("eager.wav");
+    assets.queue(asset("lazy.wav"), FlixelSoundParams.LAZY);
+    assets.queue(asset("eager.wav"));
     assets.finishLoading();
 
     assertEquals(1, factory.prewarmed.getSize());
-    assertEquals("eager.wav", factory.prewarmed.get(0));
-    assertTrue(assets.isLoaded("lazy.wav"));
+    assertEquals("absolute:/params/eager.wav", factory.prewarmed.get(0));
+    assertTrue(assets.isLoaded(asset("lazy.wav")));
     assertTrue(FlixelSoundParams.PREWARMED.prewarm());
   }
 

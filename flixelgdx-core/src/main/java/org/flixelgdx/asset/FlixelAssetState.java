@@ -23,7 +23,7 @@
  */
 package org.flixelgdx.asset;
 
-/// Where an asset is in its loading lifecycle, as reported by [FlixelAssetManager#getState(String)].
+/// Where an asset is in its loading lifecycle, as reported by [FlixelAssetManager#getState(FlixelFile)].
 ///
 /// An asset moves forward through these states like a parcel through a delivery route: it is ordered, packed, and
 /// finally delivered or returned to sender.
@@ -31,14 +31,14 @@ package org.flixelgdx.asset;
 /// - [#NONE]: the manager knows nothing about the path. It was never queued, requested, or registered, or it was
 ///   unloaded.
 /// - [#IDLE]: a handle exists, but no load is running and its content is not loaded. This is the state of a handle from
-///   [FlixelAssetManager#get(String)] before the asset is queued.
+///   [FlixelAssetManager#get(FlixelFile)] before the asset is queued.
 /// - [#QUEUED]: the asset is queued, and stage one of its load has not started yet.
 /// - [#LOADING]: stage one of the load is running, or it finished and has not been collected by
 ///   [FlixelAssetManager#update()] yet.
 /// - [#WAITING]: stage one is done, and the asset is waiting for its dependencies to load before it can finish.
 /// - [#LOADED]: the content is loaded and ready to use without blocking.
-/// - [#FAILED]: the load failed, and [FlixelAssetManager#getError(String)] says why. The asset stays failed until it is
-///   queued again with [FlixelAssetManager#queue(String)], which retries it.
+/// - [#FAILED]: the load failed, and [FlixelAssetManager#getError(FlixelFile)] says why. The asset stays failed until it is
+///   queued again with [FlixelAssetManager#queue(FlixelFile)], which retries it.
 public enum FlixelAssetState {
   NONE,
   IDLE,

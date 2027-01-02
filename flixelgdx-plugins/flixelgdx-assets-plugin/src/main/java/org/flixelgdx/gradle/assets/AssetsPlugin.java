@@ -57,7 +57,7 @@ import java.util.List;
 /// With `assets/shared/sprites/player.png` in the project, game code can then write:
 ///
 /// ```java
-/// Flixel.assets.queue(Assets.Shared.Sprites.PLAYER_PNG); // "shared/sprites/player.png"
+/// Flixel.assets.queue(Flixel.files.internal(Assets.Shared.Sprites.PLAYER_PNG)); // "shared/sprites/player.png"
 /// ```
 ///
 /// ## When the class is generated

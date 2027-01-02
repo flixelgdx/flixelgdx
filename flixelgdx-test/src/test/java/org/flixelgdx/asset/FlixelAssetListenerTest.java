@@ -27,6 +27,7 @@ import org.flixelgdx.collections.FlixelArray;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
+import static org.flixelgdx.testing.FlixelMemoryFiles.asset;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -39,7 +40,7 @@ class FlixelAssetListenerTest {
     Recorder recorder = new Recorder();
     assets.addListener(recorder);
 
-    assets.queue("a.cfg");
+    assets.queue(asset("a.cfg"));
     assets.finishLoading();
 
     assertEquals(1, recorder.events.getSize());
@@ -53,7 +54,7 @@ class FlixelAssetListenerTest {
     Recorder recorder = new Recorder();
     assets.addListener(recorder);
 
-    assets.queue("level.cfg", "music.cfg");
+    assets.queue(asset("level.cfg"), asset("music.cfg"));
     assets.finishLoading();
 
     assertEquals("failed music.cfg", recorder.events.get(0));
@@ -64,12 +65,12 @@ class FlixelAssetListenerTest {
   void aListenerHearsAboutUnloadsIncludingDependencies() {
     DeferredAssets assets = new DeferredAssets();
     assets.install(0);
-    assets.queue("level.cfg", "music.cfg");
+    assets.queue(asset("level.cfg"), asset("music.cfg"));
     assets.finishLoading();
     Recorder recorder = new Recorder();
     assets.addListener(recorder);
 
-    assets.unload("level.cfg");
+    assets.unload(asset("level.cfg"));
 
     assertEquals("unloaded level.cfg", recorder.events.get(0));
     assertEquals("unloaded music.cfg", recorder.events.get(1));
@@ -83,7 +84,7 @@ class FlixelAssetListenerTest {
     assets.addListener(recorder);
     assets.addListener(recorder);
 
-    assets.get("a.cfg").get();
+    assets.get(asset("a.cfg")).get();
 
     assertEquals(1, recorder.events.getSize());
   }
@@ -96,7 +97,7 @@ class FlixelAssetListenerTest {
     assets.addListener(recorder);
     assets.removeListener(recorder);
 
-    assets.get("a.cfg").get();
+    assets.get(asset("a.cfg")).get();
 
     assertTrue(recorder.events.isEmpty());
   }
@@ -108,15 +109,15 @@ class FlixelAssetListenerTest {
     Recorder later = new Recorder();
     FlixelAssetListener once = new FlixelAssetListener() {
       @Override
-      public void onLoaded(@NotNull String path) {
+      public void onLoaded(@NotNull FlixelAsset<?> asset) {
         assets.removeListener(this);
       }
     };
     assets.addListener(once);
     assets.addListener(later);
 
-    assets.get("a.cfg").get();
-    assets.get("b.cfg").get();
+    assets.get(asset("a.cfg")).get();
+    assets.get(asset("b.cfg")).get();
 
     assertEquals(2, later.events.getSize());
   }
@@ -128,16 +129,16 @@ class FlixelAssetListenerTest {
     Recorder recorder = new Recorder();
     assets.addListener(new FlixelAssetListener() {
       @Override
-      public void onLoaded(@NotNull String path) {
+      public void onLoaded(@NotNull FlixelAsset<?> asset) {
         throw new IllegalStateException("Broken listener.");
       }
     });
     assets.addListener(recorder);
 
-    assets.queue("a.cfg");
+    assets.queue(asset("a.cfg"));
     assets.finishLoading();
 
-    assertTrue(assets.isLoaded("a.cfg"));
+    assertTrue(assets.isLoaded(asset("a.cfg")));
     assertEquals(1, recorder.events.getSize());
   }
 
@@ -148,12 +149,12 @@ class FlixelAssetListenerTest {
     assets.addListener(new FlixelAssetListener() {
     });
 
-    assets.queue("a.cfg");
-    assets.queue("b.cfg");
+    assets.queue(asset("a.cfg"));
+    assets.queue(asset("b.cfg"));
     assets.finishLoading();
-    assets.unload("b.cfg");
+    assets.unload(asset("b.cfg"));
 
-    assertEquals(FlixelAssetState.FAILED, assets.getState("a.cfg"));
+    assertEquals(FlixelAssetState.FAILED, assets.getState(asset("a.cfg")));
   }
 
   private static final class Recorder implements FlixelAssetListener {
@@ -161,8 +162,8 @@ class FlixelAssetListenerTest {
     private final FlixelArray<String> events = new FlixelArray<>();
 
     @Override
-    public void onLoaded(@NotNull String path) {
-      events.add("loaded " + path);
+    public void onLoaded(@NotNull FlixelAsset<?> asset) {
+      events.add("loaded " + asset.getPath());
     }
 
     @Override
@@ -172,8 +173,8 @@ class FlixelAssetListenerTest {
     }
 
     @Override
-    public void onUnloaded(@NotNull String path) {
-      events.add("unloaded " + path);
+    public void onUnloaded(@NotNull FlixelAsset<?> asset) {
+      events.add("unloaded " + asset.getPath());
     }
   }
 }

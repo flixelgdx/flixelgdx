@@ -29,8 +29,8 @@ import org.jetbrains.annotations.NotNull;
 ///
 /// A loop can never finish loading, because every asset in it waits for the next one. When a loader reports a dependency
 /// that closes a loop, the asset that reported it fails with this exception as its cause (see
-/// [FlixelAssetManager#getError(String)]), and the other assets in the loop fail because of it. When a caller adds such
-/// a dependency with [FlixelAssetManager#queue(String, String...)], this is thrown right away instead.
+/// [FlixelAssetManager#getError(FlixelFile)]), and the other assets in the loop fail because of it. When a caller adds such
+/// a dependency with [FlixelAssetManager#queue(FlixelFile, FlixelFile...)], this is thrown right away instead.
 public class FlixelAssetCycleException extends IllegalStateException {
 
   @NotNull
@@ -38,13 +38,13 @@ public class FlixelAssetCycleException extends IllegalStateException {
 
   /// Creates the exception for the given loop.
   ///
-  /// @param chain The asset paths in the loop, in dependency order, starting and ending with the same path.
+  /// @param chain The keys of the assets in the loop (see `FlixelFile.getKey()`), in dependency order, starting and ending with the same key.
   public FlixelAssetCycleException(@NotNull String[] chain) {
     super("Assets depend on each other in a loop: " + String.join(" -> ", chain) + ".");
     this.chain = chain.clone();
   }
 
-  /// Returns the asset paths in the loop, in dependency order, starting and ending with the same path.
+  /// Returns the keys of the assets in the loop, in dependency order, starting and ending with the same key.
   ///
   /// @return A copy of the loop; never `null`.
   @NotNull

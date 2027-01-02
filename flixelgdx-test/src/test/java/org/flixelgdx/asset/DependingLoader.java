@@ -28,6 +28,8 @@ import org.flixelgdx.collections.FlixelMap;
 import org.flixelgdx.file.FlixelFile;
 import org.jetbrains.annotations.NotNull;
 
+import static org.flixelgdx.testing.FlixelMemoryFiles.asset;
+
 class DependingLoader implements FlixelAssetLoader<FlixelDefaultAsset<TestContent>, String> {
 
   final FlixelMap<String, String[]> dependencies = new FlixelMap<>();
@@ -45,8 +47,8 @@ class DependingLoader implements FlixelAssetLoader<FlixelDefaultAsset<TestConten
 
   @NotNull
   @Override
-  public FlixelDefaultAsset<TestContent> createHandle(@NotNull FlixelAssetManager assets, @NotNull String path) {
-    return new FlixelDefaultAsset<>(assets, path);
+  public FlixelDefaultAsset<TestContent> createHandle(@NotNull FlixelAssetManager assets, @NotNull FlixelFile file) {
+    return new FlixelDefaultAsset<>(assets, file);
   }
 
   @NotNull
@@ -55,7 +57,7 @@ class DependingLoader implements FlixelAssetLoader<FlixelDefaultAsset<TestConten
     String[] paths = dependencies.get(ctx.getPath());
     if (paths != null) {
       for (String path : paths) {
-        ctx.depend(path);
+        ctx.depend(asset(path));
       }
     }
     return ctx.getPath();
@@ -67,7 +69,7 @@ class DependingLoader implements FlixelAssetLoader<FlixelDefaultAsset<TestConten
     String[] paths = dependencies.get(ctx.getPath());
     if (paths != null) {
       for (String path : paths) {
-        seen.add(ctx.dependency(path));
+        seen.add(ctx.dependency(asset(path)));
       }
     }
     finished.add(data);

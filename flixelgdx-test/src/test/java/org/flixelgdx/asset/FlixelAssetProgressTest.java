@@ -28,6 +28,7 @@ import org.flixelgdx.file.FlixelFile;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
+import static org.flixelgdx.testing.FlixelMemoryFiles.asset;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class FlixelAssetProgressTest {
@@ -38,14 +39,14 @@ class FlixelAssetProgressTest {
     assets.install(0);
     write("small.cfg", 100);
     write("big.cfg", 300);
-    assets.queue("small.cfg");
-    assets.queue("big.cfg");
+    assets.queue(asset("small.cfg"));
+    assets.queue(asset("big.cfg"));
 
-    assets.finishLoadingAsset("small.cfg");
+    assets.finishLoadingAsset(asset("small.cfg"));
 
     assertEquals(0.25f, assets.getProgress(), 1e-6f);
-    assertEquals(100L, assets.getWeight("small.cfg"));
-    assertEquals(300L, assets.getWeight("big.cfg"));
+    assertEquals(100L, assets.getWeight(asset("small.cfg")));
+    assertEquals(300L, assets.getWeight(asset("big.cfg")));
   }
 
   @Test
@@ -53,10 +54,10 @@ class FlixelAssetProgressTest {
     DeferredAssets assets = sized();
     assets.install(0);
 
-    assets.queue("missing.cfg");
+    assets.queue(asset("missing.cfg"));
 
-    assertEquals(1L, assets.getWeight("missing.cfg"));
-    assertEquals(0L, assets.getWeight("unknown.cfg"));
+    assertEquals(1L, assets.getWeight(asset("missing.cfg")));
+    assertEquals(0L, assets.getWeight(asset("unknown.cfg")));
   }
 
   @Test
@@ -68,10 +69,10 @@ class FlixelAssetProgressTest {
         return ctx.getPath().startsWith("heavy") ? 9L : 1L;
       }
     });
-    assets.queue("heavy.cfg");
-    assets.queue("light.cfg");
+    assets.queue(asset("heavy.cfg"));
+    assets.queue(asset("light.cfg"));
 
-    assets.finishLoadingAsset("light.cfg");
+    assets.finishLoadingAsset(asset("light.cfg"));
 
     assertEquals(0.1f, assets.getProgress(), 1e-6f);
   }
@@ -89,11 +90,11 @@ class FlixelAssetProgressTest {
       }
     });
 
-    assets.queue("broken.cfg");
-    assets.queue("negative.cfg");
+    assets.queue(asset("broken.cfg"));
+    assets.queue(asset("negative.cfg"));
 
-    assertEquals(1L, assets.getWeight("broken.cfg"));
-    assertEquals(1L, assets.getWeight("negative.cfg"));
+    assertEquals(1L, assets.getWeight(asset("broken.cfg")));
+    assertEquals(1L, assets.getWeight(asset("negative.cfg")));
   }
 
   @Test
@@ -102,11 +103,11 @@ class FlixelAssetProgressTest {
     assets.install(0);
     write("a.cfg", 10);
     write("b.cfg", 30);
-    assets.queue("a.cfg");
+    assets.queue(asset("a.cfg"));
     assets.finishLoading();
     assertEquals(1f, assets.getProgress());
 
-    assets.queue("b.cfg");
+    assets.queue(asset("b.cfg"));
 
     assertEquals(0f, assets.getProgress());
   }
@@ -117,17 +118,17 @@ class FlixelAssetProgressTest {
     assets.install(0);
     write("small.cfg", 100);
     write("big.cfg", 300);
-    FlixelAssetGroup group = new FlixelAssetGroup().add("small.cfg").add("big.cfg");
+    FlixelAssetGroup group = new FlixelAssetGroup().add(asset("small.cfg")).add(asset("big.cfg"));
     assets.queue(group);
 
-    assets.finishLoadingAsset("big.cfg");
+    assets.finishLoadingAsset(asset("big.cfg"));
 
     assertEquals(0.75f, group.getProgress(), 1e-6f);
   }
 
   private static DeferredAssets sized() {
     DeferredAssets assets = new DeferredAssets();
-    assets.setFileResolver(path -> Flixel.files.absolute("/weights/" + path));
+    assets.setFileResolver(file -> Flixel.files.absolute("/weights/" + file.getPath()));
     return assets;
   }
 

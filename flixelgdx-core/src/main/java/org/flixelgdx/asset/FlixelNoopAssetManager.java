@@ -23,7 +23,6 @@
  */
 package org.flixelgdx.asset;
 
-import org.flixelgdx.Flixel;
 import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.graphics.FlixelGraphic;
 import org.flixelgdx.graphics.FlixelNoopTexture;
@@ -43,33 +42,33 @@ public final class FlixelNoopAssetManager extends FlixelAssetManager {
   private FlixelNoopAssetManager() {}
 
   @Override
-  public void queue(@NotNull String path) {}
+  public void queue(@NotNull FlixelFile file) {}
 
   @Override
   public void queue(@NotNull FlixelAssetGroup group) {}
 
   @Override
-  public void queue(@NotNull String path, @Nullable FlixelAssetParams params) {}
+  public void queue(@NotNull FlixelFile file, @Nullable FlixelAssetParams params) {}
 
   @Override
-  public void queue(@NotNull String path, @NotNull String... dependencies) {}
+  public void queue(@NotNull FlixelFile file, @NotNull FlixelFile... dependencies) {}
 
   @NotNull
   @Override
   @SuppressWarnings("unchecked")
-  public <T> FlixelAsset<T> get(@NotNull String path) {
-    String key = FlixelAssetPaths.normalizeAssetPath(path);
-    if (looksLikeImage(key)) {
-      return (FlixelAsset<T>) new FlixelGraphic(this, key, new FlixelNoopTexture(1, 1));
+  public <T> FlixelAsset<T> get(@NotNull FlixelFile file) {
+    String path = FlixelAssetPaths.normalizeAssetPath(file.getPath());
+    if (looksLikeImage(path)) {
+      return (FlixelAsset<T>) new FlixelGraphic(this, path, new FlixelNoopTexture(1, 1));
     }
-    FlixelDefaultAsset<String> text = new FlixelDefaultAsset<>(this, key);
+    FlixelDefaultAsset<String> text = new FlixelDefaultAsset<>(this, file);
     text.set("");
     return (FlixelAsset<T>) text;
   }
 
   @Nullable
   @Override
-  public FlixelAsset<?> peek(@NotNull String path) {
+  public FlixelAsset<?> peek(@NotNull FlixelFile file) {
     return null;
   }
 
@@ -99,7 +98,7 @@ public final class FlixelNoopAssetManager extends FlixelAssetManager {
   }
 
   @Override
-  public boolean isLoaded(@NotNull String path) {
+  public boolean isLoaded(@NotNull FlixelFile file) {
     return false;
   }
 
@@ -107,10 +106,13 @@ public final class FlixelNoopAssetManager extends FlixelAssetManager {
   public void finishLoading() {}
 
   @Override
-  public void finishLoadingAsset(@NotNull String path) {}
+  public void finishLoadingAsset(@NotNull FlixelFile file) {}
 
   @Override
-  public void unload(@NotNull String path) {}
+  public void unload(@NotNull FlixelFile file) {}
+
+  @Override
+  public void unload(@NotNull FlixelAsset<?> asset) {}
 
   @Override
   public void unload(@NotNull FlixelAssetGroup group) {}
@@ -129,14 +131,25 @@ public final class FlixelNoopAssetManager extends FlixelAssetManager {
 
   @NotNull
   @Override
-  public FlixelFile resolveFile(@NotNull String path) {
-    return Flixel.files.internal(path);
+  public FlixelFile resolveFile(@NotNull FlixelFile file) {
+    return file;
   }
 
   @NotNull
   @Override
-  public String resolveTexturePath(@NotNull String path) {
-    return FlixelAssetPaths.normalizeAssetPath(path);
+  public FlixelFile resolveTextureFile(@NotNull FlixelFile file) {
+    return file;
+  }
+
+  @Nullable
+  @Override
+  public FlixelAsset<?> getRegistered(@NotNull String key) {
+    return null;
+  }
+
+  @Override
+  public boolean hasLoader(@NotNull FlixelFile file) {
+    return false;
   }
 
   @Override

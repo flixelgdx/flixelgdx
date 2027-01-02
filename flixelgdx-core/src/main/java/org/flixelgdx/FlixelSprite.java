@@ -299,7 +299,7 @@ public class FlixelSprite extends FlixelObject
   /// Loads a texture from a file handle and automatically resizes `this` sprite.
   ///
   /// Obtain a handle from `Flixel.files.internal("player.png")` and queue the asset with
-  /// [FlixelAssetManager#queue(String)] before the first frame to avoid a synchronous stall.
+  /// [FlixelAssetManager#queue(FlixelFile)] before the first frame to avoid a synchronous stall.
   ///
   /// ```java
   /// FlixelFile file = Flixel.files.internal("player.png");
@@ -309,7 +309,7 @@ public class FlixelSprite extends FlixelObject
   /// @param file A handle to the `.png` to load onto `this` sprite. Must not be `null`.
   /// @return `this` sprite for chaining.
   public FlixelSprite loadGraphic(@NotNull FlixelFile file) {
-    FlixelGraphic g = Flixel.assets.<FlixelGraphic>get(file.getPath()).retain().get();
+    FlixelGraphic g = Flixel.assets.<FlixelGraphic>get(file).retain().get();
     FlixelTexture t = g.getTexture();
     return loadGraphic(g, t.getWidth(), t.getHeight());
   }
@@ -322,7 +322,7 @@ public class FlixelSprite extends FlixelObject
    * @return {@code this} sprite for chaining.
    */
   public FlixelSprite loadGraphic(@NotNull FlixelFile file, int frameWidth) {
-    FlixelGraphic g = Flixel.assets.<FlixelGraphic>get(file.getPath()).retain().get();
+    FlixelGraphic g = Flixel.assets.<FlixelGraphic>get(file).retain().get();
     FlixelTexture t = g.getTexture();
     return loadGraphic(g, frameWidth, t.getHeight());
   }
@@ -336,7 +336,7 @@ public class FlixelSprite extends FlixelObject
    * @return {@code this} sprite for chaining.
    */
   public FlixelSprite loadGraphic(@NotNull FlixelFile file, int frameWidth, int frameHeight) {
-    FlixelGraphic g = Flixel.assets.<FlixelGraphic>get(file.getPath()).retain().get();
+    FlixelGraphic g = Flixel.assets.<FlixelGraphic>get(file).retain().get();
     return loadGraphic(g, frameWidth, frameHeight);
   }
 
@@ -509,7 +509,7 @@ public class FlixelSprite extends FlixelObject
    * texture so an appended atlas matches the visual filter of the original.
    *
    * <p>The graphic is assumed to have already been retained by the caller (typically via
-   * {@link FlixelAssetManager#get(String) FlixelAssetManager.get(...)} followed
+   * {@link FlixelAssetManager#get(FlixelFile) FlixelAssetManager.get(...)} followed
    * by {@link FlixelAsset#retain() retain()}), so this method only stores the
    * reference and does not call {@link FlixelGraphic#retain()} again. This is an advanced hook used
    * by atlas-merging code such as {@link FlixelAnimationController#addSparrowFrames(FlixelFile)} and

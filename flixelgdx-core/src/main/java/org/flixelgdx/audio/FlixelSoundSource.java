@@ -26,6 +26,8 @@ package org.flixelgdx.audio;
 import org.flixelgdx.Flixel;
 import org.flixelgdx.asset.FlixelAsset;
 import org.flixelgdx.asset.FlixelAssetManager;
+import org.flixelgdx.asset.FlixelAssetPaths;
+import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.functional.FlixelDestroyable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -48,7 +50,13 @@ public final class FlixelSoundSource implements FlixelAsset<FlixelSoundSource>, 
   private final FlixelAssetManager assets;
 
   @NotNull
+  private final FlixelFile file;
+
+  @NotNull
   private final String path;
+
+  @NotNull
+  private final String key;
 
   @Nullable
   private FlixelSoundBuffer buffer;
@@ -57,13 +65,15 @@ public final class FlixelSoundSource implements FlixelAsset<FlixelSoundSource>, 
 
   private boolean destroyed;
 
-  /// Creates an empty sound source for the given asset path.
+  /// Creates an empty sound source for the given audio file.
   ///
   /// @param assets The owning asset manager.
-  /// @param path Normalized asset path.
-  public FlixelSoundSource(@NotNull FlixelAssetManager assets, @NotNull String path) {
+  /// @param file The audio file.
+  public FlixelSoundSource(@NotNull FlixelAssetManager assets, @NotNull FlixelFile file) {
     this.assets = Objects.requireNonNull(assets, "assets cannot be null.");
-    this.path = Objects.requireNonNull(path, "path cannot be null.");
+    this.file = Objects.requireNonNull(file, "file cannot be null.");
+    this.path = FlixelAssetPaths.normalizeAssetPath(file.getPath());
+    this.key = file.getKey();
   }
 
   /// Returns `this`, since the source is its own handle.
@@ -98,12 +108,12 @@ public final class FlixelSoundSource implements FlixelAsset<FlixelSoundSource>, 
     FlixelSoundBuffer current = buffer;
     if (current == null) {
       if (destroyed) {
-        throw new IllegalStateException("Sound '" + path + "' was unloaded.");
+        throw new IllegalStateException("Sound '" + key + "' was unloaded.");
       }
-      assets.finishLoadingAsset(path);
+      assets.finishLoadingAsset(file);
       current = buffer;
       if (current == null) {
-        throw new IllegalStateException("Sound '" + path + "' could not be loaded.");
+        throw new IllegalStateException("Sound '" + key + "' could not be loaded.");
       }
     }
     return current;
@@ -144,6 +154,18 @@ public final class FlixelSoundSource implements FlixelAsset<FlixelSoundSource>, 
   public void destroy() {
     buffer = null;
     destroyed = true;
+  }
+
+  @NotNull
+  @Override
+  public FlixelFile getFile() {
+    return file;
+  }
+
+  @NotNull
+  @Override
+  public String getKey() {
+    return key;
   }
 
   @NotNull

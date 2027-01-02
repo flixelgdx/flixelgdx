@@ -19,10 +19,10 @@
 ///
 /// ```java
 /// // Loading state.
-/// Flixel.assets.queue("images/player.png");
+/// Flixel.assets.queue(Flixel.files.internal("images/player.png"));
 /// while (!Flixel.assets.update()) { ... }
 /// // Game state.
-/// FlixelAsset<FlixelGraphic> asset = Flixel.assets.get("images/player.png");
+/// FlixelAsset<FlixelGraphic> asset = Flixel.assets.get(Flixel.files.internal("images/player.png"));
 /// asset.retain();
 /// sprite.loadGraphic(asset.get());
 /// // destroy().

@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.asset;
 
+import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.functional.FlixelDestroyable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -41,8 +42,15 @@ public final class FlixelDefaultAsset<T> implements FlixelAsset<T>, FlixelDestro
   @NotNull
   private final FlixelAssetManager assets;
 
+  /// The file this handle is for, or `null` when its content was made in code.
+  @Nullable
+  private final FlixelFile file;
+
   @NotNull
   private final String path;
+
+  @NotNull
+  private final String key;
 
   @Nullable
   private T content;
@@ -51,13 +59,28 @@ public final class FlixelDefaultAsset<T> implements FlixelAsset<T>, FlixelDestro
 
   private boolean destroyed;
 
-  /// Creates an empty handle for `path`.
+  /// Creates an empty handle for `file`.
   ///
   /// @param assets The owning asset manager.
-  /// @param path Normalized asset path.
-  public FlixelDefaultAsset(@NotNull FlixelAssetManager assets, @NotNull String path) {
+  /// @param file The file the content is loaded from.
+  public FlixelDefaultAsset(@NotNull FlixelAssetManager assets, @NotNull FlixelFile file) {
     this.assets = Objects.requireNonNull(assets, "assets cannot be null.");
-    this.path = Objects.requireNonNull(path, "path cannot be null.");
+    this.file = Objects.requireNonNull(file, "file cannot be null.");
+    this.path = FlixelAssetPaths.normalizeAssetPath(file.getPath());
+    this.key = file.getKey();
+  }
+
+  /// Creates a handle for content made in code, to share it with [FlixelAssetManager#register(FlixelAsset)].
+  ///
+  /// @param assets The owning asset manager.
+  /// @param key A unique key, such as one from [FlixelAssetManager#allocateSyntheticKey()].
+  /// @param content The finished content.
+  public FlixelDefaultAsset(@NotNull FlixelAssetManager assets, @NotNull String key, @NotNull T content) {
+    this.assets = Objects.requireNonNull(assets, "assets cannot be null.");
+    this.file = null;
+    this.path = Objects.requireNonNull(key, "key cannot be null.");
+    this.key = key;
+    this.content = Objects.requireNonNull(content, "content cannot be null.");
   }
 
   /// Returns the content, loading it synchronously first when it is not loaded yet.
@@ -69,13 +92,13 @@ public final class FlixelDefaultAsset<T> implements FlixelAsset<T>, FlixelDestro
   public T get() {
     T current = content;
     if (current == null) {
-      if (destroyed) {
-        throw new IllegalStateException("Asset '" + path + "' was unloaded.");
+      if (destroyed || file == null) {
+        throw new IllegalStateException("Asset '" + key + "' was unloaded.");
       }
-      assets.finishLoadingAsset(path);
+      assets.finishLoadingAsset(file);
       current = content;
       if (current == null) {
-        throw new IllegalStateException("Asset '" + path + "' could not be loaded.");
+        throw new IllegalStateException("Asset '" + key + "' could not be loaded.");
       }
     }
     return current;
@@ -122,6 +145,18 @@ public final class FlixelDefaultAsset<T> implements FlixelAsset<T>, FlixelDestro
       refCount--;
     }
     return this;
+  }
+
+  @Nullable
+  @Override
+  public FlixelFile getFile() {
+    return file;
+  }
+
+  @NotNull
+  @Override
+  public String getKey() {
+    return key;
   }
 
   @NotNull

@@ -28,6 +28,7 @@ import org.flixelgdx.FlixelSprite;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.collections.FlixelMap;
 import org.flixelgdx.collections.FlixelObjectIntMap;
+import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.graphics.FlixelFrame;
 import org.flixelgdx.graphics.FlixelGraphic;
 import org.flixelgdx.graphics.FlixelTexture;
@@ -130,17 +131,17 @@ final class FlixelAnimateRigLoader {
    * Loads the given spritemap/animation pair, builds a fully baked {@link FlixelAnimateRig}, and installs
    * it on {@code sprite}.
    *
-   * <p>Equivalent to calling {@link #load(FlixelAnimateSprite, FlixelAnimationController, String, String, String, String)}
+   * <p>Equivalent to calling {@link #load(FlixelAnimateSprite, FlixelAnimationController, FlixelFile, FlixelFile, FlixelFile, String)}
    * with a {@code null} {@code anchorClipName}, which means the first clip in the timeline's label layer is used
    * as the anchor.
    *
    * @param sprite The {@link FlixelAnimateSprite} that will own the rig. Must not be {@code null}.
    * @param controller The sprite's animation controller (used to register clip durations for timing).
    *   Must not be {@code null}.
-   * @param textureKey The asset key of the already-enqueued spritemap {@link FlixelGraphic}
-   *   (for example {@code "shared/images/characters/bf/spritemap1.png"}). Must not be {@code null}.
-   * @param spritemapJsonPath The resolver-relative path to {@code spritemap1.json}. Must not be {@code null}.
-   * @param animationJsonPath The resolver-relative path to {@code Animation.json}. Must not be {@code null}.
+   * @param textureFile The already-enqueued spritemap image
+   *   (for example {@code spritemap1.png}). Must not be {@code null}.
+   * @param spritemapJsonFile The {@code spritemap1.json}. Must not be {@code null}.
+   * @param animationJsonFile The {@code Animation.json}. Must not be {@code null}.
    * @throws IllegalArgumentException If any of the three files is missing, malformed, or fails a
    *   structural precondition (for example, the spritemap has zero sprites, {@code AN.TL.L} is missing
    *   a recognizable main layer, or a symbol-based export has an empty {@code SD.S} block).
@@ -148,10 +149,10 @@ final class FlixelAnimateRigLoader {
   static void load(
       @NotNull FlixelAnimateSprite sprite,
       @NotNull FlixelAnimationController controller,
-      @NotNull String textureKey,
-      @NotNull String spritemapJsonPath,
-      @NotNull String animationJsonPath) {
-    load(sprite, controller, textureKey, spritemapJsonPath, animationJsonPath, null);
+      @NotNull FlixelFile textureFile,
+      @NotNull FlixelFile spritemapJsonFile,
+      @NotNull FlixelFile animationJsonFile) {
+    load(sprite, controller, textureFile, spritemapJsonFile, animationJsonFile, null);
   }
 
   /**
@@ -163,10 +164,10 @@ final class FlixelAnimateRigLoader {
    * @param sprite The {@link FlixelAnimateSprite} that will own the rig. Must not be {@code null}.
    * @param controller The sprite's animation controller (used to register clip durations for timing).
    *   Must not be {@code null}.
-   * @param textureKey The asset key of the already-enqueued spritemap {@link FlixelGraphic}. Must not be
+   * @param textureFile The already-enqueued spritemap image. Must not be
    *   {@code null}.
-   * @param spritemapJsonPath The resolver-relative path to {@code spritemap1.json}. Must not be {@code null}.
-   * @param animationJsonPath The resolver-relative path to {@code Animation.json}. Must not be {@code null}.
+   * @param spritemapJsonFile The {@code spritemap1.json}. Must not be {@code null}.
+   * @param animationJsonFile The {@code Animation.json}. Must not be {@code null}.
    * @param anchorClipName The name of the clip whose first keyframe defines the rig's bounding box and
    *   which is auto-played after loading. Pass {@code null} (or an unmatched name) to fall back to the
    *   first clip in the timeline's label layer.
@@ -177,17 +178,17 @@ final class FlixelAnimateRigLoader {
   static void load(
       @NotNull FlixelAnimateSprite sprite,
       @NotNull FlixelAnimationController controller,
-      @NotNull String textureKey,
-      @NotNull String spritemapJsonPath,
-      @NotNull String animationJsonPath,
+      @NotNull FlixelFile textureFile,
+      @NotNull FlixelFile spritemapJsonFile,
+      @NotNull FlixelFile animationJsonFile,
       @Nullable String anchorClipName) {
     Objects.requireNonNull(sprite, "sprite cannot be null");
     Objects.requireNonNull(controller, "controller cannot be null");
-    Objects.requireNonNull(textureKey, "textureKey cannot be null");
-    Objects.requireNonNull(spritemapJsonPath, "spritemapJsonPath cannot be null");
-    Objects.requireNonNull(animationJsonPath, "animationJsonPath cannot be null");
+    Objects.requireNonNull(textureFile, "textureFile cannot be null");
+    Objects.requireNonNull(spritemapJsonFile, "spritemapJsonFile cannot be null");
+    Objects.requireNonNull(animationJsonFile, "animationJsonFile cannot be null");
     new FlixelAnimateRigLoader().loadInternal(
-        sprite, controller, textureKey, spritemapJsonPath, animationJsonPath, anchorClipName);
+        sprite, controller, textureFile, spritemapJsonFile, animationJsonFile, anchorClipName);
   }
 
   /**
@@ -208,9 +209,9 @@ final class FlixelAnimateRigLoader {
    *   {@link FlixelAnimateSprite#addSpritemapAndAnimation}). Must not be {@code null}.
    * @param controller The sprite's animation controller (used to register the new clip durations
    *   for timing). Must not be {@code null}.
-   * @param textureKey The asset key of the appended spritemap {@link FlixelGraphic}. Must not be {@code null}.
-   * @param spritemapJsonPath The resolver-relative path to the appended spritemap JSON. Must not be {@code null}.
-   * @param animationJsonPath The resolver-relative path to the appended animation JSON. Must not be {@code null}.
+   * @param textureFile The appended spritemap image. Must not be {@code null}.
+   * @param spritemapJsonFile The appended spritemap JSON. Must not be {@code null}.
+   * @param animationJsonFile The appended animation JSON. Must not be {@code null}.
    * @throws IllegalStateException If {@code sprite} has no rig installed.
    * @throws IllegalArgumentException If any of the three files is missing, malformed, or fails a
    *   structural precondition.
@@ -218,14 +219,14 @@ final class FlixelAnimateRigLoader {
   static void append(
       @NotNull FlixelAnimateSprite sprite,
       @NotNull FlixelAnimationController controller,
-      @NotNull String textureKey,
-      @NotNull String spritemapJsonPath,
-      @NotNull String animationJsonPath) {
+      @NotNull FlixelFile textureFile,
+      @NotNull FlixelFile spritemapJsonFile,
+      @NotNull FlixelFile animationJsonFile) {
     Objects.requireNonNull(sprite, "sprite cannot be null");
     Objects.requireNonNull(controller, "controller cannot be null");
-    Objects.requireNonNull(textureKey, "textureKey cannot be null");
-    Objects.requireNonNull(spritemapJsonPath, "spritemapJsonPath cannot be null");
-    Objects.requireNonNull(animationJsonPath, "animationJsonPath cannot be null");
+    Objects.requireNonNull(textureFile, "textureFile cannot be null");
+    Objects.requireNonNull(spritemapJsonFile, "spritemapJsonFile cannot be null");
+    Objects.requireNonNull(animationJsonFile, "animationJsonFile cannot be null");
     FlixelAnimateRig existing = sprite.getRig();
     if (existing == null) {
       throw new IllegalStateException(
@@ -233,27 +234,25 @@ final class FlixelAnimateRigLoader {
               + "addSpritesheetAndAnimation(...) first to establish the anchor coordinate space.");
     }
     new FlixelAnimateRigLoader().appendInternal(
-        sprite, controller, existing, textureKey, spritemapJsonPath, animationJsonPath);
+        sprite, controller, existing, textureFile, spritemapJsonFile, animationJsonFile);
   }
 
   private void loadInternal(
       @NotNull FlixelAnimateSprite sprite,
       @NotNull FlixelAnimationController controller,
-      @NotNull String textureKey,
-      @NotNull String spritemapJsonPath,
-      @NotNull String animationJsonPath,
+      @NotNull FlixelFile textureFile,
+      @NotNull FlixelFile spritemapJsonFile,
+      @NotNull FlixelFile animationJsonFile,
       @Nullable String anchorClipName) {
 
     // Read and parse both JSON files up-front. The JSON reader owns no file handles after this call.
-    String spritemapText = FlixelSpritemapJsonLoader.readUtf8Text(
-        FlixelSpritemapJsonLoader.resolveAssetPath(spritemapJsonPath));
-    String animationText = FlixelSpritemapJsonLoader.readUtf8Text(
-        FlixelSpritemapJsonLoader.resolveAssetPath(animationJsonPath));
+    String spritemapText = FlixelSpritemapJsonLoader.readAsset(spritemapJsonFile);
+    String animationText = FlixelSpritemapJsonLoader.readAsset(animationJsonFile);
     FlixelJsonValue spritemapRoot = FlixelJson.parse(spritemapText);
     FlixelJsonValue animationRoot = FlixelJson.parse(animationText);
 
     // Obtain the backing texture. If the asset has not been preloaded, fall back to a synchronous load.
-    FlixelGraphic graphic = Flixel.assets.<FlixelGraphic>get(textureKey).retain().get();
+    FlixelGraphic graphic = Flixel.assets.<FlixelGraphic>get(textureFile).retain().get();
     FlixelTexture texture = graphic.getTexture();
 
     // Build the atlas region list and the "ATLAS name -> region index" lookup shared by every ASI reference.
@@ -328,25 +327,23 @@ final class FlixelAnimateRigLoader {
    * @param controller The animation controller to register the new clips on.
    * @param existing The rig that the new atlas is being appended to. Must already be installed on
    *   {@code sprite}.
-   * @param textureKey Asset key for the appended PNG.
-   * @param spritemapJsonPath Resolver path for the appended spritemap JSON.
-   * @param animationJsonPath Resolver path for the appended animation JSON.
+   * @param textureFile The appended PNG.
+   * @param spritemapJsonFile The appended spritemap JSON.
+   * @param animationJsonFile The appended animation JSON.
    */
   private void appendInternal(
       @NotNull FlixelAnimateSprite sprite,
       @NotNull FlixelAnimationController controller,
       @NotNull FlixelAnimateRig existing,
-      @NotNull String textureKey,
-      @NotNull String spritemapJsonPath,
-      @NotNull String animationJsonPath) {
-    String spritemapText = FlixelSpritemapJsonLoader.readUtf8Text(
-        FlixelSpritemapJsonLoader.resolveAssetPath(spritemapJsonPath));
-    String animationText = FlixelSpritemapJsonLoader.readUtf8Text(
-        FlixelSpritemapJsonLoader.resolveAssetPath(animationJsonPath));
+      @NotNull FlixelFile textureFile,
+      @NotNull FlixelFile spritemapJsonFile,
+      @NotNull FlixelFile animationJsonFile) {
+    String spritemapText = FlixelSpritemapJsonLoader.readAsset(spritemapJsonFile);
+    String animationText = FlixelSpritemapJsonLoader.readAsset(animationJsonFile);
     FlixelJsonValue spritemapRoot = FlixelJson.parse(spritemapText);
     FlixelJsonValue animationRoot = FlixelJson.parse(animationText);
 
-    FlixelGraphic graphic = Flixel.assets.<FlixelGraphic>get(textureKey).retain().get();
+    FlixelGraphic graphic = Flixel.assets.<FlixelGraphic>get(textureFile).retain().get();
     FlixelTexture texture = graphic.getTexture();
 
     // Parse the new atlas with a fresh local lookup, then offset every entry so the indices point

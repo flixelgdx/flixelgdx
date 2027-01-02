@@ -34,6 +34,7 @@ import org.flixelgdx.debug.ReadbackTestSupport.ReadbackGraphics;
 import org.flixelgdx.debug.remote.FlixelDebugMessageReader;
 import org.flixelgdx.debug.remote.FlixelDebugMessageWriter;
 import org.flixelgdx.debug.remote.FlixelDebugProtocol;
+import org.flixelgdx.file.FlixelFile;
 import org.flixelgdx.graphics.FlixelFrame;
 import org.flixelgdx.graphics.FlixelGraphic;
 import org.flixelgdx.graphics.FlixelTexture;
@@ -47,6 +48,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.flixelgdx.testing.FlixelMemoryFiles.asset;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -220,7 +222,7 @@ class FlixelDebugTexturesTest {
     int dropId = ids.peek(drop);
     assertTrue(dropId != FlixelDebugObjectIds.NONE);
 
-    assets.unload(keepGraphic.getPath());
+    assets.unload(keepGraphic);
     assets.clear();
     addOwned(keep);
     panel.refresh();
@@ -352,12 +354,12 @@ class FlixelDebugTexturesTest {
 
   private static final class PathGraphic extends FlixelGraphic {
 
-    private final String resolved;
+    private final FlixelFile resolved;
     private final FlixelTexture texture;
 
     PathGraphic(FlixelAssetManager assets, String path, String resolved, FlixelTexture texture) {
-      super(assets, path, null);
-      this.resolved = resolved;
+      super(assets, asset(path));
+      this.resolved = asset(resolved);
       this.texture = texture;
     }
 
@@ -377,7 +379,7 @@ class FlixelDebugTexturesTest {
 
     @NotNull
     @Override
-    public String getResolvedPath() {
+    public FlixelFile getSourceFile() {
       return resolved;
     }
   }

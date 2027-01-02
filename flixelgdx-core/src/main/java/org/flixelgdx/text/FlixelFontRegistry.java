@@ -128,9 +128,9 @@ public final class FlixelFontRegistry {
    * @param fontFile The {@code .ttf} or {@code .otf} file to read.
    */
   public static void register(@NotNull String id, @NotNull FlixelFile fontFile) {
-    byte[] data = fontFile.readBytes();
+    byte[] data = Flixel.assets.resolveFile(fontFile).readBytes();
     if (data.length == 0) {
-      LOG.warn("Font file for id '{}' is missing or empty: {}", id, fontFile.getPath());
+      LOG.warn("Font file for id '{}' is missing or empty: {}", id, fontFile.getKey());
       return;
     }
     if (fontData.containsKey(id)) {
@@ -230,7 +230,7 @@ public final class FlixelFontRegistry {
   }
 
   /**
-   * Bakes a font directly from a file, cached under the file's path.
+   * Bakes a font directly from a file, cached under the file's key.
    *
    * @param fontFile The {@code .ttf} or {@code .otf} file to read.
    * @param pixelSize The bake size in pixels per line.
@@ -239,9 +239,10 @@ public final class FlixelFontRegistry {
    */
   @Nullable
   public static FlixelFont getFont(@NotNull FlixelFile fontFile, int pixelSize, boolean smooth) {
-    String id = "file:" + fontFile.getPath();
+    FlixelFile source = Flixel.assets.resolveFile(fontFile);
+    String id = "file:" + source.getKey();
     if (!fontData.containsKey(id)) {
-      byte[] data = fontFile.readBytes();
+      byte[] data = source.readBytes();
       if (data.length == 0) {
         return null;
       }

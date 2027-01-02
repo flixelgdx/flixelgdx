@@ -1786,10 +1786,10 @@ public class FlixelGpuGraphics implements FlixelGraphicsManager {
   @Override
   public FlixelShaderProgram compileShaderProgram(@NotNull String name) {
     String path = "shaders/" + name + ".wgsl";
-    // Read through the asset system, which knows where each platform keeps the game's files: the assets folder or
-    // the packaged resources on desktop and Android, and the preloaded assets on the web.
+    // Internal files cover the assets folder and the packaged resources on desktop and Android, and the preloaded
+    // assets on the web. The asset manager then lets mods replace them.
     String source = null;
-    FlixelFile file = Flixel.assets.resolveFile(path);
+    FlixelFile file = Flixel.assets.resolveFile(Flixel.files.internal(path));
     if (file.exists()) {
       source = file.readString();
     }

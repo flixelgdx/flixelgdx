@@ -27,6 +27,7 @@ import org.flixelgdx.Flixel;
 import org.flixelgdx.asset.FlixelAssetState;
 import org.junit.jupiter.api.Test;
 
+import static org.flixelgdx.testing.FlixelMemoryFiles.asset;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -53,17 +54,17 @@ class FlixelJvmAssetManagerTest {
   void queuedFilesLoadOnTheWorkers() {
     FlixelJvmAssetManager assets = new FlixelJvmAssetManager(3);
     try {
-      assets.setFileResolver(path -> Flixel.files.absolute("/jvm-assets/" + path));
+      assets.setFileResolver(file -> Flixel.files.absolute("/jvm-assets/" + file.getPath()));
       for (int i = 0; i < 6; i++) {
         Flixel.files.absolute("/jvm-assets/note" + i + ".txt").writeString("note " + i);
-        assets.queue("note" + i + ".txt");
+        assets.queue(asset("note" + i + ".txt"));
       }
 
       assets.finishLoading();
 
       for (int i = 0; i < 6; i++) {
-        assertEquals(FlixelAssetState.LOADED, assets.getState("note" + i + ".txt"));
-        assertEquals("note " + i, assets.<String>get("note" + i + ".txt").get());
+        assertEquals(FlixelAssetState.LOADED, assets.getState(asset("note" + i + ".txt")));
+        assertEquals("note " + i, assets.<String>get(asset("note" + i + ".txt")).get());
       }
       assertEquals(3, assets.getWorkerCount());
       assertTrue(assets.update());

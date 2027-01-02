@@ -493,7 +493,7 @@ public class FlixelEmitter<P extends FlixelParticle> extends FlixelBasic
    * @return {@code this} emitter for chaining.
    */
   public FlixelEmitter<P> loadGraphic(@NotNull FlixelFile file) {
-    FlixelGraphic g = Flixel.assets.<FlixelGraphic>get(file.getPath()).retain().get();
+    FlixelGraphic g = Flixel.assets.<FlixelGraphic>get(file).retain().get();
     FlixelTexture t = g.getTexture();
     return loadGraphic(g, t.getWidth(), t.getHeight());
   }
@@ -510,7 +510,7 @@ public class FlixelEmitter<P extends FlixelParticle> extends FlixelBasic
    * @return {@code this} emitter for chaining.
    */
   public FlixelEmitter<P> loadGraphic(@NotNull FlixelFile file, int frameWidth, int frameHeight) {
-    FlixelGraphic g = Flixel.assets.<FlixelGraphic>get(file.getPath()).retain().get();
+    FlixelGraphic g = Flixel.assets.<FlixelGraphic>get(file).retain().get();
     return loadGraphic(g, frameWidth, frameHeight);
   }
 

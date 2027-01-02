@@ -73,7 +73,7 @@ public final class FlixelSpriteUtil {
   @NotNull
   public static FlixelFrame obtainWhitePixel(@NotNull FlixelAssetManager assets) {
     synchronized (WHITE_PIXEL_LOCK) {
-      FlixelAsset<?> existing = assets.peek(WHITE_PIXEL_TEXTURE_KEY);
+      FlixelAsset<?> existing = assets.getRegistered(WHITE_PIXEL_TEXTURE_KEY);
       if (existing != null) {
         return ((FlixelGraphic) existing).getFrame();
       }

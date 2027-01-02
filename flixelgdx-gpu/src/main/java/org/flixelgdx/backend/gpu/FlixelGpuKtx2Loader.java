@@ -54,14 +54,14 @@ public class FlixelGpuKtx2Loader implements FlixelAssetLoader<FlixelGraphic, Fli
 
   @NotNull
   @Override
-  public FlixelGraphic createHandle(@NotNull FlixelAssetManager assets, @NotNull String path) {
-    return new FlixelGraphic(assets, path);
+  public FlixelGraphic createHandle(@NotNull FlixelAssetManager assets, @NotNull FlixelFile file) {
+    return new FlixelGraphic(assets, file);
   }
 
   @NotNull
   @Override
   public FlixelGpuCompressedImage load(@NotNull FlixelLoadContext ctx, @NotNull FlixelFile file) {
-    String path = ctx.getSourcePath();
+    String path = file.getKey();
     byte[] bytes = file.readBytes();
     if (bytes.length == 0) {
       throw new IllegalStateException("Compressed texture file not found or empty: '" + path + "'.");
@@ -78,7 +78,7 @@ public class FlixelGpuKtx2Loader implements FlixelAssetLoader<FlixelGraphic, Fli
   @Override
   public void finish(@NotNull FlixelLoadContext ctx, @NotNull FlixelGraphic handle,
       @NotNull FlixelGpuCompressedImage data) {
-    handle.setTexture(renderer(ctx.getSourcePath()).createTexture(data));
+    handle.setTexture(renderer(ctx.getSourceFile().getKey()).createTexture(data));
   }
 
   private static FlixelGpuGraphics renderer(String path) {

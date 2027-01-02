@@ -152,7 +152,7 @@ public class FlixelAnimationController implements FlixelUpdatable {
       @NotNull FlixelFile spritemapJsonFile,
       @NotNull FlixelFile animationJsonFile) {
     FlixelSpritemapJsonLoader.load(
-        this, textureFile.getPath(), spritemapJsonFile.getPath(), animationJsonFile.getPath());
+        this, textureFile, spritemapJsonFile, animationJsonFile);
     return owner;
   }
 
@@ -182,9 +182,7 @@ public class FlixelAnimationController implements FlixelUpdatable {
   @NotNull
   public FlixelAnimationTarget addSparrowFrames(@NotNull FlixelFile path) {
     String basePath = path.getPath();
-    return addSparrowFrames(
-        Flixel.files.internal(basePath + ".png"),
-        FlixelSpritemapJsonLoader.resolveAssetPath(basePath + ".xml"));
+    return addSparrowFrames(path.withPath(basePath + ".png"), path.withPath(basePath + ".xml"));
   }
 
   /**
@@ -198,7 +196,7 @@ public class FlixelAnimationController implements FlixelUpdatable {
    */
   @NotNull
   public FlixelAnimationTarget addSparrowFrames(@NotNull FlixelFile textureFile, @NotNull FlixelFile xmlFile) {
-    String text = FlixelSpritemapJsonLoader.readUtf8Text(xmlFile);
+    String text = FlixelSpritemapJsonLoader.readAsset(xmlFile);
     return addSparrowFrames(textureFile, FlixelXml.parse(text));
   }
 
@@ -211,7 +209,7 @@ public class FlixelAnimationController implements FlixelUpdatable {
    */
   @NotNull
   public FlixelAnimationTarget addSparrowFrames(@NotNull FlixelFile textureFile, @NotNull FlixelXmlElement xmlRoot) {
-    FlixelGraphic g = Flixel.assets.<FlixelGraphic>get(textureFile.getPath()).retain().get();
+    FlixelGraphic g = Flixel.assets.<FlixelGraphic>get(textureFile).retain().get();
     FlixelTexture texture = g.getTexture();
 
     FlixelArray<FlixelFrame> parsed = parseSparrowFrames(texture, xmlRoot);

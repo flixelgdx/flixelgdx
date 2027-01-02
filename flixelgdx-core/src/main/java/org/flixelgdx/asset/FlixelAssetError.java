@@ -23,20 +23,37 @@
  */
 package org.flixelgdx.asset;
 
+import org.flixelgdx.file.FlixelFile;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/// Describes why an asset failed to load, as reported by [FlixelAssetManager#getError(String)].
+/// Describes why an asset failed to load, as reported by [FlixelAssetManager#getError(FlixelFile)].
 ///
 /// ```java
-/// FlixelAssetError error = Flixel.assets.getError("levels/forest.json");
+/// FlixelAssetError error = Flixel.assets.getError(Flixel.files.internal("levels/forest.json"));
 /// if (error != null) {
 ///   Flixel.error("Could not load {}: {}", error.path(), error.cause().getMessage());
 /// }
 /// ```
 ///
-/// @param path The normalized path of the asset that failed.
-/// @param causePath The path of another asset whose failure caused this one, or `null` when this asset failed by itself.
+/// @param file The file of the asset that failed. Pass it to [FlixelAssetManager#queue(FlixelFile)] to try again.
+/// @param causeFile The file of another asset whose failure caused this one, or `null` when this asset failed by itself.
 /// @param cause The exception that ended the load.
-public record FlixelAssetError(@NotNull String path, @Nullable String causePath, @NotNull Throwable cause) {
+public record FlixelAssetError(@NotNull FlixelFile file, @Nullable FlixelFile causeFile, @NotNull Throwable cause) {
+
+  /// Returns the path of the asset that failed, which is handy for messages.
+  ///
+  /// @return The normalized path, without the root it belongs to.
+  @NotNull
+  public String path() {
+    return FlixelAssetPaths.normalizeAssetPath(file.getPath());
+  }
+
+  /// Returns the path of the asset whose failure caused this one.
+  ///
+  /// @return The normalized path, or `null` when this asset failed by itself.
+  @Nullable
+  public String causePath() {
+    return causeFile != null ? FlixelAssetPaths.normalizeAssetPath(causeFile.getPath()) : null;
+  }
 }

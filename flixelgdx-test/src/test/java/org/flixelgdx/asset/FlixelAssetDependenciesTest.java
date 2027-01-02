@@ -28,6 +28,7 @@ import org.flixelgdx.file.FlixelFile;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
+import static org.flixelgdx.testing.FlixelMemoryFiles.asset;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -48,18 +49,18 @@ class FlixelAssetDependenciesTest {
     leaves(assets);
     DependingLoader maps = maps(assets).needs("world/forest.map", "world/tiles.cfg");
 
-    assets.queue("world/forest.map");
+    assets.queue(asset("world/forest.map"));
     assets.runQueued();
     assertFalse(assets.update());
-    assertEquals(FlixelAssetState.WAITING, assets.getState("world/forest.map"));
-    assertEquals(FlixelAssetState.QUEUED, assets.getState("world/tiles.cfg"));
+    assertEquals(FlixelAssetState.WAITING, assets.getState(asset("world/forest.map")));
+    assertEquals(FlixelAssetState.QUEUED, assets.getState(asset("world/tiles.cfg")));
 
     assets.runQueued();
     assertTrue(assets.update());
 
     assertEquals("world/tiles.cfg", finished.get(0));
     assertEquals("world/forest.map", finished.get(1));
-    assertSame(assets.<TestContent>get("world/tiles.cfg").get(), maps.seen.get(0));
+    assertSame(assets.<TestContent>get(asset("world/tiles.cfg")).get(), maps.seen.get(0));
   }
 
   @Test
@@ -67,11 +68,11 @@ class FlixelAssetDependenciesTest {
     DeferredAssets assets = new DeferredAssets();
     leaves(assets);
 
-    assets.queue("data/level.cfg", "data/music.cfg");
+    assets.queue(asset("data/level.cfg"), asset("data/music.cfg"));
     assets.runQueued();
     assets.update();
 
-    assertEquals(FlixelAssetState.LOADED, assets.getState("data/level.cfg"));
+    assertEquals(FlixelAssetState.LOADED, assets.getState(asset("data/level.cfg")));
     assertEquals("data/music.cfg", finished.get(0));
     assertEquals("data/level.cfg", finished.get(1));
   }
@@ -81,18 +82,18 @@ class FlixelAssetDependenciesTest {
     DeferredAssets assets = new DeferredAssets();
     leaves(assets);
     maps(assets).needs("a.map", "x.cfg", "y.cfg");
-    assets.queue("a.map");
+    assets.queue(asset("a.map"));
     assets.runQueued();
     assets.update();
     assets.queued.get(0).run();
     assets.queued.removeIndex(0);
 
     assertFalse(assets.update());
-    assertEquals(FlixelAssetState.WAITING, assets.getState("a.map"));
+    assertEquals(FlixelAssetState.WAITING, assets.getState(asset("a.map")));
 
     assets.runQueued();
     assertTrue(assets.update());
-    assertEquals(FlixelAssetState.LOADED, assets.getState("a.map"));
+    assertEquals(FlixelAssetState.LOADED, assets.getState(asset("a.map")));
   }
 
   @Test
@@ -101,13 +102,13 @@ class FlixelAssetDependenciesTest {
     assets.install(1);
     maps(assets).needs("a.map", "b.map").needs("b.map", "broken.cfg");
 
-    assets.queue("a.map");
+    assets.queue(asset("a.map"));
     assets.finishLoading();
 
-    assertEquals(FlixelAssetState.FAILED, assets.getState("broken.cfg"));
-    assertEquals("broken.cfg", assets.getError("b.map").causePath());
-    assertEquals("b.map", assets.getError("a.map").causePath());
-    assertSame(assets.getError("broken.cfg").cause(), assets.getError("a.map").cause());
+    assertEquals(FlixelAssetState.FAILED, assets.getState(asset("broken.cfg")));
+    assertEquals("broken.cfg", assets.getError(asset("b.map")).causePath());
+    assertEquals("b.map", assets.getError(asset("a.map")).causePath());
+    assertSame(assets.getError(asset("broken.cfg")).cause(), assets.getError(asset("a.map")).cause());
     assertEquals(3, assets.getFailedCount());
   }
 
@@ -116,15 +117,15 @@ class FlixelAssetDependenciesTest {
     DeferredAssets assets = new DeferredAssets();
     maps(assets).needs("a.map", "b.map").needs("b.map", "a.map");
 
-    assets.queue("a.map");
+    assets.queue(asset("a.map"));
     assets.finishLoading();
 
-    FlixelAssetError error = assets.getError("b.map");
+    FlixelAssetError error = assets.getError(asset("b.map"));
     assertNotNull(error);
     FlixelAssetCycleException cycle = assertInstanceOf(FlixelAssetCycleException.class, error.cause());
     assertArrayEquals(new String[] { "b.map", "a.map", "b.map" }, cycle.getChain());
     assertTrue(cycle.getMessage().contains("b.map -> a.map -> b.map"));
-    assertEquals("b.map", assets.getError("a.map").causePath());
+    assertEquals("b.map", assets.getError(asset("a.map")).causePath());
   }
 
   @Test
@@ -132,25 +133,25 @@ class FlixelAssetDependenciesTest {
     DeferredAssets assets = new DeferredAssets();
     maps(assets).needs("a.map", "a.map");
 
-    assets.queue("a.map");
+    assets.queue(asset("a.map"));
     assets.finishLoading();
 
-    assertInstanceOf(FlixelAssetCycleException.class, assets.getError("a.map").cause());
+    assertInstanceOf(FlixelAssetCycleException.class, assets.getError(asset("a.map")).cause());
   }
 
   @Test
   void aLoopTheCallerAddsIsRejectedRightAway() {
     DeferredAssets assets = new DeferredAssets();
     leaves(assets);
-    assets.queue("a.cfg", "b.cfg");
+    assets.queue(asset("a.cfg"), asset("b.cfg"));
 
     FlixelAssetCycleException thrown = assertThrows(FlixelAssetCycleException.class,
-        () -> assets.queue("b.cfg", "a.cfg"));
+        () -> assets.queue(asset("b.cfg"), asset("a.cfg")));
 
     assertArrayEquals(new String[] { "b.cfg", "a.cfg", "b.cfg" }, thrown.getChain());
-    assertThrows(FlixelAssetCycleException.class, () -> assets.queue("c.cfg", "c.cfg"));
-    FlixelArray<String> deps = new FlixelArray<>();
-    assets.getDependencies("b.cfg", deps);
+    assertThrows(FlixelAssetCycleException.class, () -> assets.queue(asset("c.cfg"), asset("c.cfg")));
+    FlixelArray<FlixelFile> deps = new FlixelArray<>();
+    assets.getDependencies(asset("b.cfg"), deps);
     assertTrue(deps.isEmpty());
   }
 
@@ -159,7 +160,7 @@ class FlixelAssetDependenciesTest {
     DeferredAssets assets = new DeferredAssets();
     leaves(assets);
 
-    assertThrows(IllegalArgumentException.class, () -> assets.queue("a.cfg", "b.unknown"));
+    assertThrows(IllegalArgumentException.class, () -> assets.queue(asset("a.cfg"), asset("b.unknown")));
   }
 
   @Test
@@ -167,10 +168,10 @@ class FlixelAssetDependenciesTest {
     DeferredAssets assets = new DeferredAssets();
     maps(assets).needs("a.map", "b.unknown");
 
-    assets.queue("a.map");
+    assets.queue(asset("a.map"));
     assets.finishLoading();
 
-    FlixelAssetError error = assets.getError("a.map");
+    FlixelAssetError error = assets.getError(asset("a.map"));
     assertEquals("b.unknown", error.causePath());
     assertInstanceOf(IllegalArgumentException.class, error.cause());
   }
@@ -181,14 +182,14 @@ class FlixelAssetDependenciesTest {
     leaves(assets);
     maps(assets).needs("a.map", "tiles.cfg");
 
-    assets.queue("a.map");
+    assets.queue(asset("a.map"));
     assets.finishLoading();
 
-    assertEquals(1, assets.peek("tiles.cfg").getRefCount());
-    FlixelArray<String> deps = new FlixelArray<>();
-    assets.getDependencies("a.map", deps);
+    assertEquals(1, assets.peek(asset("tiles.cfg")).getRefCount());
+    FlixelArray<FlixelFile> deps = new FlixelArray<>();
+    assets.getDependencies(asset("a.map"), deps);
     assertEquals(1, deps.getSize());
-    assertEquals("tiles.cfg", deps.get(0));
+    assertEquals("tiles.cfg", deps.get(0).getPath());
     assertTrue(assets.getDiagnostics().contains("a.map state=LOADED refs=0 deps=1"));
   }
 
@@ -197,15 +198,15 @@ class FlixelAssetDependenciesTest {
     DeferredAssets assets = new DeferredAssets();
     leaves(assets);
     maps(assets).needs("a.map", "tiles.cfg");
-    assets.queue("a.map");
+    assets.queue(asset("a.map"));
     assets.finishLoading();
     FlixelArray<FlixelAsset<?>> handles = new FlixelArray<>();
     assets.getAssets(handles);
     TestContent tiles = findContent(handles, "tiles.cfg");
 
-    assets.unload("a.map");
+    assets.unload(asset("a.map"));
 
-    assertEquals(FlixelAssetState.NONE, assets.getState("tiles.cfg"));
+    assertEquals(FlixelAssetState.NONE, assets.getState(asset("tiles.cfg")));
     assertTrue(tiles.destroyed);
     assertEquals(0, assets.getLoadedAssetCount());
   }
@@ -215,13 +216,13 @@ class FlixelAssetDependenciesTest {
     DeferredAssets assets = new DeferredAssets();
     leaves(assets);
     maps(assets).needs("a.map", "tiles.cfg");
-    assets.queue("a.map");
+    assets.queue(asset("a.map"));
     assets.finishLoading();
-    assets.get("tiles.cfg");
+    assets.get(asset("tiles.cfg"));
 
-    assets.unload("a.map");
+    assets.unload(asset("a.map"));
 
-    assertEquals(FlixelAssetState.LOADED, assets.getState("tiles.cfg"));
+    assertEquals(FlixelAssetState.LOADED, assets.getState(asset("tiles.cfg")));
   }
 
   @Test
@@ -229,14 +230,14 @@ class FlixelAssetDependenciesTest {
     DeferredAssets assets = new DeferredAssets();
     leaves(assets);
     maps(assets).needs("a.map", "tiles.cfg");
-    assets.queue("tiles.cfg");
-    assets.queue("a.map");
+    assets.queue(asset("tiles.cfg"));
+    assets.queue(asset("a.map"));
     assets.finishLoading();
 
-    assets.unload("a.map");
+    assets.unload(asset("a.map"));
 
-    assertEquals(FlixelAssetState.LOADED, assets.getState("tiles.cfg"));
-    assertEquals(0, assets.get("tiles.cfg").getRefCount());
+    assertEquals(FlixelAssetState.LOADED, assets.getState(asset("tiles.cfg")));
+    assertEquals(0, assets.get(asset("tiles.cfg")).getRefCount());
   }
 
   @Test
@@ -244,16 +245,16 @@ class FlixelAssetDependenciesTest {
     DeferredAssets assets = new DeferredAssets();
     leaves(assets);
     maps(assets).needs("a.map", "tiles.cfg").needs("b.map", "tiles.cfg");
-    assets.queue("a.map");
-    assets.queue("b.map");
+    assets.queue(asset("a.map"));
+    assets.queue(asset("b.map"));
     assets.finishLoading();
-    assertEquals(2, assets.peek("tiles.cfg").getRefCount());
+    assertEquals(2, assets.peek(asset("tiles.cfg")).getRefCount());
 
-    assets.unload("a.map");
-    assertEquals(FlixelAssetState.LOADED, assets.getState("tiles.cfg"));
+    assets.unload(asset("a.map"));
+    assertEquals(FlixelAssetState.LOADED, assets.getState(asset("tiles.cfg")));
 
-    assets.unload("b.map");
-    assertEquals(FlixelAssetState.NONE, assets.getState("tiles.cfg"));
+    assets.unload(asset("b.map"));
+    assertEquals(FlixelAssetState.NONE, assets.getState(asset("tiles.cfg")));
   }
 
   @Test
@@ -261,13 +262,13 @@ class FlixelAssetDependenciesTest {
     DeferredAssets assets = new DeferredAssets();
     leaves(assets);
     maps(assets).needs("a.map", "tiles.cfg");
-    assets.queue("a.map");
+    assets.queue(asset("a.map"));
     assets.finishLoading();
-    assets.peek("tiles.cfg").retain();
+    assets.peek(asset("tiles.cfg")).retain();
 
-    assets.unload("a.map");
+    assets.unload(asset("a.map"));
 
-    assertEquals(FlixelAssetState.LOADED, assets.getState("tiles.cfg"));
+    assertEquals(FlixelAssetState.LOADED, assets.getState(asset("tiles.cfg")));
   }
 
   @Test
@@ -275,15 +276,15 @@ class FlixelAssetDependenciesTest {
     DeferredAssets assets = new DeferredAssets();
     leaves(assets);
     maps(assets).needs("a.map", "tiles.cfg");
-    assets.queue("a.map");
+    assets.queue(asset("a.map"));
     assets.runQueued();
     assets.update();
 
-    assets.unload("tiles.cfg");
+    assets.unload(asset("tiles.cfg"));
     assets.update();
 
-    assertEquals(FlixelAssetState.FAILED, assets.getState("a.map"));
-    assertEquals("tiles.cfg", assets.getError("a.map").causePath());
+    assertEquals(FlixelAssetState.FAILED, assets.getState(asset("a.map")));
+    assertEquals("tiles.cfg", assets.getError(asset("a.map")).causePath());
   }
 
   @Test
@@ -291,29 +292,29 @@ class FlixelAssetDependenciesTest {
     DeferredAssets assets = new DeferredAssets();
     leaves(assets);
     maps(assets).needs("a.map", "tiles.cfg");
-    assets.queue("other.cfg");
+    assets.queue(asset("other.cfg"));
 
-    assets.<TestContent>get("a.map").get();
+    assets.<TestContent>get(asset("a.map")).get();
 
-    assertTrue(assets.isLoaded("tiles.cfg"));
-    assertFalse(assets.isLoaded("other.cfg"));
+    assertTrue(assets.isLoaded(asset("tiles.cfg")));
+    assertFalse(assets.isLoaded(asset("other.cfg")));
     assertTrue(assets.update());
-    assertTrue(assets.isLoaded("other.cfg"));
+    assertTrue(assets.isLoaded(asset("other.cfg")));
   }
 
   @Test
   void addingADependencyToALoadedAssetQueuesItWithoutDelayingIt() {
     DeferredAssets assets = new DeferredAssets();
     leaves(assets);
-    assets.queue("a.cfg");
+    assets.queue(asset("a.cfg"));
     assets.finishLoading();
 
-    assets.queue("a.cfg", "b.cfg");
+    assets.queue(asset("a.cfg"), asset("b.cfg"));
 
-    assertEquals(FlixelAssetState.LOADED, assets.getState("a.cfg"));
-    assertEquals(FlixelAssetState.QUEUED, assets.getState("b.cfg"));
+    assertEquals(FlixelAssetState.LOADED, assets.getState(asset("a.cfg")));
+    assertEquals(FlixelAssetState.QUEUED, assets.getState(asset("b.cfg")));
     assets.finishLoading();
-    assertTrue(assets.isLoaded("b.cfg"));
+    assertTrue(assets.isLoaded(asset("b.cfg")));
   }
 
   @Test
@@ -321,15 +322,15 @@ class FlixelAssetDependenciesTest {
     DeferredAssets assets = new DeferredAssets();
     CountingLoader leaves = assets.install(1);
     leaves.finished = finished;
-    assets.queue("tiles.cfg");
+    assets.queue(asset("tiles.cfg"));
     assets.finishLoading();
-    assertEquals(FlixelAssetState.FAILED, assets.getState("tiles.cfg"));
+    assertEquals(FlixelAssetState.FAILED, assets.getState(asset("tiles.cfg")));
 
-    assets.queue("a.cfg", "tiles.cfg");
+    assets.queue(asset("a.cfg"), asset("tiles.cfg"));
     assets.finishLoading();
 
-    assertEquals(FlixelAssetState.LOADED, assets.getState("a.cfg"));
-    assertEquals(FlixelAssetState.LOADED, assets.getState("tiles.cfg"));
+    assertEquals(FlixelAssetState.LOADED, assets.getState(asset("a.cfg")));
+    assertEquals(FlixelAssetState.LOADED, assets.getState(asset("tiles.cfg")));
     assertEquals(3, leaves.loads);
   }
 
@@ -338,7 +339,7 @@ class FlixelAssetDependenciesTest {
     DeferredAssets assets = new DeferredAssets();
     leaves(assets);
     maps(assets).needs("a.map", "tiles.cfg");
-    assets.queue("a.map");
+    assets.queue(asset("a.map"));
     assets.runQueued();
     assets.update();
 
@@ -356,14 +357,14 @@ class FlixelAssetDependenciesTest {
       @Override
       public void finish(@NotNull FlixelLoadContext ctx, @NotNull FlixelDefaultAsset<TestContent> handle,
           @NotNull String data) {
-        ctx.depend("late.cfg");
+        ctx.depend(asset("late.cfg"));
       }
     });
 
-    assets.queue("a.map");
+    assets.queue(asset("a.map"));
     assets.finishLoading();
 
-    assertInstanceOf(IllegalStateException.class, assets.getError("a.map").cause());
+    assertInstanceOf(IllegalStateException.class, assets.getError(asset("a.map")).cause());
   }
 
   @Test
@@ -374,16 +375,16 @@ class FlixelAssetDependenciesTest {
       @NotNull
       @Override
       public String load(@NotNull FlixelLoadContext ctx, @NotNull FlixelFile file) {
-        ctx.depend("tiles.cfg");
-        ctx.dependency("tiles.cfg");
+        ctx.depend(asset("tiles.cfg"));
+        ctx.dependency(asset("tiles.cfg"));
         return "";
       }
     });
 
-    assets.queue("a.map");
+    assets.queue(asset("a.map"));
     assets.finishLoading();
 
-    assertInstanceOf(IllegalStateException.class, assets.getError("a.map").cause());
+    assertInstanceOf(IllegalStateException.class, assets.getError(asset("a.map")).cause());
   }
 
   @Test
@@ -394,14 +395,14 @@ class FlixelAssetDependenciesTest {
       @Override
       public void finish(@NotNull FlixelLoadContext ctx, @NotNull FlixelDefaultAsset<TestContent> handle,
           @NotNull String data) {
-        ctx.dependency("stranger.cfg");
+        ctx.dependency(asset("stranger.cfg"));
       }
     });
 
-    assets.queue("a.map");
+    assets.queue(asset("a.map"));
     assets.finishLoading();
 
-    assertTrue(assets.getError("a.map").cause().getMessage().contains("is not a dependency"));
+    assertTrue(assets.getError(asset("a.map")).cause().getMessage().contains("is not a dependency"));
   }
 
   @Test
@@ -412,12 +413,12 @@ class FlixelAssetDependenciesTest {
       @NotNull
       @Override
       public String load(@NotNull FlixelLoadContext ctx, @NotNull FlixelFile file) {
-        resolved.add(ctx.resolveSibling("forest.png"));
+        resolved.add(ctx.resolveSibling("forest.png").getKey());
         return "";
       }
     });
 
-    assets.get("world/forest.map").get();
+    assets.get(asset("world/forest.map")).get();
 
     assertEquals("world/forest.png", resolved.get(0));
   }
@@ -425,13 +426,13 @@ class FlixelAssetDependenciesTest {
   @Test
   void anUnknownAssetHasNoDependencies() {
     DeferredAssets assets = new DeferredAssets();
-    FlixelArray<String> deps = new FlixelArray<>();
-    deps.add("stale");
+    FlixelArray<FlixelFile> deps = new FlixelArray<>();
+    deps.add(asset("stale"));
 
-    assets.getDependencies("nothing.cfg", deps);
+    assets.getDependencies(asset("nothing.cfg"), deps);
 
     assertTrue(deps.isEmpty());
-    assertNull(assets.getError("nothing.cfg"));
+    assertNull(assets.getError(asset("nothing.cfg")));
   }
 
   private void leaves(DeferredAssets assets) {
