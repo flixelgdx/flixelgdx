@@ -165,8 +165,8 @@ public final class FlixelAssetGroup {
 
   /// Returns how far the group's members are, from `0` to `1`.
   ///
-  /// Each member counts by its [weight][FlixelAssetManager#getWeight(FlixelFile)] (its file size by default), and counts as
-  /// done once it is loaded or has failed. An empty group is always done.
+  /// Each member counts by its [weight][FlixelAssetManager#getWeight(FlixelFile)] (its file size by default), and
+  /// counts as done once it is loaded or has failed. An empty group is always done.
   ///
   /// @return Progress fraction; `0` while the group has not been queued.
   public float getProgress() {

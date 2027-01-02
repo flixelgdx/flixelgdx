@@ -34,9 +34,9 @@ import org.jetbrains.annotations.Nullable;
 /// handle from [FlixelAssetManager#get(FlixelFile)] implements this interface. `FlixelGraphic` and the sound source are
 /// their own handles (their [#get()] returns themselves), while plain content such as text uses [FlixelDefaultAsset].
 ///
-/// Assets stay in memory until [FlixelAssetManager#unload(FlixelFile)] is called explicitly. Call [#retain()] when you take
-/// ownership of a handle and [#release()] when done. The manager logs a warning if you unload an asset whose reference
-/// count is still above zero, which helps catch use-after-free bugs.
+/// Assets stay in memory until [FlixelAssetManager#unload(FlixelFile)] is called explicitly. Call [#retain()] when you
+/// take ownership of a handle and [#release()] when done. The manager logs a warning if you unload an asset whose
+/// reference count is still above zero, which helps catch use-after-free bugs.
 ///
 /// Typical usage in a sprite class:
 ///

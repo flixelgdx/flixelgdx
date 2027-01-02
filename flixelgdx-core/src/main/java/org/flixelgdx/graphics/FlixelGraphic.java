@@ -39,16 +39,17 @@ import java.util.Objects;
 /// `FlixelAsset<FlixelGraphic>`, so the graphic is its own handle and [#get()] returns itself.
 ///
 /// Graphics are shared: multiple sprites loading the same file get the same `FlixelGraphic` instance from
-/// [FlixelAssetManager#get(FlixelFile)]. Each user should call [#retain()] on the handle and [#release()] when done, so the
-/// manager can warn if the asset is unloaded while still in use.
+/// [FlixelAssetManager#get(FlixelFile)]. Each user should call [#retain()] on the handle and [#release()] when done, so
+/// the manager can warn if the asset is unloaded while still in use.
 ///
 /// Use [#getTexture()] to access the underlying [FlixelTexture]. If the texture is not loaded yet it is loaded
-/// synchronously; queue the asset with [FlixelAssetManager#queue(FlixelFile)] in a loading state to avoid mid-frame stalls.
+/// synchronously; queue the asset with [FlixelAssetManager#queue(FlixelFile)] in a loading state to avoid mid-frame
+/// stalls.
 ///
 /// ## Owned and file-based graphics
 ///
-/// - **File-based**: created for a file (for example, `Flixel.files.internal("images/player.png")`). The graphic starts empty, the image
-///   loader gives it its texture through [#setTexture(FlixelTexture)], and the texture stays until
+/// - **File-based**: created for a file (for example, `Flixel.files.internal("images/player.png")`). The graphic starts
+///   empty, the image loader gives it its texture through [#setTexture(FlixelTexture)], and the texture stays until
 ///   [FlixelAssetManager#unload(FlixelFile)] is called explicitly.
 /// - **Owned**: created with a dedicated [FlixelTexture], such as one built from a [FlixelImage] by
 ///   `FlixelSprite.makeGraphic(...)`. [#isOwned()] is `true`, and the texture is destroyed directly when the graphic

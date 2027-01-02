@@ -58,9 +58,9 @@ import java.nio.ByteOrder;
 /// platform.
 ///
 /// **Restriction: images cannot be waited for on web.** Blocking calls such as [#finishLoading()] and
-/// [#finishLoadingAsset(FlixelFile)] throw [UnsupportedOperationException] while images are still being decoded, because
-/// blocking the JS thread prevents the decode Promises from ever resolving. Use [#update()] in a loading-state game loop
-/// instead, and always preload images through [#queue(FlixelFile)] and [#update()].
+/// [#finishLoadingAsset(FlixelFile)] throw [UnsupportedOperationException] while images are still being decoded,
+/// because blocking the JS thread prevents the decode Promises from ever resolving. Use [#update()] in a loading-state
+/// game loop instead, and always preload images through [#queue(FlixelFile)] and [#update()].
 ///
 /// The decoded pixels are stored behind a `FLXI` header in `window.__flixelDecodedImages`, the same compact format the
 /// web graphics backend unpacks through `Flixel.graphics.decodeImage(...)`. This keeps the pixel extraction path in one
@@ -189,8 +189,8 @@ public class FlixelHtml5AssetManager extends FlixelAssetManager {
   /// Starts decoding an image in the browser.
   ///
   /// Files the browser has a URL for (bundled assets and absolute URLs) are downloaded first. They are not preloaded
-  /// into `window.__flixelAssets`, to avoid enormous up-front memory consumption. Every other file, such as one inside a
-  /// zip archive or in browser storage, already has its bytes in memory, so those are decoded directly.
+  /// into `window.__flixelAssets`, to avoid enormous up-front memory consumption. Every other file, such as one inside
+  /// a zip archive or in browser storage, already has its bytes in memory, so those are decoded directly.
   ///
   /// Either way the exact decoder of [FlixelHtml5ImageBytes] is used, with the MIME type taken from the file extension
   /// (so the server's `Content-Type` header does not matter). The decoded RGBA pixels are stored as a compact

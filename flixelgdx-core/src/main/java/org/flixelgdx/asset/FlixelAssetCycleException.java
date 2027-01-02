@@ -38,7 +38,8 @@ public class FlixelAssetCycleException extends IllegalStateException {
 
   /// Creates the exception for the given loop.
   ///
-  /// @param chain The keys of the assets in the loop (see `FlixelFile.getKey()`), in dependency order, starting and ending with the same key.
+  /// @param chain The keys of the assets in the loop (see `FlixelFile.getKey()`), in dependency order, starting and
+  /// ending with the same key.
   public FlixelAssetCycleException(@NotNull String[] chain) {
     super("Assets depend on each other in a loop: " + String.join(" -> ", chain) + ".");
     this.chain = chain.clone();

@@ -37,7 +37,8 @@ import org.jetbrains.annotations.Nullable;
 /// ```
 ///
 /// @param file The file of the asset that failed. Pass it to [FlixelAssetManager#queue(FlixelFile)] to try again.
-/// @param causeFile The file of another asset whose failure caused this one, or `null` when this asset failed by itself.
+/// @param causeFile The file of another asset whose failure caused this one, or `null` when this asset failed by
+/// itself.
 /// @param cause The exception that ended the load.
 public record FlixelAssetError(@NotNull FlixelFile file, @Nullable FlixelFile causeFile, @NotNull Throwable cause) {
 

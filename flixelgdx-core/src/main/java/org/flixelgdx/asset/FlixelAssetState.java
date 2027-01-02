@@ -37,8 +37,8 @@ package org.flixelgdx.asset;
 ///   [FlixelAssetManager#update()] yet.
 /// - [#WAITING]: stage one is done, and the asset is waiting for its dependencies to load before it can finish.
 /// - [#LOADED]: the content is loaded and ready to use without blocking.
-/// - [#FAILED]: the load failed, and [FlixelAssetManager#getError(FlixelFile)] says why. The asset stays failed until it is
-///   queued again with [FlixelAssetManager#queue(FlixelFile)], which retries it.
+/// - [#FAILED]: the load failed, and [FlixelAssetManager#getError(FlixelFile)] says why. The asset stays failed until
+///   it is queued again with [FlixelAssetManager#queue(FlixelFile)], which retries it.
 public enum FlixelAssetState {
   NONE,
   IDLE,

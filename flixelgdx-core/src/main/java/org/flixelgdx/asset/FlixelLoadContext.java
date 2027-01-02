@@ -102,13 +102,13 @@ public interface FlixelLoadContext {
   ///
   /// The file is looked up in the same place this asset came from, so an atlas inside a mod finds the mod's own image:
   ///
-  /// - When a mod replaced this asset (see [FlixelAssetManager#setFileResolver(FlixelAssetFileResolver)]), the file next
-  ///   to the replacement is used if it exists, and the file next to the original otherwise.
+  /// - When a mod replaced this asset (see [FlixelAssetManager#setFileResolver(FlixelAssetFileResolver)]), the file
+  ///   next to the replacement is used if it exists, and the file next to the original otherwise.
   /// - When this asset is not one of the bundled ones and its own root has no such file, the same path in the bundled
   ///   assets is used if that exists. Files from absolute paths are not looked up there.
   ///
-  /// This may check whether files exist, so call it from `load(...)` rather than every frame. The answer is the same for
-  /// `finish(...)`, as long as the files do not change in between.
+  /// This may check whether files exist, so call it from `load(...)` rather than every frame. The answer is the same
+  /// for `finish(...)`, as long as the files do not change in between.
   ///
   /// @param relative The relative path.
   /// @return The file, ready for [#depend(FlixelFile)]. It may not exist when nothing was found.

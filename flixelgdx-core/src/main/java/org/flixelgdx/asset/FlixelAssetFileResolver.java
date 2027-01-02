@@ -28,9 +28,9 @@ import org.jetbrains.annotations.NotNull;
 
 /// Decides which file is really read when an asset is asked for, so mods can replace the game's own files.
 ///
-/// Think of it as mail forwarding: letters are still addressed to the old house, and the post office delivers them to the
-/// new one. The game keeps asking for its own file, and the asset keeps that identity, but the content comes from the
-/// file returned here.
+/// Think of it as mail forwarding: letters are still addressed to the old house, and the post office delivers them to
+/// the new one. The game keeps asking for its own file, and the asset keeps that identity, but the content comes from
+/// the file returned here.
 ///
 /// ```java
 /// Flixel.assets.setFileResolver(file -> {
@@ -46,12 +46,12 @@ public interface FlixelAssetFileResolver {
 
   /// Picks the file to read for a request.
   ///
-  /// This can run on a worker thread, and more than once for the same asset, so keep it quick and only read data that is
-  /// safe to share between threads.
+  /// This can run on a worker thread, and more than once for the same asset, so keep it quick and only read data that
+  /// is safe to share between threads.
   ///
   /// @param file The requested file, from any root.
-  /// @return The file to read instead, or `file` itself to leave the request alone; never `null`. It should hold the same
-  ///         kind of asset, such as an image for an image.
+  /// @return The file to read instead, or `file` itself to leave the request alone; never `null`. It should hold the
+  ///         same kind of asset, such as an image for an image.
   @NotNull
   FlixelFile resolve(@NotNull FlixelFile file);
 }

@@ -49,9 +49,9 @@ import java.util.Objects;
 /// images, and [FlixelNoopAssetManager] stands in before any backend starts. Everything else is shared, so a load
 /// behaves the same way everywhere.
 ///
-/// Assets are **lazy by design**: once loaded, an asset stays in memory until [#unload(FlixelFile)] is called explicitly.
-/// There is no automatic eviction on state switches. This keeps the lifecycle simple and predictable; you decide when
-/// memory is freed.
+/// Assets are **lazy by design**: once loaded, an asset stays in memory until [#unload(FlixelFile)] is called
+/// explicitly. There is no automatic eviction on state switches. This keeps the lifecycle simple and predictable; you
+/// decide when memory is freed.
 ///
 /// **Basic workflow:**
 ///
@@ -78,10 +78,10 @@ import java.util.Objects;
 /// upload to the GPU) during [#update()] on the main thread. The finished content lives on the handle itself, so there
 /// is exactly one place to look for an asset: the handle [#get(FlixelFile)] returns.
 ///
-/// **Files, not strings.** Every asset is named by a [FlixelFile], so it can come from anywhere [Flixel#files] can reach:
-/// the bundled assets, a `mods` folder next to the game, or a file inside a zip archive. Assets are stored under
-/// [FlixelFile#getKey()], which includes the root, so files with the same path in two places are two separate assets. Two
-/// handles to the same file always give the same asset, even when one of them was written with doubled slashes or
+/// **Files, not strings.** Every asset is named by a [FlixelFile], so it can come from anywhere [Flixel#files] can
+/// reach: the bundled assets, a `mods` folder next to the game, or a file inside a zip archive. Assets are stored under
+/// [FlixelFile#getKey()], which includes the root, so files with the same path in two places are two separate assets.
+/// Two handles to the same file always give the same asset, even when one of them was written with doubled slashes or
 /// backslashes.
 ///
 /// ```java
@@ -89,8 +89,8 @@ import java.util.Objects;
 /// Flixel.assets.queue(Flixel.files.local("mods/forest/images/boss.png"));
 /// ```
 ///
-/// **Replacing assets.** A [FlixelAssetFileResolver] can send a request to another file, which is how a mod replaces the
-/// game's own art. See [#setFileResolver(FlixelAssetFileResolver)].
+/// **Replacing assets.** A [FlixelAssetFileResolver] can send a request to another file, which is how a mod replaces
+/// the game's own art. See [#setFileResolver(FlixelAssetFileResolver)].
 ///
 /// Default loaders registered by the constructor:
 ///
@@ -100,9 +100,9 @@ import java.util.Objects;
 ///
 /// Audio extensions are registered by the sound system once a sound factory is installed.
 ///
-/// **Knowing what happened.** Every asset has a [FlixelAssetState] you can read with [#getState(FlixelFile)]. A load that
-/// fails is logged and marked [FlixelAssetState#FAILED]; [#getError(FlixelFile)] returns the reason, and the asset stays
-/// failed (asking its handle for content throws) until you queue it again:
+/// **Knowing what happened.** Every asset has a [FlixelAssetState] you can read with [#getState(FlixelFile)]. A load
+/// that fails is logged and marked [FlixelAssetState#FAILED]; [#getError(FlixelFile)] returns the reason, and the asset
+/// stays failed (asking its handle for content throws) until you queue it again:
 ///
 /// ```java
 /// if (Flixel.assets.update()) {
@@ -115,12 +115,13 @@ import java.util.Objects;
 /// ```
 ///
 /// **Dependencies.** Some assets need others: a sprite atlas needs its image, a level needs its tileset. A loader
-/// reports what it needs from its `load(...)` stage with [FlixelLoadContext#depend(FlixelFile)], and a caller can add more
-/// with [#queue(FlixelFile, FlixelFile...)]. Either way the manager queues the dependencies, lets every file be read in
-/// parallel, and only runs an asset's `finish(...)` stage once all of its dependencies have loaded. It works like
-/// cooking from a recipe: you can chop the vegetables while the oven preheats, but the tray only goes in once the oven
-/// is ready. If a dependency fails, every asset that needs it fails too, and [FlixelAssetError#causeFile()] names the
-/// dependency that started it. A dependency loop (`a.json -> b.xml -> a.json`) fails with a [FlixelAssetCycleException].
+/// reports what it needs from its `load(...)` stage with [FlixelLoadContext#depend(FlixelFile)], and a caller can add
+/// more with [#queue(FlixelFile, FlixelFile...)]. Either way the manager queues the dependencies, lets every file be
+/// read in parallel, and only runs an asset's `finish(...)` stage once all of its dependencies have loaded. It works
+/// like cooking from a recipe: you can chop the vegetables while the oven preheats, but the tray only goes in once the
+/// oven is ready. If a dependency fails, every asset that needs it fails too, and [FlixelAssetError#causeFile()] names
+/// the dependency that started it. A dependency loop (`a.json -> b.xml -> a.json`) fails with a
+/// [FlixelAssetCycleException].
 ///
 /// ```java
 /// // forest.json is only loaded once its music has loaded too.
@@ -202,8 +203,8 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// Queues an asset for loading, using the file extension to select a loader from the registry.
   ///
   /// Call [#update()] each frame (or [#finishLoading()] to block) until loading completes, then retrieve the handle with
-  /// [#get(FlixelFile)]. Queuing a file that is already loaded or already queued does nothing, and queuing a file whose load
-  /// [failed][FlixelAssetState#FAILED] retries it.
+  /// [#get(FlixelFile)]. Queuing a file that is already loaded or already queued does nothing, and queuing a file whose
+  /// load [failed][FlixelAssetState#FAILED] retries it.
   ///
   /// @param file The asset's file, from any root.
   /// @throws IllegalArgumentException if the file has no extension or no loader is registered for it.
@@ -455,9 +456,9 @@ public abstract class FlixelAssetManager implements FlixelManager {
 
   /// Returns overall loading progress for the current batch, in `[0, 1]`.
   ///
-  /// Each asset counts by its [weight][#getWeight(FlixelFile)], which is its file size by default, so a long song moves the
-  /// value further than a small text file. An asset counts as done once it is loaded or has failed. Dependencies count
-  /// once they are queued, so the value can briefly step back while loaders report them. A batch ends when
+  /// Each asset counts by its [weight][#getWeight(FlixelFile)], which is its file size by default, so a long song moves
+  /// the value further than a small text file. An asset counts as done once it is loaded or has failed. Dependencies
+  /// count once they are queued, so the value can briefly step back while loaders report them. A batch ends when
   /// [#update()] returns `true`; the next queued asset starts a new one.
   ///
   /// @return Progress fraction; `1` when nothing is loading.
@@ -513,8 +514,8 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// Blocks until the asset at `file` finishes loading, queuing it first when it is not queued yet.
   ///
   /// This is the synchronous path handles use when their content is asked for before it has loaded. It stalls the frame
-  /// for as long as the load takes, so prefer [#queue(FlixelFile)] plus [#update()] in a loading state. Only the asset and
-  /// the dependencies it needs are finished; other queued assets are left queued.
+  /// for as long as the load takes, so prefer [#queue(FlixelFile)] plus [#update()] in a loading state. Only the asset
+  /// and the dependencies it needs are finished; other queued assets are left queued.
   ///
   /// An asset that already [failed][FlixelAssetState#FAILED] is not retried here; queue it again with
   /// [#queue(FlixelFile)] to retry it.
@@ -642,8 +643,8 @@ public abstract class FlixelAssetManager implements FlixelManager {
 
   /// Fills `out` with the files of the assets `file` depends on, clearing any previous contents first.
   ///
-  /// This includes dependencies its loader reported and ones added with [#queue(FlixelFile, FlixelFile...)]. Loader-reported
-  /// dependencies appear once the asset's stage one has run.
+  /// This includes dependencies its loader reported and ones added with [#queue(FlixelFile, FlixelFile...)].
+  /// Loader-reported dependencies appear once the asset's stage one has run.
   ///
   /// @param file The asset's file.
   /// @param out The array to fill; cleared before populating.
@@ -838,8 +839,8 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// The resolver always goes first, so a mod's `hero.png` wins over the game's own `hero.ktx2`.
   ///
   /// Every part of the framework that needs to know whether a texture has a compressed variant goes through this method
-  /// rather than re-implementing the check, so the compressed or plain decision is made in exactly one place. The answer
-  /// is remembered for bundled files, since those never change while the game runs.
+  /// rather than re-implementing the check, so the compressed or plain decision is made in exactly one place. The
+  /// answer is remembered for bundled files, since those never change while the game runs.
   ///
   /// @param file The requested file.
   /// @return The file to load for this texture.
@@ -1429,8 +1430,8 @@ public abstract class FlixelAssetManager implements FlixelManager {
   /// });
   /// ```
   ///
-  /// The function runs when an asset starts loading. Assets that are already loaded stay as they are, so after switching
-  /// mods, unload the affected assets and load them again.
+  /// The function runs when an asset starts loading. Assets that are already loaded stay as they are, so after
+  /// switching mods, unload the affected assets and load them again.
   ///
   /// @param resolver The resolver to install, or `null` to always read the requested file.
   public void setFileResolver(@Nullable FlixelAssetFileResolver resolver) {

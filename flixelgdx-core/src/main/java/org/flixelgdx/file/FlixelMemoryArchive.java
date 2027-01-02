@@ -32,8 +32,8 @@ import java.util.Objects;
 /// The unpacked contents of one archive, which lets its files find each other.
 ///
 /// Two archives often contain the same path, such as `images/hero.png` in two different mods. Every file added here
-/// carries the archive's own key in its [FlixelFile#getKey()], so the asset manager never mixes them up. Files also keep
-/// a link back to the archive, which is how [FlixelFile#sibling(String)] works inside of it.
+/// carries the archive's own key in its [FlixelFile#getKey()], so the asset manager never mixes them up. Files also
+/// keep a link back to the archive, which is how [FlixelFile#sibling(String)] works inside of it.
 ///
 /// [FlixelFiles#zip] builds one for you. Create your own only to support another archive format:
 ///
