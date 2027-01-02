@@ -25,6 +25,7 @@ package org.flixelgdx.backend.html5.file;
 
 import org.flixelgdx.backend.html5.file.FlixelHtml5File.Kind;
 import org.flixelgdx.file.FlixelFile;
+import org.flixelgdx.file.FlixelFileRoot;
 import org.flixelgdx.file.FlixelFiles;
 import org.flixelgdx.file.FlixelZipCallback;
 import org.jetbrains.annotations.NotNull;
@@ -62,31 +63,31 @@ public class FlixelHtml5Files implements FlixelFiles {
   @Override
   @NotNull
   public FlixelFile internal(@NotNull String path) {
-    return new FlixelHtml5File(path, strip(path), Kind.ASSET);
+    return new FlixelHtml5File(path, strip(path), Kind.ASSET, FlixelFileRoot.INTERNAL);
   }
 
   @Override
   @NotNull
   public FlixelFile classpath(@NotNull String path) {
-    return new FlixelHtml5File(path, strip(path), Kind.ASSET);
+    return new FlixelHtml5File(path, strip(path), Kind.ASSET, FlixelFileRoot.CLASSPATH);
   }
 
   @Override
   @NotNull
   public FlixelFile external(@NotNull String path) {
-    return new FlixelHtml5File(path, STORAGE_PREFIX + "external:" + path, Kind.STORAGE);
+    return new FlixelHtml5File(path, STORAGE_PREFIX + "external:" + path, Kind.STORAGE, FlixelFileRoot.EXTERNAL);
   }
 
   @Override
   @NotNull
   public FlixelFile local(@NotNull String path) {
-    return new FlixelHtml5File(path, STORAGE_PREFIX + "local:" + path, Kind.STORAGE);
+    return new FlixelHtml5File(path, STORAGE_PREFIX + "local:" + path, Kind.STORAGE, FlixelFileRoot.LOCAL);
   }
 
   @Override
   @NotNull
   public FlixelFile absolute(@NotNull String path) {
-    return new FlixelHtml5File(path, path, Kind.ASSET);
+    return new FlixelHtml5File(path, path, Kind.ASSET, FlixelFileRoot.ABSOLUTE);
   }
 
   @Override
@@ -107,7 +108,7 @@ public class FlixelHtml5Files implements FlixelFiles {
     FlixelFile[] contents;
     Throwable error = null;
     try {
-      contents = new FlixelHtml5ZipReader(archiveBytes).read();
+      contents = new FlixelHtml5ZipReader(archiveBytes, path.getKey()).read();
     } catch (IOException | RuntimeException e) {
       contents = new FlixelFile[0];
       error = e;

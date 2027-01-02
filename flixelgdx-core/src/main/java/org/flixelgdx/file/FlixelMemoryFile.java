@@ -29,6 +29,7 @@ import org.jetbrains.annotations.Nullable;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /// A read-only [FlixelFile] backed by an in-memory byte array.
 ///
@@ -37,10 +38,21 @@ import java.util.Arrays;
 /// constructing them directly.
 public final class FlixelMemoryFile implements FlixelFile {
 
+  private static final AtomicInteger KEYS = new AtomicInteger();
+
   @NotNull
   private final String path;
 
+  @NotNull
+  private final String key;
+
   private final byte @NotNull [] bytes;
+
+  /// The archive this file came from, or `null` for a file on its own.
+  @Nullable
+  private final FlixelMemoryArchive archive;
+
+  private final boolean exists;
 
   /// Creates a read-only memory file with a defensive copy of the given bytes.
   ///
@@ -48,13 +60,47 @@ public final class FlixelMemoryFile implements FlixelFile {
   /// @param bytes Raw file contents.
   public FlixelMemoryFile(@NotNull String path, byte @NotNull [] bytes) {
     this.path = normalizePath(path);
+    this.key = allocateKey(this.path);
     this.bytes = Arrays.copyOf(bytes, bytes.length);
+    this.archive = null;
+    this.exists = true;
+  }
+
+  /// Creates a file that belongs to an archive. `bytes` is `null` when the archive has no such file.
+  FlixelMemoryFile(@NotNull FlixelMemoryArchive archive, @NotNull String path, byte @Nullable [] bytes) {
+    this.path = normalizePath(path);
+    this.key = archive.getKey() + "!/" + this.path;
+    this.bytes = bytes != null ? bytes : new byte[0];
+    this.archive = archive;
+    this.exists = bytes != null;
+  }
+
+  /// Creates a new unique [FlixelFile#getKey()] for a file that only lives in memory, so files with the same name are
+  /// never mistaken for each other.
+  ///
+  /// @param path The file's name or path, included to keep the key readable.
+  /// @return A key no other file has.
+  @NotNull
+  public static String allocateKey(@NotNull String path) {
+    return "memory#" + KEYS.incrementAndGet() + ":" + path;
   }
 
   @NotNull
   @Override
   public String getPath() {
     return path;
+  }
+
+  @NotNull
+  @Override
+  public String getKey() {
+    return key;
+  }
+
+  @NotNull
+  @Override
+  public FlixelFile withPath(@NotNull String other) {
+    return archive != null ? archive.get(other) : FlixelNoopFile.INSTANCE;
   }
 
   @NotNull
@@ -72,7 +118,7 @@ public final class FlixelMemoryFile implements FlixelFile {
 
   @Override
   public boolean exists() {
-    return true;
+    return exists;
   }
 
   @NotNull

@@ -131,6 +131,24 @@ public interface FlixelFiles {
     return FlixelNoopFile.INSTANCE;
   }
 
+  /// Opens a handle in the given root, for code that only knows the root at runtime.
+  ///
+  /// @param root The root to look in.
+  /// @param path The path inside that root.
+  /// @return A handle to the file; never `null`. [FlixelFileRoot#OTHER] is not a place files can be opened from, so it
+  ///         gives a handle that does not exist.
+  @NotNull
+  default FlixelFile open(@NotNull FlixelFileRoot root, @NotNull String path) {
+    return switch (root) {
+      case INTERNAL -> internal(path);
+      case CLASSPATH -> classpath(path);
+      case EXTERNAL -> external(path);
+      case LOCAL -> local(path);
+      case ABSOLUTE -> absolute(path);
+      case OTHER -> FlixelNoopFile.INSTANCE;
+    };
+  }
+
   /// Opens a `.zip` archive and hands the files inside of it to a callback.
   ///
   /// Think of it as unpacking a suitcase onto a table: every file is unpacked into memory at once, so the handles you
@@ -144,6 +162,9 @@ public interface FlixelFiles {
   ///   deflate, gives an empty array and an error. You never get half an archive together with an error.
   /// - Files with unsafe names (absolute paths, names with a `:`, or names with a `..` folder) are skipped, so an
   ///   archive cannot point outside of itself.
+  ///
+  /// The files can be loaded as assets, and [FlixelFile#sibling(String)] finds other files of the same archive. Every
+  /// file keeps the whole unpacked archive in memory for that, so drop them all once you no longer need the archive.
   ///
   /// The callback runs exactly once. Current backends run it before this method returns, but do not rely on that,
   /// because a backend is allowed to finish later. Unpacking is slow and allocates memory, so do it while loading and

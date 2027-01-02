@@ -24,7 +24,7 @@
 package org.flixelgdx.backend.html5.file;
 
 import org.flixelgdx.file.FlixelFile;
-import org.flixelgdx.file.FlixelMemoryFile;
+import org.flixelgdx.file.FlixelMemoryArchive;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -72,15 +72,21 @@ public final class FlixelHtml5ZipReader {
   private final byte @NotNull [] buffer = new byte[8192];
   private final ByteArrayOutputStream out = new ByteArrayOutputStream(8192);
   private final CRC32 crc = new CRC32();
+
+  @NotNull
+  private final FlixelMemoryArchive archive;
+
   private int pos;
 
   /**
    * Creates a reader over a whole archive.
    *
    * @param data The bytes of the archive; the array is kept, not copied.
+   * @param key What identifies the archive, normally the {@link FlixelFile#getKey()} of its file.
    */
-  public FlixelHtml5ZipReader(byte @NotNull [] data) {
+  public FlixelHtml5ZipReader(byte @NotNull [] data, @NotNull String key) {
     this.data = data;
+    this.archive = new FlixelMemoryArchive(key);
   }
 
   /**
@@ -178,7 +184,7 @@ public final class FlixelHtml5ZipReader {
     if (cleanName == null || name.endsWith("/")) {
       return null;
     }
-    return new FlixelMemoryFile(cleanName, out.toByteArray());
+    return archive.add(cleanName, out.toByteArray());
   }
 
   /** Unpacks deflated bytes from the current position into the output, returning the packed size. */

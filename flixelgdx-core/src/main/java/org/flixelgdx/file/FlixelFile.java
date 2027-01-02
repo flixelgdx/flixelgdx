@@ -23,6 +23,7 @@
  */
 package org.flixelgdx.file;
 
+import org.flixelgdx.Flixel;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -60,6 +61,55 @@ public interface FlixelFile {
   @NotNull
   default String getPath() {
     return "";
+  }
+
+  /// Returns which root this handle was opened from.
+  ///
+  /// The path alone does not say where a file lives, so check this when it matters. For example, a mod loader that only
+  /// wants to replace the game's own files looks for [FlixelFileRoot#INTERNAL].
+  ///
+  /// @return The root; [FlixelFileRoot#OTHER] when the handle did not come from one of the standard roots.
+  @NotNull
+  default FlixelFileRoot getRoot() {
+    return FlixelFileRoot.OTHER;
+  }
+
+  /// Returns a string that identifies this file among all files, whichever root they come from.
+  ///
+  /// Two handles with the same key point at the same file. The asset manager stores assets under this key, so
+  /// `internal("hero.png")` and `local("hero.png")` stay separate assets.
+  ///
+  /// @return The key: the plain path for internal files, and the path with its root in front for other ones.
+  @NotNull
+  default String getKey() {
+    FlixelFileRoot root = getRoot();
+    return root.keyOf(root == FlixelFileRoot.OTHER ? getAbsolutePath() : getPath());
+  }
+
+  /// Opens another file from the same place as this one: the same root, or the same archive.
+  ///
+  /// @param path The other file's path, relative to the root (not to this file; see [#sibling(String)] for that).
+  /// @return The other file. When this handle has no root to look in, such as a file the player picked, a handle that
+  ///         does not [exist][#exists()].
+  @NotNull
+  default FlixelFile withPath(@NotNull String path) {
+    return Flixel.files.open(getRoot(), path);
+  }
+
+  /// Opens a file by a path relative to this file's folder, like a link on a web page.
+  ///
+  /// ```java
+  /// FlixelFile atlas = Flixel.files.local("mods/forest/tiles.xml");
+  /// atlas.sibling("tiles.png");     // mods/forest/tiles.png
+  /// atlas.sibling("../icons.png");  // mods/icons.png
+  /// atlas.sibling("/readme.txt");   // readme.txt, from the root.
+  /// ```
+  ///
+  /// @param relative The relative path. A leading `/` starts at the root.
+  /// @return The other file, with the same rules as [#withPath(String)].
+  @NotNull
+  default FlixelFile sibling(@NotNull String relative) {
+    return withPath(FlixelFilePaths.sibling(getPath(), relative, getRoot() == FlixelFileRoot.ABSOLUTE));
   }
 
   /**

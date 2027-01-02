@@ -24,6 +24,7 @@
 package org.flixelgdx.backend.html5.file;
 
 import org.flixelgdx.file.FlixelFile;
+import org.flixelgdx.file.FlixelFileRoot;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.teavm.jso.JSBody;
@@ -51,14 +52,20 @@ public class FlixelHtml5File implements FlixelFile {
   @NotNull
   private final Kind kind;
 
+  @NotNull
+  private final FlixelFileRoot root;
+
   /**
    * Creates a file handle.
    *
    * @param path The logical path the game asked for, kept for {@link #getPath()} and {@link #getName()}.
    * @param resolved The concrete locator: a URL for assets, or a storage key for storage entries.
    * @param kind Whether this handle is a fetched asset or a storage entry.
+   * @param root The root the handle was requested from.
    */
-  public FlixelHtml5File(@NotNull String path, @NotNull String resolved, @NotNull Kind kind) {
+  public FlixelHtml5File(@NotNull String path, @NotNull String resolved, @NotNull Kind kind,
+      @NotNull FlixelFileRoot root) {
+    this.root = root;
     this.path = path;
     this.resolved = resolved;
     this.kind = kind;
@@ -169,6 +176,32 @@ public class FlixelHtml5File implements FlixelFile {
 
   @Override
   @NotNull
+  public FlixelFileRoot getRoot() {
+    return root;
+  }
+
+  /**
+   * Returns the URL the browser can download this file from.
+   *
+   * <p>Paths with a scheme (such as {@code https:} or {@code data:}) or a leading slash are already
+   * URLs and are used as they are. Every other path is a bundled asset, so it is placed under the
+   * published {@code assets/} folder.
+   *
+   * @return The URL, or {@code null} when the file lives in {@code localStorage} and has no URL.
+   */
+  @Nullable
+  public String getUrl() {
+    if (kind == Kind.STORAGE) {
+      return null;
+    }
+    if (resolved.startsWith("/") || resolved.indexOf(':') >= 0) {
+      return resolved;
+    }
+    return FlixelHtml5Files.ASSET_ROOT + resolved;
+  }
+
+  @Override
+  @NotNull
   public String getName() {
     int slash = path.lastIndexOf('/');
     return slash >= 0 ? path.substring(slash + 1) : path;
@@ -194,7 +227,7 @@ public class FlixelHtml5File implements FlixelFile {
     for (int i = 0; i < names.length; i++) {
       String childPath = path + "/" + names[i];
       String childResolved = resolved + "/" + names[i];
-      children[i] = new FlixelHtml5File(childPath, childResolved, Kind.ASSET);
+      children[i] = new FlixelHtml5File(childPath, childResolved, Kind.ASSET, root);
     }
     return children;
   }

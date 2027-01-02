@@ -24,8 +24,9 @@
 package org.flixelgdx.backend.jvm.file;
 
 import org.flixelgdx.file.FlixelFile;
+import org.flixelgdx.file.FlixelFileRoot;
 import org.flixelgdx.file.FlixelFiles;
-import org.flixelgdx.file.FlixelMemoryFile;
+import org.flixelgdx.file.FlixelMemoryArchive;
 import org.flixelgdx.file.FlixelZipCallback;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -83,19 +84,19 @@ public abstract class FlixelJvmFiles implements FlixelFiles {
   @NotNull
   @Override
   public FlixelFile local(@NotNull String path) {
-    return new FlixelJvmFile(path, new File(localRoot, path), false);
+    return new FlixelJvmFile(path, new File(localRoot, path), false, FlixelFileRoot.LOCAL);
   }
 
   @NotNull
   @Override
   public FlixelFile external(@NotNull String path) {
-    return new FlixelJvmFile(path, new File(externalRoot, path), false);
+    return new FlixelJvmFile(path, new File(externalRoot, path), false, FlixelFileRoot.EXTERNAL);
   }
 
   @NotNull
   @Override
   public FlixelFile absolute(@NotNull String path) {
-    return new FlixelJvmFile(path, new File(path), false);
+    return new FlixelJvmFile(path, new File(path), false, FlixelFileRoot.ABSOLUTE);
   }
 
   @Override
@@ -116,7 +117,7 @@ public abstract class FlixelJvmFiles implements FlixelFiles {
     FlixelFile[] contents;
     Throwable error = null;
     try {
-      contents = readEntries(archiveBytes);
+      contents = readEntries(archiveBytes, new FlixelMemoryArchive(path.getKey()));
     } catch (IOException | RuntimeException e) {
       contents = new FlixelFile[0];
       error = e;
@@ -124,7 +125,8 @@ public abstract class FlixelJvmFiles implements FlixelFiles {
     callback.onResult(contents, error);
   }
 
-  private static FlixelFile @NotNull [] readEntries(byte @NotNull [] archiveBytes) throws IOException {
+  private static FlixelFile @NotNull [] readEntries(byte @NotNull [] archiveBytes,
+      @NotNull FlixelMemoryArchive archive) throws IOException {
     FlixelFile[] entries = new FlixelFile[8];
     int count = 0;
     boolean foundEntry = false;
@@ -150,7 +152,7 @@ public abstract class FlixelJvmFiles implements FlixelFiles {
         if (count == entries.length) {
           entries = Arrays.copyOf(entries, entries.length * 2);
         }
-        entries[count++] = new FlixelMemoryFile(cleanName, out.toByteArray());
+        entries[count++] = archive.add(cleanName, out.toByteArray());
         zip.closeEntry();
       }
     }
