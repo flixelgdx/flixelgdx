@@ -239,7 +239,8 @@ public class FlixelHtml5HostIntegration implements FlixelHostIntegration {
   @Override
   public void pasteFromClipboard() {
     readClipboard(text -> {
-      if (text != null) {
+      // Browsers return an empty string when the clipboard is empty or holds no text.
+      if (text != null && !text.isEmpty()) {
         textPasted.dispatch(text);
       }
     });
