@@ -210,6 +210,11 @@ public class FlixelDesktopHostIntegration implements FlixelHostIntegration {
     return true;
   }
 
+  @Override
+  public boolean supportsMonitors() {
+    return true;
+  }
+
   @NotNull
   @Override
   public FlixelSignal<String> onTextPasted() {
